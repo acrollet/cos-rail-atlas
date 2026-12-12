@@ -58,3 +58,14 @@ Car rosters, route maps by year, car barn plans and fare schedules are still mis
 - 36 catalog records (`catalog/13-streetcar-routes-rosters.jsonl`), 16 asset candidates (`assets/candidates/13-streetcar-routes-rosters.jsonl`).
 - Two assets have a pd_basis on the document text: the PUC reports printed 1916 and 1919 (`streetcars-a0101`, `streetcars-a0102`). The rest are null until the item page is checked.
 - The PUC report URLs were taken from the search results and used as fetched. Confirm the exact paths against the search results before downloading.
+
+## 1902 Census report: Colorado Springs Rapid Transit Railway, calendar year 1901 (added 2026-12-12)
+
+From the US Census Bureau's *Special Reports: Street and Electric Railways, 1902* (asset `regulatory-a0002`, public domain). The Table 97 figures were read visually from the scan of p. 352:
+- **Passengers carried: 5,802,639** (all fare passengers; no transfers reported).
+- Car-miles: 1,326,527, giving 4.37 fare passengers per car-mile and 200,022 per mile of track.
+- Track: 27.46 mi owned and 29.01 mi operated (Table 93). The Table 94 OCR text gives 20.86 mi first main track, 6.77 mi second main, and 1.38 mi sidings. Capital stock issued: $500,000.
+
+Compared with the PUC's 1917 figure of 7,584,059 regular-fare passengers, ridership rose about 31% from 1901 to 1917. The 1901 figure is the Rapid Transit company alone, before Stratton's 1902 merger into the CS&IR. For scale, the census gives Colorado Springs, Colorado City and Manitou a combined 25,302 people in 1900. That works out to about 230 rides per resident in 1901, a rough figure because tourists also rode.
+
+The same table lists the separate *electric* Colorado Springs & Cripple Creek District Railway, the Cripple Creek–Victor district line: 1,223,006 passengers in FY 1901–02.
