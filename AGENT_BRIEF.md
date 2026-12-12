@@ -38,6 +38,12 @@ This phase is **source gathering and cataloguing only**.
 - Always record where the original physical drawings are held and how to request copies, even when nothing is online.
 - In your notes, end with a "Modeling readiness" table: subject, best drawing source, completeness (full plans / diagram only / photos only), access (online / request / in person / purchase).
 
+## Phase 5 (new kinds of source): extra rules
+- Use NN 51 to 57. All earlier rules apply: catalog records, asset candidates with rights evidence, and the numbers CSV for any figures.
+- This phase looks for **kinds** of source not yet tried. Before searching, skim /home/claude/cos-rail/catalog/all-sources.jsonl so you don't repeat known items.
+- Quotations from first-person accounts: paraphrase. A short quote (under 15 words) is allowed only when the exact words matter, at most one per source.
+- Archival finding aids: record the collection title, the holder, the URL, the box or folder ranges relevant to passenger rail in Colorado Springs, and whether anything is digitized.
+
 ## Output (required)
 Read /home/claude/cos-rail/SCHEMA.md first and follow it exactly. Using the Write tool, create:
 - /home/claude/cos-rail/research/<NN>-<slug>.md

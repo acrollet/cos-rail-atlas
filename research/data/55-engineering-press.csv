@@ -1,0 +1,23 @@
+series,place,year,value,unit,source_url,source_page_or_table,notes
+dimension-mileage,Manitou and Pikes Peak Railway,1889,8.75,miles road length,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,secondary transcription; original not seen; stated as 8 3/4 miles
+dimension-mileage,Manitou and Pikes Peak Railway,1889,9.4,miles total track incl switches and sidings,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,secondary transcription
+dimension-elevation,Manitou and Pikes Peak Railway,1889,7600,feet total rise,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,secondary transcription
+dimension-elevation,Manitou and Pikes Peak Railway,1889,6600,feet lower station elevation,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,secondary transcription
+dimension-elevation,Manitou and Pikes Peak Railway,1889,14200,feet summit elevation,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,secondary transcription
+dimension-grade,Manitou and Pikes Peak Railway,1889,16.3,percent average grade,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,secondary transcription
+dimension-grade,Manitou and Pikes Peak Railway,1889,25,percent maximum grade,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,secondary transcription
+dimension-grade,Manitou and Pikes Peak Railway,1889,7.6,percent minimum grade,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,secondary transcription
+dimension-weight,Manitou and Pikes Peak Railway,1889,25,tons locomotive weight in working order,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,about 25 tons
+dimension-load,Manitou and Pikes Peak Railway,1889,20-21,tons total loaded passenger cars per locomotive,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,two loaded cars; range as printed
+dimension-capacity,Manitou and Pikes Peak Railway,1889,50,seats per passenger car,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,passenger car capacity
+dimension-speed,Manitou and Pikes Peak Railway,1889,3,mph required climbing speed on 25 percent grade,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,design climbing speed
+dimension-speed,Manitou and Pikes Peak Railway,1889,5,mph required climbing speed on average grade,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,design climbing speed
+dimension-speed,Manitou and Pikes Peak Railway,1889,8,mph required climbing speed on minimum grade,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,design climbing speed
+dimension-rack,Manitou and Pikes Peak Railway,1889,4.5,inches depth of rack rail bars,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,two bars; thickness 7/8 to 1 1/4 in by grade
+dimension-rack,Manitou and Pikes Peak Railway,1889,3,driving pinions per locomotive,https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,Abt rack drive
+dimension-anchorage,Manitou and Pikes Peak Railway,1889,200,stone or rock anchorages (about),https://www.catskillarchive.com/rrextra/pikespec.Html,Engineering News 1889-12-07 as cited,track anchorages
+dimension-tunnel,Colorado Midland Hagerman Tunnel,1887,2161,feet tunnel length,https://en.wikipedia.org/wiki/Hagerman_Tunnel,Lead section,secondary; infobox dates conflict (1883 opened)
+dimension-trestle,Colorado Midland Hagerman Tunnel,1887,1084,feet wooden trestle eastern approach,https://en.wikipedia.org/wiki/Hagerman_Tunnel,Lead section,secondary
+dimension-elevation,Colorado Midland Hagerman Tunnel,1887,11528,feet maximum elevation,https://en.wikipedia.org/wiki/Hagerman_Tunnel,Lead section,secondary; crossing the Continental Divide
+dimension-car-order,Colorado Springs and Interurban Railway,1902,15,cars open Narragansett type ordered from Brill,https://en.wikipedia.org/wiki/Colorado_Springs_and_Interurban_Railway,Notes citing Street Railway Review 1902,secondary citation of Street Railway Review; not read
+dimension-hydro-head,Pike's Peak Hydro-Electric (Manitou supply to Colorado Springs),1907,2200,feet head,https://reference.insulators.info/publications/view/?id=10469,Electrical World vol 50 no 26 p 1235 as summarized,year inferred from volume 50

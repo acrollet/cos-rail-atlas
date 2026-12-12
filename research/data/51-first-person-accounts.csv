@@ -1,0 +1,2 @@
+series,place,year,value,unit,source_url,source_page_or_table,notes
+train_speed_on_grade,Palmer Divide (between Colorado Springs and Denver),1872,13,miles per hour,https://libraryweb.coloradocollege.edu/library/specialcollections/HedgesDiary.pdf,diary entry Aug 10 1872 (pp. 19-20 approx.),Diarist says the train averaged 13 mph on the steepest grade before reaching Denver. Read from an automated summary of the PDF; not checked against the page image.

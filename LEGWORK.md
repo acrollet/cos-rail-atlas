@@ -24,6 +24,8 @@ Background: `FINDINGS.md` ("Still open"), `MODELING.md`, `research/36-open-quest
 ### Colorado College, Tutt Library Special Collections
 - [ ] **Gazette microfilm** (daily, 1877 to 1946), stored offsite at Creekside. A fallback for any Gazette window above that PPLD can't supply.
 - [ ] **Unpublished diaries with rail passages:** Killingworth Hedges, 1872 (narrow-gauge arrival, snow delays, a ride on the engine); Mary Snow Sinton (depot arrival 1881, cog ride 1891); Emma Phipps, 1880; Anne Banfield, 1894 (streetcar and train trips to Manitou). Request transcripts and quotation permission (`research/51`).
+- [ ] **Van Diest papers (Ms 0233), drawer 16:** a Manitou Incline profile drawing and an 1874 Manitou map. This is the only Incline drawing found anywhere (`research/54`).
+- [ ] **Menus Collection:** Antlers Hotel menus from 1894 to the 1950s; box numbers are in `research/56`.
 - [ ] **1901 Century Chest: Railroads folder.** Six printed timetables and the F. P. Stevens photo of the Santa Fe depot (rights reserved). Ask about scans and reuse terms.
 
 ### Colorado Springs Pioneers Museum (Starsmore Center for Local History)
@@ -72,6 +74,10 @@ Repeat-photograph from the original camera positions where known (see `research/
 ---
 
 ## Remote requests (email or forms)
+
+- [ ] **National Archives, RG 134, ICC valuation (right-of-way and track) maps:** NAIDs 1242517 (Colorado Midland), 1242646 (Short Line), 1253178 (D&RG), 1311935 (Manitou & Pikes Peak), 1350400 (Midland Terminal). These give surveyed track geometry. They are not digitized, so request reproductions (the NARA catalog is offline Dec 11–14, 2026).
+- [ ] **Yale University Library:** the 1874 bird's-eye view of Colorado Springs, Colorado City and Manitou, titled as being on the D&RG line. The item page did not load; get its record and reuse terms (`research/52`).
+- [ ] **Fort Collins Municipal Railway Society:** Birney car 21, which still operates, is a sister car to CS&IR 135. Ask to measure it, or for existing drawings (`research/57`).
 
 - [ ] **DeGolyer Library, SMU:** copies of Baldwin erecting drawings **2829, 3931, 5546, 5547** and tracings **17494, 17495** (Manitou & Pikes Peak cog engines Nos. 4 to 6). Also ask about D&RG T-31 4-6-0 drawings.
 - [ ] **Pennsylvania State Archives, MG 427** (Baldwin tracings, about 54,000), if DeGolyer lacks the D&RG classes.
