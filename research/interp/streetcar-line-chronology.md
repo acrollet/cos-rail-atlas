@@ -49,7 +49,7 @@ This draft is built from `research/track-events/all-track-events.csv`, the SRJ a
 1. First electric operation to Manitou: June or October 1890.
 2. Stratton Park: "Cheyenne Park" in 1898 vs. the terminal built in 1902. Possibly two stages.
 3. Bus conversion date: 1926 / 1931 / 1932. The last electric car (30 Apr 1932) is firmer.
-4. Power house: SRJ 1903 and the 1909 view put it at Rio Grande and Sierra Madre. The 1900 Sanborn (sheet 19) and the 1907 directory have a power house at Tejon and Moreno. Both may be right: the 1907 Sanborn labels the Tejon/Moreno building "Old Power Ho. Vacant", so the old plant was at Tejon/Moreno and a new one was built at Rio Grande/Sierra Madre in about 1901–02. **Proposed resolution: two power houses in sequence.**
+4. Power house: SRJ 1903 and the 1909 view put it at Rio Grande and Sierra Madre. The 1900 Sanborn (sheet 19) and the 1907 directory have a power house at Tejon and Moreno. Both may be right: the 1907 Sanborn labels the Tejon/Moreno building "Old Power Ho. Vacant", so the old plant was at Tejon/Moreno and a new one was built at Rio Grande/Sierra Madre in about 1901–02. **Resolved (H):** the 1907 Sanborn shows both. Sheet 63 labels "Old Power Ho. Vacant" beside the car sheds on E. Moreno at Tejon; sheet 61 shows the "Colorado Springs Inter Urban Ry Co. Power House" at W. Rio Grande and S. Sierra Madre. So the old plant was at Tejon/Moreno and the new one (SRJ 1903) at Rio Grande/Sierra Madre.
 5. The downtown loop block (SRJ says one 400 × 400 ft block; the 1909 drawing appears to show Pikes Peak–Cascade–Huerfano–Nevada).
 
 ## Next steps for the maps
