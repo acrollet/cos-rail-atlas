@@ -14,6 +14,12 @@ This phase is **source gathering and cataloguing only**.
 - Prefer primary and institutional sources: library and museum digital collections, Library of Congress, National Register nominations (NPGallery), HAER/HABS, government documents, railroad company publications, period newspapers (Colorado Historic Newspapers Collection at coloradohistoricnewspapers.org, PPLD Pikes Peak NewsFinder), Internet Archive and HathiTrust full-text books. Wikipedia is acceptable as a pointer, but follow its citations.
 - For digital collections, record useful collection-level search pages as well as standout individual items. Note the approximate number of items in a result set when you can see it.
 
+## Phase 2 (gap-filling): extra rules
+- Phase 1 output is in /home/claude/cos-rail/research/ and /home/claude/cos-rail/catalog/all-sources.jsonl. Read FINDINGS.md and the research file for your area first. Don't re-catalog what is already there; extend it.
+- The goal now is to **find assets to download**. For each good item, open the item page and find the direct file URL (IIIF image URL, "download" link, PDF link). Record it in assets/candidates/ per SCHEMA.md "Asset candidates". You still do not download anything yourself.
+- Record the provenance and rights evidence from the item page itself. That is what decides whether the file can be committed publicly.
+- Use numbers 11 and up for your NN. Write new catalog records to catalog/NN-<slug>.jsonl, your notes to research/NN-<slug>.md (timeline, findings, conflicts resolved or still open, and remaining gaps), and assets to assets/candidates/NN-<slug>.jsonl.
+
 ## Output (required)
 Read /home/claude/cos-rail/SCHEMA.md first and follow it exactly. Using the Write tool, create:
 - /home/claude/cos-rail/research/<NN>-<slug>.md

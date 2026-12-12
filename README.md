@@ -24,6 +24,39 @@ This phase catalogs sources. It stores only URLs and metadata; no images or docu
 | `media/` | Reserved for downloaded material in a later phase. Record each file's rights before adding it |
 | `AGENT_BRIEF.md` | The brief the research agents worked from |
 
+## Media: what gets committed
+
+| Path | In git? | What goes there |
+|---|---|---|
+| `media/public/<area>/` | **yes** | Files confirmed public domain (see the bases below), up to 50 MB each |
+| `media/local/<area>/` | no (ignored) | Local working copies of everything else: permission-required, reference-only, unknown, CC BY-NC |
+| `media/local/pd-masters/` | no (ignored) | Full-size public-domain masters over 50 MB. A JPEG derivative (at most 6000 px) is committed in `media/public/` |
+| `assets/manifest.jsonl` | **yes** | One record per downloaded file, committed or not: source page, download URL, holder, creator, dates, rights statement, PD basis and evidence, sha256, size, local path |
+| `assets/candidates/` | **yes** | File URLs found by research, waiting to be merged into the manifest |
+
+A file is committed only if its manifest record has a `pd_basis` from this list, plus `pd_evidence` quoting the page that supports it:
+
+- `us-federal-gov-work`: HABS/HAER, USGS, NPS, NARA
+- `published-before-1931`: published in the US before 1931, which makes it public domain as of 2026
+- `cc0`
+- `public-domain-mark`
+- `loc-no-known-restrictions`: the Library of Congress rights statement "No known restrictions on publication"
+
+Old but unpublished photographs, and items labeled "copyright not evaluated" (CNE) or "educational use only", stay local until a person reviews them. So do CC BY / BY-SA items: they could be committed with attribution, but they are not public domain.
+
+A pre-commit hook (`.githooks/pre-commit`, running `scripts/check_public_media.py`) blocks commits of anything under `media/` that the manifest doesn't support, and any file over 95 MB. Enable it after cloning:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Because the manifest records every file's source URL and sha256, the ignored local copies can be rebuilt on another machine:
+
+```sh
+python3 scripts/fetch_assets.py            # downloads whatever is missing
+python3 scripts/fetch_assets.py --dry-run
+```
+
 ## Provenance and usage tiers
 
 Every catalog record carries provenance fields (creator, creation and publication dates, holder, call number, rights statement and URL, credit line) and a `usage_tier`:

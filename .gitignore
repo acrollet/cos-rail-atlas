@@ -1,3 +1,23 @@
-.DS_Store
-__pycache__/
+# Local working copies of source material that is NOT confirmed public domain.
+# Never committed. The manifest (assets/manifest.jsonl) records where each file came from.
+media/local/
+
+# In-progress downloads
+*.part
+
+# Generated or local-only reports
 catalog/link-check.csv
+
+# OS, editor, tooling
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.venv/
+.env
+.vscode/
+.idea/
+
+# Blender autosaves and backups (for later reconstruction work)
+*.blend1
+*.blend2

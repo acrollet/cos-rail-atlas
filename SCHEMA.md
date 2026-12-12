@@ -67,4 +67,30 @@ How to assign `usage_tier` (a working heuristic, not legal advice; it will be re
 
 Collection-level records: fill in the collection's general rights policy, and say in `usage_basis` that individual items may differ.
 
+## Asset candidates (downloadable files)
+
+When you find a **direct link to a file** (an image, PDF, TIFF/JP2, or IIIF full-size image URL) for a source worth having locally, add a record to `assets/candidates/NN-<slug>.jsonl`. Also add the source to the catalog as usual. Asset records feed `assets/manifest.jsonl` and `scripts/fetch_assets.py`.
+
+```json
+{
+  "asset_id": "streetcars-a0001",
+  "catalog_id": "streetcars-0007",
+  "title": "...",
+  "area": "streetcars",
+  "source_page_url": "item page where you found it",
+  "download_url": "direct file URL, exactly as seen in a fetched page (link, IIIF 'full/full/0/default.jpg', 'download' button target)",
+  "format": "jpg | tif | jp2 | pdf | png | mp4",
+  "holder": "...", "creator": "...", "date_created": "...", "published": true,
+  "first_publication_year": 1906,
+  "rights_statement": "verbatim short rights text from the item page",
+  "rights_url": "...", "credit_line": "...",
+  "pd_basis": "us-federal-gov-work | published-before-1931 | cc0 | public-domain-mark | loc-no-known-restrictions | null",
+  "pd_evidence": "what on the item page supports pd_basis, e.g. 'LOC rights: No known restrictions on publication' or 'title page: Chicago, Rand McNally, 1908'",
+  "est_size": "if shown",
+  "notes": "why it matters (reconstruction value, coverage)"
+}
+```
+
+Set `pd_basis` only when the evidence is on the page. Otherwise leave it `null`, and the file will be kept locally but never committed. Unpublished photographs, and items labeled "copyright not evaluated" or "educational use", get `null`, even if they are very old. Prefer the largest openly offered file, but avoid files over about 500 MB.
+
 Rules: record only real URLs that you actually saw in search or fetch results, never constructed or guessed ones. Use `null` for unknown fields.
