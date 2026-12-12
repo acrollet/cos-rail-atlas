@@ -1,0 +1,52 @@
+# Things only the owner can do
+
+These are listed in rough order of payoff. None is urgent. Each says what it unlocks and comes with a draft message where one helps. The full legwork list is in LEGWORK.md, and the gap context is in GAPS.md.
+
+## Quick, online (5–15 min each)
+1. **USGS EarthExplorer** (free login). Search El Paso County for "Aerial Photo Single Frames" from 1936–1975 and export the result list as CSV into `research/harvest/`. This gives frame IDs for aerial views of the rail corridors before and after abandonment. Claude can then fetch and georeference them.
+2. **Colorado Historic Newspapers** (coloradohistoricnewspapers.org). The site blocks automated access, so these searches have to be done by hand. Save the hit lists (URL plus date) to `research/harvest/chnc-<term>.txt`:
+   - "Interurban" + "Colorado Springs", 1902–1932
+   - "street car" + "Colorado Springs", 1887–1932
+   - "Stratton Park"
+   - "last car" or "last trolley", 1932
+   - "Manitou Incline", 1907–1925
+   - "Short Line" + "excursion", 1901–1920
+   - "Midland" + "last train", 1949
+   - "Santa Fe" + "depot" + "Colorado Springs", 1916–1918 (the 1917 depot)
+   - Also Gazette ads headed "Time card" or "Time table" for any year
+
+   Claude can then read and extract from the pages you've found.
+3. **PPLD item pages**: 27 PPLD photo candidates are title-only (assets/candidates/104). Opening a few confirms their dates and rights. Optional.
+
+## Requests by email (start now; replies take weeks)
+
+### A. National Archives: ICC valuation maps (RG 134)
+To: archives2reference@nara.gov
+> Subject: Reproduction request: ICC Bureau of Valuation maps, Colorado railroads (RG 134)
+>
+> I am researching the history of passenger rail in Colorado Springs, Colorado. I would like to know which digitized or reproducible right-of-way and track maps (about 1915–1920) exist in Record Group 134 for these carriers: Colorado Midland Ry; Colorado Springs & Cripple Creek District Ry; Denver & Rio Grande RR; Manitou & Pikes Peak Ry; Midland Terminal Ry; and, if covered, AT&SF and CRI&P trackage at Colorado Springs. The catalog identifiers I have found are listed in the attached file (research/93-railroad-track-maps.md). Please let me know the cost and lead time for scans of the station-map and right-of-way sheets for Colorado Springs, Colorado City (now Old Colorado City) and Manitou. Thank you.
+
+### B. CU Boulder Map Library: full-size scan of the 1895 Davis & Hennigar map
+To: CU Boulder Libraries map library contact (via colorado.edu/libraries "Ask a librarian")
+> Subject: Scan request: Davis & Hennigar, Map of Colorado Springs, Colorado City and vicinity (1895)
+>
+> Your catalogue shows this 1895 map with street car lines. The online image is a small thumbnail. Could you provide a high-resolution scan (600 dpi TIFF or similar) for non-commercial historical research, and tell me the reproduction terms? Thank you.
+
+### C. Colorado Springs Pioneers Museum (Starsmore Center): streetcar map, rosters, oral histories
+> Subject: Research request: Colorado Springs & Interurban Railway materials
+>
+> I am compiling a documented history of passenger rail in Colorado Springs from 1871 to 1971. I would like to know whether your collections include:
+> (1) a Colorado Springs & Interurban system or route map, especially about 1919;
+> (2) company annual reports, car rosters or employee records;
+> (3) oral history interviews with streetcar, cog railway or Incline riders or employees;
+> (4) photographs of the Tejon Street car barns and the 1932 conversion to buses.
+>
+> Please also tell me about access and reproduction terms. Thank you.
+
+### D. PPLD Special Collections: book and maps
+Ask whether Cafky & Haney, *Pikes Peak Trolleys*, is available for reading at the library, and whether there are route maps or plates inside it. Also ask about the 1917 and 1922 Sanborn editions and any 1930s–1940s aerial photographs.
+
+## In person (whenever convenient)
+- **PPLD or the Pioneers Museum:** read Cafky & Haney and photograph its route maps and roster pages, for reference only, not for publishing.
+- **Penrose Library (Colorado Springs):** Gazette microfilm for the four key dates (1917 depot opening; April 30, 1932 last trolley; 1966/67 last Rio Grande and Rock Island trains; April 30, 1971 last Santa Fe train).
+- **Field photos:** surviving remnants (Santa Fe and D&RG depots, the Midland roundhouse, the Incline route, cog depot, Stratton Park/Cheyenne Cañon terminal site, Colorado Ave track area).
