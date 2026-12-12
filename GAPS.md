@@ -55,3 +55,15 @@ This is a short list of what the collection still lacks before interpretation ca
   - the 1906 Clason map;
   - newspapers (the Colorado Historic Newspapers site blocks automated fetching; search it by hand).
 - Railroads: NARA RG 134 valuation NAIDs are in research/93; they need a request. The 1900 Waggener Short Line map is at Yale. Open conflicts: the D&RG Manitou branch opening (1880 vs 1882) and the last Midland Terminal passenger train (6 vs 20 Feb 1949).
+
+## Phase 10 results (timetables and photos deep search)
+- Timetables:
+  - D&RG system timetable, Dec 1909 (public, with OCR).
+  - 34 drgw.net Rio Grande timetables and about 28 american-rails.com Official Guide pages; 21 of these are dated before 1931.
+  - Official Guides for 1945 (1,434 pp.) and Feb 1952, kept locally; the rough page map is in the manifest notes.
+  - Royal Gorge 1957 Colorado Springs times, and the Missouri Pacific July 1944 Colorado Eagle schedule.
+- Still missing: any timetable for the Short Line, the cog railway or the Colorado Midland with times; streetcar headways after 1903.
+- Photos:
+  - LOC cog-railway and Short Line views (public).
+  - 27 PPLD items, title only, marked "In Copyright – Educational Use" where checked.
+  - research/harvest/dpl-2026-12-12.json: 150 new Denver Public Library items, mainly the Short Line, cog railway, Manitou depots, the Midland Terminal at Colorado Springs, CS&I cars and Pikes Peak Ave. Their item pages still need resolving to image ids. DPL put up a human-verification page after the bulk search, so resolve them slowly or by hand.
