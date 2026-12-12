@@ -9,6 +9,12 @@ Sources for a visual history of passenger rail service in Colorado Springs, Colo
 - Stations, shops and infrastructure
 - People and urban context
 
+## Key documents
+
+- `FINDINGS.md`: what is established so far, conflicts between sources, and open questions
+- `MODELING.md`: drawings and dimensions available for 3D work, and where the rest are held
+- `LEGWORK.md`: a checklist of in-person visits, requests and manual searches that only a person can do
+
 ## Phase 1: Source gathering (current)
 
 This phase catalogs sources. It stores only URLs and metadata; no images or documents have been downloaded yet.
