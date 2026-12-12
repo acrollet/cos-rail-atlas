@@ -102,7 +102,7 @@ LOC image numbers match Sanborn sheet numbers. Image `0001` is the key map and i
 | D&RG freight depot | 13 | sanborn-a0013 | From the index; sheet not yet viewed. |
 | Colorado Springs Light & Power Co. (gas plant) | 12 | sanborn-a0012 | Beside the D&RG tracks at W. Cucharras. |
 | Rapid Transit Ry. Co. car house | 20 | sanborn-a0020 | Large brick building, shown pink, on the west side of S. Tejon at the north corner of E. Moreno (block 141, about 528 S. Tejon). Track fan enters from Tejon. A street-railway line is drawn along E. Moreno. |
-| Rapid Transit Co. power house | 19 | sanborn-a0019 | From the index; sheet not yet viewed. Phase 1 notes put it at S. Sierra Madre & Las Animas. |
+| Rapid Transit Ry. Co. electric power house | 19 | sanborn-a0019 | **Viewed.** Brick, shown pink, on block 141 at the NW corner of Tejon and Moreno, next to the car house on sheet 20. The sheet labels "3 dynamos", engine rooms and a stack. So in 1900 the power plant and car barn shared one corner, which agrees with the 1900 city directory (`research/66`). The power house at S. Sierra Madre and Las Animas cited in Phase 1 must be the later plant built after Stratton's 1902 reorganization; its date is not yet confirmed. |
 | "New Antlers Hotel" (2nd Antlers, under construction) | 11 | sanborn-a0011 | From the index. |
 | Midland Block | 10 | sanborn-a0010 | From the index. |
 

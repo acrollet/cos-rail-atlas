@@ -38,7 +38,8 @@ COMMIT_BASES = {  # pd_basis values that make a file eligible to commit (needs p
     "public-domain-mark",         # holder applied a PD mark or label
     "loc-no-known-restrictions",  # Library of Congress "No known restrictions on publication"
 }
-PUBLIC_MAX_BYTES = 50 * 1024 * 1024   # GitHub warns above 50 MB and blocks above 100 MB
+PUBLIC_MAX_BYTES = 50 * 1024 * 1024
+PDF_PUBLIC_MAX = 15 * 1024 * 1024    # bulk reference PDFs (whole volumes) stay local; extract what we need   # GitHub warns above 50 MB and blocks above 100 MB
 HARD_MAX_BYTES = 1024 * 1024 * 1024
 HOST_DELAY_S = 2.0                    # be polite to archives
 UA = "cos-passenger-rail-history/0.1 (personal research; contact via GitHub)"
@@ -83,6 +84,8 @@ def download(url, dest_tmp):
     cmd = ["curl", "-sS", "-L", "--fail", "--http1.1", "--retry", "4", "--retry-delay", "10",
            "--max-filesize", str(HARD_MAX_BYTES), "--connect-timeout", "15",
            "-A", UA, "-o", str(dest_tmp), "-w", "%{content_type}", url]
+    if os.environ.get("FETCH_MAX_TIME"):  # per-file wall-clock limit, for time-boxed sandboxes
+        cmd[1:1] = ["--max-time", os.environ["FETCH_MAX_TIME"]]
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode != 0:
         raise RuntimeError(f"curl exit {p.returncode}: {p.stderr.strip()[:200]}")
@@ -188,7 +191,14 @@ def main():
             save(recs)
             continue
         final = d / f"{r['asset_id']}{ext_for(r, ctype)}"
-        if public and n > PUBLIC_MAX_BYTES:
+        if public and ext_for(r, ctype) == ".pdf" and n > PDF_PUBLIC_MAX:
+            public = False
+            r["keep_local"] = True
+            d = ROOT / "media/local" / area
+            d.mkdir(parents=True, exist_ok=True)
+            final = d / final.name
+            os.replace(tmp, final)
+        elif public and n > PUBLIC_MAX_BYTES:
             master_dir = ROOT / "media/local/pd-masters" / area
             master_dir.mkdir(parents=True, exist_ok=True)
             master = master_dir / final.name

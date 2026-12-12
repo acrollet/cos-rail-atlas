@@ -69,3 +69,26 @@ From the US Census Bureau's *Special Reports: Street and Electric Railways, 1902
 Compared with the PUC's 1917 figure of 7,584,059 regular-fare passengers, ridership rose about 31% from 1901 to 1917. The 1901 figure is the Rapid Transit company alone, before Stratton's 1902 merger into the CS&IR. For scale, the census gives Colorado Springs, Colorado City and Manitou a combined 25,302 people in 1900. That works out to about 230 rides per resident in 1901, a rough figure because tourists also rode.
 
 The same table lists the separate *electric* Colorado Springs & Cripple Creek District Railway, the Cripple Creek–Victor district line: 1,223,006 passengers in FY 1901–02.
+
+## CS&IR ridership 1901–1929, read from the scans (added 2026-12-12)
+
+| Year | Passengers carried | Revenue from transportation | Source |
+|---|---|---|---|
+| 1901 | 5,802,639 | — | 1902 Census, Table 97 (Rapid Transit Co., before the merger) |
+| 1917 | 7,584,059 (regular fare) | — | PUC 1917/18, Table 4 |
+| 1918 | 8,328,660 | $359,590 | PUC 1918/20 (a0105 p.120) |
+| 1919 | 9,708,134 | $478,970 | PUC 1918/20 (a0105 p.121) |
+| **1920** | **10,513,376** (peak) | $538,168 | PUC 1920/22 (a0106 p.116) |
+| 1921 | 9,397,978 | $523,279 | PUC 1920/22 (a0106 p.117) |
+| 1922 | 8,881,253 | $496,550 (operating deficit) | PUC 1922/24 (a0107 p.112) |
+| 1923 | 8,707,724 | $468,291 | a0107 p.113 |
+| 1924 | 6,987,429 | $432,581 | PUC 1924/26 (a0108 p.114) |
+| 1925 | 5,852,972 | $414,246 | a0108 p.115 |
+| 1926 | 4,742,876 | $332,840 | PUC 1926/28 (a0103 p.164) |
+| 1927 | 4,223,172 | $298,292 | a0103 p.165 |
+| 1928 | 4,275,735 | $289,165 | PUC 1928/30 (a0104 p.44) |
+| 1929 | 4,159,160 | $276,920 | a0104 p.45 |
+
+Data: `research/data/61-csir-ridership-puc.csv`, which also has operating income. The "Total passengers carried" definition may include transfers. The 1917 "regular-fare" figure is not strictly comparable.
+
+**Reading:** ridership **peaked in 1920 at 10.5 million**, not 1911 as earlier secondary sources said. It then fell by 60% in nine years, to 4.2 million in 1927–29. The city's population was flat over the same years (30,105 in 1920, 33,237 in 1930), while statewide car registrations more than doubled. The 1930–32 figures are not in the PUC series found online; no 1931–35 volume is listed.

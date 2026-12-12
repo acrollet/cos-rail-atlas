@@ -44,6 +44,11 @@ This phase is **source gathering and cataloguing only**.
 - Quotations from first-person accounts: paraphrase. A short quote (under 15 words) is allowed only when the exact words matter, at most one per source.
 - Archival finding aids: record the collection title, the holder, the URL, the box or folder ranges relevant to passenger rail in Colorado Springs, and whether anything is digitized.
 
+## Phase 6 (complete series, harvest-ready): extra rules
+- Use NN 61 to 69. The main deliverable is now **asset candidates with exact direct file URLs** for complete series (every volume or edition, not samples), so the downloads can run unattended. For each volume, also record in `notes` which table, page or section holds the Colorado Springs data, so the figures can be extracted afterwards.
+- Get file URLs only from real pages or APIs: the loc.gov `?fo=json` item view, the Internet Archive `archive.org/metadata/<identifier>` API (the file list), HathiTrust full-view pages, and state library listings. Never assemble a URL from a pattern without seeing it.
+- If a volume is search-only or not digitized, record it in the catalog (not as an asset) and say where the physical copy is.
+
 ## Output (required)
 Read /home/claude/cos-rail/SCHEMA.md first and follow it exactly. Using the Write tool, create:
 - /home/claude/cos-rail/research/<NN>-<slug>.md

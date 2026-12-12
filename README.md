@@ -34,7 +34,7 @@ This phase catalogs sources. It stores only URLs and metadata; no images or docu
 
 | Path | In git? | What goes there |
 |---|---|---|
-| `media/public/<area>/` | **yes** | Files confirmed public domain (see the bases below): JPEG derivatives for images, original PDFs for documents and maps, at most 50 MB each |
+| `media/public/<area>/` | **yes** | Files confirmed public domain (see the bases below): JPEG derivatives for images, original PDFs up to 15 MB (whole-volume reference PDFs stay in media/local/ with `keep_local`) |
 | `media/local/<area>/` | no (ignored) | Local working copies of everything else: permission-required, reference-only, unknown, CC BY-NC |
 | `media/local/pd-masters/` | no (ignored) | Full-resolution public-domain masters: every JP2/TIFF, plus any other image over 8 MB. A JPEG derivative (quality 85, long edge 6000 px; about 2.5 MB per Sanborn sheet) is committed in `media/public/` in its place. Run `scripts/make_derivatives.py`, which `fetch_assets.py` also calls automatically |
 | `assets/manifest.jsonl` | **yes** | One record per downloaded file, committed or not: source page, download URL, holder, creator, dates, rights statement, PD basis and evidence, sha256, size, local path |
