@@ -44,3 +44,14 @@ This is a short list of what the collection still lacks before interpretation ca
   - Colorado Springs manufacturing, assessed valuation and building permits.
   - Official Guide page runs by railroad.
 - Likely sources for those: Pioneers Museum company records, Chamber of Commerce reports, Gazette annual reviews, and the Minerals Yearbook (U. Wisconsin digital collections).
+
+## Phase 9 results (track maps)
+- research/track-events/all-track-events.csv: 97 dated segment events (opened, extended, abandoned, shown on map) for the streetcars and the railroads.
+- Streetcars: the 1909 Benford-Bryan bird's-eye (public) draws the trolley lines and is the best online snapshot. The 1917 PUC decisions date the east-side route changes, and the Roswell loop was discontinued on 15 Jan 1925. The SRJ 1903 article gives route lengths and plans of the plant, car houses and shops. Still missing:
+  - double-track dates;
+  - dated routes for the North Tejon, Spruce/Walnut and Broadmoor lines;
+  - the 1919 CS&I system map (Pioneers Museum or PPLD);
+  - a full-resolution scan of the 1895 Davis & Hennigar map (CU);
+  - the 1906 Clason map;
+  - newspapers (the Colorado Historic Newspapers site blocks automated fetching; search it by hand).
+- Railroads: NARA RG 134 valuation NAIDs are in research/93; they need a request. The 1900 Waggener Short Line map is at Yale. Open conflicts: the D&RG Manitou branch opening (1880 vs 1882) and the last Midland Terminal passenger train (6 vs 20 Feb 1949).
