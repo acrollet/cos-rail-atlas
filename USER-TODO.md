@@ -50,3 +50,8 @@ Ask whether Cafky & Haney, *Pikes Peak Trolleys*, is available for reading at th
 - **PPLD or the Pioneers Museum:** read Cafky & Haney and photograph its route maps and roster pages, for reference only, not for publishing.
 - **Penrose Library (Colorado Springs):** Gazette microfilm for the four key dates (1917 depot opening; April 30, 1932 last trolley; 1966/67 last Rio Grande and Rock Island trains; April 30, 1971 last Santa Fe train).
 - **Field photos:** surviving remnants (Santa Fe and D&RG depots, the Midland roundhouse, the Incline route, cog depot, Stratton Park/Cheyenne Cañon terminal site, Colorado Ave track area).
+
+## Interviews and stories (added 2026-12-12)
+- **Pioneers Museum and PPLD:** ask specifically for oral histories from streetcar motormen and conductors, cog railway and Incline employees, and depot workers (request C above covers the museum). Nothing like this was found online.
+- **PPLD films on the Internet Archive** (catalog/113): watch "Pikes Peak Cog Railway in 1920" and "Pikes Peak Cog Railway in 1936", "Take A Ride On the Midland", and "Voices of Cripple Creek". They're short; note any rail scenes with timestamps.
+- **Family stories:** if you know anyone whose family worked for the CS&I, the cog railway or the Midland Terminal, a recorded conversation is the one source no archive has.
