@@ -83,3 +83,46 @@ Most reference-only records are secondary text (Wikipedia, Gazette, books). They
 - Colorado College, Tutt Library: the 1901 Century Chest
 - DPL Western History, and the History Colorado Hart Research Library (Denver)
 - Colorado Railroad Museum library (Golden)
+
+---
+
+# Phase 2: gap-filling and assets (2026-12-12)
+
+Six more agents filled the gaps (research files `11` to `16`). I also used the built-in browser to find direct file links on sites whose pages hide them. That brings the catalog to **342 unique sources** and **443 timeline events**, plus **151 downloadable assets** in `assets/manifest.jsonl`: **113 confirmed public domain** (they will be committed) and **38 local-only**.
+
+| Source | Files | Basis | Goes to |
+|---|---|---|---|
+| LOC Sanborn sheets: Colorado Springs 1900 set, Colorado City, Manitou | 62 JP2 | LOC "free to use and reuse" | `media/public/sanborn` |
+| USGS historical topographic quadrangles, Colorado Springs 1893–1981 | 24 GeoPDF | US federal work | `media/public/maps` |
+| 1895 Davis & Hennigar map with streetcar lines (CU Boulder) | 1 | published 1895; holder: NoC-US | `media/public/maps` |
+| Plates from pre-1931 books: Around the Circle 1892, Colorado Outings 1898, Crest of the Continent 1887, Land of Enchantment 1909 (Project Gutenberg) | 19 | published before 1931 | `media/public/pd-images` |
+| Colorado PUC annual reports 1916 and 1919 (CS&IR ridership and mileage) | 2 PDF | published before 1931 | `media/public/streetcars` |
+| DPL photos: streetcars, depots, cog railway, Short Line, Midland Terminal | 21 screen-res | CNE (copyright not evaluated) | `media/local` |
+| PPLD photos and postcards | 3 | no statement | `media/local` |
+| Later PUC reports, trade press volumes, city directories | ~11 | date or publication not confirmed | `media/local` |
+
+## Resolved or narrowed
+
+| Question | Answer | Confidence | Basis |
+|---|---|---|---|
+| CS&IR name | August 1902 | medium | Gazette headline "Now called Interurban", 1902-08-17, via the PPLD index |
+| Last streetcar | 1932-04-30 | medium | A 1926–27 bus application (cancelled Nov 1927) explains the earlier "bus switch" claims |
+| CS&IR in 1917 | 24.74 main-line miles, 41.52 total track miles; 7.58 million regular-fare passengers; $363K passenger revenue | — | PUC 1919 report, Table 4 |
+| CS&IR in Jan 1930 | 22.40 single-track miles | — | PUC 1928–30 report |
+| Manitou Incline | Last passengers carried 1989; railway formally ended 1990 | — | Both dates are correct for different events |
+| Midland Terminal last passenger train | 1949-02-18 | — | A club excursion ran 1949-02-06 |
+| Colorado Midland ended service | 1918-08-03 | medium | — |
+
+## Still open
+
+- **Santa Fe depot opening (1917 vs 1918).** Needs Gazette pages from Sept 1917 to Mar 1918.
+- **Rock Island Rocket end (1966-10-15 vs 1966-11-15).** The second date is the ICC effective date.
+- **Last Santa Fe trains, Apr 30–May 1, 1971.** Sources disagree on train numbers: 9, 10, 13 and 14 versus 191. Needs Gazette pages and the Trains "Last Runs Before Amtrak" gallery.
+- **Locations of the Colorado Springs depots** of the Colorado Midland, Short Line and Midland Terminal, and of the 1871 D&RG depot. The Sanborn sheets should show these; no one has viewed them yet.
+- **Streetcar data.** No route map after 1895, and no car roster beyond cars 46–59, 71 and 135.
+- **Historic aerial photos (1930s–60s).** Still unchecked.
+- **Manitou and Pikes Peak USGS quads.** The USGS API timed out; query it again.
+
+## Download note
+
+The archive hosts are blocked by this account's network allowlist, both in the cloud workspace and in the sandboxed shell on the Mac. So `scripts/fetch_assets.py` is run by hand on the Mac. It uses curl, waits 2 seconds between requests to each host, and resumes where it left off.
