@@ -27,3 +27,20 @@ This is a short list of what the collection still lacks before interpretation ca
 - Ridership: still open. The 1912 and 1917 Census volumes are now in the repo, but they report by state and class, not by company. The 1917 volume confirms which class Colorado Springs & Interurban was in and lists the Mount Manitou Park & Incline Ry. as an electric railway. No 1930–32 PUC report exists online. The next desk try is McGraw Electric Railway Manual, Moody's, and the Electric Railway Journal (archive.org). See research/71.
 - Aerials/lidar: USGS 3DEP "CO_Eastern_ElPaso_2018" QL2 lidar (LAS plus a 2-ft DEM, rail class included). The 1962 aerial index sheets and the RG 145 list are catalogued. EarthExplorer frame IDs need a manual search (login). See research/72.
 - Photos: 12 new DPL photos (local, CNE), including 1953 M&PP excursions, Santa Fe and Rio Grande diesels from 1962–70, and the Midland Terminal in 1947. Branch lines, the pre-1980 Incline and the last 1971 train are still missing online. See research/73.
+
+## Phase 8 results (timetables, ridership, economics, tourism)
+- New data: 1,283 values in 357 series (research/data/all-series.csv).
+  - Streetcar company finances for 1896–99, plus track miles and car counts for 1899–1905 (data/86, from the street-railway manuals).
+  - CPI-U 1913–75 for deflating dollar figures, plus a pre-1913 index. The two use different bases, so don't chain them.
+  - Cripple Creek gold output 1891–1903; El Paso County car registrations 1945–47.
+  - State tourism estimates for 1924, NPS visitor counts 1908–40, and sanatorium figures 1906–47 (data/84, data/85).
+  - Fares: the 1917–18 CS&I average fare and free transfers, plus cog fare notes (data/82). Station train lists for 1942/1956/1971 (data/81).
+- Still open:
+  - CS&I ridership for 1902–16 and 1930–32. The McGraw manuals carry no ridership after 1903, and the PUC reports for 1909–16 have no street-railway statistics table.
+  - Streetcar headways and first/last car times.
+  - Cog, Incline and summit visitor counts.
+  - Pikes Peak visitor numbers before 1975.
+  - Cripple Creek gold output 1904–58.
+  - Colorado Springs manufacturing, assessed valuation and building permits.
+  - Official Guide page runs by railroad.
+- Likely sources for those: Pioneers Museum company records, Chamber of Commerce reports, Gazette annual reviews, and the Minerals Yearbook (U. Wisconsin digital collections).
