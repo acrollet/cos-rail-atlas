@@ -22,3 +22,8 @@ This is a short list of what the collection still lacks before interpretation ca
 - **Newspapers for key dates.** Gazette and Telegraph coverage is missing for the Santa Fe depot (1917), the end of the streetcars (1932), the end of Rio Grande passenger service (1966) and the last Santa Fe train (30 Apr 1971) [legwork: PPLD microfilm and paywalled archives].
 - **Short Line excursion end date and the details of the last Santa Fe train** (consist, crew, ridership) are unconfirmed [desk and legwork].
 - **People.** Almost no sources cover labor, Black and Hispanic railroad and streetcar workers, or Camp Carson troop trains (WWII) [desk: union and Census records; legwork: Pioneers Museum oral histories, Fort Carson museum].
+
+## Phase 7 results (2026-12-12)
+- Ridership: still open. The 1912 and 1917 Census volumes are now in the repo, but they report by state and class, not by company. The 1917 volume confirms which class Colorado Springs & Interurban was in and lists the Mount Manitou Park & Incline Ry. as an electric railway. No 1930–32 PUC report exists online. The next desk try is McGraw Electric Railway Manual, Moody's, and the Electric Railway Journal (archive.org). See research/71.
+- Aerials/lidar: USGS 3DEP "CO_Eastern_ElPaso_2018" QL2 lidar (LAS plus a 2-ft DEM, rail class included). The 1962 aerial index sheets and the RG 145 list are catalogued. EarthExplorer frame IDs need a manual search (login). See research/72.
+- Photos: 12 new DPL photos (local, CNE), including 1953 M&PP excursions, Santa Fe and Rio Grande diesels from 1962–70, and the Midland Terminal in 1947. Branch lines, the pre-1980 Incline and the last 1971 train are still missing online. See research/73.
