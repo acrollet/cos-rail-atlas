@@ -1,0 +1,19 @@
+id,line,street,from_street,to_street,valid_from,valid_to,confidence,sources,notes
+loop-pp,Downtown loop,E Pikes Peak Ave|W Pikes Peak Ave,N Cascade Ave|S Cascade Ave,N Nevada Ave|S Nevada Ave,1903,1932-04-30,H,SRJ 1903 p.647; 1909 bird's-eye,Loop side on Pikes Peak Ave
+loop-cascade,Downtown loop,S Cascade Ave,E Pikes Peak Ave|W Pikes Peak Ave,E Colorado Ave|W Colorado Ave,1903,1932-04-30,H,SRJ 1903; 1909 bird's-eye,
+loop-huerfano,Downtown loop,E Colorado Ave,S Cascade Ave,S Nevada Ave,1903,1932-04-30,H,SRJ 1903; 1909 bird's-eye,Huerfano St is today's Colorado Ave downtown
+loop-nevada,Downtown loop,S Nevada Ave,E Colorado Ave,E Pikes Peak Ave,1903,1932-04-30,M,1909 bird's-eye,
+tejon-n1,Tejon trunk,N Tejon St,E Pikes Peak Ave,E Cache la Poudre St,1887-11,1932-04-30,H,horse 1887 (CSPM); 1909 bird's-eye,Horse cars 1887-1890; electric 1890
+tejon-s1,Tejon trunk,S Tejon St,E Pikes Peak Ave,E Brookside St,1887-11,1932-04-30,M,1909 bird's-eye,"South end toward Fountain Creek bridge; extent of horse line uncertain; south end placed at Brookside (past Mill St and Fountain Creek) from the 1909 view, approximate"
+college-1,North Tejon detour,E Cache la Poudre St,N Tejon St,N Nevada Ave,1909,1932-04-30,M,1909 bird's-eye; track-events undated secondary,
+college-2,North Tejon detour,N Nevada Ave,E Cache la Poudre St,E Uintah St,1909,1932-04-30,M,1909 bird's-eye; track-events,
+college-3,North Tejon detour,E Uintah St,N Nevada Ave,N Tejon St,1909,1932-04-30,M,1909 bird's-eye; track-events,
+west-1,Colorado City-Manitou,W Colorado Ave,S Cascade Ave,Manitou Ave,1890-06-18,1932-04-30,M,Cobweb Corners 1890; SRJ 1903; 1909 bird's-eye,Electric 1890; horse to 28th St 1888. Private right of way west of Colorado City not modelled yet
+manitou-1,Colorado City-Manitou,Manitou Ave,W Colorado Ave,Ruxton Ave,1890-10,1932-04-30,M,SRJ 1903,Through Manitou main street
+ruxton-1,Ruxton Ave (Manitou Electric),Ruxton Ave,Manitou Ave,,1895,1930,M,PUC 1930; SRJ 1903,Half-mile line to the cog depot; end point is the far end of Ruxton Ave in TIGER (overshoots)
+ppeast-1,Pikes Peak Ave east,E Pikes Peak Ave,N Nevada Ave|S Nevada Ave,N Institute St|S Institute St,1890,1932-04-30,M,1890s photos; 1909 bird's-eye,East end beyond Institute not yet fixed
+wahsatch-1,Wahsatch / Knob Hill,N Wahsatch Ave,E Pikes Peak Ave,E Uintah St,1892,1932-04-30,M,1909 bird's-eye; PUC 1917,Northern end and pre-1917 routing uncertain
+platte-1,Platte Ave east,E Platte Ave,N Wahsatch Ave,N Institute St,1909,1932-04-30,M,1909 bird's-eye,Dates are only 'shown 1909'
+kiowa-1,Nob Hill (Kiowa),E Kiowa St,N Wahsatch Ave,N El Paso St,,1917-07-18,H,PUC 1917 decision,Discontinued Kiowa St Wahsatch-El Paso
+elpaso-1,El Paso St,N El Paso St|El Paso St,E Kiowa St,E Pikes Peak Ave,1917-07-18,1932-04-30,H,PUC 1917 decision,Extension authorized 1917
+elpaso-2,El Paso St,S El Paso St,E Colorado Ave,E Fountain Blvd,1909,1932-04-30,L,1909 bird's-eye,"Southern extent uncertain; starts at Colorado Ave (Huerfano), where S El Paso begins in TIGER"
