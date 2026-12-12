@@ -56,7 +56,7 @@ def save(recs):
 
 
 def commit_eligible(r):
-    return r.get("pd_basis") in COMMIT_BASES and bool(r.get("pd_evidence"))
+    return r.get("pd_basis") in COMMIT_BASES and bool(r.get("pd_evidence")) and not r.get("keep_local")
 
 
 def ext_for(r, content_type):
