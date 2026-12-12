@@ -1,0 +1,77 @@
+# Sanborn sheets promoted from keep_local to media/public (rail-site index in research/11)
+# Whole small editions: Colorado City 1890/1892/1897, Colorado Springs 1883/1886/1888, Manitou 1886-1895
+sanborn-colorado-city-1890-0001
+sanborn-colorado-city-1890-0002
+sanborn-colorado-city-1890-0003
+sanborn-colorado-city-1892-0001
+sanborn-colorado-city-1892-0002
+sanborn-colorado-city-1892-0003
+sanborn-colorado-city-1897-0001
+sanborn-colorado-city-1897-0002
+sanborn-colorado-city-1897-0003
+sanborn-colorado-springs-1883-0001
+sanborn-colorado-springs-1883-0002
+sanborn-colorado-springs-1883-0003
+sanborn-colorado-springs-1886-0001
+sanborn-colorado-springs-1886-0002
+sanborn-colorado-springs-1886-0003
+sanborn-colorado-springs-1886-0004
+sanborn-colorado-springs-1886-0005
+sanborn-colorado-springs-1888-0001
+sanborn-colorado-springs-1888-0002
+sanborn-colorado-springs-1888-0003
+sanborn-colorado-springs-1888-0004
+sanborn-colorado-springs-1888-0005
+sanborn-manitou-1886-0001
+sanborn-manitou-1886-0002
+sanborn-manitou-1890-0001
+sanborn-manitou-1890-0002
+sanborn-manitou-1890-0003
+sanborn-manitou-1892-0001
+sanborn-manitou-1892-0002
+sanborn-manitou-1892-0003
+sanborn-manitou-1895-0001
+sanborn-manitou-1895-0002
+sanborn-manitou-1895-0003
+# Colorado Springs 1890: key, UPRR freight 9, D&RG depots 10, Rapid Transit 12
+sanborn-colorado-springs-1890-0001
+sanborn-colorado-springs-1890-0009
+sanborn-colorado-springs-1890-0010
+sanborn-colorado-springs-1890-0012
+# Colorado Springs 1895: key, Antlers 11, D&RG pass 12, D&RG freight 13, UP D&G depot 14, Rapid Transit 19-20
+sanborn-colorado-springs-1895-0001
+sanborn-colorado-springs-1895-0011
+sanborn-colorado-springs-1895-0012
+sanborn-colorado-springs-1895-0013
+sanborn-colorado-springs-1895-0014
+sanborn-colorado-springs-1895-0019
+sanborn-colorado-springs-1895-0020
+# Colorado Springs 1907: Broadmoor 37, Antlers 45, Union Depot/AT&SF 57, CSIR power house 61, car sheds 63, D&RG-RI pass 77, freight 78, Colo City sta 99, M&PP 107, Manitou sta 112
+sanborn-colorado-springs-1907-0037
+sanborn-colorado-springs-1907-0045
+sanborn-colorado-springs-1907-0057
+sanborn-colorado-springs-1907-0061
+sanborn-colorado-springs-1907-0063
+sanborn-colorado-springs-1907-0077
+sanborn-colorado-springs-1907-0078
+sanborn-colorado-springs-1907-0099
+sanborn-colorado-springs-1907-0107
+sanborn-colorado-springs-1907-0112
+# Colorado Springs 1962: index sheets and same rail-site sheet numbers
+sanborn-colorado-springs-1962-v1-ind1
+sanborn-colorado-springs-1962-v1-ind2
+sanborn-colorado-springs-1962-v1-ind3
+sanborn-colorado-springs-1962-v1-ind4
+sanborn-colorado-springs-1962-v1-0045
+sanborn-colorado-springs-1962-v1-0057
+sanborn-colorado-springs-1962-v1-0061
+sanborn-colorado-springs-1962-v1-0063
+sanborn-colorado-springs-1962-v2-ind1
+sanborn-colorado-springs-1962-v2-ind2
+sanborn-colorado-springs-1962-v2-ind3
+sanborn-colorado-springs-1962-v2-ind4
+sanborn-colorado-springs-1962-v2-0077
+sanborn-colorado-springs-1962-v2-0078
+sanborn-colorado-springs-1962-v2-0099
+sanborn-colorado-springs-1962-v2-0107
+sanborn-colorado-springs-1962-v2-0112

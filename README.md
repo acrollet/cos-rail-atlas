@@ -13,7 +13,7 @@ Sources for a visual history of passenger rail service in Colorado Springs, Colo
 
 - `FINDINGS.md`: what is established so far, conflicts between sources, and open questions
 - `MODELING.md`: drawings and dimensions available for 3D work, and where the rest are held
-- `LEGWORK.md`: a checklist of in-person visits, requests and manual searches that only a person can do
+- `LEGWORK.md, GAPS.md`: a checklist of in-person visits, requests and manual searches that only a person can do
 
 ## Phase 1: Source gathering (current)
 

@@ -107,3 +107,25 @@ LOC image numbers match Sanborn sheet numbers. Image `0001` is the key map and i
 | Midland Block | 10 | sanborn-a0010 | From the index. |
 
 The key map, sheet 1, also draws the Colorado Midland R.R. along Fountain Creek to Colorado City, the Manitou branch of the D&RG, and the Santa Fe and Rock Island lines on the east side. **No Santa Fe passenger depot appears in 1900.** That fits the Santa Fe depot opening in 1917–18 and the Santa Fe using a shared station before then. Which station that was is not yet established.
+
+## Rail-site index, all LOC editions (Dec 2026)
+
+Sheet numbers come from each edition's printed index or key map. Bold entries were spot-checked on the sheet itself. In `assets/manifest.jsonl` the asset ids are `sanborn-<place>-<year>-<sheet>`; 1900, 1902 and early 1907 use `sanborn-a00NN`. The list of promoted sheets is in `assets/promotions.txt`. All LOC Sanborn content is public domain, according to the LOC rights field.
+
+| Edition | Sheets | Rail sites (sheet) | Public in repo |
+|---|---|---|---|
+| Colorado Springs 1883 | 3 | Downtown only; no depot sheet | all 3 |
+| Colorado Springs 1886 | 5 | D&RG track along Sahwatch (5) | all 5 |
+| Colorado Springs 1888 | 5 | (not indexed for rail; small set) | all 5 |
+| Colorado Springs Aug 1890 | 12 | U.P.R.R. freight depot 9; D&RG freight and passenger depots 10; Rapid Transit Co. 12; key map shows D&RG, Midland, Denver Texas & Ft Worth and Santa Fe alignments | key, 9, 10, 12 |
+| Colorado Springs Oct 1892 | 13 | D&RG freight 10, pass. 4; U.P.R.R. freight 9; Rapid Transit Co. 12; Manitou Br. / Midland 13 | all 13 (already) |
+| Colorado Springs Nov 1895 | 24 | Antlers 11; D&RG pass. station 12; D&RG freight 13; U.P.D.&G.R.R. depot 14; Rapid Transit Co. 19 & 20 | key, 11–14, 19, 20 |
+| Colorado Springs 1900 | 28 | See 1900 table above (depot 12, freight 13, power house 19, car house 20) | all 28 (already) |
+| Colorado Springs 1907 | 116 | Broadmoor casino and light plant 37; Antlers 45; **Union Depot and A.T.&S.F. freight 57**; **Interurban Ry. power house 61**; **Interurban car sheds and shops on E. Moreno 63**; **D&RG–Rock Island passenger station 77**; **freight depot and yards 78**; **D&RG Colorado City station 99**; **M&PP, Ruxton Ave. 107**; **D&RG Manitou station 112** | index, title, sheets 0–9 (already), plus the 10 rail sheets |
+| Colorado Springs 1907–Apr 1962 (2 vols) | 158 | Same sheet numbering as 1907 (vol. 2 starts at 70). **Santa Fe depot 57** (vol. 1); **D&RG depot 77, yards 78**; 99, 107, 112 (vol. 2); 45, 61, 63 (vol. 1) | 8 index sheets plus the 10 rail sheets |
+| Colorado City 1890, 1892, 1897 | 3 each | Inset on sheet 1 (glass works, Pikes Peak Fuel) and Midland alignment | all |
+| Colorado City 1902 | 6 | U.S. Reduction mill along the Midland (6); D&RG and Midland tracks (5) | all 6 (already) |
+| Manitou 1886–1895 | 2–3 each | Too small to show a depot at index scale; included whole | all |
+| Manitou 1900 | 3 | | all 3 (already) |
+
+Not on LOC: the 1917 and 1922 editions (see LEGWORK.md). The 1962 sheets have corrections pasted in, so older layers may be hidden under them. The 1907 master sheets are the clean baseline.
