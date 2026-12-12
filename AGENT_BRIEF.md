@@ -20,6 +20,24 @@ This phase is **source gathering and cataloguing only**.
 - Record the provenance and rights evidence from the item page itself. That is what decides whether the file can be committed publicly.
 - Use numbers 11 and up for your NN. Write new catalog records to catalog/NN-<slug>.jsonl, your notes to research/NN-<slug>.md (timeline, findings, conflicts resolved or still open, and remaining gaps), and assets to assets/candidates/NN-<slug>.jsonl.
 
+## Phase 3 (context and supporting material): extra rules
+- The scope widens to anything that helps tell the whole story of passenger rail in the Pikes Peak region: who rode, why, where they went, what the routes looked like, what replaced rail, and what survives. The Phase 2 rules still apply: catalog the source, record a direct file as an asset candidate when one is shown, and record rights evidence from the page.
+- Use NN 31 to 37.
+- **Numbers:** put any quantitative data (population, ridership, visitors, registrations, fares, mileage) in a CSV at /home/claude/cos-rail/research/data/NN-<slug>.csv with these columns: `series,place,year,value,unit,source_url,source_page_or_table,notes`. One row per value. Never estimate or interpolate a value; record only figures you read in a source.
+- Federal publications (Census Bureau, USGS, NPS, ICC) are `us-federal-gov-work`. Pre-1931 publications are `published-before-1931`.
+- Modern photos under CC BY or CC BY-SA, for example on Wikimedia Commons, are fine as local assets with `pd_basis` null. Record the license and author in `rights_statement` and `credit_line`.
+
+## Phase 4 (drawings for accurate 3D models): extra rules
+- The goal is measured drawings: architectural plans, elevations and sections for buildings; locomotive and car diagrams, erecting drawings, general arrangements and builder specifications for rolling stock; bridge, viaduct, tunnel and track-standard drawings. Dimensioned photos and published dimension tables also count.
+- Use NN 41 to 49. Use catalog type "drawing" for drawings. In `notes`, record what the drawing shows (plan, elevation, section or side diagram), its scale, the number of sheets, and any key dimensions the page states (length, wheelbase, height, width, wheel arrangement).
+- Rights for drawings:
+  - Drawings published in books or journals before 1931 are `published-before-1931`. That includes the Car Builders' Dictionary/Cyclopedia, Locomotive Dictionary/Cyclopedia, Railroad Gazette, Railway Age, Street Railway Journal, Electric Railway Journal, Brill Magazine and builders' catalogs.
+  - HABS/HAER/HALS drawings are `us-federal-gov-work`.
+  - Unpublished railroad or architect drawings held by archives get `pd_basis` null, even when very old. Note "unpublished; created <year>" so a person can judge the 120-year rule later.
+  - Drawings sold by modern historical societies or modelers are reference-only.
+- Always record where the original physical drawings are held and how to request copies, even when nothing is online.
+- In your notes, end with a "Modeling readiness" table: subject, best drawing source, completeness (full plans / diagram only / photos only), access (online / request / in person / purchase).
+
 ## Output (required)
 Read /home/claude/cos-rail/SCHEMA.md first and follow it exactly. Using the Write tool, create:
 - /home/claude/cos-rail/research/<NN>-<slug>.md

@@ -1,0 +1,75 @@
+series,place,year,value,unit,source_url,source_page_or_table,notes
+horse_trolley_cars,Colorado Springs,1888,10,cars,https://en.wikipedia.org/wiki/Colorado_Springs_and_Interurban_Railway,Number of cars (cites PPHSRF and 1888 directory),horse-drawn; secondary citation
+electric_trolley_cars,Colorado Springs,1900,44,cars,https://en.wikipedia.org/wiki/Colorado_Springs_and_Interurban_Railway,Number of cars (cites PPHSRF),secondary citation
+cs_ir_motor_cars,Colorado Springs & Interurban,1917,56,motor cars,https://en.wikipedia.org/wiki/Colorado_Springs_and_Interurban_Railway,Number of cars (cites Moody's Manual 1917),secondary citation; not read in original
+cs_ir_trail_cars,Colorado Springs & Interurban,1917,13,trail cars,https://en.wikipedia.org/wiki/Colorado_Springs_and_Interurban_Railway,Number of cars (cites Moody's Manual 1917),secondary citation; not read in original
+cs_ir_track_miles_wikipedia,Colorado Springs & Interurban,1917,38,miles,https://en.wikipedia.org/wiki/Colorado_Springs_and_Interurban_Railway,Number of cars and track (cites Moody's Manual 1917),conflicts with PUC 1917 figures of 24.74 main-line and 41.52 all-track miles (Phase 2); measurement basis unknown
+birney_car_length,Brill Birney safety car (general),1916,28,feet,https://american-rails.com/j-g-brill.html,Birney Safety Car paragraph,approximate; general product not a Colorado car
+birney_car_seats,Brill Birney safety car (general),1916,30,passengers,https://american-rails.com/j-g-brill.html,Birney Safety Car paragraph,stated as just over 30
+birney_production,Brill Birney safety car (general),1916,4200,cars built,https://american-rails.com/j-g-brill.html,Birney Safety Car paragraph,roughly 4200 built 1916 to 1920; 1916 is the design year given
+cog_average_grade,Pikes Peak cog railway,n.d.,16.23,percent,"https://www.asme.org/wwwasmeorg/media/ResourceFiles/AboutASME/Who We Are/Engineering History/Landmarks/16-Manitou-and-Pikes-Peak-Cog-Railway.pdf",ASME landmark text (rack system),average grade
+cog_steepest_grade,Pikes Peak cog railway,n.d.,25,percent,"https://www.asme.org/wwwasmeorg/media/ResourceFiles/AboutASME/Who We Are/Engineering History/Landmarks/16-Manitou-and-Pikes-Peak-Cog-Railway.pdf",ASME landmark text (rack system),steepest section
+cog_elevation_base,Manitou Springs station,n.d.,6571,feet,"https://www.asme.org/wwwasmeorg/media/ResourceFiles/AboutASME/Who We Are/Engineering History/Landmarks/16-Manitou-and-Pikes-Peak-Cog-Railway.pdf",ASME landmark text (elevations),
+cog_elevation_summit,Pikes Peak summit,n.d.,14110,feet,"https://www.asme.org/wwwasmeorg/media/ResourceFiles/AboutASME/Who We Are/Engineering History/Landmarks/16-Manitou-and-Pikes-Peak-Cog-Railway.pdf",ASME landmark text (elevations),
+cog_seats_first_three_steam_trains,Pikes Peak cog railway,1891,150,seats,"https://www.asme.org/wwwasmeorg/media/ResourceFiles/AboutASME/Who We Are/Engineering History/Landmarks/16-Manitou-and-Pikes-Peak-Cog-Railway.pdf",ASME landmark text (seating comparison),total seating for the first three steam trains
+cog_seats_all_diesel_units,Pikes Peak cog railway,n.d.,716,seats,"https://www.asme.org/wwwasmeorg/media/ResourceFiles/AboutASME/Who We Are/Engineering History/Landmarks/16-Manitou-and-Pikes-Peak-Cog-Railway.pdf",ASME landmark text (seating comparison),total across diesel units; date of count not stated
+cog_swiss_railcar_capacity,Pikes Peak cog railway,1963,76,passengers per railcar,"https://www.asme.org/wwwasmeorg/media/ResourceFiles/AboutASME/Who We Are/Engineering History/Landmarks/16-Manitou-and-Pikes-Peak-Cog-Railway.pdf",ASME landmark text (cars),two diesel-electric railcars from Swiss Locomotive and Machine Works
+cog_original_steam_bore,Pikes Peak cog railway,1890,17,inches,"https://www.asme.org/wwwasmeorg/media/ResourceFiles/AboutASME/Who We Are/Engineering History/Landmarks/16-Manitou-and-Pikes-Peak-Cog-Railway.pdf",ASME landmark text (original steam cylinders),CONFLICT: roster gives 10 and 15 inches for Baldwin 0-4-2T Nos. 1 2 4 5
+cog_original_steam_stroke,Pikes Peak cog railway,1890,20,inches,"https://www.asme.org/wwwasmeorg/media/ResourceFiles/AboutASME/Who We Are/Engineering History/Landmarks/16-Manitou-and-Pikes-Peak-Cog-Railway.pdf",ASME landmark text (original steam cylinders),CONFLICT: see cog_original_steam_bore
+cog_baldwin_0_4_2t_drivers,Pikes Peak cog railway (Baldwin 0-4-2T Nos. 1 2 4 5),1890,22.5,inches,https://hawkinsrails.net/preservation/ppc/ppc_survivors.html,Roster notes (Nos. 1 2 4 5),driver diameter
+cog_baldwin_0_4_2t_boiler_pressure,Pikes Peak cog railway (Baldwin 0-4-2T Nos. 1 2 4 5),1890,180,psi,https://hawkinsrails.net/preservation/ppc/ppc_survivors.html,Roster notes (Nos. 1 2 4 5),
+manitou_incline_rise,Manitou Incline,n.d.,2000,feet,https://www.visitcos.com/things-to-do/outdoors/manitou-incline/history,History page,approximate rise; the Gazette also gives about 2000 ft
+manitou_incline_car_capacity,Manitou Incline,n.d.,30,passengers per car,https://www.denvergazette.com/?p=108674,Article text (capacity),approximate
+manitou_incline_fare_late_1980s,Manitou Incline,late 1980s,6,USD,https://www.denvergazette.com/?p=108674,Article text (fare),raised to 6 dollars; year given only as late 1980s
+manitou_incline_fare_before,Manitou Incline,late 1980s,5,USD,https://www.denvergazette.com/?p=108674,Article text (fare),fare before the increase
+manitou_incline_ride_min,Manitou Incline,n.d.,20,minutes,https://www.denvergazette.com/?p=108674,Article text (ride time),lower end of 20 to 25 minutes; recollection
+manitou_incline_ride_max,Manitou Incline,n.d.,25,minutes,https://www.denvergazette.com/?p=108674,Article text (ride time),upper end of 20 to 25 minutes; recollection
+manitou_incline_brumback_ride,Manitou Incline (Brumback era),n.d.,16,minutes,https://www.visitcos.com/things-to-do/outdoors/manitou-incline/history,History page,tourist ride length under Brumback; year not stated
+rocket_no7_limon_departure,Rocky Mountain Rocket (Colorado Springs section),1941,06:53,time,https://american-rails.com/rocky.html,May 1941 timetable (train 7),leaves Limon
+rocket_no7_cs_arrival,Rocky Mountain Rocket (Colorado Springs section),1941,08:35,time,https://american-rails.com/rocky.html,May 1941 timetable (train 7),arrives Colorado Springs
+rocket_no8_cs_departure,Rocky Mountain Rocket (Colorado Springs section),1941,12:45,time,https://american-rails.com/rocky.html,May 1941 timetable (train 8),leaves Colorado Springs
+rocket_no8_limon_arrival,Rocky Mountain Rocket (Colorado Springs section),1941,14:25,time,https://american-rails.com/rocky.html,May 1941 timetable (train 8),arrives Limon
+rocket_trip_hours,Rocky Mountain Rocket,1939,18.5,hours,https://american-rails.com/rocky.html,At A Glance table,CONFLICT: text says just under 20 hours
+texas_zephyr_route_miles,Texas Zephyr (Denver to Dallas),1940,835,miles,https://american-rails.com/tzr.html,Route description,Phase 1 gave 835.1 from Wikipedia
+tt_1942_santa_fe_northbound,Colorado Springs (Santa Fe),1942,2,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1942),northbound count; table columns partly misaligned in source
+tt_1942_santa_fe_southbound,Colorado Springs (Santa Fe),1942,2,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1942),southbound count
+tt_1942_rio_grande_northbound,Colorado Springs (Rio Grande),1942,3,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1942),northbound count
+tt_1942_rio_grande_southbound,Colorado Springs (Rio Grande),1942,3,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1942),southbound count
+tt_1942_burlington_cs_northbound,Colorado Springs (Burlington / Colorado and Southern),1942,2,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1942),northbound count
+tt_1942_burlington_cs_southbound,Colorado Springs (Burlington / Colorado and Southern),1942,2,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1942),southbound count
+tt_1942_rock_island_departures,Colorado Springs (Rock Island),1942,2,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1942),departures; source gives no direction labels
+tt_1942_rock_island_arrivals,Colorado Springs (Rock Island),1942,2,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1942),arrivals; source gives no direction labels
+tt_1956_santa_fe_northbound,Colorado Springs (Santa Fe),1956,2,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1956),some times missing in source
+tt_1956_santa_fe_southbound,Colorado Springs (Santa Fe),1956,2,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1956),some times missing in source
+tt_1956_rio_grande_northbound,Colorado Springs (Rio Grande),1956,2,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1956),northbound count
+tt_1956_rio_grande_southbound,Colorado Springs (Rio Grande),1956,2,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1956),southbound count
+tt_1956_burlington_cs_northbound,Colorado Springs (Burlington / Colorado and Southern),1956,2,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1956),northbound count
+tt_1956_burlington_cs_southbound,Colorado Springs (Burlington / Colorado and Southern),1956,2,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1956),southbound count
+tt_1956_rock_island_departures,Colorado Springs (Rock Island),1956,1,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1956),departure
+tt_1956_rock_island_arrivals,Colorado Springs (Rock Island),1956,1,trains,https://chicagorailfan.com/stbccsp.html,Colorado Springs timetable comparison (1956),arrival
+manitou_branch_westbound_listed,Manitou branch (Colorado Springs to Manitou),1900,6,numbered train listings,https://utahrails.net/RGETT-1888-1901/D&RG-ETT-1900_No-58_Apr-29-1900.pdf,Employee timetable No. 58 p. 13,westbound numbers 41 43 45 47 49 51; branch noted as daily; scan partly garbled so these are listings not verified trips
+manitou_branch_eastbound_listed,Manitou branch (Manitou to Colorado Springs),1900,5,numbered train listings,https://utahrails.net/RGETT-1888-1901/D&RG-ETT-1900_No-58_Apr-29-1900.pdf,Employee timetable No. 58 p. 13,eastbound numbers 44 46 48 50 52; same caveat
+midland_foreclosure_price,Colorado Midland,1897,295000,USD,https://drgw.net/info/ColoradoMidland,Corporate chronology,sold to Henry Rogers at foreclosure 1897-09-08
+midland_1917_purchase_price,Colorado Midland,1917,1400000,USD,https://drgw.net/info/ColoradoMidland,Corporate chronology,bought at foreclosure by Albert Carlton
+fire_1898_buildings_destroyed,Colorado Springs (station fire),1898,70,buildings,https://www.denvergazette.com/?p=545478,Article text (fire),about seventy per the fire museum; includes freight station and first Antlers
+fire_1898_wind_speed,Colorado Springs (station fire),1898,47,mph,https://www.denvergazette.com/?p=545478,Article text (fire),wind speed on 1 Oct 1898
+fire_1898_total_loss,Colorado Springs (station fire),1898,450000,USD,https://www.denvergazette.com/?p=545478,Article text (fire),total loss
+fire_1898_insured_loss,Colorado Springs (station fire),1898,350000,USD,https://www.denvergazette.com/?p=545478,Article text (fire),portion covered by insurance
+antlers_first_hotel_rooms,First Antlers Hotel,1883,75,rooms,https://www.denvergazette.com/?p=545478,Article text (first Antlers),opened next to the depot
+wreck_1903_cars,Colorado City (Sixth Street crossing),1903,16,cars,https://westsidepioneer.com/Articles/081805/CobwebCorners.html,Column quoting the Gazette-Telegraph (freight No. 42),two engines sixteen cars and a caboose; no deaths; secondary column
+flood_1935_rainfall_lower_bound,Colorado Springs (Monument Creek basin),1935,7,inches,https://www.cspm.org/?p=22062,1935 Memorial Day flood account,over 7 inches of rain (lower bound)
+flood_1935_houses_destroyed,Colorado Springs,1935,70,houses,https://www.cspm.org/?p=22062,1935 Memorial Day flood account,about 70 destroyed
+flood_1935_rural_bridges_damaged,El Paso County (rural),1935,47,bridges,https://www.cspm.org/?p=22062,1935 Memorial Day flood account,heavily damaged
+flood_1935_deaths_minimum,Colorado Springs area,1935,6,deaths,https://www.cspm.org/?p=22062,1935 Memorial Day flood account,at least six
+flood_1935_damage_estimate,Colorado Springs area,1935,1700000,USD,https://www.cspm.org/?p=22062,1935 Memorial Day flood account,estimated damage exceeded 1.7 million
+flood_1935_monument_creek_peak,Monument Creek,1935,50000,cfs,https://www.cspm.org/?p=22062,1935 Memorial Day flood account,reportedly close to 50000 cfs
+flood_1921_peak_pueblo,Pueblo (Arkansas River),1921,103000,second-feet,https://pubs.usgs.gov/wsp/0487/report.pdf,Peak discharge at Pueblo (USGS WSP 487),
+flood_1921_railroad_property_loss,Pueblo railroads,1921,4275000,USD,https://pubs.usgs.gov/wsp/0487/report.pdf,Railroad property loss estimate (USGS WSP 487),
+flood_1921_bridges_damaged,Pueblo (six Arkansas and three Fountain Creek railroad bridges),1921,8,bridges damaged of 9,https://pubs.usgs.gov/wsp/0487/report.pdf,Railroad bridges section (USGS WSP 487),only the Santa Fe bridge to the Union Depot escaped
+flood_1921_cars_damaged,Pueblo railroad yards,1921,2000,cars,https://pubs.usgs.gov/wsp/0487/report.pdf,Railroad damage section (USGS WSP 487),about 2000 cars heavily damaged
+flood_1965_fountain_security_0614,Fountain Creek at Security,1965,3890,cfs,https://www.udfcd.org/FWP/download/DEM/1965%20storm-flood.pdf,Flow table (1965 storm and flood report),flow on 14 June
+flood_1965_fountain_security_0617,Fountain Creek at Security,1965,21500,cfs,https://www.udfcd.org/FWP/download/DEM/1965%20storm-flood.pdf,Flow table (1965 storm and flood report),flow on 17 June
+flood_1965_fountain_pueblo_estimate,Fountain Creek at Pueblo,1965,80000,cfs,https://www.udfcd.org/FWP/download/DEM/1965%20storm-flood.pdf,Flow table (1965 storm and flood report),estimate on 17 June
+flood_1965_deaths_state,Colorado (statewide),1965,21,deaths,https://www.udfcd.org/FWP/download/DEM/1965%20storm-flood.pdf,Summary (1965 storm and flood report),not split by place
+joint_line_trains_per_day_low,Denver-Pueblo Joint Line,2006,25,trains per day,https://drgw.net/info/Denver-PuebloMain,Traffic section,freight; stated as 25-30 per day
+joint_line_trains_per_day_high,Denver-Pueblo Joint Line,2006,30,trains per day,https://drgw.net/info/Denver-PuebloMain,Traffic section,freight; stated as 25-30 per day

@@ -143,6 +143,32 @@ def merge_timelines() -> None:
     print(f"timeline: {len(rows)} events")
 
 
+DATA_FIELDS = ["series", "place", "year", "value", "unit", "source_url", "source_page_or_table", "notes"]
+
+
+def merge_data() -> None:
+    """Combine research/data/NN-*.csv into research/data/all-series.csv, sorted by series, place and year."""
+    ddir = RES / "data"
+    if not ddir.exists():
+        return
+    rows = []
+    for path in sorted(ddir.glob("[0-9][0-9]-*.csv")):
+        with path.open(newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r.get("value") in (None, ""):
+                    continue
+                r = {k: (r.get(k) or "").strip() for k in DATA_FIELDS}
+                r["file"] = path.name
+                rows.append(r)
+    rows.sort(key=lambda r: (r["series"], r["place"], r["year"]))
+    with (ddir / "all-series.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=DATA_FIELDS + ["file"])
+        w.writeheader()
+        w.writerows(rows)
+    print(f"data: {len(rows)} values in {len({r['series'] for r in rows})} series")
+
+
 if __name__ == "__main__":
     merge_catalog()
     merge_timelines()
+    merge_data()

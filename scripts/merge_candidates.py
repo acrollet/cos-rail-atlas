@@ -17,12 +17,25 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from fetch_assets import COMMIT_BASES, MANIFEST, commit_eligible  # noqa: E402
 
 
+IA_NODE = re.compile(r"^https?://(?:ia\d+\.us|dn\d+\.\w+)\.archive\.org/(?:\d+/)?items/([^/]+)/(.+)$")
+
+
+def stable_ia(u):
+    """Internet Archive storage-node URLs (ia803406.us.archive.org/...) change over time; use archive.org/download/<id>/<file>."""
+    m = IA_NODE.match(u or "")
+    return f"https://archive.org/download/{m.group(1)}/{m.group(2)}" if m else u
+
+
 def key(u):
     return re.sub(r"^https?://", "", (u or "").strip()).rstrip("/").lower()
 
 
 def main():
     manifest = [json.loads(l) for l in MANIFEST.read_text().splitlines() if l.strip()] if MANIFEST.exists() else []
+    for r in manifest:  # fix existing records too; retry ones that failed on a node URL
+        if r.get("download_url") and stable_ia(r["download_url"]) != r["download_url"] and not r.get("sha256"):
+            r["download_url"] = stable_ia(r["download_url"])
+            r.pop("fetch_error", None)
     seen = {key(r.get("download_url") or r.get("source_page_url")) for r in manifest}
     ids = {r["asset_id"] for r in manifest}
     added, bad = 0, 0
@@ -36,6 +49,8 @@ def main():
                 bad += 1
                 print(f"skip {path.name}:{n}: bad JSON", file=sys.stderr)
                 continue
+            if r.get("download_url"):
+                r["download_url"] = stable_ia(r["download_url"])
             u = r.get("download_url")
             if not u and r.get("resolve") == "loc" and "loc.gov/" in (r.get("source_page_url") or ""):
                 u = r["source_page_url"]  # resolved to a file at fetch time; dedupe on the page URL
