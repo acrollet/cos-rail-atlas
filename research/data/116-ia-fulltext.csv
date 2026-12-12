@@ -1,0 +1,8 @@
+series,place,year,value,unit,source_url,source_page_or_table,notes
+fare_streetcar_cash_cents,Colorado Springs & Interurban,1920,7,cents,https://archive.org/details/transit-journal-1932_1920-10-16_56_16,ERJ 56:16,"City Council authorized 7c cash; 8 adult tickets for 50c, 8 child tickets for 25c"
+wage_increase_trainmen_cents_per_hour,Colorado Springs & Interurban,1920,5,cents/hour,https://archive.org/details/transit-journal-1932_1920-05-01_55_18,ERJ 55:18,Men asked 12c; no fare rise intended at that time
+cars_ordered_safety,Colorado Springs & Interurban,1918,24,cars,https://archive.org/details/transit-journal-1932_1918-10-26_52_17,ERJ 52:17,Ordered from National Safety Car & Equipment Co.; built by Cincinnati Car Co.; delivery December 1918 (Birney-type)
+cars_purchased_one_man,Colorado Springs & Interurban,1917,10,cars,https://archive.org/details/transit-journal-1932_1917-08-25_50_8,ERJ 50:8,Into service Nov 15 1917
+cars_sold,Colorado Springs & Interurban,1917,6,cars,https://archive.org/details/transit-journal-1932_1917-12-01_50_22,ERJ 50:22,"Double-truck cars reported sold to Northern Texas Traction, Fort Worth"
+cars_built_trailers_closed,Colorado Springs & Interurban,1911,7,cars,https://archive.org/details/transit-journal-1932_1911-04-29_37_17,ERJ 37:17,Built in company shops
+branch_operating_cost_dollars,CS&I Roswell line,1923,7900,dollars,https://archive.org/details/transit-journal-1932_1924-03_63_10,ERJ 63:10,"Cost to operate in the prior year, from abandonment petition"
