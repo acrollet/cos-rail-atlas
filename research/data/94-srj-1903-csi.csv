@@ -1,0 +1,12 @@
+series,place,year,value,unit,source_url,source_page_or_table,notes
+streetcar_track_miles_operated,Colorado Springs & Interurban,1903,39,miles,https://archive.org/details/streetrailwayjo221903newy,SRJ 22:646,
+route_length_feet,CS&I Manitou line (from central loop),1903,34000,feet,https://archive.org/details/streetrailwayjo221903newy,SRJ 22:647,article also gives 6.5 miles
+route_length_feet,CS&I Cheyenne Canon (Stratton Park) line (from central loop),1903,22000,feet,https://archive.org/details/streetrailwayjo221903newy,SRJ 22:647,
+loop_track_feet,"CS&I central loop (400 x 400 ft block, double track)",1903,2500,feet,https://archive.org/details/streetrailwayjo221903newy,SRJ 22:647,75-lb rail
+route_length_miles,Manitou: electric line from CS&I to cog depot (operated by cog road),1903,0.5,miles,https://archive.org/details/streetrailwayjo221903newy,SRJ 22:646,
+headway_minutes_min,Colorado Springs & Interurban,1903,7.5,minutes,https://archive.org/details/streetrailwayjo221903newy,SRJ 22:652,schedules vary 7.5 to 30 min
+headway_minutes_max,Colorado Springs & Interurban,1903,30,minutes,https://archive.org/details/streetrailwayjo221903newy,SRJ 22:652,
+car_house_capacity_cars,"CS&I car houses, Tejon St.",1903,72,double-truck cars,https://archive.org/details/streetrailwayjo221903newy,SRJ 22:651; 22:803,four houses 180 ft deep
+building_length_feet,"CS&I power house, Rio Grande & Sierra Madre",1903,164.5,feet,https://archive.org/details/streetrailwayjo221903newy,SRJ 22:648,width 97 ft
+stratton_park_evening_riders_max,Stratton Park line,1903,4000,passengers per evening,https://archive.org/details/streetrailwayjo221903newy,SRJ 22:646,"""as many as 3000 people and 4000 people during an evening"""
+fuel_cost_per_ton,CS&I power house lignite,1903,1.15,dollars,https://archive.org/details/streetrailwayjo221903newy,SRJ 22:649,
