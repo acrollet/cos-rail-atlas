@@ -80,8 +80,8 @@ def download(url, dest_tmp):
     """Download with curl (follows redirects, uses the system's certificates, retries)."""
     host = urllib.parse.urlparse(url).netloc
     polite(host)
-    cmd = ["curl", "-sS", "-L", "--fail", "--http1.1", "--retry", "4", "--retry-delay", "10", "--retry-all-errors",
-           "--max-filesize", str(HARD_MAX_BYTES), "--connect-timeout", "30",
+    cmd = ["curl", "-sS", "-L", "--fail", "--http1.1", "--retry", "4", "--retry-delay", "10",
+           "--max-filesize", str(HARD_MAX_BYTES), "--connect-timeout", "15",
            "-A", UA, "-o", str(dest_tmp), "-w", "%{content_type}", url]
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode != 0:
@@ -154,7 +154,7 @@ def main():
     ap.add_argument("--no-derivatives", action="store_true", help="skip making JPEG derivatives")
     a = ap.parse_args()
     recs = load()
-    todo = [r for r in recs if (r.get("download_url") or r.get("resolve") == "loc") and not r.get("sha256")
+    todo = [r for r in recs if (r.get("download_url") or r.get("resolve") == "loc") and not r.get("sha256") and not r.get("fetch_skip")
             and (a.retry_errors or not r.get("fetch_error"))
             and (not a.area or r.get("area") == a.area)]
     if a.limit:

@@ -23,6 +23,7 @@ Background: `FINDINGS.md` ("Still open"), `MODELING.md`, `research/36-open-quest
 
 ### Colorado College, Tutt Library Special Collections
 - [ ] **Gazette microfilm** (daily, 1877 to 1946), stored offsite at Creekside. A fallback for any Gazette window above that PPLD can't supply.
+- [ ] **Unpublished diaries with rail passages:** Killingworth Hedges, 1872 (narrow-gauge arrival, snow delays, a ride on the engine); Mary Snow Sinton (depot arrival 1881, cog ride 1891); Emma Phipps, 1880; Anne Banfield, 1894 (streetcar and train trips to Manitou). Request transcripts and quotation permission (`research/51`).
 - [ ] **1901 Century Chest: Railroads folder.** Six printed timetables and the F. P. Stevens photo of the Santa Fe depot (rights reserved). Ask about scans and reuse terms.
 
 ### Colorado Springs Pioneers Museum (Starsmore Center for Local History)
