@@ -66,4 +66,4 @@ This is a short list of what the collection still lacks before interpretation ca
 - Photos:
   - LOC cog-railway and Short Line views (public).
   - 27 PPLD items, title only, marked "In Copyright – Educational Use" where checked.
-  - research/harvest/dpl-2026-12-12.json: 150 new Denver Public Library items, mainly the Short Line, cog railway, Manitou depots, the Midland Terminal at Colorado Springs, CS&I cars and Pikes Peak Ave. Their item pages still need resolving to image ids. DPL put up a human-verification page after the bulk search, so resolve them slowly or by hand.
+  - Denver Public Library: 150 more photos were resolved slowly (with the owner's approval) and downloaded locally (research/harvest/dpl-2026-12-12.json; assets/candidates/106). All are marked "copyright not evaluated", so they stay local.
