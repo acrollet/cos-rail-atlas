@@ -1,0 +1,12 @@
+#!/bin/sh
+# Rebuild every generated file from the committed inputs, in dependency order.
+# Usage: sh scripts/rebuild.sh [--fetch]   (--fetch also downloads missing media; slow)
+set -e
+cd "$(dirname "$0")/.."
+python3 scripts/merge_candidates.py          # assets/candidates/*.jsonl -> assets/manifest.jsonl
+[ "$1" = "--fetch" ] && python3 scripts/fetch_assets.py   # download missing files, make derivatives
+python3 scripts/merge_catalog.py             # catalog, timeline, rights review, data/all-series.csv
+python3 scripts/data_dictionary.py           # research/data/DICTIONARY.md
+python3 scripts/inventory.py                 # catalog/INVENTORY.md
+python3 gis/build_segments.py                # gis/streetcar-segments.geojson (needs shapely)
+python3 scripts/audit.py                     # catalog/audit-report.md; non-zero exit on errors

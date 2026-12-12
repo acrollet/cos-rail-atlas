@@ -16,7 +16,7 @@ for k, v in ids.items():
 urls = collections.defaultdict(list)
 for r in M:
     u = r.get('download_url') or r.get('source_page_url')
-    if u: urls[u].append(r['asset_id'])
+    if u and not r.get('fetch_skip'): urls[u].append(r['asset_id'])
 for u, v in urls.items():
     if len(v) > 1: warn.append(f'same URL in {len(v)} assets: {v[:4]} {u[:90]}')
 shas = collections.defaultdict(list)

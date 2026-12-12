@@ -9,26 +9,64 @@ Sources for a visual history of passenger rail service in Colorado Springs, Colo
 - Stations, shops and infrastructure
 - People and urban context
 
+## Status
+
+**Source gathering is substantially complete for what can be found online.**
+
+| What | Where | Count |
+|---|---|---|
+| Catalogued sources (links and metadata) | `catalog/all-sources.jsonl` / `.csv` | ~1,560 records |
+| Downloaded files | `assets/manifest.jsonl` | 904 (228 committed public domain, 676 local) |
+| Numeric values read from sources | `research/data/all-series.csv` | 1,421 values in 435 series |
+| Dated timeline events | `research/00-master-timeline.md` | ~1,200 |
+| Dated track/line events | `research/track-events/all-track-events.csv` | ~100 |
+
+Generated overviews: `catalog/INVENTORY.md` (holdings by area, decade and rights), `catalog/audit-report.md` (integrity check), `research/data/DICTIONARY.md` (every data series), `research/INDEX.md` (every research note).
+
+What's still missing, and why, is in `GAPS.md`. Mostly it's paper-only material: newspapers, company records, the 1919 system map, NARA valuation maps and oral histories.
+
 ## Key documents
 
-- `FINDINGS.md`: what is established so far, conflicts between sources, and open questions
-- `MODELING.md`: drawings and dimensions available for 3D work, and where the rest are held
-- `LEGWORK.md, GAPS.md`: a checklist of in-person visits, requests and manual searches that only a person can do
+| File | Purpose |
+|---|---|
+| `FINDINGS.md` | What is established, conflicts between sources, open questions |
+| `GAPS.md` | Gaps audit, updated after each research phase |
+| `USER-TODO.md` | Tasks only the owner can do, with draft request emails |
+| `LEGWORK.md` | Full checklist of in-person visits, requests and manual searches |
+| `MODELING.md` | Drawings and dimensions available for 3D work |
+| `SCHEMA.md` | Catalog and asset record schemas |
+| `AGENT_BRIEF.md` | The brief the research agents worked from (all phases) |
 
-## Phase 1: Source gathering (current)
-
-This phase catalogs sources. It stores only URLs and metadata; no images or documents have been downloaded yet.
+## Repository map
 
 | Path | Contents |
 |---|---|
-| `research/NN-*.md` | Notes for each area: overview, dated timeline with confidence levels, entities, conflicts between sources, and notes for reconstruction work |
-| `catalog/NN-*.jsonl` | Source records for each area (schema in `SCHEMA.md`) |
-| `catalog/all-sources.jsonl` | Merged and deduplicated catalog, built by `scripts/merge_catalog.py` |
-| `catalog/all-sources.csv` | The same catalog as CSV, for opening in a spreadsheet |
-| `research/00-master-timeline.md` | All area timelines merged and sorted by date |
-| `scripts/` | Merge, dedupe and link-check tools |
-| `media/` | Reserved for downloaded material in a later phase. Record each file's rights before adding it |
-| `AGENT_BRIEF.md` | The brief the research agents worked from |
+| `research/NN-*.md` | Notes for each research area: overview, dated timeline with confidence, entities, conflicts, reconstruction notes (index: `research/INDEX.md`) |
+| `research/data/` | Numeric series, one CSV per area (`series,place,year,value,unit,source_url,source_page_or_table,notes`), merged into `all-series.csv` |
+| `research/track-events/` | Dated line/segment events for track maps |
+| `research/interp/` | Early interpretation drafts (1909 network reading, streetcar chronology) |
+| `research/directories/`, `research/harvest/` | Directory excerpts; raw harvest lists kept for provenance |
+| `catalog/NN-*.jsonl` | Source records per area; merged into `catalog/all-sources.*` |
+| `assets/candidates/` | File URLs found by research; merged into `assets/manifest.jsonl` |
+| `media/public/` | Committed public-domain files (see below) |
+| `media/local/` | Ignored local copies; re-fetchable from the manifest |
+| `gis/` | Segment table, builder, streetcar segments GeoJSON, TIGER street base (see `gis/README.md`) |
+| `site/` | Prototype viewer |
+| `scripts/` | Pipeline (below) |
+
+## Rebuilding
+
+```sh
+git config core.hooksPath .githooks   # enable the media guard once after cloning
+sh scripts/rebuild.sh                 # regenerate every derived file and run the audit
+sh scripts/rebuild.sh --fetch         # also download missing media (local copies included)
+```
+
+The order is `merge_candidates` → (`fetch_assets` → `make_derivatives`) → `merge_catalog` → `data_dictionary` → `inventory` → `gis/build_segments` → `audit`. `fetch_assets.py --dry-run` shows what would be downloaded. `promote_assets.py` moves selected public-domain local files to `media/public/` as derivatives. `resolve_dpl.py` and the browser notes in `research/harvest/` document how DPL items were resolved.
+
+## Licence
+
+**Not chosen yet.** This is the owner's decision before the repo is published. Committed media are public domain and the manifest records the basis for each. The open question is the licence for the research notes, data tables and code. See `USER-TODO.md`.
 
 ## Media: what gets committed
 
@@ -82,9 +120,3 @@ The tiers are a working heuristic, not legal advice. Unpublished photos and nega
 
 - AI research agents compiled this first pass. Treat each claim's `Confidence` as a starting point, and check high-stakes facts against the primary source before using them.
 - Rights vary. Many PPLD and DPL items are marked for educational use only (`InC-EDU`). Library of Congress and Detroit Publishing items are mostly unrestricted. Check each item before republishing it.
-
-## Rebuild the merged catalog
-
-```sh
-python3 scripts/merge_catalog.py
-```

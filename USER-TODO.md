@@ -55,3 +55,8 @@ Ask whether Cafky & Haney, *Pikes Peak Trolleys*, is available for reading at th
 - **Pioneers Museum and PPLD:** ask specifically for oral histories from streetcar motormen and conductors, cog railway and Incline employees, and depot workers (request C above covers the museum). Nothing like this was found online.
 - **PPLD films on the Internet Archive** (catalog/113): watch "Pikes Peak Cog Railway in 1920" and "Pikes Peak Cog Railway in 1936", "Take A Ride On the Midland", and "Voices of Cripple Creek". They're short; note any rail scenes with timestamps.
 - **Family stories:** if you know anyone whose family worked for the CS&I, the cog railway or the Midland Terminal, a recorded conversation is the one source no archive has.
+
+## Before publishing the repo
+- **Choose licences.** A common split: code (scripts/, gis/*.py) under MIT; research notes and data tables under CC BY 4.0; media/public remains public domain as recorded per file. Tell Claude which, and it will add LICENSE files.
+- **Rights review queue:** `catalog/rights-review.csv` lists records whose usage tier looks inconsistent with their date or rights statement. Skim it before publishing anything derived from them.
+- **Repo size:** about 830 MB of history, mostly Sanborn and report derivatives. That's under GitHub's limits. If you'd rather have a lighter repo, the full-sheet Sanborn derivatives could move to Git LFS or a release asset.
