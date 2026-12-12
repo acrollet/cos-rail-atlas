@@ -67,3 +67,16 @@ This is a short list of what the collection still lacks before interpretation ca
   - LOC cog-railway and Short Line views (public).
   - 27 PPLD items, title only, marked "In Copyright – Educational Use" where checked.
   - Denver Public Library: 150 more photos were resolved slowly (with the owner's approval) and downloaded locally (research/harvest/dpl-2026-12-12.json; assets/candidates/106). All are marked "copyright not evaluated", so they stay local.
+
+## Phase 11 results (decline years, voices)
+- Discontinuance cases (research/111, data/111, 60 values):
+  - The Rio Grande Prospector (ICC Finance Docket 24404, approved 15 May 1967).
+  - The Rock Island Rocket ICC order of 11 Oct 1966, with route-wide passengers per trip and about $433k a year in losses.
+  - Royal Gorge losses 1962–67. This was a Colorado PUC case, not an ICC one.
+  - Not yet found: the dockets for the 1971 Santa Fe, the C&S, and the 1949 Midland Terminal. No ridership specific to Colorado Springs yet.
+  - The ICC Reports (2nd series) for 1958–71 aren't on the Internet Archive. HathiTrust has them, but it puts up a bot challenge, so search it by hand or use a law library. The Rocket's final run date (15 vs 16 Oct 1966) is unresolved.
+- Oral histories (research/112):
+  - First-person accounts: Midland Terminal foreman Sherbak (1947–49), and cog conductor Art Crawford (1990s, plus secondhand stories of his grandfather, a 1907–08 motorman).
+  - No interviews with streetcar, cog, Incline or troop-train people were found online; ask the Pioneers Museum and PPLD (see USER-TODO).
+  - PPLD films on the Internet Archive are catalogued in catalog/113.
+- City directories (research/directories) give the CS&I power house as "n e cor Moreno ave and Tejon" (1907) and company officers and offices each year, but no route lists.
