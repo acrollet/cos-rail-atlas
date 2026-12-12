@@ -23,3 +23,5 @@
 - Historic rasters: each map is georeferenced in QGIS (GCPs saved in git), exported as Cloud-Optimized GeoTIFF, then tiled to PMTiles. Only public-domain sheets go public.
 - Viewer: MapLibre GL JS with a year slider that filters features by date and cross-fades the nearest-dated historic map, plus click-through to sources and photos.
 - Hosting: a static site (GitHub Pages works with PMTiles); no server needed.
+
+**Prototype viewer.** `site/streetcar-map.html` is a self-contained Leaflet page (TIGER street context, year slider, segment popups). The data is embedded inline, so regenerate it after rebuilding the segments. It's published privately as a claude.ai artifact for review.
