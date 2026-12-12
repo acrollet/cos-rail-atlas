@@ -91,6 +91,9 @@ Repeat-photograph from the original camera positions where known (see `research/
 
 ---
 
+- [ ] **Library of Congress, Geography and Map Division:** the Colorado Springs Sanborn editions of Sept 1917 and Apr 1922 are cataloged but not digitized (sanborn00976_011 and _012). Ask about scans; they cover the Santa Fe depot's first years and the streetcar peak. PPLD and History Colorado hold copies (above).
+- [ ] **PUC reports for 1930–32:** no state library volume is listed online, and these years would complete the CS&IR ridership curve to the 1932 shutdown (`research/13`). Ask the Colorado State Publications Library or the State Archives.
+
 ## Logins, paywalls and manual searching
 
 - [ ] **Colorado Historic Newspapers** (coloradohistoricnewspapers.org). It blocks automated access but is free to search by hand. Run the same searches as the PPLD Gazette windows above.
