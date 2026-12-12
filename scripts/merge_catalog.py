@@ -15,7 +15,52 @@ ROOT = Path(__file__).resolve().parent.parent
 CAT = ROOT / "catalog"
 RES = ROOT / "research"
 FIELDS = ["id", "title", "url", "holder", "type", "subjects", "date_start", "date_end",
-          "rights", "access", "item_count_est", "reconstruction_value", "notes", "area"]
+          "usage_tier", "usage_basis", "rights_statement", "rights_url", "credit_line", "rights",
+          "creator", "creator_death_year", "date_created", "published", "first_publication_year",
+          "original_holder", "call_number",
+          "access", "item_count_est", "reconstruction_value", "notes", "area"]
+PD_CUTOFF = 1931  # US: works published before this year are public domain as of 2026
+OPEN_MARKS = re.compile(r"public domain|no known restrictions|cc0|cc by(?!-nc)|creative commons attribution(?! non)", re.I)
+
+
+def year(v):
+    m = re.search(r"\d{4}", str(v or ""))
+    return int(m.group()) if m else None
+
+
+def rights_flags(r: dict) -> list[str]:
+    """Return reasons a human should double-check this record's usage_tier."""
+    flags = []
+    tier = (r.get("usage_tier") or "unknown").lower()
+    stmt = f"{r.get('rights_statement') or ''} {r.get('rights') or ''}"
+    pub = str(r.get("published")).lower() == "true"
+    py = year(r.get("first_publication_year")) or (year(r.get("date_created")) if pub else None)
+    if tier == "unknown":
+        flags.append("no tier")
+    if tier == "include" and not OPEN_MARKS.search(stmt) and not (pub and py and py < PD_CUTOFF):
+        flags.append("include without an open-license statement or pre-1931 publication")
+    if tier == "reference-only" and pub and py and py < PD_CUTOFF:
+        flags.append(f"published {py}, so likely public domain: could be include")
+    if tier in ("include", "include-with-permission") and not r.get("credit_line"):
+        flags.append("no credit line recorded")
+    return flags
+
+
+def write_rights_review(recs: list[dict]) -> None:
+    from collections import Counter
+    tiers = Counter((r.get("usage_tier") or "unknown") for r in recs)
+    with (CAT / "rights-review.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "title", "url", "holder", "usage_tier", "rights_statement", "flags"])
+        n = 0
+        for r in recs:
+            fl = rights_flags(r)
+            if fl:
+                n += 1
+                w.writerow([r.get("id"), r.get("title"), r.get("url"), r.get("holder"),
+                            r.get("usage_tier"), r.get("rights_statement"), "; ".join(fl)])
+    print("usage tiers: " + ", ".join(f"{k}={v}" for k, v in tiers.most_common()))
+    print(f"rights-review.csv: {n} records flagged for a human check")
 
 
 def norm_url(u: str) -> str:
@@ -63,6 +108,7 @@ def merge_catalog() -> None:
             row["subjects"] = "; ".join(r.get("subjects") or [])
             w.writerow(row)
     print(f"catalog: {len(recs)} unique records, {bad} bad lines skipped")
+    write_rights_review(recs)
 
 
 ROW = re.compile(r"^\|\s*([^|]+?)\s*\|\s*(.+?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*$")

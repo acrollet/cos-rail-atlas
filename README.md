@@ -24,6 +24,21 @@ This phase catalogs sources. It stores only URLs and metadata; no images or docu
 | `media/` | Reserved for downloaded material in a later phase. Record each file's rights before adding it |
 | `AGENT_BRIEF.md` | The brief the research agents worked from |
 
+## Provenance and usage tiers
+
+Every catalog record carries provenance fields (creator, creation and publication dates, holder, call number, rights statement and URL, credit line) and a `usage_tier`:
+
+| Tier | Meaning | What we can do |
+|---|---|---|
+| `include` | Public domain, CC0, "No known restrictions", a reuse-permitting CC license, a US government work, or published in the US before 1931 | Reproduce it in the project, with credit |
+| `include-with-permission` | Probably reusable, but the holder asks for permission or a fee, or the license is non-commercial | Request permission, or use under the license terms |
+| `reference-only` | In copyright, or rights reserved | Cite, summarize, or briefly quote it, and link to it |
+| `unknown` | Rights or date not established | Research further before using |
+
+`scripts/merge_catalog.py` writes `catalog/rights-review.csv`, which lists records whose tier looks inconsistent with their dates or rights statement. Examples: a work published before 1931 marked reference-only, or an `include` record with no open license.
+
+The tiers are a working heuristic, not legal advice. Unpublished photos and negatives follow different rules from published works (in the US, life of the author plus 70 years, or 120 years from creation if the author is unknown). For those, and for anything going into a commercial product, confirm with the holder first.
+
 ## Caveats
 
 - AI research agents compiled this first pass. Treat each claim's `Confidence` as a starting point, and check high-stakes facts against the primary source before using them.

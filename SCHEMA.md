@@ -37,4 +37,34 @@ Each research area produces two files:
 }
 ```
 
+### Provenance and licensing fields (required in every record)
+
+Add these keys to every record:
+
+```json
+{
+  "creator": "photographer, author, publisher or company, as the holder credits it; null if unknown",
+  "creator_death_year": "a year, only if found in a source; otherwise null",
+  "date_created": "date the item itself was made (not the date it depicts), if known",
+  "published": "true | false | unknown (for example: a postcard, book or timetable was published; a negative in an archive usually was not)",
+  "first_publication_year": "a year or null",
+  "original_holder": "institution holding the physical original, if different from the website hosting it",
+  "call_number": "holder's identifier or call number, if shown",
+  "rights_statement": "verbatim short rights text or label from the item page, e.g. 'No known restrictions on publication', 'InC-EDU', 'CC BY-SA 4.0'",
+  "rights_url": "link to the rights or license page, if one is given",
+  "credit_line": "the credit line the holder asks for, if given",
+  "usage_tier": "include | include-with-permission | reference-only | unknown",
+  "usage_basis": "one line on why you chose that tier"
+}
+```
+
+How to assign `usage_tier` (a working heuristic, not legal advice; it will be reviewed by a person):
+
+- **include**: an explicit public-domain mark, CC0, "No known restrictions", or a CC license that allows reuse (CC BY or CC BY-SA; note the attribution or share-alike terms in `usage_basis`). Also US federal government works (HABS/HAER, USGS) and items published in the US before 1931, which are public domain as of 2026. Reproductions of public-domain 2D works stay public domain, even when a holder claims otherwise; note the holder's claim anyway.
+- **include-with-permission**: the item is probably public domain or reusable but the holder requests permission or a fee (for example, many PPLD/DPL "InC-EDU" or "contact us for reproduction" items with pre-1931 subjects), or a non-commercial CC license (BY-NC).
+- **reference-only**: in copyright, or rights reserved. Examples: modern books, articles, recent photos and documentaries, most Wikipedia text, newspaper articles after 1930. These can be cited, summarized, or briefly quoted, not reproduced.
+- **unknown**: no rights info was visible and the date or publication status can't be determined.
+
+Collection-level records: fill in the collection's general rights policy, and say in `usage_basis` that individual items may differ.
+
 Rules: record only real URLs that you actually saw in search or fetch results, never constructed or guessed ones. Use `null` for unknown fields.
