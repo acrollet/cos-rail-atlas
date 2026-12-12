@@ -90,3 +90,20 @@ I did not map these to sheets because no sheet image was viewed and no sheet ind
 - The 1917 update and 1922 supplement are not digitized. Request them from LOC Geography and Map Division if the Santa Fe depot site needs them.
 - Asset candidates: 62 sheet-level JP2 candidates in `/home/claude/cos-rail/assets/candidates/11-sanborn-maps.jsonl`. These cover every sheet whose URL I saw, not only the rail sheets. Sheet sizes were not shown, so the total size is unknown.
 - Image access: I did not open any sheet image, per the brief. Sheet-to-site mapping needs a viewer pass.
+
+## 1900 edition: rail sites confirmed by viewing the sheets (2026-12-12)
+
+LOC image numbers match Sanborn sheet numbers. Image `0001` is the key map and index; `sanborn-a00NN` is sheet NN.
+
+| Site | Sheet | Asset | Read from the sheet |
+|---|---|---|---|
+| D&RG passenger depot | 12 | sanborn-a0012 | Stone depot, shown blue, with a long platform and a separate baggage room east of the tracks. Labeled tracks: D&RG RR and C.R.I.&P. RR (Rock Island) side by side, consistent with the Rock Island sharing the D&RG station in 1900. The Huerfano St. iron viaduct crosses the yard 20 ft above street level. |
+| Depot Hotel | 12 (inset) | sanborn-a0012 | West of the tracks, with dining room, kitchen, hotel office and "R.R. Office"; a platform runs alongside. |
+| D&RG freight depot | 13 | sanborn-a0013 | From the index; sheet not yet viewed. |
+| Colorado Springs Light & Power Co. (gas plant) | 12 | sanborn-a0012 | Beside the D&RG tracks at W. Cucharras. |
+| Rapid Transit Ry. Co. car house | 20 | sanborn-a0020 | Large brick building, shown pink, on the west side of S. Tejon at the north corner of E. Moreno (block 141, about 528 S. Tejon). Track fan enters from Tejon. A street-railway line is drawn along E. Moreno. |
+| Rapid Transit Co. power house | 19 | sanborn-a0019 | From the index; sheet not yet viewed. Phase 1 notes put it at S. Sierra Madre & Las Animas. |
+| "New Antlers Hotel" (2nd Antlers, under construction) | 11 | sanborn-a0011 | From the index. |
+| Midland Block | 10 | sanborn-a0010 | From the index. |
+
+The key map, sheet 1, also draws the Colorado Midland R.R. along Fountain Creek to Colorado City, the Manitou branch of the D&RG, and the Santa Fe and Rock Island lines on the east side. **No Santa Fe passenger depot appears in 1900.** That fits the Santa Fe depot opening in 1917–18 and the Santa Fe using a shared station before then. Which station that was is not yet established.
