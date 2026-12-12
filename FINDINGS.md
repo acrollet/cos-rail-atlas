@@ -126,3 +126,10 @@ Six more agents filled the gaps (research files `11` to `16`). I also used the b
 ## Download note
 
 The archive hosts are blocked by this account's network allowlist, both in the cloud workspace and in the sandboxed shell on the Mac. So `scripts/fetch_assets.py` is run by hand on the Mac. It uses curl, waits 2 seconds between requests to each host, and resumes where it left off.
+
+## Later phases (pointer)
+The sections above date from phases 1–2. Later results are in:
+- `research/interp/streetcar-line-chronology.md`: line-by-line streetcar dates, plus resolved conflicts (e.g. the two power houses, settled from the 1907 Sanborn sheets 61/63).
+- `research/interp/1909-streetcar-network.md`: the network as drawn in 1909.
+- `GAPS.md`: per-phase results and the remaining gaps.
+- `research/data/DICTIONARY.md`: all numeric series (ridership 1901, 1918–29; finances 1896–99; fleet and track; population; CPI; tourism).
