@@ -72,7 +72,7 @@ def norm_url(u: str) -> str:
 def merge_catalog() -> None:
     merged: dict[str, dict] = {}
     bad = 0
-    for path in sorted(CAT.glob("[0-9][0-9]-*.jsonl")):
+    for path in sorted(CAT.glob("[0-9]*-*.jsonl")):
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             line = line.strip()
             if not line:
@@ -121,7 +121,7 @@ def sort_key(date: str) -> str:
 
 def merge_timelines() -> None:
     rows = []
-    for path in sorted(RES.glob("[0-9][0-9]-*.md")):
+    for path in sorted(RES.glob("[0-9]*-*.md")):
         if path.name.startswith("00-"):
             continue
         area = path.stem.split("-", 1)[1]
@@ -152,7 +152,7 @@ def merge_data() -> None:
     if not ddir.exists():
         return
     rows = []
-    for path in sorted(ddir.glob("[0-9][0-9]-*.csv")):
+    for path in sorted(ddir.glob("[0-9]*-*.csv")):
         with path.open(newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 if r.get("value") in (None, ""):
