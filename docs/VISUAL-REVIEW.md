@@ -40,7 +40,7 @@ The capture script is `app/tests/shoot.py`. A second script, `app/tests/temporal
 12. **Modern streets cluttered the topo base.** They are drawn at 30% over the topo.
 13. **The phone header jumped by a line when scrubbing**, between "1871" and "Jul 1871". The date now has a fixed width.
 
-Six of these have regression checks in `app/tests/parity.py` (VR checks).
+Six of these have regression checks in `app/tests/parity.py` (VR checks). Results against the rebuilt app: parity 32 of 32, Leaflet smoke test 5 of 5 years, strict-CSP model viewer test with no errors. The rebuild ended with check_model at 0 failures and the audit at 0 errors. The atlas was republished as version 1797180271-9c43.
 
 ## Seen, not fixed (needs a source or a decision)
 
