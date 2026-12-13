@@ -1,0 +1,170 @@
+import { useEffect, useRef } from 'react';
+import maplibregl, { type Map as MLMap, type ExpressionSpecification } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import type { View } from '../data/load';
+import { yearOf } from '../data/derive';
+
+export type Base = 'roads' | 'topo' | 'sanborn';
+export interface MapPos { lat: number; lon: number; zoom: number }
+
+interface Props {
+  view: View;
+  t: number;
+  base: Base;
+  sel: string | null;
+  fitKey: number; // bump to fit the map to the selection
+  initialPos: MapPos | null;
+  jump: MapPos | null; // move the map here when it changes
+  onSelect: (id: string) => void;
+  onMove: (p: MapPos) => void;
+}
+
+const RED = '#a8321d', BLUE = '#1f4e8c';
+const corners = (b: [[number, number], [number, number]]): [[number, number], [number, number], [number, number], [number, number]] => {
+  const [[s, w], [n, e]] = b;
+  return [[w, n], [e, n], [e, s], [w, s]];
+};
+const inTime = (t: number): ExpressionSpecification => ['all', ['<=', ['get', 'a'], t], ['>=', ['get', 'b'], t]];
+
+function nearestTopo(view: View, t: number) {
+  const y = yearOf(t);
+  return view.layers.topo.reduce((a, b) => (Math.abs(b.year - y) < Math.abs(a.year - y) ? b : a), view.layers.topo[0]);
+}
+
+export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove }: Props) {
+  const div = useRef<HTMLDivElement>(null);
+  const map = useRef<MLMap | null>(null);
+  const ready = useRef(false);
+  const cb = useRef({ onSelect, onMove });
+  cb.current = { onSelect, onMove };
+
+  useEffect(() => {
+    const segFeatures: GeoJSON.Feature[] = Object.values(view.segs).map(s => ({
+      type: 'Feature', geometry: s.geometry,
+      properties: { id: s.id, name: s.name, steam: s.mode !== 'streetcar', low: s.confidence === 'low', a: s.a, b: s.b },
+    }));
+    const placeFeatures: GeoJSON.Feature[] = Object.values(view.places).filter(p => p.lat != null && p.lon != null).map(p => ({
+      type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon as number, p.lat as number] },
+      properties: { id: p.id, name: p.name, a: p.a, b: p.b },
+    }));
+    const photoFeatures: GeoJSON.Feature[] = view.photos.map(p => ({
+      type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
+      properties: { id: p.id, name: p.name, url: p.url, a: p.a * 12, b: p.b * 12 + 11 },
+    }));
+    const m = new maplibregl.Map({
+      container: div.current as HTMLDivElement,
+      style: {
+        version: 8,
+        sources: {
+          roads: { type: 'geojson', data: view.roads },
+          segs: { type: 'geojson', data: { type: 'FeatureCollection', features: segFeatures } },
+          places: { type: 'geojson', data: { type: 'FeatureCollection', features: placeFeatures } },
+          photos: { type: 'geojson', data: { type: 'FeatureCollection', features: photoFeatures } },
+        },
+        layers: [
+          { id: 'bg', type: 'background', paint: { 'background-color': '#ebe6da' } },
+          { id: 'roads', type: 'line', source: 'roads', paint: { 'line-color': '#c9c1b0', 'line-width': 1 } },
+          { id: 'seg-sel', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#22201c', 'line-width': 9 }, layout: { 'line-cap': 'round' } },
+          { id: 'seg-solid', type: 'line', source: 'segs', filter: ['!', ['get', 'low']],
+            paint: { 'line-color': ['case', ['get', 'steam'], BLUE, RED], 'line-width': ['case', ['get', 'steam'], 3.5, 4] }, layout: { 'line-cap': 'round' } },
+          { id: 'seg-low', type: 'line', source: 'segs', filter: ['get', 'low'],
+            paint: { 'line-color': ['case', ['get', 'steam'], BLUE, RED], 'line-width': ['case', ['get', 'steam'], 3.5, 4], 'line-dasharray': [1.5, 1.75] } },
+          { id: 'places', type: 'circle', source: 'places',
+            paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 1.5 } },
+          { id: 'photos', type: 'circle', source: 'photos',
+            paint: { 'circle-radius': 7, 'circle-color': '#e8b04a', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 2 } },
+        ],
+      },
+      center: initialPos ? [initialPos.lon, initialPos.lat] : [-104.835, 38.835],
+      zoom: initialPos ? initialPos.zoom : 12.5,
+      attributionControl: false,
+    });
+    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+    m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Roads: US Census TIGER 2024. Overlays: USGS, Library of Congress (Sanborn).' }));
+    const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
+    const hoverable = ['seg-solid', 'seg-low', 'places', 'photos'];
+    for (const l of hoverable) {
+      m.on('mousemove', l, e => {
+        m.getCanvas().style.cursor = 'pointer';
+        const f = e.features?.[0];
+        if (f) tip.setLngLat(e.lngLat).setText((l === 'photos' ? 'Photo: ' : '') + f.properties.name).addTo(m);
+      });
+      m.on('mouseleave', l, () => { m.getCanvas().style.cursor = ''; tip.remove(); });
+    }
+    for (const l of ['seg-solid', 'seg-low', 'places']) m.on('click', l, e => { const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id); });
+    m.on('click', 'photos', e => {
+      const f = e.features?.[0];
+      if (!f) return;
+      const el = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = f.properties.name; el.appendChild(b);
+      const img = document.createElement('img'); img.src = f.properties.url; img.alt = f.properties.name; img.style.maxWidth = '220px'; img.style.display = 'block';
+      el.appendChild(img);
+      new maplibregl.Popup({ maxWidth: '260px' }).setLngLat(e.lngLat).setDOMContent(el).addTo(m);
+    });
+    m.on('moveend', () => { const c = m.getCenter(); cb.current.onMove({ lat: c.lat, lon: c.lng, zoom: m.getZoom() }); });
+    m.on('load', () => {
+      for (const o of [...view.layers.topo, ...view.layers.sanborn]) {
+        m.addSource('ov-' + o.id, { type: 'image', url: o.url, coordinates: corners(o.bounds) });
+        m.addLayer({ id: 'ov-' + o.id, type: 'raster', source: 'ov-' + o.id, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.88 } }, 'roads');
+      }
+      ready.current = true;
+      m.fire('atlas:ready');
+    });
+    map.current = m;
+    (window as unknown as { __atlasMap: MLMap }).__atlasMap = m;
+    return () => { m.remove(); map.current = null; ready.current = false; };
+    // the map is built once per data load
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
+
+  // time, base layer and selection
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const apply = () => {
+      const f = inTime(t);
+      m.setFilter('seg-solid', ['all', ['!', ['get', 'low']], f]);
+      m.setFilter('seg-low', ['all', ['get', 'low'], f]);
+      m.setFilter('places', f);
+      m.setFilter('photos', f);
+      m.setFilter('seg-sel', ['all', ['==', ['get', 'id'], sel ?? ''], f]);
+      m.setPaintProperty('places', 'circle-color', ['case', ['==', ['get', 'id'], sel ?? ''], RED, '#fff']);
+      const topo = view.layers.topo.length ? nearestTopo(view, t) : null;
+      for (const o of view.layers.topo) m.setLayoutProperty('ov-' + o.id, 'visibility', base === 'topo' && topo?.id === o.id ? 'visible' : 'none');
+      for (const o of view.layers.sanborn) m.setLayoutProperty('ov-' + o.id, 'visibility', base === 'sanborn' ? 'visible' : 'none');
+    };
+    if (ready.current) apply(); else m.once('atlas:ready', apply);
+  }, [t, base, sel, view]);
+
+  useEffect(() => {
+    if (jump && map.current) map.current.jumpTo({ center: [jump.lon, jump.lat], zoom: jump.zoom });
+  }, [jump]);
+
+  // fit to the selection when asked (only when fitKey changes, not on every selection)
+  const selRef = useRef(sel);
+  selRef.current = sel;
+  useEffect(() => {
+    const m = map.current, sel = selRef.current;
+    if (!m || !sel || !fitKey) return;
+    const s = view.segs[sel], p = view.places[sel];
+    if (s) {
+      const b = new maplibregl.LngLatBounds();
+      const walk = (c: unknown): void => { if (Array.isArray(c) && typeof c[0] === 'number') b.extend(c as [number, number]); else if (Array.isArray(c)) c.forEach(walk); };
+      walk((s.geometry as GeoJSON.LineString).coordinates);
+      m.fitBounds(b, { padding: 80, maxZoom: 16, duration: 0 });
+    } else if (p && p.lat != null && p.lon != null) {
+      m.jumpTo({ center: [p.lon, p.lat], zoom: Math.max(m.getZoom(), 15) });
+    }
+  }, [fitKey, view]);
+
+  // fit to the Sanborn sheets when that base is chosen
+  useEffect(() => {
+    const m = map.current;
+    if (!m || base !== 'sanborn' || !view.layers.sanborn.length) return;
+    const b = new maplibregl.LngLatBounds();
+    for (const o of view.layers.sanborn) for (const c of corners(o.bounds)) b.extend(c);
+    m.fitBounds(b, { padding: 60, duration: 0 });
+  }, [base, view]);
+
+  return <div ref={div} id="map" role="application" aria-label="Map of rail lines for the chosen date" />;
+}

@@ -1,0 +1,133 @@
+// Everything the views need, derived from the atlas bundle (port of scripts/build_site.py).
+import type { Atlas, AtlasDate, Layers } from './types';
+
+/** Months are counted as year*12 + (month-1). */
+export const T0 = 1871 * 12;
+export const T1 = 1971 * 12 + 11;
+export const yearOf = (m: number) => Math.floor(m / 12);
+const SC_END = 1932 * 12 + 3; // last streetcar ran 30 April 1932
+const ALL_END = 1971 * 12 + 11;
+
+/** Month index of a date: start of its range, or end (end=true). A 'by X' end with X on the 1st means gone by X. */
+export function mon(d: AtlasDate | null | undefined, end = false): number | null {
+  if (!d) return null;
+  const s = (end ? d.to : d.from) || d.from || d.to;
+  if (!s) return null;
+  const m = /^(\d{4})(?:-(\d{2}))?/.exec(s);
+  if (!m) return null;
+  let i = Number(m[1]) * 12 + (m[2] ? Number(m[2]) - 1 : end ? 11 : 0);
+  if (end && d.precision === 'by' && s.slice(8, 10) === '01') i -= 1;
+  return i;
+}
+
+export type Scope = 'streetcar' | 'steam' | 'system' | 'other';
+
+export interface SegView {
+  id: string; name: string; mode: string; operators: string[]; a: number; b: number;
+  fromRaw: string; toRaw: string; confidence: string; sources: string; notes: string;
+  geometrySource: string; basis: string | null; geometry: GeoJSON.Geometry;
+}
+export interface PlaceView {
+  id: string; name: string; type: string; lat: number | null; lon: number | null; a: number; b: number;
+  positionConfidence: string; location: string; source: string;
+  operators: { name: string; from: string; to: string; source: string }[];
+}
+export interface EventView {
+  id: string; dateRaw: string; t0: number | null; line: string; where: string; verb: string;
+  confidence: string; checked: string; url: string | null; cite: string; rights: string | null;
+  text: string; segments: string[]; places: string[]; scope: Scope; clip: string | null;
+}
+export interface ChartView { id: string; title: string; unit: string; points: [number, number, string][] }
+export interface PhotoView { id: string; name: string; lat: number; lon: number; a: number; b: number; url: string; confidence: string }
+
+export interface View {
+  segs: Record<string, SegView>;
+  places: Record<string, PlaceView>;
+  events: Record<string, EventView>;
+  eventsBy: Record<string, string[]>;
+  charts: ChartView[];
+  photos: PhotoView[];
+  layers: Layers;
+  roads: GeoJSON.FeatureCollection;
+  models: string[];
+}
+
+const CHARTS: [string, string, string][] = [
+  ['ser:streetcar_passengers_total', 'Colorado Springs & Interurban', 'Streetcar passengers carried'],
+  ['ser:streetcar_revenue_transportation', 'Colorado Springs & Interurban', 'Streetcar revenue (USD)'],
+  ['ser:streetcar_operating_income', 'Colorado Springs & Interurban', 'Streetcar operating income (USD; below 0 = deficit)'],
+  ['ser:miles_of_road_operated', 'Colorado Springs & Interurban', 'Streetcar miles of road (PUC)'],
+  ['ser:fare_streetcar_cents', '', 'Streetcar fare (cents)'],
+  ['ser:count_motorman_street_railway', '', 'Motormen in the city directory'],
+  ['ser:population_census', 'Colorado Springs, CO', 'Population, Colorado Springs (census)'],
+  ['ser:vehicle_registrations_automobiles', 'Colorado', 'Automobiles registered in Colorado'],
+  ['ser:daily_passenger_trains_each_way', '', 'Daily passenger trains (listed, one direction)'],
+];
+
+export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollection, models: string[]): View {
+  const opName = (id: string) => A.operators[id]?.name ?? id;
+  const rights = (id: string | null) => (id ? A.sources[id]?.rights ?? null : null);
+  const clip: Record<string, string> = {};
+  for (const m of Object.values(A.media)) if (m.event && m.path) clip[m.event] = m.path;
+  const steam = new Set(Object.values(A.segments).filter(s => s.mode !== 'streetcar').map(s => s.id));
+
+  const segs: Record<string, SegView> = {};
+  for (const s of Object.values(A.segments)) {
+    segs[s.id] = {
+      id: s.id, name: s.line_name, mode: s.mode, operators: (s.operators || []).map(opName),
+      a: mon(s.valid_from) ?? 1887 * 12,
+      b: mon(s.valid_to, true) ?? (s.mode === 'streetcar' ? SC_END : ALL_END),
+      fromRaw: s.valid_from.raw, toRaw: s.valid_to.raw, confidence: s.confidence, sources: s.sources_text,
+      notes: s.notes, geometrySource: s.geometry_source, basis: s.basis, geometry: s.geometry,
+    };
+  }
+  const places: Record<string, PlaceView> = {};
+  for (const p of Object.values(A.places)) {
+    places[p.id] = {
+      id: p.id, name: p.name, type: p.type, lat: p.lat, lon: p.lon,
+      a: mon(p.valid_from) ?? T0, b: mon(p.valid_to, true) ?? ALL_END,
+      positionConfidence: p.position_confidence, location: p.location_text, source: p.source_note,
+      operators: (p.operators || []).map(o => ({ name: opName(o.id), from: o.from, to: o.to, source: o.source })),
+    };
+  }
+  const events: Record<string, EventView> = {};
+  const eventsBy: Record<string, string[]> = {};
+  for (const e of Object.values(A.events)) {
+    const g = e.segments.map(x => x.id), p = e.places.map(x => x.id);
+    let sc: string = e.scope || (g.length && g.every(x => steam.has(x)) ? 'steam' : g.length || p.length ? 'streetcar' : 'other');
+    sc = ({ 'system-wide': 'system', 'steam-other': 'steam', unresolved: 'streetcar' } as Record<string, string>)[sc] ?? sc;
+    events[e.id] = {
+      id: e.id, dateRaw: e.date.raw, t0: mon(e.date), line: e.line_name, where: e.where, verb: e.verb,
+      confidence: e.confidence, checked: e.checked, url: e.source_url, cite: e.cite, rights: rights(e.source),
+      text: (e.text || '').slice(0, 420), segments: g, places: p, scope: sc as Scope, clip: clip[e.id] ?? null,
+    };
+    for (const x of [...g, ...p]) (eventsBy[x] ??= []).push(e.id);
+  }
+  for (const k of Object.keys(eventsBy)) eventsBy[k].sort((a, b) => (events[a].t0 ?? 0) - (events[b].t0 ?? 0));
+
+  const charts: ChartView[] = [];
+  for (const [sid, place, title] of CHARTS) {
+    const s = A.series[sid];
+    if (!s) continue;
+    const pts = new Map<number, [number, string]>();
+    for (const p of s.points) {
+      const m = /^(\d{4})$/.exec(String(p.year).trim());
+      if (!m || (place && !(p.place || '').includes(place)) || p.value == null) continue;
+      const y = Number(m[1]);
+      if (y >= 1860 && y <= 1975 && !pts.has(y)) pts.set(y, [p.value, p.cite || p.source_url || '']);
+    }
+    if (pts.size >= 2) charts.push({ id: sid, title, unit: s.unit, points: [...pts].sort((a, b) => a[0] - b[0]).map(([y, [v, c]]) => [y, v, c]) });
+  }
+  const photos: PhotoView[] = [];
+  for (const m of Object.values(A.media)) {
+    if (!m.camera || !m.path || !/\.(jpe?g|png)$/i.test(m.path)) continue;
+    const ys = (String(m.date?.raw ?? '').match(/1[89]\d\d/g) || ['1871']).map(Number);
+    photos.push({ id: m.id, name: m.title, lat: m.camera.lat, lon: m.camera.lon, a: Math.min(...ys) - 5, b: Math.max(...ys) + 5, url: m.path, confidence: m.camera.confidence });
+  }
+  return { segs, places, events, eventsBy, charts, photos, layers, roads, models };
+}
+
+/** Whether any event dated in year y carries a month, so the label shows the month. */
+export function hasMonthlyEvents(v: View, y: number): boolean {
+  return Object.values(v.events).some(e => e.t0 != null && yearOf(e.t0) === y && /^\d{4}-\d{2}/.test(e.dateRaw || ''));
+}

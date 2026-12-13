@@ -1,0 +1,83 @@
+// 3D model viewer: orbit controls, the model's provenance beside it, assumed parts drawn in a neutral grey.
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+
+interface Param { name: string; value: string | number; unit?: string; source: string; page?: string; confidence: string }
+interface Provenance {
+  subject: string; title: string; units: string; origin: string; orientation: string;
+  parameters: Param[]; assumed: { feature: string; why: string }[]; sources: { id: string; title: string; rights: string; url?: string }[];
+}
+
+export function ModelViewer({ ids, id, onPick, onClose }: { ids: string[]; id: string; onPick: (id: string) => void; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [prov, setProv] = useState<Provenance | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    setProv(null); setErr(null);
+    fetch(`media/models/${id}.provenance.json`).then(r => r.json()).then(setProv).catch(e => setErr(String(e)));
+    const el = box.current as HTMLDivElement;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(el.clientWidth, el.clientHeight);
+    el.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#ebe6da');
+    scene.add(new THREE.HemisphereLight('#ffffff', '#8a8070', 1.6));
+    const sun = new THREE.DirectionalLight('#ffffff', 1.4); sun.position.set(40, 80, 30); scene.add(sun);
+    const camera = new THREE.PerspectiveCamera(40, el.clientWidth / el.clientHeight, 0.1, 5000);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    let raf = 0, alive = true;
+    new GLTFLoader().load(`media/models/${id}.glb`, g => {
+      if (!alive) return;
+      scene.add(g.scene);
+      const b = new THREE.Box3().setFromObject(g.scene), size = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+      const r = Math.max(size.x, size.y, size.z);
+      camera.position.set(c.x + r * 0.9, c.y + r * 0.55, c.z + r * 1.1);
+      controls.target.copy(c); controls.update();
+      const grid = new THREE.GridHelper(Math.ceil(r * 1.4), Math.ceil(r * 1.4), '#b9b0a0', '#d8d2c4'); grid.position.y = b.min.y; scene.add(grid);
+    }, undefined, e => setErr(String(e)));
+    const tick = () => { controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(tick); };
+    tick();
+    const onResize = () => { renderer.setSize(el.clientWidth, el.clientHeight); camera.aspect = el.clientWidth / el.clientHeight; camera.updateProjectionMatrix(); };
+    window.addEventListener('resize', onResize);
+    return () => { alive = false; cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); controls.dispose(); renderer.dispose(); el.removeChild(renderer.domElement); };
+  }, [id]);
+
+  return (
+    <div className="modal" role="dialog" aria-modal="true" aria-label="3D reconstruction">
+      <div className="modal-body">
+        <div className="model-canvas" ref={box} aria-label={`3D model of ${prov?.title ?? id}; drag to orbit, scroll to zoom`} />
+        <div className="model-side">
+          <div className="model-top">
+            <select aria-label="Model" value={id} onChange={e => onPick(e.target.value)}>
+              {ids.map(m => <option key={m} value={m}>{m}</option>)}
+            </select>
+            <button className="b" onClick={onClose}>Close</button>
+          </div>
+          {err && <p className="meta">Could not load: {err}</p>}
+          {prov && (
+            <>
+              <h2>{prov.title}</h2>
+              <p className="meta">A reconstruction built by script from the parameters below. Units: {prov.units}. {prov.origin} {prov.orientation}</p>
+              <p className="meta"><span className="swatch ev-sw" /> from a cited source <span className="swatch as-sw" /> assumed (plain massing)</p>
+              <h3>Parameters</h3>
+              <table className="prov"><tbody>
+                {prov.parameters.map(p => (
+                  <tr key={p.name}><td>{p.name}</td><td>{p.value}{p.unit ? ' ' + p.unit : ''}</td><td>{p.source}{p.page ? ', ' + p.page : ''} <span className={`tag ${p.confidence}`}>{p.confidence}</span></td></tr>
+                ))}
+              </tbody></table>
+              <h3>Assumed</h3>
+              <ul className="meta">{prov.assumed.map(a => <li key={a.feature}><b>{a.feature}</b>: {a.why}</li>)}</ul>
+              <h3>Sources</h3>
+              <ul className="meta">{prov.sources.map(s => <li key={s.id}>{s.url ? <a href={s.url} target="_blank" rel="noopener">{s.title}</a> : s.title} ({s.rights})</li>)}</ul>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
