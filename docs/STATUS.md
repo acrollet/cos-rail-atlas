@@ -241,3 +241,14 @@ Artifact "Colorado Springs passenger rail atlas, 1871–1971" (private to the ow
   - Local copy: media/local/maps/umn/kohler-1900-3158.jpg.
   - Next: a full-resolution tracing pass for the Spruce/Walnut and depot lines as of 1900.
 - 1900 Kohler map, second pass: the west-side line is drawn on Walnut St (Bijou to Mesa Road); walnut-1 now starts by 1900 (M). No other 1890s lines fall inside this map's area.
+
+### 2026-12-12 · The 1895 Davis & Hennigar map (downloaded by the owner)
+- The map is committed as media/public/maps/davis-hennigar-1895.jpg (NoC-US; published 1895) and georeferenced with 7 control points (gis/georef/davis-hennigar-1895.json; 5–27 m residuals).
+- I drew the model's 1895 network over it and read it in tiles.
+- Findings:
+  - The map's extent (catalogue: W 104°52'22" to W 104°48'18", N 38°52'29" to N 38°48'42") stops at about Institute St on the east and Ivywild on the south. The two lines that make up most of the mid-1890s gap, the Cañon line beyond Ivywild and the Austin Bluffs line beyond Institute, are outside it.
+  - Inside the extent, the modelled lines agree with the map: Tejon to the north edge, the Spruce line, Pikes Peak Ave east, the Manitou line through Colorado City, and the central streets.
+  - The legend's street-car symbol (thin double line) is hard to tell from street edges at this scan's resolution, so no new segment was drawn from it.
+  - Depot index: the Union Pacific, Denver & Gulf depot was at "Cor Sahwatch & Huerfano Sts". gulf-depot is now located at that corner; every depot now has coordinates.
+  - The map labels the D.T.&G. "Pan Handle Route" entering from the south-east around the Fort Worth addition, consistent with the C&S branch (cs-1).
+- **Mid-1890s check: still open.** The model has 21.2 route miles at the end of 1891 against about 28 in the 1892 text. The missing mileage lies outside this map. A source for the 1890s Cañon and Austin Bluffs alignments is still needed; candidates are a higher-resolution scan of this map's neighbours, the PPLD/Pioneers Museum materials, or El Paso County plats.

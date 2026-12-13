@@ -1,0 +1,5 @@
+{"sheet": "Davis & Hennigar, Map of Colorado Springs, Colorado City and vicinity, Nov. 1895 (CU Boulder, G4314.C5P2 1895 .C3)",
+ "image": "media/public/maps/davis-hennigar-1895.jpg",
+ "gcps_px_lon_lat": [[3127,3162,-104.823498,38.833812],[3030,2877,-104.825004,38.838148],[3420,3355,-104.818184,38.830902],[3122,3640,-104.823883,38.826861],[3320,2780,-104.819531,38.839423],[3216,768,-104.821623,38.869414],[2642,2861,-104.832477,38.838396]],
+ "fit": "affine, local metric frame (lat0 38.8255); residuals 5-27 m; about 1.6 m per pixel; Colorado City (west) fits worse and was not used",
+ "coverage_note": "Map covers W 104°52'22\" to W 104°48'18\", N 38°52'29\" to N 38°48'42\" (catalogue). The 1890s Cañon line south of Ivywild and the Austin Bluffs line east of Institute St are outside it."}
