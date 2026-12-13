@@ -20,3 +20,10 @@ csi_net_earnings_1903_1905,Colorado Springs,1905,94000,USD (3 years after intere
 csi_extension_cost_nob_hill,Colorado Springs,1906,20000,USD,https://archive.org/details/colorado-springs-gazette-1906-05-13,Gazette 1906-05-13 p.5 (checked),
 csi_extension_cost_kiowa,Colorado Springs,1910,6000,USD,https://archive.org/details/colorado-springs-gazette-1910-03-12,Gazette 1910-03-12 p.3 (checked),estimate
 streetcar_headway_kiowa_line,Colorado Springs,1910,15,minutes,https://archive.org/details/colorado-springs-gazette-1910-03-12,Gazette 1910-03-12 p.3 (checked),planned
+csi_gross_receipts,Colorado Springs,1910,445826,USD,https://archive.org/details/colorado-springs-gazette-1911-08-14,"Gazette 1911-08-14 p.18, company ad 'Where the Money Goes' (checked)",last year = 1910
+csi_employees,Colorado Springs,1910,207,employees,https://archive.org/details/colorado-springs-gazette-1911-08-14,Gazette 1911-08-14 p.18 (checked),
+csi_share_mens_wages,Colorado Springs,1910,41,% of gross receipts,https://archive.org/details/colorado-springs-gazette-1911-08-14,Gazette 1911-08-14 p.18 (checked),
+csi_share_bond_interest,Colorado Springs,1910,17.9,% of gross receipts,https://archive.org/details/colorado-springs-gazette-1911-08-14,Gazette 1911-08-14 p.18 (checked),
+csi_share_dividends,Colorado Springs,1910,6.8,% of gross receipts,https://archive.org/details/colorado-springs-gazette-1911-08-14,Gazette 1911-08-14 p.18 (checked),
+csi_share_taxes,Colorado Springs,1910,6.5,% of gross receipts,https://archive.org/details/colorado-springs-gazette-1911-08-14,Gazette 1911-08-14 p.18 (checked),
+drg_cos_denver_trains_daily,Colorado Springs,1895,4,trains each way,https://archive.org/details/colorado-springs-gazette-1895-07-17,Gazette 1895-07-17 p.7 D&RG ad (checked),"leaving 4:12, 7:55, 10:50 am, 2:39 pm; Denver round trip $1.75"
