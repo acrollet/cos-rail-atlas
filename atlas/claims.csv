@@ -1,1 +1,9 @@
 subject,property,value,date,source,page,confidence,checked,preferred,note
+seg:west-h,valid_from,1887-11,1887-11,https://www.cspm.org/cos-150-story/street-railway/,Street Railway page: 1887 entry,low,,,CSPM 1887 entry lists the Santa Fe depot to 28th St route alongside the Tejon opening
+seg:west-h,valid_from,1888,1888,https://www.cspm.org/cos-150-story/street-railway/,page text ('By 1888'),medium,,yes,Preferred: 'by 1888' reads as completion of the Colorado City run
+seg:austin-1,valid_to,1892,1892,https://www.cspm.org/cos-150-story/street-railway/,page text ('By 1892'),low,,yes,Palmer Park short line closed for lack of riders; identification with the Austin Bluffs line is ours
+seg:austin-1,valid_to,by 1917-11,1917-11,Cafky & Haney 1983,Nov 1917 map (IMG_5634; reference),medium,page,,Drawn as abandoned track; gives only an upper bound
+seg:elpaso-3,route,Knob Hill cars via El Paso and Platte to Institute,1917,Cafky & Haney 1983,p.41 (IMG_5673),medium,page,,After the Santa Fe underpass
+seg:kiowa-2,route,Knob Hill cars via El Paso north to Kiowa and east to Institute,1917-07-18,https://spl.cde.state.co.us/artemis/regserials/reg71internet/reg71191718internet.pdf,"printed p. 36, Decision No. 120",high,,,PUC authorized dropping Kiowa Wahsatch–El Paso and extending El Paso from Kiowa to Pikes Peak; conflicts with p.41 or describes an earlier stage
+seg:loop-pp,extent,One block about 400 x 400 ft with about 2500 ft of double track,1903,Street Railway Journal vol. 22,CS&I system article (srj22.txt),high,ocr,,Conflicts with the two-block loop (Cascade to Nevada) on the Nov 1917 map
+seg:loop-pp,extent,Cascade to Nevada on Pikes Peak and Huerfano,1917-11,Cafky & Haney 1983,Nov 1917 map inset (IMG_5634; reference),medium,page,yes,Current drawing; may have changed between 1903 and 1917

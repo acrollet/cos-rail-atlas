@@ -27,3 +27,12 @@ Brief: [GOAL.md](GOAL.md). Started 2026-12-12 21:11 (lead: Opus 5.5, high).
 - System length in 1903: 27.7 route miles, 30.8 track miles, against SRJ's 39 track miles (21% short). Likely missing: double track on Tejon and Manitou, sidings, barn tracks and the Austin Bluffs right of way. Not forced.
 - SRJ describes the central loop as one 400 × 400 ft block; our loop (Cascade to Nevada) follows the 1917 map. Open question.
 - 33 new event links (136 of 260 events linked).
+
+### 2026-12-12 · Workstream A, linking pass 2
+- A Sonnet agent sorted the 124 unlinked events. I reviewed and corrected its output: dropped 1890 cañon links to the 1902 Cheyenne Blvd segment; moved the 1892 Knob Hill extension to ppeast-2; linked the 1892 "Palmer Park short line" closure to the Austin Bluffs segments.
+- New atlas/links/event-scope.csv (system-wide / steam-other / unresolved). Report: 242 of 260 events linked or scoped (154 linked); 18 unresolved, each with a reason.
+- atlas/links/unmatched.txt rewritten: every line now carries its status or reason.
+- Spot check of 30 random links found 3 wrong (10%), all fixed:
+  - two links of the 1887–88 horse line to the 1890 electric segment;
+  - a 1902 Costilla crossing linked to the 1906 Costilla line.
+- First 8 claims in atlas/claims.csv: west-h opening date, the Austin Bluffs closing date, Knob Hill routing after 1917 (PUC vs p.41), and the extent of the central loop (SRJ 1903 vs the 1917 map).

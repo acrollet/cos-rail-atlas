@@ -9,8 +9,6 @@ evt:1089e3b9,seg:wahsatch-1,mentions,Wahsatch north
 evt:1089e3b9,seg:platte-1,mentions,Platte Ave east to Wahsatch
 evt:19892426,seg:tejon-n1,opens,N Tejon St horsecar 1887
 evt:19892426,seg:tejon-s1,opens,S Tejon St horsecar 1887
-evt:14a8bae1,seg:west-1,opens,Colorado Ave west to 28th St horse line
-evt:1d06cc9e,seg:west-1,opens,Colorado Ave west to 28th St horse line
 evt:e6cf28c8,seg:west-1,opens,Huerfano/Colorado Ave to Colorado City electric
 evt:f600608f,seg:manitou-1,opens,Colorado City to Manitou electric
 evt:5e74b8d9,seg:west-1,mentions,26th and West Colorado Ave
@@ -99,7 +97,6 @@ evt:47586a50,seg:manitou-1,franchise,Manitou Ave right of way east limits to D&R
 evt:8774be9b,seg:lake-1,mentions,Broadmoor line switch near Casino
 evt:239c63bb,seg:wahsatch-1,franchise,Wahsatch avenue line franchise extension
 evt:239c63bb,seg:hancock-1,franchise,Prospect Lake line franchise extension
-evt:f9016c41,seg:costilla-1,mentions,Costilla St Santa Fe crossing litigation
 evt:eb421ead,seg:spruce-1,mentions,Spruce St cars to run over new line
 evt:77198f69,seg:lake-1,mentions,Casino car to end of line
 evt:1bd18e48,seg:lake-1,mentions,Broadmoor Casino car
