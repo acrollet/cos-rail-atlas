@@ -167,3 +167,5 @@ Audit: 0 errors.
 3. Find which segments make up the 1920s mileage excess.
 4. Microfilm for 1917 and 1926–27.
 5. Rights calls on the DPL and PPLD route photos.
+
+Artifact "Colorado Springs passenger rail atlas, 1871–1971" (private to the owner) republished as version 1797137613-32c3, with the overlays and clippings as files. In the artifact viewer, hash deep links of the form #y=…&sel=… do not carry across the claude.ai URL (only a plain #name does). They work when site/atlas.html is opened from the repo.
