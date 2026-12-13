@@ -233,3 +233,4 @@ Artifact "Colorado Springs passenger rail atlas, 1871–1971" (private to the ow
 - **F.** The workstream has no "Accept when" line. Its two tasks, as written, are done:
   - "add approximate camera position and bearing where the caption or view makes it clear; leave blank otherwise": 5 positioned, the rest blank.
   - "List the ten best candidates": docs/VIEWPOINTS.md.
+- Checked once more for an 1890s system map online. The Nov 1895 Davis & Hennigar map at CU Boulder (the only known map of the period marked "street car lines") now sits behind a reCAPTCHA "Verify Access" page. Per the ground rules it was not bypassed. If the owner opens the record in a browser and saves the image to media/local/, the remaining 1890s lines can be traced from it and the mid-1890s check closed.

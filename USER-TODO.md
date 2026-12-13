@@ -70,3 +70,5 @@ Ask whether Cafky & Haney, *Pikes Peak Trolleys*, is available for reading at th
 - Rights calls needed before more photos can be pinned on the map: the DPL and PPLD route photos marked CNE. Choose 10 to request or clear; docs/VIEWPOINTS.md lists what is usable now.
 - At the Pioneers Museum or PPLD: any CS&I system map or route list for 1895–1905. This would settle the Broadmoor and cañon routes before the 1902 cut-off and the Knob Hill routing after 1917.
 - At PPLD: Gazette or Telegraph microfilm for July–Dec 1917 (Knob Hill and Institute reroutes after the Santa Fe underpass) and 1926–27 (end of the Wahsatch–Corona–Fontanero line; the PUC mileage fell 2.1 mi between 1926 and 1928).
+
+- **Unblocks the last goal check:** open https://cudl.colorado.edu/luna/servlet/detail/CUB~13~13~267~232559 (1895 Davis & Hennigar map with street car lines) in your browser. It has a reCAPTCHA gate I must not bypass. Download the largest image offered into media/local/maps/ and tell me; I will georeference it and trace the 1890s lines (Spruce to the Rock Island addition, Tejon beyond the city limits, the Cañon and Austin Bluffs routes).
