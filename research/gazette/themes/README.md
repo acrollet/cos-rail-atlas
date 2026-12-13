@@ -16,6 +16,8 @@ The OCR text of all 3,995 Gazette issues that matched the 25 search terms (1873â
 
 The 1-lines records are also in `research/track-events/123-gazette-theme-lines.csv`, merged into all-track-events.
 
-**Coverage.** Only the top-scoring issues were read. The finance theme mostly turned up stock tables and wire news, and the service theme mostly insurance ads. A second pass with stricter filters would find more, but returns are falling.
+**Pass 2 (same day).** `1-lines-pass2.csv` (61 records) covers all 185 remaining issues with streetcar and construction matches. `3-depots-pass2.csv` (160 records) covers the next 124 depot and train issues, with ads repeated across days removed. Line records are in `research/track-events/124-gazette-theme-lines-pass2.csv`.
+
+**Coverage.** Pass 1 read only the top-scoring issues; pass 2 used up the lines material. The finance theme mostly turned up stock tables and wire news, and the service theme mostly insurance ads. A second pass with stricter filters would find more, but returns are falling.
 
 **One correction:** the 1910 gross receipts in the company's 1911 "Where the Money Goes" ad are **$445,826**; the OCR read 415,826.
