@@ -80,6 +80,7 @@ export interface Place {
   valid_to: AtlasDate;
   source_note: string;
   operators?: PlaceOperator[];
+  footprint?: { coordinates: [number, number][]; source: string; label: string; note: string };
 }
 
 export interface EventLink { id: string; role: string; why?: string }

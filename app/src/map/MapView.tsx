@@ -68,7 +68,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     const footprints: GeoJSON.Feature[] = view.models.filter(x => x.footprint).map(x => {
       const pl = x.subjects.map(id => view.places[id]).find(Boolean);
       return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[...(x.footprint as [number, number][]), (x.footprint as [number, number][])[0]]] },
-        properties: { id: x.id, name: '3D model: ' + x.title, a: pl?.a ?? 0, b: pl?.b ?? 99999 } };
+        properties: { id: x.id, name: '3D model: ' + x.title, a: pl?.a ?? 0, b: pl?.b ?? 99999, h: x.height_m ?? 0, hs: !!x.height_sourced } };
     });
     // routes as operated: one feature per (route, segment); routes sharing a segment are drawn side by side
     const routeFeatures: GeoJSON.Feature[] = [];
@@ -81,6 +81,12 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
         rids.forEach((rid, i) => routeFeatures.push({ type: 'Feature', geometry: g,
           properties: { id: rid, seg: sid, name: view.routes[rid].name, color: view.routes[rid].color, snap: sn.snapshot, off: (i - (rids.length - 1) / 2) * 4.5 } }));
       }
+    }
+    // buildings traced on georeferenced Sanborn sheets: clicking one opens its place
+    for (const p of Object.values(view.places)) {
+      if (!p.footprint) continue;
+      footprints.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [p.footprint.coordinates] },
+        properties: { id: p.id, place: true, name: `${p.name} (${p.footprint.source})`, a: p.a, b: p.b } });
     }
     let m: MLMap;
     try {
@@ -102,7 +108,12 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           // (section-line roads, highways, unplatted land) are drawn in every year, fainter and dashed
           { id: 'roads-undated', type: 'line', source: 'roads', filter: ['!', ['has', 'y']], paint: { 'line-color': '#d6cfbf', 'line-width': 1, 'line-dasharray': [3, 2] } },
           { id: 'roads', type: 'line', source: 'roads', filter: ['has', 'y'], paint: { 'line-color': '#c9c1b0', 'line-width': 1 } },
-          { id: 'footprints', type: 'fill', source: 'footprints', paint: { 'fill-color': '#b5543c', 'fill-opacity': 0.55, 'fill-outline-color': '#22201c' } },
+          { id: 'footprints', type: 'fill', source: 'footprints', paint: { 'fill-color': ['case', ['get', 'place'], '#8a7c64', '#b5543c'], 'fill-opacity': 0.55, 'fill-outline-color': '#22201c' } },
+          // modelled buildings stand up when the map is tilted (right-drag or the compass button): brown where the
+          // height comes from a cited source, grey where it is assumed
+          { id: 'footprints-3d', type: 'fill-extrusion', source: 'footprints', filter: ['>', ['coalesce', ['get', 'h'], 0], 0],
+            layout: { visibility: 'none' },
+            paint: { 'fill-extrusion-color': ['case', ['get', 'hs'], '#b5543c', '#b8b8b8'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.9 } },
           { id: 'seg-sel', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#22201c', 'line-width': 9 }, layout: { 'line-cap': 'round' } },
           { id: 'seg-solid', type: 'line', source: 'segs', filter: ['!', ['get', 'low']],
             paint: { 'line-color': ['case', ['get', 'steam'], BLUE, RED], 'line-width': ['case', ['get', 'steam'], 3.5, 4] }, layout: { 'line-cap': 'round' } },
@@ -126,7 +137,9 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       onFail?.();
       return;
     }
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+    m.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-left');
+    const tilt = () => { if (m.getLayer('footprints-3d')) m.setLayoutProperty('footprints-3d', 'visibility', m.getPitch() > 10 ? 'visible' : 'none'); };
+    m.on('pitchend', tilt); m.on('load', tilt);
     m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Roads: US Census TIGER 2024, shown from their subdivision plat year (City of Colorado Springs; approximate). Overlays: USGS, Library of Congress (Sanborn).' }));
     const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
     const hoverable = ['seg-solid', 'seg-low', 'routes', 'places', 'photos', 'footprints'];
@@ -143,7 +156,10 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id);
     });
     m.on('click', 'routes', e => { const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id); });
-    m.on('click', 'footprints', e => { const id = e.features?.[0]?.properties.id; if (id) cb.current.onModel(id); });
+    m.on('click', 'footprints', e => {
+      const f = e.features?.[0]; if (!f) return;
+      if (f.properties.place) cb.current.onSelect(f.properties.id); else cb.current.onModel(f.properties.id);
+    });
     m.on('click', 'photos', e => {
       const f = e.features?.[0];
       if (!f) return;
@@ -181,6 +197,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       m.setFilter('places', f);
       m.setFilter('photos', f);
       m.setFilter('footprints', f);
+      m.setFilter('footprints-3d', ['all', f, ['>', ['coalesce', ['get', 'h'], 0], 0]]);
       const rsel = sel && view.routes[sel] ? view.routes[sel] : null;
       m.setFilter('seg-sel', rsel ? ['in', ['get', 'id'], ['literal', rsel.segs]] : ['all', ['==', ['get', 'id'], sel ?? ''], f]);
       // routes view: colour by route for the snapshot and fade the plain network

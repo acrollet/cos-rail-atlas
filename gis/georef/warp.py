@@ -24,9 +24,17 @@ SHEETS = {
  'sanborn-1907-061': {'img': 'media/public/sanborn/sanborn-colorado-springs-1907-0061.jpg', 'crop': (0, 0, 590, 1500),
    'gcp': [((560,95),'S Sierra Madre St','W Moreno Ave'),((560,625),'S Sierra Madre St','W Rio Grande St'),((560,1115),'S Sierra Madre St','W Las Animas St')],
    'features': {'power_house': ((347,795),'Colorado Springs Inter Urban Ry Co. Power House (fireproof; generator room)'), 'rail_tie_yard': ((350,1320),'CS&I rail and tie yard, south of W Las Animas')}},
+ # Colorado City (1907 street names; renamed after the 1917 annexation: Washington Ave became W Cucharras St and the
+ # numbered streets gained 20, Westside Pioneer 2012-01-05). Control pixels read on full-size crops (divided by F here).
+ 'sanborn-1907-099': {'img': 'media/public/sanborn/sanborn-colorado-springs-1907-0099.jpg', 'crop': None,
+   'gcp': [((4624/F,415/F),'W Colorado Ave','S 24th St'),((4633/F,2958/F),'W Colorado Ave','S 23rd St'),((4633/F,5493/F),'W Colorado Ave','S 22nd St'),
+           ((3035/F,436/F),'W Cucharras St','S 24th St'),((3050/F,2961/F),'W Cucharras St','S 23rd St')],
+   'features': {}},
 }
+ONLY = sys.argv[1:]
 lat0 = 38.8255; kx = 111320 * math.cos(math.radians(lat0)); ky = 110950
 for name, S in SHEETS.items():
+    if ONLY and name not in ONLY: continue
     pts = [(px*F, py*F, X(a, b), a + ' x ' + b) for (px, py), a, b in S['gcp']]
     pts = [p for p in pts if p[2]]
     P = np.array([[p[0], p[1]] for p in pts]); W = np.array([[p[2][0]*kx, p[2][1]*ky] for p in pts])

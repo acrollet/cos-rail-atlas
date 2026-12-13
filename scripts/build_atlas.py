@@ -133,6 +133,12 @@ claims = rows('atlas/claims.csv')
 for c in claims:
     if not any(c['subject'] in d for d in (segments, places, operators, events)): errors.append(f"claim subject unknown: {c['subject']}")
 
+# building footprints traced on georeferenced Sanborn sheets (GOAL-3 A5)
+if os.path.exists('atlas/entities/place-footprints.geojson'):
+    for ft in json.load(open('atlas/entities/place-footprints.geojson'))['features']:
+        pid = ft['properties']['place']
+        if pid not in places: errors.append(f"place-footprints: unknown place {pid}"); continue
+        places[pid]['footprint'] = {'coordinates': ft['geometry']['coordinates'][0], 'source': ft['properties']['sheet'], 'label': ft['properties']['label'], 'note': ft['properties']['note']}
 vehicles = {r['id']: r for r in rows('atlas/entities/vehicles.csv')}
 
 # routes as operated (docs/GOAL-3.md C1): atlas/entities/routes.csv, linked to segments in atlas/links/service-segment.csv

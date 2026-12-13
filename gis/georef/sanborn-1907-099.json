@@ -1,0 +1,79 @@
+{
+ "sheet": "sanborn-1907-099",
+ "image": "media/public/sanborn/sanborn-colorado-springs-1907-0099.jpg",
+ "method": "affine; control pixels read on full-size crops (block corners, about 1 m); street names of 1907 matched to today's via the 1917 renaming (Westside Pioneer 2012-01-05)",
+ "m_per_px": 0.06436529564680225,
+ "rms_m": 3.7062357944946274,
+ "max_m": 6.681709600169883,
+ "gcps": [
+  {
+   "pixel": [
+    4624.0,
+    415.0
+   ],
+   "lonlat": [
+    -104.861174,
+    38.846252
+   ],
+   "at": "W Colorado Ave x S 24th St"
+  },
+  {
+   "pixel": [
+    4633.0,
+    2958.0
+   ],
+   "lonlat": [
+    -104.859763,
+    38.845405
+   ],
+   "at": "W Colorado Ave x S 23rd St"
+  },
+  {
+   "pixel": [
+    4633.0,
+    5493.0
+   ],
+   "lonlat": [
+    -104.858175,
+    38.844449
+   ],
+   "at": "W Colorado Ave x S 22nd St"
+  },
+  {
+   "pixel": [
+    3035.0,
+    436.0
+   ],
+   "lonlat": [
+    -104.861914,
+    38.845547
+   ],
+   "at": "W Cucharras St x S 24th St"
+  },
+  {
+   "pixel": [
+    3050.0,
+    2961.0
+   ],
+   "lonlat": [
+    -104.86043,
+    38.84464
+   ],
+   "at": "W Cucharras St x S 23rd St"
+  }
+ ],
+ "features": {},
+ "overlay": {
+  "file": "site/overlays/sanborn-1907-099.jpg",
+  "bounds": [
+   [
+    38.84217,
+    -104.863567
+   ],
+   [
+    38.84666,
+    -104.857674
+   ]
+  ]
+ }
+}

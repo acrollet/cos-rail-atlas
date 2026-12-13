@@ -169,6 +169,15 @@ with sync_playwright() as p:
     h25 = page.eval_on_selector_all('.slabel.hist', 'els => els.map(e => e.textContent)')
     check('B5: street labels use the name of the time (Huerfano St in 1905, Colorado Ave in 1925)', 'Huerfano St' in h05 and not h25, f'1905: {sorted(set(h05))[:6]}')
 
+    # GOAL-3 A5 and D4. Place footprints from the Sanborn sheets; modelled buildings extruded when the map is tilted
+    page.goto(base + '#date=1910-07-01&view=map&at=38.82590,-104.82470,17.5'); page.reload(); settle(page)
+    fps = page.evaluate("() => window.__atlasMap.queryRenderedFeatures({layers:['footprints']}).map(f => f.properties.id)")
+    page.evaluate("() => window.__atlasMap.jumpTo({pitch: 55})"); page.wait_for_timeout(400); settle(page)
+    ext = page.evaluate("() => window.__atlasMap.queryRenderedFeatures({layers:['footprints-3d']}).map(f => [f.properties.id, f.properties.h, f.properties.hs])")
+    page.screenshot(path=os.path.join(os.path.dirname(__file__), 'extrusion.png'))
+    check('A5/D4: building footprints from the Sanborn sheets; the car house model stands up when tilted, sourced height in brown',
+          'place:csrt-car-house-1890' in fps and any(e[0] == 'csi-car-house-1902' and e[1] > 5 and e[2] for e in ext), f'footprints {sorted(set(fps))[:4]}; extruded {ext[:2]}')
+
     # GOAL-3 C1. Routes as operated: nearest snapshot, coloured by route, each route listed with its source
     routes = atlas.get('routes', {})
     page.goto(base + '#date=1924-07-01&view=routes&at=38.83,-104.83,12.5'); page.reload(); settle(page)

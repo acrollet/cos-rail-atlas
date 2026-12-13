@@ -31,6 +31,7 @@ export interface PlaceView {
   id: string; name: string; type: string; lat: number | null; lon: number | null; a: number; b: number;
   positionConfidence: string; location: string; source: string;
   operators: { name: string; from: string; to: string; source: string }[];
+  footprint: { coordinates: [number, number][]; source: string; label: string; note: string } | null;
 }
 export interface EventView {
   id: string; dateRaw: string; t0: number | null; line: string; where: string; verb: string;
@@ -38,7 +39,10 @@ export interface EventView {
   text: string; segments: string[]; places: string[]; scope: Scope; clip: string | null;
 }
 export interface ChartView { id: string; title: string; unit: string; points: [number, number, string][] }
-export interface ModelInfo { id: string; title: string; subjects: string[]; footprint: [number, number][] | null }
+export interface ModelInfo {
+  id: string; title: string; subjects: string[]; footprint: [number, number][] | null;
+  height_m?: number | null; height_sourced?: boolean; height_basis?: string;
+}
 export interface VehicleView { id: string; numbers: string; count: string; type: string; seating: string; length: string; builder: string; built: string; source: string }
 export interface PhotoView { id: string; name: string; lat: number; lon: number; a: number; b: number; url: string; confidence: string }
 
@@ -105,6 +109,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       a: mon(p.valid_from) ?? T0, b: mon(p.valid_to, true) ?? ALL_END,
       positionConfidence: p.position_confidence, location: p.location_text, source: p.source_note,
       operators: (p.operators || []).map(o => ({ name: opName(o.id), from: o.from, to: o.to, source: o.source })),
+      footprint: p.footprint ?? null,
     };
   }
   const events: Record<string, EventView> = {};

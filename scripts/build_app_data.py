@@ -124,6 +124,14 @@ for f in sorted(glob.glob('models/dist/*.glb')):
     glb_to_gltf_json(f, f'{OUT}/media/models/{sid}.gltf.json'); copy(prov, f'media/models/{sid}.provenance.json')
     P = json.load(open(prov)); src = json.load(open(f'models/src/{sid}.json'))
     fp = (src.get('footprint_lonlat') or {}).get('value')
-    models.append({'id': sid, 'title': P['title'], 'subjects': P.get('subject_ids', []), 'footprint': fp})
+    # height for the map extrusion (GOAL-3 D4): the model's own height (glTF is y-up), and whether the parameters
+    # that set it are sourced (any height parameter with a source and confidence other than 'assumed')
+    G = json.load(open(f'{OUT}/media/models/{sid}.gltf.json'))
+    h = max((a['max'][1] for a in G['accessors'] if len(a.get('max') or []) == 3), default=None)
+    hp = [q for q in P['parameters'] if 'height' in q['name'] and 'door' not in q['name']]
+    models.append({'id': sid, 'title': P['title'], 'subjects': P.get('subject_ids', []), 'footprint': fp,
+                   'height_m': round(h, 2) if h else None,
+                   'height_sourced': bool(hp) and all(q.get('source') and q.get('confidence') in ('high', 'medium') for q in hp),
+                   'height_basis': '; '.join(f"{q['name']} {q['value']} ({q.get('source', '')[:60]})" for q in hp)})
 json.dump({'models': models}, open(f'{OUT}/data/models.json', 'w'), indent=1)
 print(f'app/public: atlas.json, roads ({len(roads)} lines), {len(layers["topo"])} topo, {len(layers["sanborn"])} sanborn, {n} media files, {len(models)} models')

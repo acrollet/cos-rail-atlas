@@ -170,6 +170,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
             <h2>{p.name}</h2>
             <p className="meta">{p.type} · {p.location}</p>
             <p className="meta">Position: {p.positionConfidence || 'not located'}</p>
+            {p.footprint && <p className="meta">Footprint: "{p.footprint.label}", traced on {p.footprint.source}. {p.footprint.note}</p>}
             <p className="meta">Basis: {p.source}</p>
             {p.operators.length > 0 && (
               <>

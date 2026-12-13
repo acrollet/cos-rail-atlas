@@ -1,0 +1,177 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "place": "place:csrt-car-house-1890",
+    "sheet": "Sanborn 1907 sheet 63",
+    "label": "Car Shed No. 1-4",
+    "georef_rms_m": 2.8,
+    "note": "outline of the four car sheds as drawn; doors shown, no track drawn into them"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -104.824797,
+       38.826278
+      ],
+      [
+       -104.824133,
+       38.826271
+      ],
+      [
+       -104.824171,
+       38.825578
+      ],
+      [
+       -104.824835,
+       38.825585
+      ],
+      [
+       -104.824797,
+       38.826278
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "place": "place:csrt-power-house-1890",
+    "sheet": "Sanborn 1907 sheet 63",
+    "label": "Old Power Ho. (vacant)",
+    "georef_rms_m": 2.8,
+    "note": "outline as drawn in 1907"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -104.825586,
+       38.825886
+      ],
+      [
+       -104.825294,
+       38.825883
+      ],
+      [
+       -104.825297,
+       38.825825
+      ],
+      [
+       -104.825023,
+       38.825822
+      ],
+      [
+       -104.825035,
+       38.825617
+      ],
+      [
+       -104.825601,
+       38.825623
+      ],
+      [
+       -104.825586,
+       38.825886
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "place": "place:csi-power-house-1902",
+    "sheet": "Sanborn 1907 sheet 61",
+    "label": "Colorado Springs Inter Urban Ry Cos. Power House",
+    "georef_rms_m": 2.8,
+    "note": "sheet 61 is fitted from one street (about 10 m); the drawn length is about 9% longer than SRJ 1903 gives (164.5 ft)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -104.830232,
+       38.82427
+      ],
+      [
+       -104.829887,
+       38.824257
+      ],
+      [
+       -104.829916,
+       38.823791
+      ],
+      [
+       -104.830261,
+       38.823804
+      ],
+      [
+       -104.830232,
+       38.82427
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "place": "place:drg-colorado-city-depot",
+    "sheet": "Sanborn 1907 sheet 99",
+    "label": "Freight & Passenger Depot (D&RG, Colorado City)",
+    "georef_rms_m": 3.7,
+    "note": "beside the D&RG track at S 2nd St (today S 22nd St); platform on the track side"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -104.85931,
+       38.843805
+      ],
+      [
+       -104.859259,
+       38.843856
+      ],
+      [
+       -104.859185,
+       38.843811
+      ],
+      [
+       -104.859175,
+       38.843821
+      ],
+      [
+       -104.859049,
+       38.843744
+      ],
+      [
+       -104.859133,
+       38.843648
+      ],
+      [
+       -104.859298,
+       38.843748
+      ],
+      [
+       -104.859267,
+       38.843779
+      ],
+      [
+       -104.85931,
+       38.843805
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}
