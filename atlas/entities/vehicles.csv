@@ -1,0 +1,27 @@
+id,serial_numbers,count,type,seating,length,motors,builder,built,source,note
+veh:csi-1,1,1,Sprinkler,,c. 25 ft,2 x 38 hp GE67,Studebaker Elec. Car Sprinkler Co.,1901,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-3a,3a,1,Sprinkler,,c. 25 ft,2 x 38 hp GE67,American Car Sprinkler Co.,1901,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",First No. 3
+veh:csi-3b,3b,1,Utility car,,c. 37 ft,4 x 38 hp GE67,Laclede Car Company,1901,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",Second No. 3
+veh:csi-5,5,1,Combination,44,c. 42 ft,4 x 38 hp GE67,C.S.&I. Shops,c. 1909,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-10,10,1,Line car,,16 ft,2 x 20 hp,builder unknown,c. 1887,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-group6,,7,Closed car,24,24 ft,2 x 20 hp,Pullman,1890,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",numbers not given
+veh:csi-group7,,7,Combination,36,30 ft,2 x 20 hp,Pullman,1892,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",numbers not given
+veh:csi-group8,,4?,8-bench open motor,40,25 ft,2 x 20 hp,Pullman,1890,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",count queried in the book
+veh:csi-group9,,14,8-bench open trailer,40,25 ft,,Pullman,1890-92,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",numbers not given
+veh:csi-28-32,28 & 32,2,Combination,28,30 ft,2 x 25 hp,Woeber Car & Carriage,1898,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-43-44,43 & 44,2,10-bench open,50,c. 30 ft,2 x 25 hp,Woeber Car & Carriage,1898,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-45,45,1,Open car,40,40 ft,4 x 38 hp GE67,Laclede Car Company,1901,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-46-50,46-50,5,Convertible,44,42 ft,4 x 38 hp GE67,J. G. Brill & Company,1901,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-51-59,51-59,9,Closed car,40,40 ft,4 x 38 hp GE67,Laclede Car Company,1901,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-60,60,1,Closed car,40,40 ft,4 x 38 hp GE67,"rebuilt from car 45, C.S.&I.",1909,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-61-66,61-66,6,Closed car,44,42 ft,4 x 38 hp GE67,C.S.&I. Shops,1906-07,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-67-69,67-69,3,14-bench open,70,42 ft,4 x 38 hp GE67,C.S.&I. Shops,1906-07,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-70-84,70-84,15,14-bench open,70,42 ft,4 x 38 hp GE67,J. G. Brill & Company,1901,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-90-95,90-95,6,Closed car,36,37 ft 6 in,4 x 38 hp GE67,C.S.&I. Shops,1907,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-100-110,100-110,11,Birney car,28,27 ft 9 in,2 (rating not given),American Car Company,1917,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-111-134,111-134,24,Birney car,28,27 ft 9 in,2 (rating not given),Cincinnati Car Company,1919,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-260-272,260-272,13,Closed trailer,46,40 ft 3 in,,C.S.&I. Shops,1910-11,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-group23,,2,Snow plow,,c. 37 ft,2 x 38 hp GE67,Taunton,1902,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-group24,,2,Push plow,,unknown,,builder unknown,c. 1902,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-group25,,3,Flat car,,c. 36 ft,,unknown,c. 1902,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",
+veh:csi-group26,,5,Hopper car,,c. 37 ft,,unknown,1903,"Cafky & Haney 1983, Equipment Roster p.75 (IMG_5636; reference, facts only)",

@@ -65,3 +65,8 @@ Ask whether Cafky & Haney, *Pikes Peak Trolleys*, is available for reading at th
 - **Penrose Special Collections:** ask for **Haney's taped CS&I employee interviews** (on file at Local History). Also ask for the Chamber "Daily Doings" and "100 Winter Days" booklets, the *Snyder's Guide* of July 1907, King's *From Colorado Springs to Manitou on the Street Cars* (1911), and the Ormes *Index of the Colorado Springs Gazette 1872–1929*.
 - **Pioneers Museum:** the Booth manuscripts, Dudley's "I Remember", Shideler's "Street Car Memories", and the **1920 "Street Railway Time Schedule"**.
 - **Colorado College Tutt Library:** *Facts* magazine (1898–1902), *Mountain Sunshine* (1899–1902), the Borrup manuscript (1962), and the Beeler report to the Stratton trustees (1925).
+
+## From the 2026-12-12 goal run
+- Rights calls needed before more photos can be pinned on the map: the DPL and PPLD route photos marked CNE. Choose 10 to request or clear; docs/VIEWPOINTS.md lists what is usable now.
+- At the Pioneers Museum or PPLD: any CS&I system map or route list for 1895–1905. This would settle the Broadmoor and cañon routes before the 1902 cut-off and the Knob Hill routing after 1917.
+- At PPLD: Gazette or Telegraph microfilm for July–Dec 1917 (Knob Hill and Institute reroutes after the Santa Fe underpass) and 1926–27 (end of the Wahsatch–Corona–Fontanero line; the PUC mileage fell 2.1 mi between 1926 and 1928).

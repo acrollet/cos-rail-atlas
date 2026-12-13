@@ -95,7 +95,7 @@ function show(id,fit){sel=id;const s=D.seg[id],p=D.pl[id];if(!s&&!p){sel=null;re
   if(fit){if(s)map.fitBounds(segL[id].getBounds().pad(.6));else if(p.lat!=null)map.setView([p.lat,p.lon],Math.max(map.getZoom(),15))}
   const ids=(evBy[id]||[]).sort((a,b)=>(D.ev[a].t0??0)-(D.ev[b].t0??0));
   const head=s?`<h2>${esc(s.n)}</h2><p class="meta">${s.m==='streetcar'?'Streetcar':s.m[0].toUpperCase()+s.m.slice(1)} segment · in use ${esc(s.ar||'?')} to ${esc(s.br||'?')} · <span class="tag ${s.c}">${s.c}</span></p>
-    ${s.o.length?`<p class="meta">Operator: ${esc(s.o.join('; '))}</p>`:''}<p class="meta">Basis: ${esc(s.src)}</p>${s.note?`<p class="meta">${esc(s.note)}</p>`:''}<p class="meta">Geometry: ${esc(s.gs)}</p>`
+    ${s.o.length?`<p class="meta">Operator: ${esc(s.o.join('; '))}</p>`:''}<p class="meta">Basis: ${esc(s.src)}</p>${s.note?`<p class="meta">${esc(s.note)}</p>`:''}<p class="meta">Geometry: ${esc(s.gs)}</p>${s.bn?`<p class="meta">Check status: ${esc(s.bn)}</p>`:''}`
    :`<h2>${esc(p.n)}</h2><p class="meta">${esc(p.t)} · ${esc(p.loc)}</p><p class="meta">Position: ${esc(p.pc||'not located')}</p><p class="meta">Basis: ${esc(p.src)}</p>
     ${p.ops.length?`<h3>Railroads using it</h3>${p.ops.map(o=>`<p class="meta"><b>${esc(o.n)}</b> ${esc(o.f||'?')} to ${esc(o.to||'?')} · ${esc(o.s)}</p>`).join('')}`:''}`;
   side.innerHTML=head+`<p><button class="lnk" id="back">← Back to ${yrOf(t)}</button></p><h3>Linked events (${ids.length})</h3>${ids.map(evHtml).join('')||'<p class="meta">No events linked yet.</p>'}`;

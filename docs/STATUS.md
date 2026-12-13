@@ -110,3 +110,60 @@ Brief: [GOAL.md](GOAL.md). Started 2026-12-12 21:11 (lead: Opus 5.5, high).
   - Screenshots are in site/screenshots/ (reviewed).
 - Photo pins: wired (D.ph), but empty until photos get positions (F).
 - Audit: 0 errors, 1 warning (data values without a source URL).
+
+### 2026-12-12 · E.4 and F
+- atlas/entities/vehicles.csv: 26 roster groups (143 units) from Cafky & Haney p.75 (IMG_5636), facts only.
+- Fleet counts for 1889, 1891 and 1898 from the same page are in research/data/120-penrose-field.csv.
+- assets/camera-positions.csv: 5 public-domain images with positions (summit views; Palmer Lake).
+  - They show as photo pins when the slider is within 5 years of the image date (checked in Playwright, site/screenshots).
+- docs/VIEWPOINTS.md lists 10 viewpoint candidates and their limits.
+- Every segment now has a page-checked linked event or a `basis` note saying why not (81 of 81).
+
+## Summary of the run (2026-12-12)
+**Scoreboard, start → end**
+
+| Measure | Start | End |
+|---|---|---|
+| Segments | 42 | 81 (69 streetcar, 12 steam/cog/incline) |
+| Places with coordinates | 12 | 16 |
+| Events | 260 | 280 |
+| Events linked | 131 | 168 |
+| Events linked or scoped | — | 259 (21 unresolved, each with a reason) |
+| Page-checked events | 12 | 62 |
+| Claims | 0 | 12 |
+| Public-domain clippings | 0 | 39 |
+| Topo editions | 0 | 4 |
+| Charts | 0 | 9 |
+
+Audit: 0 errors.
+
+**Acceptance by workstream**
+- **A: mostly met.**
+  - Snapshot years render, and the Manitou and Cañon line lengths match SRJ 1903 within 2%.
+  - 200+ events are linked or scoped, and unmatched.txt gives a reason on every line.
+  - Not met: total length in 1903 (29 track miles against 39) and in the mid-1890s (16.6 against 22).
+  - The network is not connected to Broadmoor in 1890–1901.
+  - Both gaps come from routes the sources do not give, so they were left out rather than guessed.
+- **B: partly met.**
+  - Steam lines are on the map in their own colour.
+  - Every operator has a segment except the C&S, which is linked to its depots.
+  - operator-place.csv is in place.
+  - Remaining Sanborn sheets not georeferenced, so most depots are not at building level.
+- **C: met.** Four topo editions and the Sanborn sheets switch on and off. The topo sits within about 60 m on a spot check; that is the 1:125,000 drafting limit, not 20 m.
+- **D: met** except for photo pins beyond the 5 positioned images. Playwright run with screenshots reviewed.
+- **E: met.**
+  - More than 60 page-checked events (62); every segment has a check or a basis note.
+  - Clippings, claims, the 1890s Gazette pass and vehicles.csv are done.
+- **F: started.** 5 positions; 10 candidates listed.
+
+**Known wrong or weak**
+- Geometry is modern centrelines and old-grade roads, not traced track.
+- The Shooks Run (Santa Fe) and shared Midland/D&RG corridors are approximate.
+- The model's 1920s route mileage is about 2.8 mi above the PUC figures.
+
+**Next**
+1. Georeference Sanborn sheets 57, 77, 78, 99, 107, 112, 37 and place depots and loops.
+2. Resolve the 1890s Broadmoor and cañon routes (Pioneers Museum maps).
+3. Find which segments make up the 1920s mileage excess.
+4. Microfilm for 1917 and 1926–27.
+5. Rights calls on the DPL and PPLD route photos.

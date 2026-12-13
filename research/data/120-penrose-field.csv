@@ -21,3 +21,9 @@ csi_city_property_tax,Colorado Springs,1929,40000,USD/year,,"Cafky & Haney 1983 
 csi_purchase_offer_price,Colorado Springs,1929,500000,USD,,"Cafky & Haney 1983 p.43, IMG_5666","proposed sale to the city; not taken up"
 cs_bus_co_new_buses,Colorado Springs,1932,22,vehicles,,"Cafky & Haney 1983 p.44, IMG_5667","White buses; plus 5 ex-CS&I buses"
 csrt_track_miles,Colorado Springs,1895,22,miles,,"Lewis p.95 CSRT advertisement, IMG_5697; Ormes p.90 map","advertisement also gives 7.5-minute service"
+streetcar_cars_owned,Colorado Springs & Manitou Street Railway,1889,10,cars,,"Cafky & Haney 1983 p.75 (IMG_5636), citing Poor's Manual","book text; 42 horses the same year"
+horses_owned,Colorado Springs & Manitou Street Railway,1889,42,horses,,"Cafky & Haney 1983 p.75 (IMG_5636), citing Poor's Manual",book text
+streetcar_motor_cars,Colorado Springs Rapid Transit Railway,1891,18,motor cars,,"Cafky & Haney 1983 p.75 (IMG_5636), citing Poor's Manual","single-truck; plus 10 trail cars"
+streetcar_trail_cars,Colorado Springs Rapid Transit Railway,1891,10,trail cars,,"Cafky & Haney 1983 p.75 (IMG_5636), citing Poor's Manual",single-truck
+streetcar_motor_cars,Colorado Springs Rapid Transit Railway,1898,30,motor cars,,"Cafky & Haney 1983 p.75 (IMG_5636), citing Poor's Manual",plus 14 trailers
+streetcar_trail_cars,Colorado Springs Rapid Transit Railway,1898,14,trailers,,"Cafky & Haney 1983 p.75 (IMG_5636), citing Poor's Manual",

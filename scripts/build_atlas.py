@@ -49,6 +49,10 @@ for l in open('assets/manifest.jsonl'):
                   'path': (r.get('derivative') or r.get('local_path')) if pub else None, 'publishable': pub, 'pd_basis': r.get('pd_basis'),
                   'credit': r.get('credit_line'), 'date': parse_date(str(r.get('date_created') or '')), 'camera': None,
                   'event': r.get('event_id'), 'page': r.get('page')}
+cams = {r['asset_id']: r for r in rows('assets/camera-positions.csv')}
+for mid, m in media.items():
+    c = cams.get(mid[6:])
+    if c: m['camera'] = {'lat': float(c['lat']), 'lon': float(c['lon']), 'bearing': float(c['bearing_deg']) if c['bearing_deg'] else None, 'confidence': c['position_confidence'], 'basis': c['basis']}
 # segments
 segments = {}
 feats = json.load(open('gis/streetcar-segments.geojson'))['features'] + json.load(open('gis/steam-segments.geojson'))['features']
@@ -56,7 +60,7 @@ for f in feats:
     p = f['properties']; sid = 'seg:' + p['id']
     segments[sid] = {'id': sid, 'line_name': p['line'], 'mode': p.get('mode') or 'streetcar', 'operators': (p.get('operators') or '').split(';') if p.get('operators') else [], 'status': 'built', 'tracks': int(p['tracks']) if p.get('tracks') else None, 'scope': p.get('scope') or 'street',
                      'valid_from': parse_date(p.get('valid_from')), 'valid_to': parse_date(p.get('valid_to')), 'confidence': conf(p.get('confidence')),
-                     'sources_text': p.get('sources'), 'geometry_source': p.get('geometry_source'), 'notes': p.get('notes'), 'geometry': f['geometry']}
+                     'sources_text': p.get('sources'), 'geometry_source': p.get('geometry_source'), 'notes': p.get('notes'), 'basis': p.get('basis'), 'geometry': f['geometry']}
 # operators, places
 operators = {r['id']: {**r, 'valid_from': parse_date(r['valid_from']), 'valid_to': parse_date(r['valid_to'])} for r in rows('atlas/entities/operators.csv')}
 # streetcar segments carry no operator column: the city system's operator follows from the date (csm, csrt, css, csi);
@@ -117,7 +121,8 @@ claims = rows('atlas/claims.csv')
 for c in claims:
     if not any(c['subject'] in d for d in (segments, places, operators, events)): errors.append(f"claim subject unknown: {c['subject']}")
 
-atlas = {'schema_version': 1, 'sources': sources, 'media': media, 'segments': segments, 'operators': operators, 'places': places,
+vehicles = {r['id']: r for r in rows('atlas/entities/vehicles.csv')}
+atlas = {'schema_version': 1, 'vehicles': vehicles, 'sources': sources, 'media': media, 'segments': segments, 'operators': operators, 'places': places,
          'events': events, 'series': series, 'services': services, 'claims': claims}
 os.makedirs('atlas/dist', exist_ok=True)
 json.dump(atlas, open('atlas/dist/atlas.json', 'w'), separators=(',', ':'))
@@ -125,7 +130,7 @@ ev = list(events.values())
 rep = ["# Atlas build report (generated)", "",
        f"- sources: {len(sources)}", f"- media: {len(media)} ({sum(m['publishable'] for m in media.values())} publishable)",
        f"- segments: {len(segments)} ({sum(1 for x in segments.values() if x['mode'] == 'streetcar')} streetcar, {sum(1 for x in segments.values() if x['mode'] != 'streetcar')} steam/cog/incline)",
-       f"- operators without a segment: {', '.join(o for o in operators if not any(o in x['operators'] for x in segments.values())) or 'none'}", f"- operators: {len(operators)}", f"- places: {len(places)} ({sum(1 for p in places.values() if p['lat'] is None)} without coordinates)",
+       f"- operators without a segment: {', '.join(o for o in operators if not any(o in x['operators'] for x in segments.values())) or 'none'}", f"- segments with a page-checked event or a basis note: {sum(1 for k, x in segments.items() if x.get('basis') or any(ev['checked'] == 'page' and any(sg['id'] == k for sg in ev['segments']) for ev in events.values()))} of {len(segments)}", f"- operators: {len(operators)}", f"- vehicle groups: {len(vehicles)} ({sum(int(v['count']) for v in vehicles.values() if v['count'].isdigit())} units)", f"- places: {len(places)} ({sum(1 for p in places.values() if p['lat'] is None)} without coordinates)",
        f"- events: {len(ev)} (high {sum(e['confidence']=='high' for e in ev)}, medium {sum(e['confidence']=='medium' for e in ev)}, low {sum(e['confidence']=='low' for e in ev)}; "
        f"page-checked {sum(e['checked']=='page' for e in ev)}, quote in OCR {sum(e['checked']=='ocr' for e in ev)})",
        f"- events linked to a segment or place: {sum(1 for e in ev if e['segments'] or e['places'])} of {len(ev)}",

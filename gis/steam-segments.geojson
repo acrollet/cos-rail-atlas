@@ -14,6 +14,7 @@
 "confidence": "M",
 "sources": "Railroads in Colorado 1858-1948 MPDF (1871); USGS topo 1893 and 1909; TIGER 2024 rails (Union Pacific)",
 "notes": "Geometry is the surviving joint line along Monument Creek; matches the railroad drawn on the 1909 topo. Passenger service end taken from the operator row; ATSF trains used this line after 1918 (not modelled)",
+"basis": "Surviving line; position from TIGER rails and the 1893/1909 topo; dates from secondary histories (railroad openings are outside the Gazette page-check scope)",
 "geometry_source": "TIGER 2024 rails/roads on the old grade (approximate)"
 },
 "geometry": {
@@ -1119,6 +1120,7 @@
 "confidence": "M",
 "sources": "Railroads in Colorado 1858-1948 MPDF; USGS topo 1909; TIGER 2024 rails",
 "notes": "South along Fountain Creek toward Pueblo; matches the 1909 topo",
+"basis": "As drg-main-n",
 "geometry_source": "TIGER 2024 rails/roads on the old grade (approximate)"
 },
 "geometry": {
@@ -2096,6 +2098,7 @@
 "confidence": "L",
 "sources": "ICC Valuation vol. 26 summary (Colorado Springs to Manitou 5.30 mi, 1880); Ormes p.90 (narrow gauge 1880; standard gauge 1902; removed 1939 and 1971)",
 "notes": "Drawn on the shared Fountain Creek corridor (Midland Expressway alignment), where the Midland and D&RG ran side by side on the 1909 topo; not traced track by track. End of passenger service not found; 1931 is the CS&I-era cut-off used for the map and is a placeholder",
+"basis": "ICC valuation summary and Ormes p.90 (read on the page); corridor geometry only",
 "geometry_source": "TIGER 2024 rails/roads on the old grade (approximate)"
 },
 "geometry": {
@@ -3305,6 +3308,7 @@
 "confidence": "L",
 "sources": "CSPM Colorado Midland history (1887); drgw.net (shutdown 1918-08-05); USGS topo 1909",
 "notes": "Midland Expressway alignment, which follows the railroad corridor on the 1909 topo; tracks shared the corridor with the D&RG Manitou branch",
+"basis": "CSPM and drgw.net histories; corridor checked on the 1909 topo",
 "geometry_source": "TIGER 2024 rails/roads on the old grade (approximate)"
 },
 "geometry": {
@@ -4514,6 +4518,7 @@
 "confidence": "L",
 "sources": "USGS topo 1909; CSPM Colorado Midland history",
 "notes": "Short stretch through Manitou on today's Midland Ave; the line continued up Ute Pass beyond the map area",
+"basis": "1909 topo",
 "geometry_source": "TIGER 2024 rails/roads on the old grade (approximate)"
 },
 "geometry": {
@@ -4755,6 +4760,7 @@
 "confidence": "L",
 "sources": "ICC Valuation vol. 110 summary (lease of Colorado Springs to Divide from 1919); drgw.net (last revenue train 1949-02-20)",
 "notes": "Same corridor as cm-1",
+"basis": "ICC valuation summary; drgw.net",
 "geometry_source": "TIGER 2024 rails/roads on the old grade (approximate)"
 },
 "geometry": {
@@ -5964,6 +5970,7 @@
 "confidence": "M",
 "sources": "Wikipedia CS&CCD history (opened 1901-04, closed 1920); USGS topo 1909",
 "notes": "Lower Gold Camp Road follows the grade drawn on the 1909 topo",
+"basis": "Grade checked on the 1909 topo; dates from Wikipedia and Ormes",
 "geometry_source": "TIGER 2024 rails/roads on the old grade (approximate)"
 },
 "geometry": {
@@ -6297,6 +6304,7 @@
 "confidence": "M",
 "sources": "Wikipedia CS&CCD history; USGS topo 1909",
 "notes": "Gold Camp Road follows the Short Line grade; it continues to Cripple Creek beyond the map area",
+"basis": "As cscc-1",
 "geometry_source": "TIGER 2024 rails/roads on the old grade (approximate)"
 },
 "geometry": {
@@ -10338,6 +10346,7 @@
 "confidence": "L",
 "sources": "CSPM Colorado Midland history (ATSF terminal on Pikes Peak Ave, 1887); chicagorailfan (last Santa Fe passenger train 1971-05-01); USGS topo 1909",
 "notes": "Shooks Run Trail plus the surviving spur at its south end; the north part matches the railroad drawn on the 1909 topo, the middle only roughly. After about 1918 Santa Fe trains may have used the D&RG line north of town; not resolved",
+"basis": "Partly checked on the 1909 topo; dates from CSPM and chicagorailfan",
 "geometry_source": "TIGER 2024 rails/roads on the old grade (approximate)"
 },
 "geometry": {
@@ -11513,6 +11522,7 @@
 "confidence": "M",
 "sources": "operators.csv (1888, end year to confirm); USGS topo 1909; TIGER 2024 rails (Kyle RR)",
 "notes": "Kyle RR and the Rock Island Trail follow the railroad drawn on the 1909 topo",
+"basis": "Checked on the 1909 topo; dates from operators.csv",
 "geometry_source": "TIGER 2024 rails/roads on the old grade (approximate)"
 },
 "geometry": {
@@ -12106,6 +12116,7 @@
 "confidence": "H",
 "sources": "ICC valuation summary (opened 1891-06); TIGER 2024 rails",
 "notes": "Still running; drawn to the edge of the map area",
+"basis": "Surviving line (TIGER); ICC valuation summary",
 "geometry_source": "TIGER 2024 rails/roads on the old grade (approximate)"
 },
 "geometry": {
@@ -12491,6 +12502,7 @@
 "confidence": "L",
 "sources": "Ormes p.90 (1907)",
 "notes": "Straight line from the base near Ruxton Ave to the summit station; hand-placed approximately (rails removed after the 1990 rockslide is outside scope)",
+"basis": "Ormes p.90 (read on the page); position approximate",
 "geometry_source": "hand-placed override"
 },
 "geometry": {

@@ -80,3 +80,24 @@ This is a short list of what the collection still lacks before interpretation ca
   - No interviews with streetcar, cog, Incline or troop-train people were found online; ask the Pioneers Museum and PPLD (see USER-TODO).
   - PPLD films on the Internet Archive are catalogued in catalog/113.
 - City directories (research/directories) give the CS&I power house as "n e cor Moreno ave and Tejon" (1907) and company officers and offices each year, but no route lists.
+
+## Goal-run results (2026-12-12, see docs/STATUS.md)
+- **Network length checks.**
+  - The PUC "miles of road operated" figures (1921–30) are in. The model tracks their changes but runs about 2.8 mi high every year.
+  - In 1903 the model gives 25.8 route / 29 track miles against SRJ's 39 track miles.
+  - In 1895 it gives 16.6 route miles against "22 miles".
+  - Likely missing: the 1890s Cheyenne Cañon line, the Boulevard Park/Ivywild line, the Austin Bluffs right of way beyond Yampa St, double track and sidings.
+  - Likely overstated in the 1920s: one or more of nevada-s1, oak-1, elpaso-2, spruce-1.
+  - [desk: Sanborn sheets; legwork: Pioneers Museum system maps]
+- **Route detail that the sources leave open.**
+  - Pre-1902 Broadmoor and cañon routes.
+  - Knob Hill routing after 1917 (PUC Decision 120 vs Cafky & Haney p.41).
+  - Fontanero between Tejon and Weber after 1917 (p.41 vs PUC Decision 121).
+  - Central loop extent (SRJ 1903: one block; 1917 map: Cascade to Nevada).
+  - All are recorded in atlas/claims.csv.
+- **Steam lines.**
+  - Geometry for abandoned lines follows modern roads on the old grades, checked against the 1909 topo.
+  - The Colorado & Southern route into town is not established.
+  - The Santa Fe's in-town line is only roughly placed.
+  - [desk: NARA RG 134 valuation maps]
+- **Depots.** Building-level positions wait on Sanborn sheets 57 (properly), 77–78, 99, 107, 112, 37.

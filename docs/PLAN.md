@@ -32,12 +32,20 @@ Deferred: ghost lines (proposals never built) and guided stories. The data model
 5. **Hero 3D**.
 
 ## Data work the app depends on
-1. Tie the track events to segments. **Started 2026-12-12:** 41 segments drawn; 112 of 260 events linked (`atlas/links/`). `atlas/links/unmatched.txt` lists 66 streets and places that events name but that have no segment or place yet (Roswell, the Santa Fe depot loop, Ivywild/Broadmoor, Austin Bluffs, Spruce extension). New segments from the 1932 reference map are low confidence until traced from Sanborn sheets.
-2. Georeference the Sanborn sheets and the 1889/1917/1932 reference maps; trace segments from them.
-3. Locate places (depots, barns, power houses, parks) to the lot.
-4. Camera positions for the publishable photos.
-5. Fill 1916–1932 from microfilm.
-6. Rights review of the ~300 unknown-rights sources.
+Status after the 2026-12-12 goal run (see docs/STATUS.md):
+1. Tie the track events to segments. **Largely done:**
+   - 81 segments: 69 streetcar, 12 steam, cog and incline.
+   - 168 of 280 events linked; 259 linked or scoped as system-wide or steam.
+   - 21 events are unresolved; each has a stated reason (atlas/links/event-scope.csv, unmatched.txt).
+2. Georeference the Sanborn sheets and the reference maps. **Partly done:**
+   - two Sanborn sheets and four USGS topo editions (1893, 1909, 1942, 1951) are warped;
+   - Sanborn sheets 57, 77, 78, 99, 107, 112 and 37 remain.
+   - The Cafky & Haney maps are read as references only.
+3. Locate places to the lot. **Partly done:** 16 of 22 placed, 3 at building level.
+4. Camera positions for the publishable photos. **Started:** 5 positioned (assets/camera-positions.csv); see docs/VIEWPOINTS.md.
+5. Fill 1916–1932 from microfilm. **Open.** The PUC reports (1917–30) now give route mileage and decisions.
+6. Rights review of the ~300 unknown-rights sources. **Open.**
+7. The 1890s Cheyenne Cañon and Broadmoor routes before the 1902 cut-off. **Open:** the network is disconnected there in 1890–1901.
 
 ## Risks
 - Geometry is approximate (TIGER centrelines) until Sanborn tracing is done.

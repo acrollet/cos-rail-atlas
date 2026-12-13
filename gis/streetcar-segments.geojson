@@ -16,6 +16,7 @@
 "notes": "Loop side on Pikes Peak Ave; SRJ 1903: central loop about 2,500 ft of 75-lb double track",
 "tracks": "2",
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -71,6 +72,7 @@
 "notes": "SRJ 1903: central loop about 2,500 ft of 75-lb double track",
 "tracks": "2",
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -114,6 +116,7 @@
 "notes": "Huerfano St is today's Colorado Ave downtown; SRJ 1903: central loop about 2,500 ft of 75-lb double track",
 "tracks": "2",
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -185,6 +188,7 @@
 "notes": "SRJ 1903: central loop about 2,500 ft of 75-lb double track",
 "tracks": "2",
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -216,6 +220,7 @@
 "notes": "Horse cars 1887-1890; electric 1890",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -383,6 +388,7 @@
 "notes": "South end toward Fountain Creek bridge; extent of horse line uncertain; south end placed at Brookside (past Mill St and Fountain Creek) from the 1909 view, approximate; Horse line ended near Moreno on the Dec 1889 map; south of Moreno is tejon-s2",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -482,6 +488,7 @@
 "notes": "Detour around Colorado College already drawn on the Dec 1889 horse-car map",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -533,6 +540,7 @@
 "notes": "Detour around Colorado College already drawn on the Dec 1889 horse-car map",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -600,6 +608,7 @@
 "notes": "Detour around Colorado College already drawn on the Dec 1889 horse-car map",
 "tracks": null,
 "scope": "street",
+"basis": "Detour drawn on the 1889, 1917 and 1932 maps (reference) and confirmed by the 1910 derailment report on Cache la Poudre and Nevada (page-checked, linked to college-1/2); no dated event for the Uintah leg itself",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -647,6 +656,7 @@
 "notes": "Electric 1890; horse to 28th St 1888. Private right of way west of Colorado City not modelled yet",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -1670,6 +1680,7 @@
 "notes": "Through Manitou main street",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -2313,6 +2324,7 @@
 "notes": "Half-mile line to the cog depot; end point is the far end of Ruxton Ave in TIGER (overshoots)",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -2624,6 +2636,7 @@
 "notes": "Horse cars reached the Santa Fe depot by Dec 1889; the Pikes Peak line ended at the depot in 1913 (Gazette 1913-03-15, page-checked); split point is Shooks Run Trl (El Paso St no longer crosses Pikes Peak Ave), just east of the depot site",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -2871,6 +2884,7 @@
 "notes": "Torn up Sept 1909 for the Santa Fe undercrossing; line ended at the depot until the underpass opened; split point is Shooks Run Trl (El Paso St no longer crosses Pikes Peak Ave), just east of the depot site",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -2954,6 +2968,7 @@
 "notes": "After the underpass Institute cars ran east on Pikes Peak to Institute (p.41); exact reopening date not found; split point is Shooks Run Trl (El Paso St no longer crosses Pikes Peak Ave), just east of the depot site",
 "tracks": null,
 "scope": "street",
+"basis": "Rests on Cafky & Haney p.41 (read on the page); no Gazette coverage after 1915",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3037,6 +3052,7 @@
 "notes": "Northern end and pre-1917 routing uncertain; North end taken to Dale, where the 1901 franchise turns east (Willamette or Dale); was drawn to Uintah; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi. Closing date not found",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3168,6 +3184,7 @@
 "notes": "Dates are only 'shown 1909'",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3367,6 +3384,7 @@
 "notes": "Discontinued Kiowa St Wahsatch-El Paso",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3454,6 +3472,7 @@
 "notes": "Southern extent uncertain; starts at Colorado Ave (Huerfano), where S El Paso begins in TIGER",
 "tracks": null,
 "scope": "street",
+"basis": "Drawn from the 1909 bird's-eye only; no event found",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3637,6 +3656,7 @@
 "notes": null,
 "tracks": null,
 "scope": "street",
+"basis": "Gazette 1890-06-08 checked in an earlier session (system rebuild); horse track north on the 1889 map (reference)",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3748,6 +3768,7 @@
 "notes": "Track still drawn to Harrison on the 1932 abandonment map. The PUC mileage fell 0.46 mi across the Roswell closure (1923\u201326), close to the Roswell loop alone (0.52 mi modelled), so this stretch stayed",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3871,6 +3892,7 @@
 "notes": "p.41 says Fontanero from Tejon to Corona was dismantled in 1916\u201317, but PUC Decision 121 discontinues only Weber\u2013Corona; end date for this block uncertain",
 "tracks": null,
 "scope": "street",
+"basis": "Conflict recorded in claims.csv: p.41 (read on the page) vs PUC Decision 121 (page-checked)",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3934,6 +3956,7 @@
 "notes": "Service discontinued by PUC Decision 121; part of the pre-1917 Wahsatch line via Weber",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4009,6 +4032,7 @@
 "notes": "East end at the Town and Gown (Patty Jewett) golf club; end point approximate; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi. Closing date not found",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4104,6 +4128,7 @@
 "notes": "PUC ordered the Wahsatch line extended on Corona from San Miguel to Fontanero; Built 1916\u201317 to merge the Wahsatch and Fontanero lines; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi. Closing date not found",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4207,6 +4232,7 @@
 "notes": "Service discontinued by PUC Decision 121; Dismantled 1916\u201317",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4270,6 +4296,7 @@
 "notes": "Service discontinued by PUC Decision 121; Dismantled 1916\u201317; exact extent uncertain",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4329,6 +4356,7 @@
 "notes": null,
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4380,6 +4408,7 @@
 "notes": "Wahsatch east to Institute; the Wahsatch\u2013El Paso part is kiowa-1",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4427,6 +4456,7 @@
 "notes": null,
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4474,6 +4504,7 @@
 "notes": "To the east city limits",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4653,6 +4684,7 @@
 "notes": "Ends in a loop at the Printers Home gate",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4756,6 +4788,7 @@
 "notes": "North end uncertain",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4871,6 +4904,7 @@
 "notes": "Torn up Sept 1909 for the Santa Fe undercrossing; ran past St. Francis Hospital",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -5038,6 +5072,7 @@
 "notes": "Welded rail joints",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -5169,6 +5204,7 @@
 "notes": "Drawn as abandoned (dotted) on the Nov 1917 map; abandonment date not found",
 "tracks": null,
 "scope": "street",
+"basis": "1905 franchise text (1914 Code) and the 1917 map (reference); no construction report found",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -5268,6 +5304,7 @@
 "notes": "Transfer point with Knob Hill cars at Hancock and Pikes Peak; south end toward Evergreen Cemetery; Drawn as abandoned (dotted) on the Nov 1917 map; abandonment date not found",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -5427,6 +5464,7 @@
 "notes": "Double track; to Stratton Park; geometry starts at S Cascade Ave (link from S Tejon not drawn)",
 "tracks": "2",
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -5894,6 +5932,7 @@
 "notes": null,
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -5937,6 +5976,7 @@
 "notes": "Shown as abandoned on the 1932 map; dates need work",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -6052,6 +6092,7 @@
 "notes": "To the Broadmoor Casino; Lake Ave from Seventh St west to the lake (Broadmoor Casino); was a stub from Nevada",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -6243,6 +6284,7 @@
 "notes": "North end near the 1000 block until 1911; drawn Pikes Peak to Mesa Rd",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -6438,6 +6480,7 @@
 "notes": "drawn from Cascade (Tejon\u2013Cascade block missing)",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -6497,6 +6540,7 @@
 "notes": "Huerfano St is today's Colorado Ave; line ended at the Santa Fe depot; exact east end and depot loop not drawn",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -6684,6 +6728,7 @@
 "notes": "Horse line from Tejon east to the Santa Fe depot; this block became part of the downtown loop (loop-pp) in 1903",
 "tracks": null,
 "scope": "street",
+"basis": "1889 horse-car map (reference) and CSPM 1887-88 text; no contemporary page found",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -6723,6 +6768,7 @@
 "notes": "Huerfano St (today Colorado Ave) from Tejon to Cascade before the 1903 loop",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -6774,6 +6820,7 @@
 "notes": "Horse cars to 28th St in Colorado City; electrified and extended to Manitou 1890 (west-1)",
 "tracks": null,
 "scope": "street",
+"basis": "1889 horse-car map (reference); CSPM and Cobweb Corners (secondary); Gazette for 1888 not in the IA collection searched",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -7441,6 +7488,7 @@
 "notes": "Toward the Fountain Creek bridge and Ivywild",
 "tracks": null,
 "scope": "street",
+"basis": "1909 bird's-eye and the 1917 map (reference); no dated event",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -7656,6 +7704,7 @@
 "notes": "Override geometry: straight line from S Tejon x Brookside to the east end of Cheyenne Blvd, after Cafky & Haney map, reference",
 "tracks": "2",
 "scope": "private-row",
+"basis": null,
 "geometry_source": "Hand-placed after Cafky & Haney Nov 1917 map (reference); approximate"
 },
 "geometry": {
@@ -7691,6 +7740,7 @@
 "notes": "Override geometry: from Cheyenne Blvd near 8th St (Fox Ave) south, then east to Seventh St at Oak Ave; after Cafky & Haney map, reference",
 "tracks": null,
 "scope": "private-row",
+"basis": null,
 "geometry_source": "Hand-placed after Cafky & Haney Nov 1917 map (reference); approximate"
 },
 "geometry": {
@@ -7726,6 +7776,7 @@
 "notes": "Seventh St south to Lake Ave",
 "tracks": null,
 "scope": "street",
+"basis": "1917 map only (reference); route of the 1890 Broadmoor line not documented in the Gazette text read",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -7817,6 +7868,7 @@
 "notes": "Drawn as live track in Nov 1917, though its eastern connection is dotted",
 "tracks": null,
 "scope": "street",
+"basis": "1917 map only (reference)",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -7904,6 +7956,7 @@
 "notes": "Override geometry: straight placeholder from Pine Ave x Oak Ave to S Nevada at Ivywild; the 1917 map draws a dotted (abandoned) curve",
 "tracks": null,
 "scope": "private-row",
+"basis": null,
 "geometry_source": "Straight placeholder between Oak/Pine and S Nevada at Ivywild; the real line curved"
 },
 "geometry": {
@@ -7935,6 +7988,7 @@
 "notes": "Around Cheyenne Lake by the Broadmoor Casino",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8046,6 +8100,7 @@
 "notes": "No Broadmoor\u2013Ca\u00f1on connection yet in 1909 (Gazette 1909-02-21, 1909-12-05); drawn on the Nov 1917 map; built 1910 or later",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8165,6 +8220,7 @@
 "notes": "No Broadmoor\u2013Ca\u00f1on connection yet in 1909 (Gazette 1909-02-21, 1909-12-05); drawn on the Nov 1917 map; built 1910 or later",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8252,6 +8308,7 @@
 "notes": "Opening date is only \"by 1891\"; Extension from Tejon St into Roswell under way Oct 1894; cars ran to Roswell Park by May 1895",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8291,6 +8348,7 @@
 "notes": "Extension from Tejon St into Roswell under way Oct 1894; cars ran to Roswell Park by May 1895",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8366,6 +8424,7 @@
 "notes": "Loop block placed between Beacon and Wood, Tyler and Polk; Extension from Tejon St into Roswell under way Oct 1894; cars ran to Roswell Park by May 1895",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8405,6 +8464,7 @@
 "notes": "Extension from Tejon St into Roswell under way Oct 1894; cars ran to Roswell Park by May 1895",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8448,6 +8508,7 @@
 "notes": "Extension from Tejon St into Roswell under way Oct 1894; cars ran to Roswell Park by May 1895",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8491,6 +8552,7 @@
 "notes": "Knob Hill cars turned north on El Paso to Platte after the Santa Fe underpass (p.41); the PUC 1917 decision routes via Kiowa, so the date is uncertain",
 "tracks": null,
 "scope": "street",
+"basis": "Cafky & Haney p.41 (read on the page); conflicts with PUC 1917 routing (claims.csv)",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8574,6 +8636,7 @@
 "notes": "Franchise reads Willamette or Dale; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi. Closing date not found",
 "tracks": null,
 "scope": "street",
+"basis": "1901 franchise (permission, not construction) and the 1917 map (reference)",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8621,6 +8684,7 @@
 "notes": "Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi. Closing date not found",
 "tracks": null,
 "scope": "street",
+"basis": "1901 franchise and p.41 (read on the page)",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8716,6 +8780,7 @@
 "notes": "Closed 1892 for lack of riders if the Palmer Park short line is this line (secondary source); drawn as abandoned (dotted) on the Nov 1917 map",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8887,6 +8952,7 @@
 "notes": "Closed 1892 for lack of riders if the Palmer Park short line is this line (secondary source); drawn as abandoned (dotted) on the Nov 1917 map",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8982,6 +9048,7 @@
 "notes": "Closed 1892 for lack of riders if the Palmer Park short line is this line (secondary source); drawn as abandoned (dotted) on the Nov 1917 map",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -9069,6 +9136,7 @@
 "notes": "Drawn dotted (abandoned) in Nov 1917; dates uncertain",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -9292,6 +9360,7 @@
 "notes": "Extension authorized 1917",
 "tracks": null,
 "scope": "street",
+"basis": null,
 "geometry_source": "Manual: straight line from N El Paso St x E Kiowa St due to E Pikes Peak Ave; El Paso St no longer runs through this block"
 },
 "geometry": {

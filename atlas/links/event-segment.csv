@@ -203,3 +203,13 @@ evt:a87da412,seg:west-h,mentions,Huerfano St viaduct cost share
 evt:7ef87010,seg:tejon-n2,mentions,Tejon St bridge over the Rock Island cut carries the tracks
 evt:f50b733e,seg:west-1,mentions,Viaduct or crossing for the motor line over the railway tracks
 evt:76729f7c,seg:west-1,mentions,Grade crossing of the railway on Huerfano St
+evt:e086cf59,seg:roswell-3,opens,Roswell extension (loop)
+evt:e086cf59,seg:roswell-4,opens,Roswell extension (loop)
+evt:e086cf59,seg:roswell-5,opens,Roswell extension (loop)
+evt:f8961ced,seg:college-2,mentions,Switch on Nevada between Cache la Poudre and Yampa
+evt:7bbf4040,seg:costilla-1,construction,Poles set for the Costilla street branch from S Tejon
+evt:73c43520,seg:mesa-1,proposed,Loop to connect the Broadmoor and Canon lines postponed
+evt:1ac500ac,seg:ruxton-1,mentions,Loop track near Ruxton Ave
+evt:415e3225,seg:austin-2,mentions,Austin Bluff electric cars running
+evt:7bed4b7d,seg:loop-cascade,mentions,Present loop system (Cascade side)
+evt:768acca0,seg:loop-nevada,mentions,Loop around the postoffice block (Nevada side)

@@ -35,7 +35,7 @@ for k, e in A['events'].items():
 seg = {k: {'n': s['line_name'], 'm': s['mode'], 'o': [ops.get(o, o) for o in s.get('operators', [])],
            'a': mon(s['valid_from']) or 1887 * 12, 'b': mon(s['valid_to'], True) or (1932 * 12 + 3 if s['mode'] == 'streetcar' else 1971 * 12 + 11),
            'ar': s['valid_from']['raw'], 'br': s['valid_to']['raw'], 'c': s['confidence'], 'src': s['sources_text'], 'note': s['notes'],
-           'gs': s.get('geometry_source'), 'geo': geo(s['geometry'])} for k, s in A['segments'].items()}
+           'gs': s.get('geometry_source'), 'bn': s.get('basis'), 'geo': geo(s['geometry'])} for k, s in A['segments'].items()}
 pl = {k: {'n': p['name'], 't': p['type'], 'lat': p['lat'], 'lon': p['lon'], 'a': mon(p['valid_from']) or 1871 * 12, 'b': mon(p['valid_to'], True) or 1971 * 12 + 11,
           'pc': p['position_confidence'], 'loc': p['location_text'], 'src': p['source_note'],
           'ops': [{'n': ops.get(o['id'], o['id']), 'f': o['from'], 'to': o['to'], 's': o['source']} for o in p.get('operators', [])]} for k, p in A['places'].items()}
@@ -69,7 +69,12 @@ for sid, place, title in CHARTS:
         if 1860 <= y <= 1975: pts.setdefault(y, (p['value'], p.get('cite') or p.get('source_url')))
     if len(pts) >= 2:
         charts.append({'id': sid, 't': title, 'u': s.get('unit'), 'p': sorted([y, v, c] for y, (v, c) in pts.items())})
-data = json.dumps({'ov': ovs, 'topo': topo, 'roads': roads, 'ev': ev, 'seg': seg, 'pl': pl, 'ch': charts, 'ph': []}, separators=(',', ':'), ensure_ascii=False)
+ph = []
+for k, m in A['media'].items():
+    if m.get('camera') and m.get('path') and m['path'].lower().endswith(('.jpg', '.jpeg', '.png')):
+        ys = [int(x) for x in re.findall(r'(1[89]\d\d)', str(m['date'].get('raw') or ''))] or [1871]
+        ph.append({'n': m['title'], 'lat': m['camera']['lat'], 'lon': m['camera']['lon'], 'a': min(ys) - 5, 'b': max(ys) + 5, 'u': '../' + m['path'], 'pc': m['camera']['confidence']})
+data = json.dumps({'ov': ovs, 'topo': topo, 'roads': roads, 'ev': ev, 'seg': seg, 'pl': pl, 'ch': charts, 'ph': ph}, separators=(',', ':'), ensure_ascii=False)
 html = open('site/atlas.template.html').read().replace('/*DATA*/', 'const D=' + data + ';')
 open('site/atlas.html', 'w').write(html)
 print('site/atlas.html', len(html) // 1024, 'KB;', len(seg), 'segments,', len(pl), 'places,', len(ev), 'events,', len(charts), 'charts,', len(topo), 'topo')
