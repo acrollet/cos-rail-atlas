@@ -21,8 +21,14 @@ from shapely.geometry import shape, Point
 from shapely.strtree import STRtree
 
 SUB = sys.argv[1] if len(sys.argv) > 1 else 'media/local/work/cos-subdiv/cos-subdivisions-mapbbox.geojson'
+# Manitou Springs keeps its own subdivision layer (services6.arcgis.com/JvLU4FaQtqrjGWfU, Manitou_Springs_Subdivisions):
+# it has no dates, but its DOCUMENT numbers are the county's, and 252 of its 253 documents are in the Colorado Springs
+# layer with a recording date; manitou-subdivisions-dated.geojson carries those dates (GOAL-3 B2)
+MAN = 'media/local/work/cos-subdiv/manitou-subdivisions-dated.geojson'
 polys, years = [], []
-for f in json.load(open(SUB))['features']:
+import os as _os
+feats_in = json.load(open(SUB))['features'] + (json.load(open(MAN))['features'] if _os.path.exists(MAN) else [])
+for f in feats_in:
     p = f['properties']
     y = None
     if p.get('RECDATE') is not None:
@@ -53,10 +59,24 @@ for f in json.load(open('gis/base/tiger2024-roads-cos.geojson'))['features']:
         dated = [y for y in ys if y is not None]
         out[f"{f['properties']['linearid']}:{i}"] = int(statistics.median(dated)) if len(dated) * 2 >= len(ys) else None
 
+# limited-access roads: opening years from gis/street-years-manual.csv override the plat dates (GOAL-3 B1).
+# A row matches a TIGER feature by linearid or name (and mtfcc if given); from_point/to_point are reserved for
+# cutting a piece and are not used yet (every row applies to whole pieces).
+import csv, os
+manual = 0
+if os.path.exists('gis/street-years-manual.csv'):
+    rows = list(csv.DictReader(open('gis/street-years-manual.csv')))
+    for f in json.load(open('gis/base/tiger2024-roads-cos.geojson'))['features']:
+        pr = f['properties']
+        for r in rows:
+            if r['match'] in (pr['name'], pr['linearid']) and (not r['mtfcc'] or r['mtfcc'] == pr.get('mtfcc')):
+                g = shape(f['geometry'])
+                for i in range(len(getattr(g, 'geoms', [g]))): out[f"{pr['linearid']}:{i}"] = int(r['year']); manual += 1
 json.dump({'source': 'City of Colorado Springs GIS, LandRecords/Subdivisions (recording dates), fetched 2026-12-13; '
+                     'limited-access roads from gis/street-years-manual.csv; '
                      'year = median over the street of the earliest plat within 15 m (approximate)',
            'years': out}, open('gis/street-years.json', 'w'), separators=(',', ':'))
 v = [y for y in out.values() if y is not None]
-print(f'street-years: {len(out)} road pieces, {len(v)} dated ({min(v)}-{max(v)}), {len(out) - len(v)} undated')
+print(f'street-years: {len(out)} road pieces, {len(v)} dated ({min(v)}-{max(v)}), {len(out) - len(v)} undated; {manual} set from gis/street-years-manual.csv')
 for dec in range(1870, 1980, 10):
     print(f'  by {dec + 9}: {sum(1 for y in v if y <= dec + 9)} dated pieces')

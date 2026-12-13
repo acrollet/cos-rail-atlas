@@ -28,3 +28,5 @@
 
 ## Street years (`gis/street-years.json`)
 Approximate first year for each TIGER road piece, from subdivision plat recording dates (City of Colorado Springs GIS, `https://gis.coloradosprings.gov/arcgis/rest/services/GeneralUse/LandRecords/MapServer/2`, fields RECDATE / ORIG_RECDATE). The raw layer is kept local only (`media/local/work/cos-subdiv/`, fetched 2026-12-13 for the map bounding box, 6,070 plats). Regenerate with `python3 gis/date_streets.py`; the method is in the script's docstring.
+
+Limited-access roads take their opening year from `gis/street-years-manual.csv` (sources in the file). Manitou Springs plats come from the Manitou Springs subdivision layer, dated through the county DOCUMENT numbers it shares with the Colorado Springs layer.

@@ -1,0 +1,10 @@
+match,mtfcc,from_point,to_point,year,precision,source
+I- 25,S1100,,,1960,day,"CDOT, Interstate 25 history: the Monument Valley Freeway, 12 miles through Colorado Springs, opened 1960-07-01 (built Nov 1955 to July 1960); the TIGER pieces run beyond the map area, where I-25 opened by 1961-65, and are not split"
+US Hwy 87,S1100,,,1960,day,"Same road as I- 25 (US 87 shares the freeway); CDOT I-25 history"
+US Hwy 85,S1100,,,1960,day,"Same road as I- 25 (US 85 shares the freeway); CDOT I-25 history"
+Midland Expy,,,,1964,year,"CDOT US 24 West fact sheet: the Midland Expressway (Manitou Springs to I-25) opened to traffic in 1964"
+US Hwy 24,S1200,,,1964,year,"Duplicate name of the Midland Expressway west of I-25 (TIGER piece runs on to Woodland Park; west of Manitou it was built by 1968 and reached Woodland Park by 1977, CDOT); piece not split"
+US Hwy 24,S1400,,,1964,year,"Ramp at the Midland Expressway (CDOT, 1964)"
+US Hwy 24,S1100,,,1952,after,"Martin Luther King Jr Bypass (US 24 east of I-25): not drawn on the 1951 USGS topo (checked 2026-12-13); opening date not found, so shown from 1952"
+E Fountain Blvd,S1100,,,1952,after,"Limited-access part at the MLK Bypass interchange: not drawn on the 1951 topo; opening not found"
+Hancock Expy,,,,1952,after,"Not drawn on the 1951 USGS topo (checked 2026-12-13); opening date not found, so shown from 1952"
