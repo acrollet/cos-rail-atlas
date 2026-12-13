@@ -218,7 +218,7 @@ def splice_in(line, piece):
     tail = list(substring(line, db, line.length).coords) if db < line.length else [line.coords[-1]]
     return LineString(head + pc + tail)
 for r in csv.DictReader(open('gis/steam-segments.csv')):
-    parts = []; spec = r['geom']; splices = []
+    parts = []; spec = r['geom']; splices = []; extends = []
     if spec == 'ovr':
         parts.append(shape(json.load(open(f"gis/overrides/{r['id']}.geojson"))['geometry']))
     else:
@@ -226,6 +226,7 @@ for r in csv.DictReader(open('gis/steam-segments.csv')):
         for tok in spec.split('+'):
             if ':' in tok: kind, tok = tok.split(':', 1)
             if kind == 'splice': splices.append(tok); continue
+            if kind == 'extend': extends.append(tok); continue
             if kind == 'rail': parts.append(shape(RAILS[int(tok)]['geometry']))
             elif kind == 'road':
                 g = street(tok)
@@ -243,9 +244,20 @@ for r in csv.DictReader(open('gis/steam-segments.csv')):
     for sp in splices:
         if m.geom_type != 'LineString': problems.append((r['id'], 'splice needs a single line')); continue
         m = splice_in(m, shape(json.load(open(sp))['geometry']))
+    # 'extend:<file>': a traced piece that carries the line past one of its ends. The piece starts on or near the
+    # line; the line is cut at the point nearest the piece's start and the piece is appended from there.
+    for ex in extends:
+        if m.geom_type != 'LineString': problems.append((r['id'], 'extend needs a single line')); continue
+        pc = list(shape(json.load(open(ex))['geometry']).coords); d = m.project(Point(pc[0]))
+        if d < m.length / 2:   # piece leaves from the start end: reverse, extend, reverse back
+            rev = LineString(list(m.coords)[::-1]); d = rev.project(Point(pc[0]))
+            m = LineString((list(substring(rev, 0, d).coords) + pc)[::-1])
+        else:
+            m = LineString(list(substring(m, 0, d).coords) + pc)
     props = {k: (v or None) for k, v in r.items()}
     props['geometry_source'] = 'TIGER 2024 rails/roads on the old grade (approximate)' if spec != 'ovr' else 'hand-placed override'
     if splices: props['geometry_source'] += '; spliced: ' + ', '.join(json.load(open(sp))['properties'].get('sources', sp) for sp in splices)
+    if extends: props['geometry_source'] += '; extended: ' + ', '.join(json.load(open(ex))['properties'].get('sources', ex) for ex in extends)
     sfeats.append({'type': 'Feature', 'properties': props, 'geometry': mapping(m)})
 json.dump({'type': 'FeatureCollection', 'features': sfeats}, open('gis/steam-segments.geojson', 'w'), indent=0)
 print(len(sfeats), 'steam/cog/incline segments')

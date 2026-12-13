@@ -1,7 +1,7 @@
 segment_id,fault,reason,source
-cm-2,loose-end,"East end: the Midland grade between Midland Ave in Manitou and the end of the Midland Expressway is not drawn; no surviving road or rail follows it closely (see the 1909 topo, A3)",USGS topo 1909
 cm-2,loose-end,West end: the line continues up Ute Pass beyond the drawn part (Midland Ave ends here),USGS topo 1909; CSPM Colorado Midland history
 cscc-1,loose-end,"East end: the Short Line reached Colorado Springs over other roads' track (Ormes); that link is not drawn",Ormes p.90; USGS topo 1909
 atsf-1,loose-end,"North end: north of the surviving Shooks Run Trail the Santa Fe grade toward Denver has no surviving road or rail to follow, so it is not drawn",USGS topo 1909
 incline-1,loose-end,"Base station: about 130 m from the cog depot place; neither is placed to the building (Ormes gives no position)",Ormes p.90
 cs-1,loose-end,"West end: the in-town link to the Gulf depot on West Huerfano St is not drawn; by 1905 C&S trains used the Santa Fe depot (Gazette 1905-03-13)",Gazette 1905-03-13; USGS topo 1909
+drg-manitou,overlap,"East Manitou (about -104.914 to -104.903): the extension to the Manitou depot is traced on the 1909 1:125,000 band, where the sheet draws the D&RG, Manitou Ave and the street railway (manitou-1) as one symbol, so the two lines lie within about 15 m of each other for some 650 m. They ran side by side, not on shared track; positions here are good to about 60 m. Meant only for the manitou-1 overlap",USGS topo 1909; Sanborn 1907 sheet 112
