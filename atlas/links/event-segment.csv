@@ -241,7 +241,7 @@ evt:687eb9e4,seg:oak-1,mentions,1891 plat marks the railway on this street
 evt:687eb9e4,seg:seventh-1,mentions,1891 plat marks the railway on this street
 evt:687eb9e4,seg:lake-1,mentions,1891 plat marks the railway on this street
 evt:687eb9e4,seg:lakecir-1,mentions,1891 plat marks the railway on this street
-evt:e227a93d,seg:ivywild-1890,mentions,1890 petition: the electric railway ran beside the old county road through Colorado Springs Co. and Dorr land (Ivywild)
+evt:e227a93d,seg:nevada-s1,mentions,1890: the electric line used the Nevada Ave under-crossing toward Ivywild and Broadmoor (old county road)
 evt:610335e5,seg:canon-old-2,franchise,1890 council terms for a right of way to and through South Cheyenne Canon
 evt:fb285c41,seg:canon-old-2,franchise,1890 conditional right of way in South Cheyenne Park toward the canon
 evt:f8a51bf5,seg:platte-2,reroutes,Knob Hill tracks moved from Platte to Boulder (1921)
@@ -307,3 +307,11 @@ evt:9e5d1f5a,seg:pinegrove-1,closes,Not on any car route in the June 1925 route 
 evt:9e5d1f5a,seg:kiowa-2,closes,Not on any car route in the June 1925 route map
 evt:9e5d1f5a,seg:elpaso-2,closes,Not on any car route in the June 1925 route map
 evt:9e5d1f5a,seg:platte-1,closes,Not on any car route in the June 1925 route map
+evt:875a056a,seg:tejon-s2,mentions,1895 map: line on Tejon to Fountain
+evt:875a056a,seg:fountain-1,mentions,1895 map: line on Fountain St
+evt:875a056a,seg:nevada-s1,mentions,1895 map: line on S Nevada through the under-crossing
+evt:875a056a,seg:tejon-s3,mentions,1895 map: no track on Tejon south of Fountain
+evt:8e56fe24,seg:austin-1,opens,"Two cars running on the Austin Bluff line, 1890-08-24"
+evt:8e56fe24,seg:austin-2,opens,"Two cars running on the Austin Bluff line, 1890-08-24"
+evt:8e56fe24,seg:austin-3,opens,"Two cars running on the Austin Bluff line, 1890-08-24"
+evt:8e56fe24,seg:austin-4,opens,"Two cars running on the Austin Bluff line, 1890-08-24"

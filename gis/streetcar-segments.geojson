@@ -2977,7 +2977,7 @@
 "to_street": "N Institute St|S Institute St",
 "valid_from": "1917",
 "valid_to": "1932-04-30",
-"confidence": "L",
+"confidence": "M",
 "sources": "Cafky & Haney p.41 (IMG_5673)",
 "notes": "After the underpass Institute cars ran east on Pikes Peak to Institute (p.41); exact reopening date not found; split point is Shooks Run Trl (El Paso St no longer crosses Pikes Peak Ave), just east of the depot site",
 "tracks": null,
@@ -3425,7 +3425,7 @@
 "to_street": "N Institute St",
 "valid_from": "1921",
 "valid_to": "1932-04-30",
-"confidence": "L",
+"confidence": "M",
 "sources": "Cafky & Haney 1983 p.42 (IMG_5665; read on the page): Knob Hill tracks moved from Platte to Boulder St in 1921",
 "notes": "Replaces platte-2; the block of Boulder used is assumed to match the Platte block it replaced",
 "tracks": null,
@@ -3498,7 +3498,7 @@
 "to_street": "E Boulder St",
 "valid_from": "1921",
 "valid_to": "1932-04-30",
-"confidence": "L",
+"confidence": "M",
 "sources": "Cafky & Haney 1983 p.42 (IMG_5665; read on the page): Knob Hill tracks moved from Platte to Boulder St in 1921",
 "notes": "Connects elpaso-3 to the 1921 Boulder St track",
 "tracks": null,
@@ -6485,17 +6485,17 @@
 "id": "nevada-s1",
 "line": "Broadmoor line (S Nevada)",
 "street": "S Nevada Ave",
-"from_street": "E Las Animas St",
+"from_street": "E Fountain Blvd",
 "to_street": "E Cheyenne Rd",
-"valid_from": "1901",
+"valid_from": "by 1890-07-04",
 "valid_to": "by 1925-06-06",
-"confidence": "L",
-"sources": "1901 Stratton franchise; Cafky & Haney 1932 map; Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
-"notes": "Shown as abandoned on the 1932 map; dates need work; Not on any car route in the June 1925 route map (ERJ 1925-06-06 p.885), so out of service by then; when service ended is not known",
+"confidence": "M",
+"sources": "Davis & Hennigar, Map of Colorado Springs, Colorado City and vicinity, Nov 1895 (CU Boulder, NoC-US; read on the image: street car line down Tejon to Fountain St, east on Fountain, south on Nevada through the Rio Grande under-crossing); Gazette 1890-07-06 p.1 (page-checked: electric cars use the Nevada Ave under-crossing; the motor line ascends the hill to Broadmoor beyond it; Tejon St not yet carried south); 1901 Stratton franchise; Cafky & Haney 1932 map; Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
+"notes": "Fountain St to Cheyenne Rd (Ivywild), through the Rio Grande under-crossing; the 1890s Ca\u00f1on and Broadmoor route (1890 Gazette, 1895 map). Not on any car route in June 1925 (ERJ 1925-06-06 p.885); the 1932 map draws it abandoned; when service ended is not known. North part (Las Animas\u2013Fountain) split off as nevada-s0",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
-"basis": null,
+"basis": "1895 map (public domain, read on the image) and the 1890 Gazette (page-checked)",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -6588,6 +6588,35 @@
 [
 -104.822492,
 38.82168
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "nevada-s0",
+"line": "Broadmoor line (S Nevada, Las Animas\u2013Fountain)",
+"street": "S Nevada Ave",
+"from_street": "E Las Animas St",
+"to_street": "E Fountain Blvd",
+"valid_from": "1901",
+"valid_to": "by 1925-06-06",
+"confidence": "L",
+"sources": "1901 Stratton franchise; Electric Railway Journal 65:23 (1925-06-06) p.885 (not on any 1925 route)",
+"notes": "Not drawn as track on the 1895 map; rests on the 1901 franchise (Las Animas line) only",
+"tracks": null,
+"tracks_from": null,
+"scope": "street",
+"basis": "1901 franchise (permission, not construction)",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.822492,
+38.82168
 ],
 [
 -104.822354,
@@ -6606,7 +6635,7 @@
 "to_street": "Lake Cir",
 "valid_from": "1890",
 "valid_to": "1932-04-30",
-"confidence": "L",
+"confidence": "M",
 "sources": "Broadmoor plat 1891 (PPLD 647.947885 B863 1891, page-checked: dashed Colorado Springs Rapid Transit Railway); Gazette 1890-06-08; Cafky & Haney 1932 map; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
 "notes": "To the Broadmoor Casino; Lake Ave from Seventh St west to the lake (Broadmoor Casino); was a stub from Nevada",
 "tracks": null,
@@ -8018,16 +8047,77 @@
 "line": "South Tejon",
 "street": "S Tejon St",
 "from_street": "E Moreno Ave",
-"to_street": "E Brookside St",
+"to_street": "E Fountain Blvd",
 "valid_from": "1890",
 "valid_to": "1932-04-30",
 "confidence": "M",
-"sources": "1909 bird's-eye; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
-"notes": "Toward the Fountain Creek bridge and Ivywild; Double track: Gazette 1902-03-16 p.4 (page-checked); 1917 map (reference)",
+"sources": "Davis & Hennigar, Map of Colorado Springs, Colorado City and vicinity, Nov 1895 (CU Boulder, NoC-US; read on the image: street car line down Tejon to Fountain St, east on Fountain, south on Nevada through the Rio Grande under-crossing); 1909 bird's-eye; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Moreno to Fountain St; split 2026-12-13: south of Fountain is tejon-s3 (1902). Double track: Gazette 1902-03-16 p.4 (page-checked)",
 "tracks": "2",
 "tracks_from": "1902-03",
 "scope": "street",
-"basis": "1909 bird's-eye and the 1917 map (reference); no dated event",
+"basis": "1895 Davis & Hennigar map (public domain) shows the line on Tejon to Fountain St",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.824171,
+38.821731
+],
+[
+-104.824152,
+38.822003
+],
+[
+-104.824125,
+38.8224
+],
+[
+-104.8241,
+38.822821
+],
+[
+-104.824085,
+38.823094
+],
+[
+-104.824068,
+38.823371
+],
+[
+-104.82402,
+38.824203
+],
+[
+-104.824004,
+38.824481
+],
+[
+-104.823949,
+38.825471
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "tejon-s3",
+"line": "South Tejon (Fountain\u2013Brookside, 1902)",
+"street": "S Tejon St",
+"from_street": "E Fountain Blvd",
+"to_street": "E Brookside St",
+"valid_from": "1902-03",
+"valid_to": "1932-04-30",
+"confidence": "M",
+"sources": "Gazette 1902-03-16 p.4 (page-checked: new double track on Tejon; all cars run south on Tejon to the junction in Ivywild); 1909 bird's-eye; Davis & Hennigar, Map of Colorado Springs, Colorado City and vicinity, Nov 1895 (CU Boulder, NoC-US; read on the image: street car line down Tejon to Fountain St, east on Fountain, south on Nevada through the Rio Grande under-crossing)",
+"notes": "In 1895 Tejon south of Fountain carries no track (the line turns east to Nevada); by March 1902 all cars run south on Tejon to Ivywild",
+"tracks": "2",
+"tracks_from": "1902-03",
+"scope": "street",
+"basis": "1895 map (no track) and the 1902 Gazette (page-checked)",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8192,38 +8282,59 @@
 [
 -104.824171,
 38.821731
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "fountain-1",
+"line": "Ca\u00f1on and Broadmoor lines (Fountain St jog)",
+"street": "E Fountain Blvd",
+"from_street": "S Tejon St",
+"to_street": "S Nevada Ave",
+"valid_from": "by 1890-07-04",
+"valid_to": "by 1925-06-06",
+"confidence": "M",
+"sources": "Davis & Hennigar, Map of Colorado Springs, Colorado City and vicinity, Nov 1895 (CU Boulder, NoC-US; read on the image: street car line down Tejon to Fountain St, east on Fountain, south on Nevada through the Rio Grande under-crossing); Gazette 1890-07-06 p.1 (page-checked: electric cars use the Nevada Ave under-crossing; the motor line ascends the hill to Broadmoor beyond it; Tejon St not yet carried south); Electric Railway Journal 65:23 (1925-06-06) p.885 (not on any 1925 route)",
+"notes": "Tejon to Nevada along Fountain St, as drawn in 1895; end not known, but no car route uses it in June 1925",
+"tracks": null,
+"tracks_from": null,
+"scope": "street",
+"basis": "1895 map (public domain, read on the image) and the 1890 Gazette",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.824171,
+38.821731
 ],
 [
--104.824152,
-38.822003
+-104.823818,
+38.82172
 ],
 [
--104.824125,
-38.8224
+-104.823262,
+38.821705
 ],
 [
--104.8241,
-38.822821
+-104.82276,
+38.821691
 ],
 [
--104.824085,
-38.823094
+-104.822668,
+38.821689
 ],
 [
--104.824068,
-38.823371
+-104.822492,
+38.82168
 ],
 [
--104.82402,
-38.824203
-],
-[
--104.824004,
-38.824481
-],
-[
--104.823949,
-38.825471
+-104.822408,
+38.821676
 ]
 ]
 }
@@ -8312,7 +8423,7 @@
 "to_street": "Lake Ave",
 "valid_from": "1890",
 "valid_to": "1932-04-30",
-"confidence": "L",
+"confidence": "M",
 "sources": "Broadmoor plat 1891 (PPLD 647.947885 B863 1891, page-checked: dashed Colorado Springs Rapid Transit Railway); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
 "notes": "Seventh St south to Lake Ave",
 "tracks": null,
@@ -8639,7 +8750,7 @@
 "to_street": "Mesa Ave",
 "valid_from": "1890",
 "valid_to": "1932-04-30",
-"confidence": "L",
+"confidence": "M",
 "sources": "Broadmoor plat 1891 (PPLD 647.947885 B863 1891, page-checked: dashed Colorado Springs Rapid Transit Railway); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
 "notes": "Around Cheyenne Lake by the Broadmoor Casino",
 "tracks": null,
@@ -9440,10 +9551,10 @@
 "street": "N Meade Ave",
 "from_street": "E Pikes Peak Ave",
 "to_street": "E Willamette Ave",
-"valid_from": "by 1890-11-01",
+"valid_from": "by 1890-08-24",
 "valid_to": "1892",
 "confidence": "L",
-"sources": "Gazette 1890-11-01 (timetable); Cafky & Haney Nov 1917 map (IMG_5634, reference); Palmer Park short line closed 1892 (secondary)",
+"sources": "Gazette 1890-08-24 p.1 (page-checked: two cars running on the Austin Bluff line); Gazette 1890-11-01 (timetable); Cafky & Haney Nov 1917 map (IMG_5634, reference); Palmer Park short line closed 1892 (secondary)",
 "notes": "Closed 1892 for lack of riders if the Palmer Park short line is this line (secondary source); drawn as abandoned (dotted) on the Nov 1917 map",
 "tracks": null,
 "tracks_from": null,
@@ -9613,10 +9724,10 @@
 "street": "E Willamette Ave",
 "from_street": "N Meade Ave",
 "to_street": "Iowa Ave",
-"valid_from": "by 1890-11-01",
+"valid_from": "by 1890-08-24",
 "valid_to": "1892",
 "confidence": "L",
-"sources": "Gazette 1890-11-01; Cafky & Haney Nov 1917 map (IMG_5634, reference); Palmer Park short line closed 1892 (secondary)",
+"sources": "Gazette 1890-08-24 p.1 (page-checked: two cars running on the Austin Bluff line); Gazette 1890-11-01; Cafky & Haney Nov 1917 map (IMG_5634, reference); Palmer Park short line closed 1892 (secondary)",
 "notes": "Closed 1892 for lack of riders if the Palmer Park short line is this line (secondary source); drawn as abandoned (dotted) on the Nov 1917 map",
 "tracks": null,
 "tracks_from": null,
@@ -9710,10 +9821,10 @@
 "street": "Iowa Ave",
 "from_street": "E Willamette Ave",
 "to_street": "E Yampa St",
-"valid_from": "by 1890-11-01",
+"valid_from": "by 1890-08-24",
 "valid_to": "1892",
 "confidence": "L",
-"sources": "Gazette 1890-11-01; Cafky & Haney Nov 1917 map (IMG_5634, reference); Palmer Park short line closed 1892 (secondary)",
+"sources": "Gazette 1890-08-24 p.1 (page-checked: two cars running on the Austin Bluff line); Gazette 1890-11-01; Cafky & Haney Nov 1917 map (IMG_5634, reference); Palmer Park short line closed 1892 (secondary)",
 "notes": "Closed 1892 for lack of riders if the Palmer Park short line is this line (secondary source); drawn as abandoned (dotted) on the Nov 1917 map",
 "tracks": null,
 "tracks_from": null,
@@ -10024,10 +10135,10 @@
 "street": null,
 "from_street": null,
 "to_street": null,
-"valid_from": "by 1890-11-01",
+"valid_from": "by 1890-08-24",
 "valid_to": "1892",
 "confidence": "L",
-"sources": "Gazette 1892-01-01 p.15 (page-checked: system at the end of 1891); Gazette 1890-11-01 (page-checked); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"sources": "Gazette 1890-08-24 p.1 (page-checked: two cars running on the Austin Bluff line); Gazette 1892-01-01 p.15 (page-checked: system at the end of 1891); Gazette 1890-11-01 (page-checked); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
 "notes": "NE from Yampa St to the Austin Bluffs (San Carlos area), traced after the 1917 map; the 1892 description gives Tejon St to Austin Bluffs as five miles, and the drawn route from Tejon measures about 5.6",
 "tracks": null,
 "tracks_from": null,
@@ -10065,39 +10176,6 @@
 [
 -104.7752,
 38.869
-]
-]
-}
-},
-{
-"type": "Feature",
-"properties": {
-"id": "ivywild-1890",
-"line": "Ca\u00f1on and Broadmoor lines (Tejon to Ivywild, 1890s)",
-"street": null,
-"from_street": null,
-"to_street": null,
-"valid_from": "1890-08",
-"valid_to": "1902-03",
-"confidence": "L",
-"sources": "Gazette 1892-01-01 p.15 (page-checked: system at the end of 1891); Gazette 1902-03-16 p.4 (page-checked: all cars ran south on Tejon to the junction in Ivywild)",
-"notes": "Placeholder link so the 1890s network reaches Ivywild; replaced by the 1902 cut-off (tejon-cheyenne)",
-"tracks": null,
-"tracks_from": null,
-"scope": "private-row",
-"basis": "Placeholder; route not documented",
-"geometry_source": "Straight placeholder from S Tejon at Brookside to S Nevada at Cheyenne Rd (Ivywild); the 1890s route south of Brookside is not documented"
-},
-"geometry": {
-"type": "LineString",
-"coordinates": [
-[
--104.82471,
-38.8125
-],
-[
--104.8223,
-38.8067
 ]
 ]
 }

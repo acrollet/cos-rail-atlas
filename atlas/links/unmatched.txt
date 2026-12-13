@@ -41,3 +41,4 @@ South Cheyenne Canon line 1890 (right of way) | evt:fb285c41 | linked: seg:canon
 Santa Fe track on Costilla St (1902) | evt:f9016c41 | steam-other: railroad track, not street railway (2026-12-13)
 La Vergne car line (1896 real-estate ad) | evt:303fedb1 | unresolved: the ad names La Vergne but not the car line or street; La Vergne's location is not established in the sources read
 Stratton Home shuttle (Cafky & Haney p.43) | evt:dc146a9a | unresolved: route drawn only on the 1932 map (reference photo); not georeferenced
+Tejon street extension beside the electric railway, old county road (1890) | evt:e227a93d | relinked 2026-12-13: seg:nevada-s1 (ivywild-1890 placeholder removed; the 1890 route used the Nevada Ave under-crossing)

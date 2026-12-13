@@ -1,0 +1,44 @@
+segment_id,tested_against,result,date,note
+seg:ppeast-1c,ERJ 65:23 (1925-06-06) p.885 route map (public domain; page-checked),confirmed,2026-12-13,Route on Pikes Peak Ave east to Institute in June 1925; confidence raised to M
+seg:boulder-0,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,Route north on El Paso and east on Boulder in June 1925; confidence raised to M
+seg:elpaso-4,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,As boulder-0; confidence raised to M
+seg:elpaso-2,ERJ 65:23 (1925-06-06) p.885 route map,contradicted,2026-12-13,No route on S El Paso in 1925 except the Costilla–Cimarron block (now elpaso-5); corrected: ends by 1925-06-06
+seg:fontanero-1a,ERJ 65:23 (1925-06-06) p.885 route map,no evidence,2026-12-13,Not on a 1925 route; does not settle the 1917 end date in dispute (claims.csv)
+seg:institute-2,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,Institute line runs north past Boulder in 1925; the north end is still not placed (schematic map); confidence left at L
+seg:cimarron-1,ERJ 65:23 (1925-06-06) p.885 route map,contradicted,2026-12-13,The Nov 1917 map draws Cimarron abandoned but route 4 runs on Cimarron in 1925; recorded as a claim and continued as cimarron-2
+seg:institute-pp,Cafky & Haney 1932 abandonment map (IMG_5635; reference),no evidence,2026-12-13,Built from the 1925 route map; the 1932 photo is too coarse to tell track from street on this block
+seg:elpaso-5,Cafky & Haney 1932 abandonment map (IMG_5635; reference),no evidence,2026-12-13,Built from the 1925 route map; no independent source for the block
+seg:cimarron-2,Cafky & Haney p.42 (IMG_5665; read on the page),confirmed,2026-12-13,A Knob Hill-Cemetery run operated from 1918 (p.42); the street itself rests on the 1925 map only; confidence left at L
+seg:hancock-2,Cafky & Haney p.42 (IMG_5665; read on the page),confirmed,2026-12-13,As cimarron-2
+seg:lasanimas-e,ERJ 65:23 (1925-06-06) p.885 route map,contradicted,2026-12-13,No route on Las Animas east of Tejon in 1925; corrected: ends by 1925-06-06
+seg:nevada-s0,Davis & Hennigar map Nov 1895 (georeferenced; public domain),no evidence,2026-12-13,The 1895 map draws no track on Nevada north of Fountain St; the segment rests on the 1901 franchise only
+seg:lake-1,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,Broadmoor branch runs west on Lake Ave to the lake in 1925; with the 1891 plat this raises confidence to M
+seg:spruce-1,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,Route 3 runs about a mile north on Spruce in 1925; the 1900 map puts the west-side line on Walnut instead (walnut-1) so 1900–1917 stays doubtful; confidence left at L
+seg:lasanimas-w,ERJ 65:23 (1925-06-06) p.885 route map,no evidence,2026-12-13,A power-house spur would not appear on a route map
+seg:ehuerfano-1,ERJ 65:23 (1925-06-06) p.885 route map,no evidence,2026-12-13,The schematic does not separate Huerfano St from Pikes Peak Ave east of the loop
+seg:tejon-cheyenne,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,Route 2 runs from Tejon onto Cheyenne Blvd; geometry is still a straight placeholder so confidence left at L
+seg:broadmoor-cutoff,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,Broadmoor branch leaves Cheyenne Blvd south then east to Seventh St in 1925; geometry approximate so confidence left at L
+seg:seventh-1,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,Broadmoor branch south on Seventh to Lake Ave in 1925; with the 1891 plat this raises confidence to M
+seg:oak-1,ERJ 65:23 (1925-06-06) p.885 route map,contradicted,2026-12-13,Not on a 1925 route; corrected: ends by 1925-06-06 (the 1932 map still draws the track)
+seg:broadmoor-old,Davis & Hennigar map Nov 1895 (georeferenced),no evidence,2026-12-13,Outside the 1895 map (south edge at Ivywild); rests on the 1891 Broadmoor plat
+seg:lakecir-1,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,Broadmoor terminal loop at the lake in 1925; with the 1891 plat this raises confidence to M
+seg:mesa-1,ERJ 65:23 (1925-06-06) p.885 route map,contradicted,2026-12-13,No route joins Broadmoor and Stratton Park in 1925; corrected: ends by 1925-06-06
+seg:pinegrove-1,ERJ 65:23 (1925-06-06) p.885 route map,contradicted,2026-12-13,As mesa-1
+seg:roswell-1,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,"Marked 'Abandoned' at the top of the 1925 map, agreeing with the January 1925 closure; loop placement still approximate"
+seg:roswell-2,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,As roswell-1
+seg:roswell-3,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,As roswell-1
+seg:roswell-4,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,As roswell-1
+seg:roswell-5,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,As roswell-1
+seg:elpaso-3,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,Route 3 north on El Paso in 1925; the 1917 start conflicts with the PUC 1917 routing (claims.csv) so confidence left at L
+seg:dale-1,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,Route 5 north on Wahsatch then east to Corona in 1925; the 1902 start rests on the franchise so confidence left at L
+seg:corona-0,ERJ 65:23 (1925-06-06) p.885 route map,confirmed,2026-12-13,Route 5 north on Corona in 1925; confidence left at L (1902 start)
+seg:austin-1,Gazette 1890-08-24 p.1 (page-checked),confirmed,2026-12-13,Two cars running on the Austin Bluff line on 1890-08-24; opening moved to by 1890-08-24; route and closing still unsourced
+seg:austin-2,Gazette 1890-08-24 p.1 (page-checked),confirmed,2026-12-13,As austin-1
+seg:austin-3,Gazette 1890-08-24 p.1 (page-checked),confirmed,2026-12-13,As austin-1
+seg:austin-4,Gazette 1890-08-24 p.1 (page-checked),confirmed,2026-12-13,As austin-1; modelled length from Tejon (5.1 mi) matches the 1892 text (5 mi)
+seg:canon-old-1,Broadmoor plat 1891 (PPLD; read on the image),confirmed,2026-12-13,The plat's railway leaves the lake circle to the south-west along the line of Mesa Ave; the street itself is still inferred
+seg:canon-old-2,Gazette 1895-06-14 p.4 (page-checked),no evidence,2026-12-13,The car line ran near the Broadmoor Casino at the mouth of the canons; does not name Pine Grove Ave
+seg:circle-1,Davis & Hennigar map Nov 1895 (georeferenced),no evidence,2026-12-13,At this scan's resolution the circle-route streets near the Rio Grande depot cannot be told from street edges
+seg:circle-2,Davis & Hennigar map Nov 1895 (georeferenced),no evidence,2026-12-13,As circle-1
+seg:circle-3,Davis & Hennigar map Nov 1895 (georeferenced),no evidence,2026-12-13,As circle-1
+seg:tejon-n4,ERJ 65:23 (1925-06-06) p.885 route map,no evidence,2026-12-13,The schematic shows the Tejon line running north to the abandoned Roswell branch but cannot place Harrison or Fillmore

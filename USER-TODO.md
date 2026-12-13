@@ -76,3 +76,8 @@ Ask whether Cafky & Haney, *Pikes Peak Trolleys*, is available for reading at th
 
 ### GOAL-2 A1 (blocked): 1920s streetcar closings
 The model matches the PUC mileage for 1926–30 but runs about 19% high for 1921 and 1923. Eight segments (S Nevada, S El Paso, Pine Grove, Oak, Kiowa, Platte, Mesa, Las Animas east) were off every car route by June 1925, but no source dates their end before 1922. Any of these would settle it: a CS&I route map or timetable of 1918–21; Gazette or Evening Telegraph coverage of track removal 1916–24 (PPLD microfilm); PUC case files for those years (Colorado State Archives). Details: GAPS.md, "1920s network length against the PUC".
+
+### GOAL-2 B1, B2, C2 (blocked): 1890s lines
+- **Austin Bluffs line closing (B1).** It ran by 24 Aug 1890; the closing ("1892", CSPM) is unconfirmed. Look for Gazette or Evening Telegraph 1891–95 on PPLD microfilm (search "Austin Bluff", "Palmer Park line", "motor line").
+- **Cañon line, Broadmoor lake to the cañon mouth, 1890–1902 (B2).** Now evidenced as far as Lake Circle (1891 Broadmoor plat). Needed: an 1890s plat or map west of the Broadmoor lake (PPLD Special Collections; El Paso County plat books, Cheyenne Cañon / Stratton Park area).
+- **Circle route streets, 1890 (C2).** The franchise allows alternative streets. A sharper scan of the 1895 Davis & Hennigar map (CU Boulder "Large" export, behind the viewer's reCAPTCHA) might show the track near the Rio Grande depot.

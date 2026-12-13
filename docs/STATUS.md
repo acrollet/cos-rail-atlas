@@ -3,18 +3,18 @@
 <!-- goal2-table -->
 ## Current state: GOAL-2 checks
 
-Brief: [GOAL-2.md](GOAL-2.md). 6 met, 1 blocked, 18 open.
+Brief: [GOAL-2.md](GOAL-2.md). 9 met, 4 blocked, 12 open.
 
 | Check | State | Evidence or reason | Unblock with |
 |---|---|---|---|
 | A1 1920s length within 5% of PUC | blocked | Met for 1926, 1928 and 1930 (within 2.3%, guarded by check_model); 1921 +19.8% and 1923 +18.2%. Tried: PUC definition and end-date rule; Cafky & Haney pp.42–43 with the 1917 and 1932 maps; ERJ full text including the June 1925 route map. Table in GAPS.md. | A dated source for the closing of any of the eight segments listed in GAPS.md before 1922 (PUC order, 1918–21 route map or timetable, post-1915 newspaper) |
 | A2 candidate table (if A1 blocked) | met | GAPS.md "1920s network length against the PUC": eight candidates with length, evidence for and against, and the residual (1921 +5.4%, 1923 +3.9% if all ended before 1921) |  |
-| B1 Austin Bluffs closing date | open |  |  |
-| B2 Cañon line route 1890–1902 | open |  |  |
-| B3 Cañon and Austin Bluffs 5-mile figures | open |  |  |
-| C1 review of the 38 low-confidence segments | open |  |  |
-| C2 three placeholder segments | open |  |  |
-| C3 at least 85 page-checked events | open |  |  |
+| B1 Austin Bluffs closing date | blocked | Tried: IA full text of the Gazette for "Austin Bluffs" (109 hits, none on the car line 1892–97); the 1893 topo (no streetcar symbol); the 1895 Davis & Hennigar map (stops west of the line); ERJ full text 1918–25 (only the Roswell line). Opening moved to by 1890-08-24 (Gazette, page-checked). | A dated report of the Austin Bluffs (Palmer Park) line closing: Gazette or Telegraph 1891–95 on PPLD microfilm, or a CSRT annual report |
+| B2 Cañon line route 1890–1902 | blocked | Tried: 1893 topo; 1895 Davis & Hennigar map (stops at Ivywild); 1891 Broadmoor plat (line leaves the lake to the SW, toward Mesa Ave); Gazette 1895-06-14 (car line by the Casino at the mouth of the canons). The approach as far as Lake Circle is now evidenced; Mesa Ave and Pine Grove remain inferred. | A map or street list of the 1890–1902 line from the Broadmoor lake to the canon mouth (an 1890s Broadmoor or Cheyenne Canon plat; PPLD Special Collections) |
+| B3 Cañon and Austin Bluffs 5-mile figures | met | Cañon line 5.06 mi and Austin Bluffs line 5.12 mi measured from Pikes Peak & Tejon at 1891-12-31, against about 5 mi each (Gazette 1892-01-01 p.15); STATUS log 2026-12-13 |  |
+| C1 review of the 38 low-confidence segments | met | atlas/segment-review.csv: 44 rows (26 confirmed, 7 contradicted and corrected or claimed, 11 no evidence); 6 raised to medium |  |
+| C2 three placeholder segments | blocked | ivywild-1890 resolved: replaced by fountain-1 and nevada-s1 from the 1890 Gazette and the 1895 map. canon-old-1 still inferred (see B2). circle-1 rests on the 1890 franchise, which allows alternative streets; the 1895 scan cannot resolve them. | For circle-1: a sharper scan of the 1895 Davis & Hennigar map (CU Boulder large export) or an 1890s description naming the circle-route streets; for canon-old-1: as B2 |
+| C3 at least 85 page-checked events | met | 85 events page-checked (report.md); each crop viewed before marking; one IA item found misdated (claims.csv) |  |
 | D1 data values without source_url | met | 35 remain, all from field photos of printed books with no online copy; listed in GAPS.md (commit after 38ecb2b) |  |
 | D2 events with unparsed dates | met | All 7 carry notes saying the source gives no date (research/track-events, files 91–93) |  |
 | D3 18 unresolved events | met | 3 linked, 1 scoped steam-other, 14 unresolved each with a reason in atlas/links/unmatched.txt (commit 1d5f6a1) |  |
@@ -324,3 +324,22 @@ Taken together, these mean the system was about 22 miles of line from late 1890,
 - Caveats that remain:
   - The Gazette gives the Cañon and Austin Bluffs lines 5 miles each; the model draws about 3 and 3.2. If the Gazette lengths are right, the model has about 4 miles too much elsewhere, so the agreement in the total may be partly coincidence.
   - The model has 19.4 route miles in mid-1895; no dated source figure exists for that year, and the Austin Bluffs closing date (1892) is unverified.
+
+### 2026-12-13 · GOAL-2 run (overnight, unattended)
+**D, E1.** Hygiene checks met (D1–D4). `scripts/check_model.py` now runs in every rebuild; its first run found two islands (spruce-1, lasanimas-w), both connected from sources.
+
+**A, 1920s length.** See GAPS.md, "1920s network length against the PUC".
+- 'by' end dates are now exclusive in route_length.py and the app (a line "closed by 1 Jan 1928" no longer counts on 1 Jan 1928).
+- Wahsatch route closed March 1926; Knob Hill tracks moved from Platte to Boulder in 1921 (Cafky & Haney p.42).
+- New public-domain source: **Electric Railway Journal, 6 June 1925, p.885**, a map of the five car routes as operated, with 1- and 2-mile circles. Eight segments on no route now end "by 1925-06-06"; the Cemetery line (Cimarron, Hancock) was restored for 1918–25.
+- Result: 1926, 1928, 1930 within 2.3% of the PUC (now guarded); 1921 and 1923 still about 19% high (A1 blocked).
+
+**B, 1890s.**
+- **Route of the 1890s Cañon and Broadmoor lines found.** The Gazette of 1890-07-06 p.1 (page-checked) says the electric cars used the Nevada Ave under-crossing, beyond which the motor line climbed to Broadmoor; the Davis & Hennigar map of Nov 1895 draws the line down Tejon to Fountain St, east on Fountain, and south on Nevada under the Rio Grande. The placeholder ivywild-1890 is removed; new fountain-1; nevada-s1 now runs from 1890 (Fountain to Ivywild), nevada-s0 keeps the Las Animas–Fountain block (1901 franchise only); tejon-s2 is split at Fountain and the part south of it (tejon-s3) starts in March 1902.
+- Austin Bluff line ran by 1890-08-24 (Gazette p.1, page-checked), earlier than the November timetable.
+- **B3, the Gazette's 5-mile figures (1892-01-01 p.15), measured along the model at 1891-12-31:**
+  - Cañon line, "car house to the canons, about 5 mi": Pikes Peak & Tejon via Tejon, Fountain, S Nevada, the old Broadmoor line, Oak, Seventh, Lake Ave, Lake Circle, Mesa and Pine Grove to the canon mouth = **5.06 mi** (+1%; the car house was a few blocks south of Pikes Peak, so slightly less). Before the Nevada route was found the model had about 3 mi.
+  - Austin Bluffs line, "Tejon St to Austin Bluffs, 5 mi": Pikes Peak & Tejon east on Pikes Peak to Union, then Meade and the Austin Bluffs line = **5.12 mi** (+2%). The earlier figure of 3.2 mi counted only the austin segments, not the run from Tejon.
+  - Both within 15%: **B3 met.**
+
+**C.** All 44 low-confidence segments tested once (atlas/segment-review.csv): 26 confirmed, 7 contradicted and corrected or claimed, 11 no evidence; 6 raised to medium. 85 events page-checked (was 67).
