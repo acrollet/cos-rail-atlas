@@ -7,4 +7,9 @@ One JSON per sheet: control points (pixel on the full-size scan, lon/lat from TI
 
 Sanborn sheets show buildings and steam-railroad track but not streetcar track in the streets, so they fix places, not streetcar geometry. Sheet 63 does label the "C&S & Col. Mid. R.R." track in Moreno Ave.
 
-To do: sheets 61 (new power house), 77 (D&RG–Rock Island station), 99, 107, 112, 37; write warped tiles for the map once a raster toolchain (GDAL) is available.
+`warp.py` fits and warps the sheets with rasterio (GDAL 3.10 bundled; `pip install --user rasterio`). It writes a GeoTIFF to `media/local/georef/` and a small JPEG overlay to `site/overlays/`, which the map shows as a toggle layer.
+
+- `sanborn-1907-061.json`: left half of the sheet only; three collinear control points on S Sierra Madre, so scale and rotation come from one street (scale 7% off sheet 63). About 10 m. Locates the new power house and the rail and tie yard.
+- Sheet 77 (D&RG–Rock Island station) is a composite of insets at different orientations and is not done.
+
+To do: sheets 77 (D&RG–Rock Island station), 99, 107, 112, 37; write warped tiles for the map once a raster toolchain (GDAL) is available.

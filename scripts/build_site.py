@@ -16,7 +16,13 @@ seg = {k: {'n': s['line_name'], 'a': yr(s['valid_from']) or 1887, 'b': yr(s['val
            'src': s['sources_text'], 'note': s['notes'], 'geo': s['geometry']} for k, s in A['segments'].items()}
 pl = {k: {'n': p['name'], 't': p['type'], 'lat': p['lat'], 'lon': p['lon'], 'a': yr(p['valid_from']) or 1871, 'b': yr(p['valid_to']) or 1971, 'pc': p['position_confidence'],
           'loc': p['location_text'], 'src': p['source_note']} for k, p in A['places'].items()}
-data = json.dumps({'roads': roads, 'ev': ev, 'seg': seg, 'pl': pl}, separators=(',', ':'))
+import base64, glob
+ovs = []
+for g in sorted(glob.glob('gis/georef/sanborn-*.json')):
+    m = json.load(open(g))
+    if m.get('overlay') and os.path.exists(m['overlay']['file']):
+        ovs.append({'n': m['sheet'], 'b': m['overlay']['bounds'], 'u': 'data:image/jpeg;base64,' + base64.b64encode(open(m['overlay']['file'], 'rb').read()).decode()})
+data = json.dumps({'ov': ovs, 'roads': roads, 'ev': ev, 'seg': seg, 'pl': pl}, separators=(',', ':'))
 html = open('site/atlas.template.html').read().replace('/*DATA*/', 'const D=' + data + ';')
 open('site/atlas.html', 'w').write(html)
 print('site/atlas.html', len(html) // 1024, 'KB;', len(seg), 'segments,', len(pl), 'places,', len(ev), 'events')

@@ -21,7 +21,7 @@ button.lnk:focus-visible,#sl:focus-visible{outline:2px solid var(--ink);outline-
 </style></head><body><div id="app">
 <header><h1>Colorado Springs streetcars, 1887–1932</h1><div id="yr" aria-live="polite">1907</div>
 <input id="sl" type="range" min="1887" max="1932" value="1907" aria-label="Year">
-<div class="leg"><span><i></i>high or medium confidence</span><span><i class="d"></i>low confidence</span><span>● place</span></div></header>
+<div class="leg"><span><i></i>high or medium confidence</span><span><i class="d"></i>low confidence</span><span>● place</span><label><input type="checkbox" id="ovc"> Sanborn 1907 sheets</label></div></header>
 <div id="map" role="application" aria-label="Map of streetcar lines"></div>
 <aside id="side" aria-live="polite"></aside></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -30,6 +30,7 @@ button.lnk:focus-visible,#sl:focus-visible{outline:2px solid var(--ink);outline-
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const map=L.map('map',{preferCanvas:true,zoomSnap:.5}).setView([38.8335,-104.822],13.5);
 L.polyline(D.roads.map(r=>r.map(c=>[c[1],c[0]])),{color:'#cfc8b8',weight:1,interactive:false}).addTo(map);
+const ovL=L.layerGroup(D.ov.map(o=>L.imageOverlay(o.u,o.b,{opacity:.85,alt:o.n})));document.getElementById('ovc').onchange=e=>{e.target.checked?(ovL.addTo(map),map.fitBounds(L.latLngBounds(D.ov.flatMap(o=>o.b)).pad(.1))):ovL.remove()};
 const segL={},plL={};let year=1907,sel=null;
 const evBy={};for(const[id,e]of Object.entries(D.ev)){for(const t of[...e.g,...e.p])(evBy[t]??=[]).push(id)}
 for(const[id,s]of Object.entries(D.seg)){

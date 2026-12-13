@@ -1,0 +1,72 @@
+{
+ "sheet": "sanborn-1907-061",
+ "image": "media/public/sanborn/sanborn-colorado-springs-1907-0061.jpg",
+ "method": "similarity (collinear control points); control pixels read from a 1282-px thumbnail (about 2-3 m)",
+ "m_per_px": 0.0638445265879809,
+ "rms_m": 2.849608477550358,
+ "max_m": 4.935666664796216,
+ "gcps": [
+  {
+   "pixel": [
+    2240.0,
+    380.0
+   ],
+   "lonlat": [
+    -104.829347,
+    38.825621
+   ],
+   "at": "S Sierra Madre St x W Moreno Ave"
+  },
+  {
+   "pixel": [
+    2240.0,
+    2500.0
+   ],
+   "lonlat": [
+    -104.829422,
+    38.824447
+   ],
+   "at": "S Sierra Madre St x W Rio Grande St"
+  },
+  {
+   "pixel": [
+    2240.0,
+    4460.0
+   ],
+   "lonlat": [
+    -104.829493,
+    38.823276
+   ],
+   "at": "S Sierra Madre St x W Las Animas St"
+  }
+ ],
+ "features": {
+  "power_house": {
+   "latlon": [
+    38.824036,
+    -104.830074
+   ],
+   "label": "Colorado Springs Inter Urban Ry Co. Power House (fireproof; generator room)"
+  },
+  "rail_tie_yard": {
+   "latlon": [
+    38.822828,
+    -104.83014
+   ],
+   "label": "CS&I rail and tie yard, south of W Las Animas"
+  }
+ },
+ "overlay": {
+  "file": "site/overlays/sanborn-1907-061.jpg",
+  "bounds": [
+   [
+    38.822388,
+    -104.831195
+   ],
+   [
+    38.825902,
+    -104.829245
+   ]
+  ]
+ }
+}
