@@ -1,0 +1,15 @@
+id,name,mode,valid_from,valid_to,predecessor,source_note
+op:csm,Colorado Springs & Manitou Street Railway,horsecar,1886-07-21,1890,,"Gazette 1886-07-21 (incorporation); franchise 1887-04-11"
+op:csrt,Colorado Springs Rapid Transit Railway,streetcar,1890,1901,op:csm,"Gazette 1890-06-08; franchise 1890-03-17"
+op:css,Colorado Springs & Suburban Railway,streetcar,1901,1902-08,op:csrt,"Gazette 1902-01-01"
+op:csi,Colorado Springs & Interurban Railway,streetcar,1902-08,1932-04-30,op:css,"Gazette 1906-11-08 (incorporated Aug 1902); Cafky & Haney p.44"
+op:merc,Manitou Electric Railway & Casino Co.,streetcar,1890,1928-09-03,,"Ormes p.90; Cafky & Haney p.43"
+op:drg,Denver & Rio Grande (Western),steam,1871,1971,,
+op:atsf,Atchison Topeka & Santa Fe (Denver & Santa Fe),steam,1887,1971-04-30,,
+op:cm,Colorado Midland,steam,1886,1918,,
+op:crip,Chicago Rock Island & Pacific,steam,1888,1966,,"end year to confirm"
+op:cs,"Colorado & Southern (Denver & New Orleans; UP, Denver & Gulf)",steam,1882,,,
+op:cscc,Colorado Springs & Cripple Creek District (Short Line),steam,1901-04-07,1920,,"Gazette 1901-04-08 (checked); Ormes p.94"
+op:mt,Midland Terminal,steam,1895,1949,,"Ormes p.98"
+op:mpp,Manitou & Pike's Peak (cog),cog,1891,,,
+op:incline,Mount Manitou Incline,incline,1907,,,"Ormes p.90"

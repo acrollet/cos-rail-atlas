@@ -9,4 +9,5 @@ python3 scripts/merge_catalog.py             # catalog, timeline, rights review,
 python3 scripts/data_dictionary.py           # research/data/DICTIONARY.md
 python3 scripts/inventory.py                 # catalog/INVENTORY.md
 python3 gis/build_segments.py                # gis/streetcar-segments.geojson (needs shapely)
+python3 scripts/build_atlas.py >/dev/null    # atlas/dist/atlas.json + report.md (docs/DATA-MODEL.md)
 python3 scripts/audit.py                     # catalog/audit-report.md; non-zero exit on errors

@@ -21,3 +21,4 @@ __pycache__/
 # Blender autosaves and backups (for later reconstruction work)
 *.blend1
 *.blend2
+atlas/dist/

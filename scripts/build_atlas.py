@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Compile repo data into atlas/dist/atlas.json. See docs/DATA-MODEL.md."""
+import csv, json, re, hashlib, os, sys, calendar, collections, glob
+R = os.path.join(os.path.dirname(__file__), '..'); os.chdir(R)
+MON = {m.lower(): i for i, m in enumerate(calendar.month_abbr) if m}
+errors, notes = [], []
+
+def last(y, m): return calendar.monthrange(y, m)[1]
+def parse_date(raw):
+    """Return {from,to,precision,raw}. Bounds are inclusive ISO dates or None."""
+    s = (raw or '').strip(); d = {'from': None, 'to': None, 'precision': 'unknown', 'raw': s}
+    if not s: return d
+    t = s.lower()
+    by = t.startswith('by '); circa = bool(re.match(r'^(c\.|ca\.?|circa|about)\s*', t)) or '(c.' in t
+    iso = re.findall(r'(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?', t)
+    iso = [(int(y), int(m) if m and 1 <= int(m) <= 12 else None, int(dd) if dd and m and 1 <= int(m) <= 12 and 1 <= int(dd) <= 31 else None) for y, m, dd in iso if 1860 <= int(y) <= 1980]
+    if not iso: return d
+    def lo(x): y, m, dd = x; return f"{y:04d}-{m or 1:02d}-{dd or 1:02d}"
+    def hi(x):
+        y, m, dd = x; m2 = m or 12; return f"{y:04d}-{m2:02d}-{min(dd or 31, last(y, m2)):02d}"
+    a, b = iso[0], iso[-1]
+    if len(iso) > 1 and ('/' in t or ' to ' in t or '–' in t or re.search(r'\d-\d{4}', t)):
+        d.update({'from': lo(a), 'to': hi(b), 'precision': 'range'})
+    else:
+        d.update({'from': lo(a), 'to': hi(a), 'precision': 'day' if a[2] else 'month' if a[1] else 'year'})
+    if by: d['from'] = None; d['precision'] = 'by'
+    if circa: d['precision'] = 'circa'
+    return d
+
+CONF = {'h': 'high', 'high': 'high', 'm': 'medium', 'medium': 'medium', 'l': 'low', 'low': 'low', 'h/m': 'medium', 'm/h': 'medium', 'l/m': 'low'}
+def conf(c): return CONF.get((c or '').strip().lower(), 'low')
+def rows(p): return list(csv.DictReader(open(p, encoding='utf-8'))) if os.path.exists(p) else []
+
+# sources
+PD = ('us-federal-gov-work', 'published-before-1931', 'cc0', 'public-domain-mark', 'loc-no-known-restrictions')
+sources = {}
+for l in open('catalog/all-sources.jsonl'):
+    r = json.loads(l); sid = 'src:' + r['id']
+    sources[sid] = {'id': sid, 'title': r.get('title'), 'url': r.get('url'), 'holder': r.get('holder'), 'type': r.get('type'),
+                    'rights': r.get('rights'), 'date': {'from': r.get('date_start'), 'to': r.get('date_end')}}
+# media
+media = {}
+for l in open('assets/manifest.jsonl'):
+    r = json.loads(l)
+    if not r.get('local_path'): continue
+    pub = bool(r.get('committed')) and (r.get('pd_basis') in PD)
+    mid = 'media:' + r['asset_id']
+    media[mid] = {'id': mid, 'source': 'src:' + r['catalog_id'] if r.get('catalog_id') else None, 'title': r.get('title'), 'area': r.get('area'),
+                  'path': (r.get('derivative') or r.get('local_path')) if pub else None, 'publishable': pub, 'pd_basis': r.get('pd_basis'),
+                  'credit': r.get('credit_line'), 'date': parse_date(str(r.get('date_created') or '')), 'camera': None}
+# segments
+segments = {}
+g = json.load(open('gis/streetcar-segments.geojson'))
+for f in g['features']:
+    p = f['properties']; sid = 'seg:' + p['id']
+    segments[sid] = {'id': sid, 'line_name': p['line'], 'mode': 'streetcar', 'status': 'built', 'tracks': None,
+                     'valid_from': parse_date(p.get('valid_from')), 'valid_to': parse_date(p.get('valid_to')), 'confidence': conf(p.get('confidence')),
+                     'sources_text': p.get('sources'), 'geometry_source': p.get('geometry_source'), 'notes': p.get('notes'), 'geometry': f['geometry']}
+# operators, places
+operators = {r['id']: {**r, 'valid_from': parse_date(r['valid_from']), 'valid_to': parse_date(r['valid_to'])} for r in rows('atlas/entities/operators.csv')}
+places = {}
+for r in rows('atlas/entities/places.csv'):
+    r['lat'] = float(r['lat']) if r['lat'] else None; r['lon'] = float(r['lon']) if r['lon'] else None
+    r['valid_from'] = parse_date(r['valid_from']); r['valid_to'] = parse_date(r['valid_to']); places[r['id']] = r
+# events
+url2src = {s['url']: k for k, s in sources.items() if s.get('url')}
+events = {}; unparsed = []
+for r in rows('research/track-events/all-track-events.csv'):
+    h = hashlib.sha1('|'.join([r.get('line',''), r.get('segment_streets',''), r.get('event',''), r.get('date',''), r.get('source_page_or_table','')]).encode()).hexdigest()[:8]
+    eid = 'evt:' + h
+    d = parse_date(r.get('date'))
+    if d['precision'] == 'unknown': unparsed.append((eid, r.get('date')))
+    n = (r.get('notes') or '') + ' ' + (r.get('source_page_or_table') or '')
+    checked = 'page' if re.search(r'\bchecked\b', n) else 'ocr' if 'quote in OCR: yes' in n else 'none'
+    if eid in events: notes.append(f'duplicate event {eid}: {r.get("line")} {r.get("date")}'); continue
+    events[eid] = {'id': eid, 'date': d, 'line_name': r.get('line'), 'where': r.get('segment_streets'), 'verb': r.get('event'), 'confidence': conf(r.get('confidence')),
+                   'checked': checked, 'source_url': r.get('source_url') or None, 'source': url2src.get(r.get('source_url')), 'cite': r.get('source_page_or_table'),
+                   'text': r.get('notes'), 'origin_file': r.get('file'), 'segments': [], 'places': []}
+for r in rows('atlas/links/event-segment.csv'):
+    if r['event_id'] not in events or r['segment_id'] not in segments: errors.append(f'bad link {r}'); continue
+    events[r['event_id']]['segments'].append({'id': r['segment_id'], 'role': r['role']})
+for r in rows('atlas/links/event-place.csv'):
+    if r['event_id'] not in events or r['place_id'] not in places: errors.append(f'bad link {r}'); continue
+    events[r['event_id']]['places'].append({'id': r['place_id'], 'role': r['role']})
+# series
+series = collections.OrderedDict()
+for r in rows('research/data/all-series.csv'):
+    key = 'ser:' + re.sub(r'[^a-z0-9]+', '_', r['series'].lower()).strip('_')[:60]
+    s = series.setdefault(key, {'id': key, 'name': r['series'], 'unit': r['unit'], 'points': []})
+    try: v = float(str(r['value']).replace(',', ''))
+    except ValueError: v = r['value']
+    s['points'].append({'place': r['place'], 'year': r['year'], 'value': v, 'unit': r['unit'], 'source_url': r['source_url'] or None, 'cite': r['source_page_or_table'], 'note': r['notes']})
+# services (timetables)
+services = []
+for p in sorted(glob.glob('research/timetables/*.csv')):
+    for i, r in enumerate(rows(p)):
+        services.append({'id': f"svc:{os.path.basename(p)[:7]}-{i:02d}", 'operator_name': r['railroad'], 'train': r['train'], 'name': r['name'], 'direction': r['direction'],
+                         'station': r['cos_station'], 'arr': r['cos_arr'] or None, 'dep': r['cos_dep'] or None, 'origin': r['origin'], 'origin_time': r['origin_time'],
+                         'destination': r['destination'], 'dest_time': r['dest_time'], 'days': r['days'], 'effective': parse_date(r['table_date']), 'cite': f"{r['og_table']}, p.{r['og_page']}, {r['photo']}", 'note': r['notes']})
+claims = rows('atlas/claims.csv')
+for c in claims:
+    if not any(c['subject'] in d for d in (segments, places, operators, events)): errors.append(f"claim subject unknown: {c['subject']}")
+
+atlas = {'schema_version': 1, 'sources': sources, 'media': media, 'segments': segments, 'operators': operators, 'places': places,
+         'events': events, 'series': series, 'services': services, 'claims': claims}
+os.makedirs('atlas/dist', exist_ok=True)
+json.dump(atlas, open('atlas/dist/atlas.json', 'w'), separators=(',', ':'))
+ev = list(events.values())
+rep = ["# Atlas build report (generated)", "",
+       f"- sources: {len(sources)}", f"- media: {len(media)} ({sum(m['publishable'] for m in media.values())} publishable)",
+       f"- segments: {len(segments)}", f"- operators: {len(operators)}", f"- places: {len(places)} ({sum(1 for p in places.values() if p['lat'] is None)} without coordinates)",
+       f"- events: {len(ev)} (high {sum(e['confidence']=='high' for e in ev)}, medium {sum(e['confidence']=='medium' for e in ev)}, low {sum(e['confidence']=='low' for e in ev)}; "
+       f"page-checked {sum(e['checked']=='page' for e in ev)}, quote in OCR {sum(e['checked']=='ocr' for e in ev)})",
+       f"- events linked to a segment or place: {sum(1 for e in ev if e['segments'] or e['places'])} of {len(ev)}",
+       f"- events with a catalogued source: {sum(1 for e in ev if e['source'])} of {len(ev)}",
+       f"- series: {len(series)} ({sum(len(s['points']) for s in series.values())} points)", f"- services: {len(services)}", f"- claims: {len(claims)}",
+       f"- bundle: {os.path.getsize('atlas/dist/atlas.json')//1024} KB", "",
+       "## Events by decade"] + [f"- {k}s: {v}" for k, v in sorted(collections.Counter((e['date']['from'] or e['date']['to'] or '????')[:3] + '0' for e in ev).items())] + \
+      ["", "## Unparsed dates"] + [f"- {a}: {b!r}" for a, b in unparsed] + ["", "## Errors"] + [f"- {e}" for e in errors] + ["", "## Notes"] + [f"- {n}" for n in notes]
+open('atlas/dist/report.md', 'w').write('\n'.join(rep) + '\n')
+print('\n'.join(rep[2:14])); print('unparsed dates:', len(unparsed), '| errors:', len(errors), '| notes:', len(notes))
+sys.exit(1 if errors else 0)

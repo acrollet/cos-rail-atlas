@@ -120,3 +120,6 @@ The tiers are a working heuristic, not legal advice. Unpublished photos and nega
 
 - AI research agents compiled this first pass. Treat each claim's `Confidence` as a starting point, and check high-stakes facts against the primary source before using them.
 - Rights vary. Many PPLD and DPL items are marked for educational use only (`InC-EDU`). Library of Congress and Detroit Publishing items are mostly unrestricted. Check each item before republishing it.
+
+## Interactive atlas
+Plan: [docs/PLAN.md](docs/PLAN.md). Data model: [docs/DATA-MODEL.md](docs/DATA-MODEL.md). Build the bundle with `python3 scripts/build_atlas.py` (output in `atlas/dist/`, not committed).
