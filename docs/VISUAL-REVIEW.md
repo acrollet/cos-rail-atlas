@@ -55,3 +55,9 @@ Six of these have regression checks in `app/tests/parity.py` (VR checks). Result
 - **Places without coordinates** (for example the Bijou viaduct and the Austin Bluffs terminus): selecting one opens its panel, but the map does not move.
 - **Leaflet fallback.** It reads its link only when it loads, not on a later hash change. Like the prototype, it opens at a fixed centre.
 - **1925 schematic.** In the centre, some stop names (Union Printers Home loop) find no clear place and appear only in tooltips.
+
+## Owner rulings (2026-12-13, 09:50)
+- **Sanborn control points:** railroad crossings and bridge ends may serve as control points where I-25 removed the street grid (sheets 37, 77, 78). Sheets placed this way are marked lower accuracy.
+- **Colorado City corridor:** retrace the shared D&RG Manitou branch and Colorado Midland past the depot from Sanborn sheet 99.
+- **1921 and 1923 lengths:** keep as a caveat. Do not end the eight candidate segments without a dated source.
+- **3D sources:** copyrighted or rights-unclear photos may be used as reference only (read for shape and facts, never published or traced into published files). Parameters taken from them are flagged in the model's provenance.
