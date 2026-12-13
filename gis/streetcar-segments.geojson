@@ -6128,12 +6128,12 @@
 "valid_from": "1890",
 "valid_to": "1932-04-30",
 "confidence": "L",
-"sources": "Gazette 1890-06-08; Cafky & Haney 1932 map; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"sources": "Broadmoor plat 1891 (PPLD 647.947885 B863 1891, page-checked: dashed Colorado Springs Rapid Transit Railway); Gazette 1890-06-08; Cafky & Haney 1932 map; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
 "notes": "To the Broadmoor Casino; Lake Ave from Seventh St west to the lake (Broadmoor Casino); was a stub from Nevada",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
-"basis": null,
+"basis": "1891 Broadmoor plat shows the railway on Lake Ave from Seventh St to the Casino",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -7822,12 +7822,12 @@
 "valid_from": "1890",
 "valid_to": "1932-04-30",
 "confidence": "L",
-"sources": "Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"sources": "Broadmoor plat 1891 (PPLD 647.947885 B863 1891, page-checked: dashed Colorado Springs Rapid Transit Railway); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
 "notes": "Seventh St south to Lake Ave",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
-"basis": "1917 map only (reference); route of the 1890 Broadmoor line not documented in the Gazette text read",
+"basis": "1891 Broadmoor plat shows the railway on Seventh St between Oak and Lake avenues",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -7915,12 +7915,12 @@
 "valid_from": "1890",
 "valid_to": "1932-04-30",
 "confidence": "L",
-"sources": "Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"sources": "Broadmoor plat 1891 (PPLD 647.947885 B863 1891, page-checked: dashed Colorado Springs Rapid Transit Railway); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
 "notes": "Drawn as live track in Nov 1917, though its eastern connection is dotted",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
-"basis": "1917 map only (reference)",
+"basis": "1891 Broadmoor plat shows the railway on Oak Ave from Pine Ave to Seventh St",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -8004,20 +8004,132 @@
 "valid_from": "1890",
 "valid_to": "1902-03",
 "confidence": "L",
-"sources": "Gazette 1890-06-08; Gazette 1901-12-29 (cut-off saves about a mile); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
-"notes": "Override geometry: straight placeholder from Pine Ave x Oak Ave to S Nevada at Ivywild; the 1917 map draws a dotted (abandoned) curve",
+"sources": "Broadmoor plat 1891 (PPLD 647.947885 B863 1891, page-checked: dashed Colorado Springs Rapid Transit Railway); Gazette 1890-06-08; Gazette 1901-12-29 (cut-off saves about a mile); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Override geometry traced after the 1891 plat (Pine Ave, Old Broadmoor Rd to S Nevada)",
 "tracks": null,
 "tracks_from": null,
 "scope": "private-row",
-"basis": null,
-"geometry_source": "Straight placeholder between Oak/Pine and S Nevada at Ivywild; the real line curved"
+"basis": "Traced after the 1891 Broadmoor plat on modern streets (Pine Ave, Old Broadmoor Rd); see the override note",
+"geometry_source": "After the 1891 Broadmoor plat (PPLD 647.947885 B863 1891), georeferenced on 3 points (gis/georef/broadmoor-plat-1891.json): the dashed 'Colorado Springs Rapid Transit Railway' leaves the plat at its NE corner (about -104.8226, 38.8035) toward S Nevada. Drawn on TIGER Pine Ave and Old Broadmoor Rd; the plat's Linden Ave (east of Eleventh St) no longer exists, so the line may be off by up to about 100 m there."
 },
 "geometry": {
 "type": "LineString",
 "coordinates": [
 [
--104.8298,
-38.801
+-104.829713,
+38.801035
+],
+[
+-104.82932,
+38.801029
+],
+[
+-104.828448,
+38.801049
+],
+[
+-104.828119,
+38.80105
+],
+[
+-104.82686,
+38.801068
+],
+[
+-104.826667,
+38.801031
+],
+[
+-104.825631,
+38.801579
+],
+[
+-104.825508,
+38.801645
+],
+[
+-104.825216,
+38.801803
+],
+[
+-104.82495,
+38.801945
+],
+[
+-104.824537,
+38.802168
+],
+[
+-104.824381,
+38.802251
+],
+[
+-104.824221,
+38.802336
+],
+[
+-104.82416,
+38.802379
+],
+[
+-104.824031,
+38.802471
+],
+[
+-104.823993,
+38.802521
+],
+[
+-104.823966,
+38.802596
+],
+[
+-104.82396,
+38.802678
+],
+[
+-104.823954,
+38.802764
+],
+[
+-104.823938,
+38.803028
+],
+[
+-104.823946,
+38.803467
+],
+[
+-104.823958,
+38.804144
+],
+[
+-104.823964,
+38.804424
+],
+[
+-104.823635,
+38.804631
+],
+[
+-104.823519,
+38.804705
+],
+[
+-104.822661,
+38.805271
+],
+[
+-104.822583,
+38.805323
+],
+[
+-104.822326,
+38.805468
+],
+[
+-104.822162,
+38.805499
 ],
 [
 -104.8223,
@@ -8037,12 +8149,12 @@
 "valid_from": "1890",
 "valid_to": "1932-04-30",
 "confidence": "L",
-"sources": "Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"sources": "Broadmoor plat 1891 (PPLD 647.947885 B863 1891, page-checked: dashed Colorado Springs Rapid Transit Railway); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
 "notes": "Around Cheyenne Lake by the Broadmoor Casino",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
-"basis": null,
+"basis": "1891 Broadmoor plat shows the railway round the north side of the circle drive at the lake, leaving to the SW",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {

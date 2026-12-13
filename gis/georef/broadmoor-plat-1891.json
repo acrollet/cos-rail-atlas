@@ -1,0 +1,26 @@
+{
+ "sheet": "Broadmoor [plat], 1891, stamp of Chisholm Matthew & Co., Colorado Springs (Pikes Peak Library District, 647.947885 B863 1891; https://digitalcollections.ppld.org/nodes/view/871710)",
+ "image": "media/local/maps/ppld/ppld-871710-broadmoor-1891.jpg (local only: PPLD asks permission for publication)",
+ "gcps_px_lon_lat": [
+  [
+   2040,
+   760,
+   -104.835267,
+   38.798814
+  ],
+  [
+   2040,
+   1222,
+   -104.835468,
+   38.794326
+  ],
+  [
+   3015,
+   545,
+   -104.825813,
+   38.800981
+  ]
+ ],
+ "fit": "exact affine on 3 points; x scale 0.83 m/px, y 1.08 m/px (plat not drawn true); check: lake-circle centre lands 150 m from TIGER Lake Cir. Used to read which streets carry the line, not for geometry.",
+ "reading": "Dashed line labelled COLORADO SPRINGS RAPID TRANSIT RAILWAY: from the NE corner (county road toward Ivywild) along Linden Ave, Eleventh St, Pine Ave, Oak Ave (SW), Seventh St (S), Lake Ave (W), round the north side of the circle drive at Cheyenne Lake by the Casino, then off the plat's west edge to the SW (toward the line of modern Mesa Ave). Red pencil additions (Casino, Hotel, Country Club, Polo Field, 'Proposed new car line from town') are later annotations and were not used."
+}

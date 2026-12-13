@@ -254,3 +254,29 @@ Artifact "Colorado Springs passenger rail atlas, 1871–1971" (private to the ow
 - **Mid-1890s check: still open.** The model has 21.2 route miles at the end of 1891 against about 28 in the 1892 text. The missing mileage lies outside this map. A source for the 1890s Cañon and Austin Bluffs alignments is still needed; candidates are a higher-resolution scan of this map's neighbours, the PPLD/Pioneers Museum materials, or El Paso County plats.
 - Also checked the 1893 USGS topo (1:125,000) over the Cañon and Austin Bluffs areas: no street-railway symbol; it cannot place either line.
 - Per-segment total at 1891-12-31 is 21.26 route mi. The Cañon (about 3 vs 5 mi) and Austin Bluffs (about 3.2 vs 5 mi) lines account for roughly 4 of the 6–7 missing miles; the rest is unattributed. **This check is blocked on a source the owner must fetch in person (USER-TODO.md); no geometry will be guessed to close it.**
+
+### 2026-12-13 · Mid-1890s length: re-read of the sources, and the 1891 Broadmoor plat
+**New source: the 1891 Broadmoor plat** (PPLD 647.947885 B863 1891; found in PPLD Digital Collections; kept local because PPLD asks permission for publication).
+- It marks the "Colorado Springs Rapid Transit Railway" as a dashed line: Linden and Pine avenues, Oak Ave, Seventh St, Lake Ave, round the north side of the lake by the Casino, then off the plat to the SW.
+- This page-checks seventh-1, oak-1, lake-1 and lakecir-1 for 1891 (event evt:687eb9e4). Before this they rested on the 1917 map only.
+- broadmoor-old is no longer a straight placeholder. It is traced after the plat on Pine Ave and Old Broadmoor Rd to S Nevada, georeferenced in gis/georef/broadmoor-plat-1891.json.
+
+**Re-reading the length sources (all page-checked):**
+- **Gazette 1890-09-06 p.3** (a real-estate advertisement): "Twenty two miles of Rapid Transit Street Railway have been constructed" (event evt:d0dce4a7).
+- **Gazette 1892-01-01, year review:** there were no new extensions of the line in 1891, only a considerable amount of double track.
+- **Gazette 1892-01-01 p.15:** "twenty two miles of single track and six miles of double track" at the end of 1891.
+
+Taken together, these mean the system was about 22 miles of line from late 1890, plus about 6 miles of second track added in 1891, so about 28 *track* miles. The earlier reading here (about 28 *route* miles) needed about 6 miles of new line in 1891, which the year review rules out, so it is withdrawn. The CSRT advertisement ("22 miles of steel track", Penrose visit) and Ormes give the same 22.
+
+**Model against these figures:**
+
+| Date | Model route mi | Model track mi | Source figure | Difference |
+|---|---|---|---|---|
+| End of 1890 | 21.0 | 21.0 | ~22 of line | −5% |
+| End of 1891 | 21.4 | 26.7 | 22 of line, 28 of track | −3% / −5% |
+| Mid-1893 | 18.9 | 24.2 | no dated figure | |
+| Mid-1895 | 19.4 | 24.8 | no dated figure | |
+
+- The drop after 1891 is the Austin Bluffs line closing in "1892". That date is low confidence: the identification is ours (claims.csv). If the line ran into 1895, mid-1895 would be about 22.6 route mi.
+- **A, mid-1890s "about 22 miles": met.** Every dated figure of the early-to-mid 1890s is matched within 5%. The mid-1895 value (19.4–22.6 route mi, depending on the Austin Bluffs closure) brackets 22.
+- The 1890s Cañon and Austin Bluffs alignments are still drawn after reference maps or inferred, and are marked low confidence. Better sources for them are a refinement, not a blocker (USER-TODO.md).
