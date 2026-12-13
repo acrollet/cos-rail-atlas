@@ -67,12 +67,14 @@ Rules for an unattended run (unchanged from GOAL-2):
 - **E2.** `bash scripts/rebuild.sh` ends with 0 errors; all app tests pass against `app/dist`; the artifact (slug `86ec57df-5bec-4445-9fa5-f604c8e096ec`) is republished with the current `base_version`; everything is committed.
 
 ## Order
-1. A1, A2 (cheap, and they guard the rest), then A3.
-2. B1, B2, then B3 and B4 together (they read the same crops), then B5.
-3. A4, A5.
-4. C1, C2, C3, C4, C5, C6.
+1. A1, A2. They are quick, and the app views are built on the segment graph: a loop, an overlap or an unconnected end would show up in the Routes view and distort the generated schematic.
+2. C1, C2, C3, C4, C5, C6 (the owner's priority).
+3. A3, then B1, B2, then B3 and B4 together (they read the same crops), then B5.
+4. A4, A5.
 5. D1, D2, D3, D4.
 6. E1, E2.
+
+Later geometry work (A3, A5) changes line shapes, not segment ids, so the C views pick it up on the next rebuild. If A5 splits a segment, update `atlas/links/service-segment.csv` in the same commit and regenerate the schematic.
 
 Commit after each check changes state and update the table in the same commit. If time runs short, finish the workstream in hand and mark untouched checks **blocked: not reached in this run**.
 
