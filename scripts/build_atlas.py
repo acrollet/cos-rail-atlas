@@ -58,7 +58,7 @@ segments = {}
 feats = json.load(open('gis/streetcar-segments.geojson'))['features'] + json.load(open('gis/steam-segments.geojson'))['features']
 for f in feats:
     p = f['properties']; sid = 'seg:' + p['id']
-    segments[sid] = {'id': sid, 'line_name': p['line'], 'mode': p.get('mode') or 'streetcar', 'operators': (p.get('operators') or '').split(';') if p.get('operators') else [], 'status': 'built', 'tracks': int(p['tracks']) if p.get('tracks') else None, 'scope': p.get('scope') or 'street',
+    segments[sid] = {'id': sid, 'line_name': p['line'], 'mode': p.get('mode') or 'streetcar', 'operators': (p.get('operators') or '').split(';') if p.get('operators') else [], 'status': 'built', 'tracks': int(p['tracks']) if p.get('tracks') else None, 'tracks_from': parse_date(p.get('tracks_from')), 'scope': p.get('scope') or 'street',
                      'valid_from': parse_date(p.get('valid_from')), 'valid_to': parse_date(p.get('valid_to')), 'confidence': conf(p.get('confidence')),
                      'sources_text': p.get('sources'), 'geometry_source': p.get('geometry_source'), 'notes': p.get('notes'), 'basis': p.get('basis'), 'geometry': f['geometry']}
 # operators, places

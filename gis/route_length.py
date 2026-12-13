@@ -15,8 +15,10 @@ def on(s, d):
 def miles(d):
     r = t = 0.0; ids = []
     for k, s in A['segments'].items():
-        if k in EXCLUDE or not on(s, d): continue
-        l = G.geometry_length(shape(s['geometry'])) / 1609.344; r += l; t += l * (s.get('tracks') or 1); ids.append(k)
+        if k in EXCLUDE or s.get('mode', 'streetcar') != 'streetcar' or not on(s, d): continue
+        l = G.geometry_length(shape(s['geometry'])) / 1609.344; r += l
+        tf = (s.get('tracks_from') or {}).get('from')
+        t += l * ((s.get('tracks') or 1) if (not tf or tf <= d) else 1); ids.append(k)
     return r, t, ids
 if __name__ == '__main__':
     for d in sys.argv[1:] or ['1889-12-31', '1903-10-01', '1921-12-31', '1923-12-31', '1926-01-01', '1928-01-01', '1930-01-01', '1932-04-30']:

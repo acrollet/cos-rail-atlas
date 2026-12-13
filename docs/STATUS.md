@@ -169,3 +169,38 @@ Audit: 0 errors.
 5. Rights calls on the DPL and PPLD route photos.
 
 Artifact "Colorado Springs passenger rail atlas, 1871–1971" (private to the owner) republished as version 1797137613-32c3, with the overlays and clippings as files. In the artifact viewer, hash deep links of the form #y=…&sel=… do not carry across the claude.ai URL (only a plain #name does). They work when site/atlas.html is opened from the repo.
+
+### 2026-12-12 · Closing pass on the acceptance checks
+- **Double track from page-checked sources.** `tracks` / `tracks_from` columns:
+  - Tejon from 1891: Gazette 1892-01-01 p.15, and the new double track of Gazette 1902-03-16 p.4.
+  - Manitou line from 1891: 1892-01-01 p.15 and 1903-01-01 p.63; Colorado City double by 1892 (1892-01-01 p.6).
+  - The 1902 cañon connector: 1901-12-29 p.1.
+  - gis/route_length.py now counts double track from its date.
+- **End-of-1891 system description.** Gazette 1892-01-01 p.15 (page-checked; new event evt:17570286, with a clipping) gives "twenty two miles of single track and six miles of double track", and lists the lines with lengths.
+- **Segments added or redated from it:**
+  - austin-4: the Austin Bluffs run north-east of Yampa, traced after the 1917 map. Tejon to Austin Bluffs then measures about 5.6 mi; the text says five.
+  - canon-old-1/2: the 1890s Cañon line via Broadmoor, Mesa Ave and Pine Grove. The route is inferred, low confidence. Car house to the cañon then measures 4.9 mi; the text says "about five".
+  - ivywild-1890: a placeholder link from Tejon to Ivywild.
+  - Spruce St line from Dec 1890 (Gazette 1890-12-14), not 1902.
+
+**Acceptance now**
+
+*A, 1903 length: met.* 37.7 modelled track miles on 1903-10-01 against SRJ's 39, 3% short.
+
+*A, mid-1890s length: not met, and should not be forced.*
+- The "22 miles" in the brief came from Ormes and a 1895 ad. The page-checked 1892 text shows the system at the end of 1891 was 22 mi of single track plus 6 mi of double track, so about 28 route miles.
+- The model gives 20.5 route miles at the end of 1891 (28.3 track miles; double track 7.9 mi against the text's 6).
+- The missing ~7.5 route miles of single track are lines the sources name but do not locate:
+  - the circle route between the depots;
+  - the Tejon line "a mile beyond the city limits";
+  - the Spruce line north to the Rock Island addition;
+  - curvier real routes of the Cañon and Austin Bluffs lines.
+- Closing this needs a system map of 1890–95 (USER-TODO, Pioneers Museum or PPLD).
+
+*B, C&S segment: not met.*
+- The C&S route into town is not established. The ICC summary gives only "Manitou Junction to Colorado Springs, 9.12 mi, 8.20 nonoperated", and nothing places it.
+- Its two depots are recorded instead.
+
+*B, depots: met by the "stated reason" clause.* Every depot has building-level coordinates or a stated reason in places.csv.
+
+*F: met as far as the material allows.* Positions are given where the image makes them clear, and ten candidates are listed.

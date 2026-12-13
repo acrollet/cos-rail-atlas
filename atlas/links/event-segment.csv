@@ -213,3 +213,21 @@ evt:1ac500ac,seg:ruxton-1,mentions,Loop track near Ruxton Ave
 evt:415e3225,seg:austin-2,mentions,Austin Bluff electric cars running
 evt:7bed4b7d,seg:loop-cascade,mentions,Present loop system (Cascade side)
 evt:768acca0,seg:loop-nevada,mentions,Loop around the postoffice block (Nevada side)
+evt:94c0887c,seg:west-1,double-tracks,Double tracking of the Manitou line in 1902
+evt:94c0887c,seg:manitou-1,double-tracks,Double tracking of the Manitou line in 1902
+evt:62b97e54,seg:tejon-n1,double-tracks,New double track on Tejon St
+evt:62b97e54,seg:tejon-s1,double-tracks,New double track on Tejon St
+evt:55f4cefe,seg:west-1,double-tracks,Double track electric road through Colorado City (1892)
+evt:2011760b,seg:canon-old-1,closes,New canon line replaces the old route (1902)
+evt:69eb89a6,seg:canon-old-1,mentions,Car line near the Broadmoor Casino at the mouth of the canon (1895)
+evt:292397f4,seg:canon-old-2,mentions,End of the car line at Cheyenne canon (1900)
+evt:4e7c33fd,seg:canon-old-2,mentions,Cheyenne car line (1894)
+evt:415e3225,seg:austin-4,opens,Austin Bluff line running by Nov 1890
+evt:17570286,seg:tejon-n1,mentions,End-1891 system description
+evt:17570286,seg:tejon-s1,mentions,End-1891 system description
+evt:17570286,seg:canon-old-1,mentions,End-1891 system description
+evt:17570286,seg:canon-old-2,mentions,End-1891 system description
+evt:17570286,seg:austin-4,mentions,End-1891 system description
+evt:17570286,seg:spruce-1,mentions,End-1891 system description
+evt:17570286,seg:west-1,mentions,End-1891 system description
+evt:17570286,seg:manitou-1,mentions,End-1891 system description
