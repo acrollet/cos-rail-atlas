@@ -162,6 +162,13 @@ with sync_playwright() as p:
                 check(f"G4: roster links to the vehicle model ({mm['id']})", mm['title'][:20] in page.inner_text('.model-side h2'))
                 page.click('.model-top button:has-text("Close")')
 
+    # GOAL-3 B5. Street labels show the name in use at the slider date
+    page.goto(base + '#date=1905-07-01&view=map&at=38.8405,-104.852,15.2'); page.reload(); settle(page); page.wait_for_selector('.slabel')
+    h05 = page.eval_on_selector_all('.slabel.hist', 'els => els.map(e => e.textContent)')
+    page.goto(base + '#date=1925-07-01&view=map&at=38.8405,-104.852,15.2'); page.reload(); settle(page); page.wait_for_selector('.slabel')
+    h25 = page.eval_on_selector_all('.slabel.hist', 'els => els.map(e => e.textContent)')
+    check('B5: street labels use the name of the time (Huerfano St in 1905, Colorado Ave in 1925)', 'Huerfano St' in h05 and not h25, f'1905: {sorted(set(h05))[:6]}')
+
     # GOAL-3 C1. Routes as operated: nearest snapshot, coloured by route, each route listed with its source
     routes = atlas.get('routes', {})
     page.goto(base + '#date=1924-07-01&view=routes&at=38.83,-104.83,12.5'); page.reload(); settle(page)

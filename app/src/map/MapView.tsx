@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import maplibregl, { type Map as MLMap, type ExpressionSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { View } from '../data/load';
-import { yearOf } from '../data/derive';
+import { yearOf, labelName } from '../data/derive';
 
 export type Base = 'roads' | 'topo' | 'sanborn';
 export interface MapPos { lat: number; lon: number; zoom: number }
@@ -193,6 +193,51 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     };
     if (ready.current) apply(); else m.once('atlas:ready', apply);
   }, [t, base, sel, view, routesSnap]);
+
+  // street labels (HTML, so no glyph server is needed): name in use at the slider date, only streets that exist then
+  const labelMarks = useRef<maplibregl.Marker[]>([]);
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const draw = () => {
+      for (const mk of labelMarks.current) mk.remove();
+      labelMarks.current = [];
+      if (base !== 'roads' || m.getZoom() < 14.5) return;
+      const b = m.getBounds(), y = yearOf(t);
+      let n = 0;
+      for (const l of view.labels) {
+        if (n >= 140) break;
+        if (!b.contains([l.x, l.y]) || (l.since && l.since > y)) continue;
+        const { name, alt } = labelName(l, y);
+        const el = document.createElement('div');           // the marker positions el; the inner span is rotated
+        const sp = document.createElement('span');
+        el.className = 'slabel' + (alt ? ' hist' : '');
+        sp.textContent = name; sp.style.display = 'inline-block'; sp.style.transform = `rotate(${l.a}deg)`;
+        el.appendChild(sp);
+        if (alt) {
+          el.title = `${name}: the name in ${y}; today ${l.n}. Called ${name}${alt.from ? ' from ' + alt.from : ''} until ${alt.to ?? '?'}. Source: ${alt.source}.${alt.note ? ' ' + alt.note : ''}`;
+          el.dataset.hist = '1';
+          el.style.cursor = 'pointer';
+          el.addEventListener('click', ev => {
+            ev.stopPropagation();
+            const box = document.createElement('div');
+            const h = document.createElement('b'); h.textContent = `${name} (today ${l.n})`; box.appendChild(h);
+            const p1 = document.createElement('p'); p1.className = 'meta';
+            p1.textContent = `Name in use ${alt.from ? 'from ' + alt.from + ' ' : ''}until ${alt.to ?? '?'}. ${alt.note}`; box.appendChild(p1);
+            const p2 = document.createElement('p'); p2.className = 'meta'; p2.textContent = 'Source: ' + alt.source; box.appendChild(p2);
+            if (alt.url) { const a = document.createElement('a'); a.href = alt.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open the source'; box.appendChild(a); }
+            new maplibregl.Popup({ maxWidth: '300px' }).setLngLat([l.x, l.y]).setDOMContent(box).addTo(m);
+          });
+        }
+        labelMarks.current.push(new maplibregl.Marker({ element: el, rotationAlignment: 'viewport' }).setLngLat([l.x, l.y]).addTo(m));
+        n++;
+      }
+    };
+    const run = () => draw();
+    if (ready.current) run(); else m.once('atlas:ready', run);
+    m.on('moveend', run);
+    return () => { m.off('moveend', run); };
+  }, [t, base, view]);
 
   useEffect(() => {
     if (jump && map.current) map.current.jumpTo({ center: [jump.lon, jump.lat], zoom: jump.zoom });

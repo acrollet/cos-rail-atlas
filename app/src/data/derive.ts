@@ -1,5 +1,5 @@
 // Everything the views need, derived from the atlas bundle (port of scripts/build_site.py).
-import type { Atlas, AtlasDate, Layers, Schematic, Service } from './types';
+import type { Atlas, AtlasDate, Layers, Schematic, Service, StreetLabel } from './types';
 
 /** Months are counted as year*12 + (month-1). */
 export const T0 = 1871 * 12;
@@ -66,6 +66,7 @@ export interface View {
   snapshots: Snapshot[];
   schematics: Schematic[];
   servicesByPlace: Record<string, Service[]>;
+  labels: StreetLabel[];
 }
 
 const CHARTS: [string, string, string][] = [
@@ -80,7 +81,7 @@ const CHARTS: [string, string, string][] = [
   ['ser:daily_passenger_trains_each_way', '', 'Daily passenger trains (listed, one direction)'],
 ];
 
-export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollection, models: ModelInfo[], schematics: Schematic[] = []): View {
+export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollection, models: ModelInfo[], schematics: Schematic[] = [], labels: StreetLabel[] = []): View {
   const opName = (id: string) => A.operators[id]?.name ?? id;
   const rights = (id: string | null) => (id ? A.sources[id]?.rights ?? null : null);
   const clip: Record<string, string> = {};
@@ -160,7 +161,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
   const snapshots = Object.values(snaps).sort((a, b) => a.t - b.t);
   const servicesByPlace: Record<string, Service[]> = {};
   for (const sv of A.services || []) if (sv.place) (servicesByPlace[sv.place] ??= []).push(sv);
-  return { segs, places, events, eventsBy, charts, photos, layers, roads, models, vehicles, routes, snapshots, schematics, servicesByPlace };
+  return { segs, places, events, eventsBy, charts, photos, layers, roads, models, vehicles, routes, snapshots, schematics, servicesByPlace, labels };
 }
 
 /** Whether any event dated in year y carries a month, so the label shows the month. */
@@ -175,3 +176,9 @@ export function nearestSnapshot(v: View, t: number): Snapshot | null {
 
 /** Month index of a service's timetable date. */
 export const serviceT = (sv: Service) => mon(sv.effective) ?? 0;
+
+/** The name a street label shows in year y: a historic name whose dates include y, else today's name. */
+export function labelName(l: StreetLabel, y: number): { name: string; alt: NonNullable<StreetLabel['alt']>[number] | null } {
+  for (const a of l.alt ?? []) if ((a.from == null || a.from <= y) && (a.to == null || y < a.to)) return { name: a.name, alt: a };
+  return { name: l.n, alt: null };
+}

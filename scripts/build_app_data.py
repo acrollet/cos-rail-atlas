@@ -34,6 +34,36 @@ json.dump({'type': 'FeatureCollection', 'features': [
     for y, cs in sorted(byyear.items(), key=lambda kv: (kv[0] is None, kv[0] or 0))]},
     open(f'{OUT}/data/roads.json', 'w'), separators=(',', ':'))
 
+# street labels (GOAL-3 B5): one point per street name per ~500 m, with the names in use at other dates
+# from atlas/entities/street-names.csv (the label shows the name in use at the slider date)
+import csv as _csv, math as _math
+SN = list(_csv.DictReader(open('atlas/entities/street-names.csv'))) if os.path.exists('atlas/entities/street-names.csv') else []
+def _yr(v):
+    return int(v) if v else None
+labels, seen = [], set()
+for f in json.load(open('gis/base/tiger2024-roads-cos.geojson'))['features']:
+    nm = f['properties']['name']; g = shape(f['geometry'])
+    for i, part in enumerate(getattr(g, 'geoms', [g])):
+        if part.length < 0.0015 or f['properties'].get('mtfcc') in ('S1100', 'S1630'): continue
+        for k in range(max(1, int(part.length / 0.006))):
+            p = part.interpolate((k + 0.5) / max(1, int(part.length / 0.006)), normalized=True)
+            cell = (nm, round(p.x / 0.005), round(p.y / 0.004))
+            if cell in seen: continue
+            seen.add(cell)
+            q0 = part.interpolate(max(part.project(p) - 0.0003, 0)); q1 = part.interpolate(min(part.project(p) + 0.0003, part.length))
+            ang = _math.degrees(_math.atan2(-(q1.y - q0.y), (q1.x - q0.x) * 0.78))
+            if ang > 90: ang -= 180
+            if ang < -90: ang += 180
+            alt = [{'name': r['historic_name'], 'from': _yr(r['from']), 'to': _yr(r['to']), 'source': r['source'], 'url': r['page'] or None, 'note': r['note']}
+                   for r in SN if nm in r['modern_name'].split('|')
+                   and (not r['lon_min'] or p.x >= float(r['lon_min'])) and (not r['lon_max'] or p.x < float(r['lon_max']))]
+            lab = {'n': nm, 'x': round(p.x, 5), 'y': round(p.y, 5), 'a': round(ang)}
+            yy = SY.get(f"{f['properties']['linearid']}:{i}")
+            if yy: lab['since'] = yy
+            if alt: lab['alt'] = alt
+            labels.append(lab)
+json.dump(labels, open(f'{OUT}/data/labels.json', 'w'), separators=(',', ':'))
+
 def copy(src, rel):
     dst = f'{OUT}/{rel}'
     os.makedirs(os.path.dirname(dst), exist_ok=True)

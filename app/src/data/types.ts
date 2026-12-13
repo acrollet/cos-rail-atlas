@@ -170,3 +170,9 @@ export interface Schematic {
   stops: { x: number; y: number; terminal: boolean; junction: boolean; label: string | null }[];
   params: Record<string, unknown>;
 }
+
+/** A street label point (scripts/build_app_data.py -> data/labels.json). `alt` are names in use at other dates. */
+export interface StreetLabel {
+  n: string; x: number; y: number; a: number; since?: number;
+  alt?: { name: string; from: number | null; to: number | null; source: string; url: string | null; note: string }[];
+}

@@ -49,3 +49,5 @@ table.prov td{text-align:left;vertical-align:top}
 .swatch{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:2px}
 .board-t{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0}.board-t td,.board-t th{border-bottom:1px solid var(--line);padding:3px 4px;text-align:center;vertical-align:top}
 .schem svg{width:100%;height:auto;background:#f6f2ea;border:1px solid var(--line);border-radius:4px}.schem polyline:hover{stroke-width:7}
+.slabel{font:11px/1 system-ui,sans-serif;color:#6b655a;white-space:nowrap;pointer-events:auto;text-shadow:0 0 2px #ebe6da,0 0 2px #ebe6da}
+.slabel.hist{color:#7a3b10;font-style:italic;font-weight:600}
