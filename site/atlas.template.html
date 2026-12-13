@@ -25,6 +25,7 @@ button.b{font:inherit;font-size:13px;border:1px solid var(--line);background:#ff
 details summary{cursor:pointer;color:var(--mut);font-size:12.5px}table{font-size:12px;border-collapse:collapse}td,th{padding:1px 6px;border-bottom:1px solid var(--line);text-align:right}
 .tabs{display:flex;gap:6px;margin:6px 0}.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
 @media(max-width:860px){#app{grid-template-columns:1fr;grid-template-rows:auto 55vh auto}header{grid-column:1}#side{border-left:0;border-top:1px solid var(--line)}}
+.note{background:#fbf3dc;border-left:3px solid #b07a12;padding:6px 8px;margin:6px 0;font-size:13px;line-height:1.4}
 </style></head><body><div id="app">
 <header><h1>Passenger rail in Colorado Springs, 1871–1971</h1>
 <button class="b" id="play" aria-pressed="false" title="Play through time">▶ Play</button>
@@ -41,7 +42,9 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const T0=1871*12,T1=1971*12+11;let t=1907*12+6,sel=null,tab='events',scope='all',base='roads',playing=null;
 const yrOf=x=>Math.floor(x/12);
-const map=L.map('map',{preferCanvas:true,zoomSnap:.5}).setView([38.835,-104.835],13);
+// opening view: the whole network, Manitou to the east side and Roswell to the Canon terminal (as HOME_BOUNDS in the app)
+const HOME=[[38.778,-104.925],[38.875,-104.765]];
+const map=L.map('map',{preferCanvas:true,zoomSnap:.5}).fitBounds(HOME,{padding:[20,20]});
 const roadG={};for(const[y,cs]of Object.entries(D.roads))roadG[y]=L.polyline(cs.map(r=>r.map(c=>[c[1],c[0]])),{color:y==='u'?'#d6cfbf':'#c9c1b0',weight:1,dashArray:y==='u'?'3 2':null,interactive:false});
 const sanL=L.layerGroup(D.ov.map(o=>L.imageOverlay(o.u,o.b,{opacity:.85,alt:'Sanborn 1907 sheet '+o.n})));
 const topoL={};for(const o of D.topo)topoL[o.id]=L.imageOverlay(o.u,o.b,{opacity:.9,alt:'USGS topographic map '+o.y});
@@ -98,7 +101,7 @@ function show(id,fit){sel=id;const s=D.seg[id],p=D.pl[id];if(!s&&!p){sel=null;re
   const ids=(evBy[id]||[]).sort((a,b)=>(D.ev[a].t0??0)-(D.ev[b].t0??0));
   const head=s?`<h2>${esc(s.n)}</h2><p class="meta">${s.m==='streetcar'?'Streetcar':s.m[0].toUpperCase()+s.m.slice(1)} segment · in use ${esc(s.ar||'?')} to ${esc(s.br||'?')} · <span class="tag ${s.c}">${s.c}</span></p>
     ${s.o.length?`<p class="meta">Operator: ${esc(s.o.join('; '))}</p>`:''}<p class="meta">Basis: ${esc(s.src)}</p>${s.note?`<p class="meta">${esc(s.note)}</p>`:''}<p class="meta">Geometry: ${esc(s.gs)}</p>${s.bn?`<p class="meta">Check status: ${esc(s.bn)}</p>`:''}`
-   :`<h2>${esc(p.n)}</h2><p class="meta">${esc(p.t)} · ${esc(p.loc)}</p><p class="meta">Position: ${esc(p.pc||'not located')}</p><p class="meta">Basis: ${esc(p.src)}</p>
+   :`<h2>${esc(p.n)}</h2><p class="meta">${esc(p.t)} · ${esc(p.loc)}</p>${p.lat==null?`<p class="note" id="no-position"><b>Position not known.</b> No source places this ${esc((p.t||'place').toLowerCase())} on the ground, so it is not on the map and the map has not moved.</p>`:`<p class="meta">Position: ${esc(p.pc||'not located')}</p>`}<p class="meta">Basis: ${esc(p.src)}</p>
     ${p.ops.length?`<h3>Railroads using it</h3>${p.ops.map(o=>`<p class="meta"><b>${esc(o.n)}</b> ${esc(o.f||'?')} to ${esc(o.to||'?')} · ${esc(o.s)}</p>`).join('')}`:''}`;
   side.innerHTML=head+`<p><button class="lnk" id="back">← Back to ${yrOf(t)}</button></p><h3>Linked events (${ids.length})</h3>${ids.map(evHtml).join('')||'<p class="meta">No events linked yet.</p>'}`;
   document.getElementById('back').onclick=()=>{sel=null;draw()};draw()}
@@ -112,7 +115,14 @@ document.getElementById('base').onchange=e=>{base=e.target.value;setBase();if(ba
 const pb=document.getElementById('play');pb.onclick=()=>{if(playing){clearInterval(playing);playing=null;pb.textContent='▶ Play';pb.setAttribute('aria-pressed','false');return}
   pb.textContent='❚❚ Pause';pb.setAttribute('aria-pressed','true');playing=setInterval(()=>{t+=3;if(t>T1){t=T1;pb.click()}sel=null;draw()},180)};
 function hash(){const h=`y=${yrOf(t)}&m=${t%12+1}${sel?'&sel='+sel:''}${base!=='roads'?'&layer='+base:''}`;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
-(function init(){const q=new URLSearchParams(location.hash.slice(1));if(q.get('y'))t=(+q.get('y'))*12+((+q.get('m')||7)-1);
-  if(q.get('layer')){base=q.get('layer');document.getElementById('base').value=base;setBase()}
-  if(q.get('sel'))show(q.get('sel'),true);else draw()})();
+// read the link on load and whenever it changes (a link followed inside the page, or the back button). Both forms are
+// read: this page's #y=&m=&sel=&layer= and the main app's #date=YYYY-MM-DD&sel=&layer=
+function applyHash(){const q=new URLSearchParams(location.hash.slice(1));
+  const d=/^(\d{4})(?:-(\d{2}))?/.exec(q.get('date')||'');
+  if(q.get('y'))t=Math.max(T0,Math.min(T1,(+q.get('y'))*12+((+q.get('m')||7)-1)));else if(d)t=Math.max(T0,Math.min(T1,(+d[1])*12+(d[2]?+d[2]-1:6)));
+  const l=q.get('layer');if(l==='roads'||l==='topo'||l==='sanborn'){if(l!==base){base=l;document.getElementById('base').value=base;setBase()}}
+  const id=q.get('sel');
+  if(id&&(D.seg[id]||D.pl[id])){const o=D.seg[id]||D.pl[id];if(t<o.a||t>o.b)t=Math.min(Math.max(o.a,T0),T1);show(id,true)}else{sel=null;draw()}}
+window.addEventListener('hashchange',applyHash);
+applyHash();
 </script></body></html>

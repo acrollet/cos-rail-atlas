@@ -269,6 +269,39 @@ with sync_playwright() as p:
     check('VR: schematic labels readable; no style warnings in the console', fs >= 9 and not warns, f'label height {fs:.1f}px; warnings {warns[:2]}')
     vr.close()
 
+    # visual review follow-ups (2026-12-13): chart axes, street-label placement, places with no position, Leaflet links
+    vr = fresh('#date=1925-07-01&view=data')
+    ax = vr.evaluate("() => [...document.querySelectorAll('.chart')].map(c => c.querySelectorAll('.ytick text').length)")
+    check('VR2: every chart has a y-axis scale (min and max labels)', ax and all(n >= 2 for n in ax), f'tick labels per chart {ax}')
+    vr.close(); vr = fresh('#date=1906-07-01&view=map&at=38.83400,-104.82300,14.80')
+    vr.wait_for_timeout(400)
+    lab = vr.evaluate("""() => { const m = window.__atlasMap, c = m.getContainer().getBoundingClientRect();
+      const els = [...document.querySelectorAll('.slabel')];
+      const names = els.map(e => e.dataset.name);
+      const marks = m.queryRenderedFeatures({layers: ['places', 'photos', 'ends']}).map(f => m.project(f.geometry.coordinates));
+      const out = els.filter(e => { const r = e.firstChild.getBoundingClientRect(); return r.left < c.left || r.right > c.right || r.top < c.top || r.bottom > c.bottom; }).length;
+      const onMark = els.filter(e => { const r = e.firstChild.getBoundingClientRect();
+        return marks.some(q => q.x + c.left > r.left && q.x + c.left < r.right && q.y + c.top > r.top && q.y + c.top < r.bottom); }).length;
+      return [names.length, names.length - new Set(names).size, out, onMark]; }""")
+    check('VR2: street labels once per name in the view, inside the map, off the markers', lab[0] > 10 and lab[1:] == [0, 0, 0],
+          f'{lab[0]} labels, {lab[1]} repeated, {lab[2]} past the edge, {lab[3]} on a marker')
+    vr.close(); vr = fresh('#date=1907-07-01&view=map&sel=place:bijou-viaduct')
+    c0 = vr.evaluate("() => window.__atlasMap.getCenter()")
+    check('VR2: a place with no position says so', vr.locator('#no-position').count() == 1 and 'not known' in vr.inner_text('#no-position'), f'centre {c0}')
+    vr.close()
+    lf = b.new_page(viewport={'width': 1400, 'height': 900})
+    lf.on('pageerror', lambda e: errors.append('leaflet: ' + str(e)))
+    lf.goto(f'http://127.0.0.1:{port}/atlas-leaflet.html'); lf.wait_for_timeout(1500)
+    bb = lf.evaluate("() => { const b = map.getBounds(); return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]; }")
+    lf.evaluate("() => { location.hash = 'y=1925&m=7&sel=seg:manitou-1'; }"); lf.wait_for_timeout(800)
+    yr = lf.inner_text('#yr'); head = lf.inner_text('#side h2')
+    lf.evaluate("() => { location.hash = 'date=1903-10-01&sel=place:bijou-viaduct'; }"); lf.wait_for_timeout(800)
+    yr2 = lf.inner_text('#yr'); nopos = lf.locator('#no-position').count()
+    check('VR2: Leaflet fallback opens on the whole network and follows link changes',
+          bb[0] <= -104.92 and bb[1] <= 38.78 and bb[2] >= -104.77 and '1925' in yr and head and '1903' in yr2 and nopos == 1,
+          f'view {[round(x, 3) for x in bb]}; after links: {yr} "{head}", {yr2}, no-position note {nopos}')
+    lf.close()
+
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'last-run.png'))
     check('no page errors or external requests', not errors, '; '.join(errors[:5]))
     b.close()

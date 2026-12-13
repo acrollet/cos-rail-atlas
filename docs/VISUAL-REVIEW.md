@@ -42,19 +42,27 @@ The capture script is `app/tests/shoot.py`. A second script, `app/tests/temporal
 
 Six of these have regression checks in `app/tests/parity.py` (VR checks). Results against the rebuilt app: parity 32 of 32, Leaflet smoke test 5 of 5 years, strict-CSP model viewer test with no errors. The rebuild ended with check_model at 0 failures and the audit at 0 errors. The atlas was republished as version 1797180271-9c43.
 
+### Follow-up fixes (2026-12-13, after the review)
+14. **Chart scale.** Each Data-tab chart has a y-axis with its minimum and maximum (and zero where a chart goes below it), in short form (11M, 538k). The unit is named where the title gives one (USD, cents).
+15. **Street labels.**
+    - Each name appears once in the view; a street in several pieces is no longer labelled again and again.
+    - Labels are placed in screen space: inside the map, clear of the zoom buttons and the attribution bar, and not over place, photo or line-end markers or each other. Historic names are placed first.
+16. **Places with no position.** Selecting one (the Bijou viaduct, the Austin Bluffs terminus and three others) now shows "Position not known" in the panel. Before, the map silently stayed put. The Leaflet page does the same.
+17. **Leaflet fallback.**
+    - It follows link changes (hashchange) and reads both its own form and the main app's `#date=` form.
+    - A link to a line or place that is not in service at the link's date moves the date into its life.
+    - It opens on the same whole-network view as the main app.
+18. **1925 schematic labels.** A stop name that does not fit beside its stop is placed a little way off with a leader line. The Union Printers Home loop is now labelled, and no 1925 name is left to the tooltip. Any name that still cannot be placed is listed under the diagram.
+
+Four parity checks cover 14-17 (VR2). Parity: 36 of 36. Leaflet smoke test: 5 of 5.
+
 ## Seen, not fixed (needs a source or a decision)
 
 - **Institute St line, 1902–1906.** institute-2 is drawn on its own: the 1901 franchise and the Gazette date it to 1902, but nothing says how it reached the network before the Nob Hill line opened in August 1906. It is listed as an island in `gis/geometry-exceptions.csv`.
 - **Colorado City: the railroad lies 200–300 m south of the D&RG depot.** The depot comes from the georeferenced Sanborn sheet 99. The shared D&RG Manitou branch and Colorado Midland corridor follows today's roads. A3 already notes that the corridor's west 1.5 km lies up to 208 m south of the 1909 topo's railroad. Sheet 99 draws the track by the depot, so it could serve to retrace that stretch. This is not done: it changes segment geometry and needs the same check as A3.
 - **The 1893 topo and the D&RG main line.** On the 1893 sheet, the main line north of downtown lies visibly west of the railroad drawn on the sheet. A3 found the line within 32 m (median) on the 1909 sheet, so the 1893 sheet's georeferencing is the likelier cause. It has not been checked.
-- **Data tab.** The charts have no y-axis scale (the value nearest the slider date is printed). Every chart is about streetcars, so after 1932 the tab has little to show. The roster table wraps in the narrow panel.
-- **Street labels.**
-  - A street split into pieces is labelled more than once.
-  - Labels are clipped at the map edge and can sit under a place marker.
-  - The modern name shows wherever `atlas/entities/street-names.csv` has no historic name.
-- **Places without coordinates** (for example the Bijou viaduct and the Austin Bluffs terminus): selecting one opens its panel, but the map does not move.
-- **Leaflet fallback.** It reads its link only when it loads, not on a later hash change. Like the prototype, it opens at a fixed centre.
-- **1925 schematic.** In the centre, some stop names (Union Printers Home loop) find no clear place and appear only in tooltips.
+- **Data tab.** Most charts are about streetcars, so after 1932 the tab has little to show. The roster table wraps in the narrow panel.
+- **Street labels:** the modern name shows wherever `atlas/entities/street-names.csv` has no historic name (a source question).
 
 ## Owner rulings (2026-12-13, 09:50)
 - **Sanborn control points:** railroad crossings and bridge ends may serve as control points where I-25 removed the street grid (sheets 37, 77, 78). Sheets placed this way are marked lower accuracy.

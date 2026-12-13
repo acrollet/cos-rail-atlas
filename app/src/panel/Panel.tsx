@@ -41,34 +41,50 @@ export function DepartureBoard({ services, t }: { services: Service[]; t: number
   );
 }
 
-/** Stop labels placed right, left, above or below their stop, whichever first clears the other labels and stops
- *  and stays inside the drawing; a label that fits nowhere is left out (its name stays on the stop's tooltip). */
-function placeLabels(d: Schematic, k: number, right: number) {
+/** Stop labels placed beside their stop (right, left, above, below), or failing that a little way off with a short
+ *  leader line, whichever first clears the other labels and stops and stays inside the drawing. A label that fits
+ *  nowhere is left out (its name stays on the stop's tooltip) and counted, so the view can say so. */
+type Box = [number, number, number, number];
+interface PlacedLabel { x: number; y: number; text: string; anchor: 'start' | 'end' | 'middle'; leader: [number, number, number, number] | null }
+function placeLabels(d: Schematic, k: number, right: number, bottom: number): { labels: PlacedLabel[]; dropped: string[] } {
   const fs = 11 * k, w = (t: string) => t.length * fs * 0.56, h = fs;
-  const boxes: [number, number, number, number][] = d.stops.map(s => [s.x - 4 * k, s.y - 4 * k, s.x + 4 * k, s.y + 4 * k]);
-  const hit = (b: [number, number, number, number]) => b[0] < -20 || b[2] > right || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-  const out: { x: number; y: number; text: string; anchor: 'start' | 'end' | 'middle' }[] = [];
+  const boxes: Box[] = d.stops.map(s => [s.x - 4 * k, s.y - 4 * k, s.x + 4 * k, s.y + 4 * k]);
+  const hit = (b: Box) => b[0] < -28 || b[2] > right || b[1] < -28 || b[3] > bottom || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const out: PlacedLabel[] = [], dropped: string[] = [];
+  // a box for text whose anchor point is (ax, ay): 'start' text runs right of ax, 'end' left of it, 'middle' centred
+  const at = (ax: number, ay: number, an: 'start' | 'end' | 'middle', W: number): Box => {
+    const x0 = an === 'start' ? ax : an === 'end' ? ax - W : ax - W / 2;
+    return [x0 - 1, ay - h, x0 + W + 1, ay + 3];
+  };
   for (const s of d.stops) {
     if (!s.label) continue;
     const W = w(s.label), g = 7 * k;
-    const tries: [number, number, 'start' | 'end' | 'middle', [number, number, number, number]][] = [
-      [s.x + g, s.y - g / 2, 'start', [s.x + g, s.y - g / 2 - h, s.x + g + W, s.y - g / 2 + 2]],
-      [s.x - g, s.y - g / 2, 'end', [s.x - g - W, s.y - g / 2 - h, s.x - g, s.y - g / 2 + 2]],
-      [s.x, s.y - g - 2, 'middle', [s.x - W / 2, s.y - g - 2 - h, s.x + W / 2, s.y - g]],
-      [s.x, s.y + g + h, 'middle', [s.x - W / 2, s.y + g, s.x + W / 2, s.y + g + h + 2]],
+    const tries: [number, number, 'start' | 'end' | 'middle', boolean][] = [
+      [s.x + g, s.y - g / 2, 'start', false], [s.x - g, s.y - g / 2, 'end', false],
+      [s.x, s.y - g - 2, 'middle', false], [s.x, s.y + g + h, 'middle', false],
     ];
-    const t = tries.find(x => !hit(x[3]));
-    if (t) { out.push({ x: t[0], y: t[1], text: s.label, anchor: t[2] }); boxes.push(t[3]); }
+    for (const r of [24 * k, 40 * k]) for (const [dx, dy] of [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]]) {
+      const an = dx > 0 ? 'start' : dx < 0 ? 'end' : 'middle';
+      tries.push([s.x + dx * r * 0.75, s.y + dy * r * 0.6 + (dy >= 0 ? h * 0.8 : 0), an, true]);
+    }
+    const t = tries.map(x => ({ x, b: at(x[0], x[1], x[2], W) })).find(c => !hit(c.b));
+    if (!t) { dropped.push(s.label); continue; }
+    const [ax, ay, an, lead] = t.x;
+    // the leader runs from the stop's edge to the nearest point of the label's box
+    const lx = Math.max(t.b[0], Math.min(s.x, t.b[2])), ly = Math.max(t.b[1], Math.min(s.y, t.b[3]));
+    out.push({ x: ax, y: ay, text: s.label, anchor: an, leader: lead ? [s.x, s.y, lx, ly] : null });
+    boxes.push(t.b);
   }
-  return out;
+  return { labels: out, dropped };
 }
 
 export function SchematicView({ d, onLink }: { d: Schematic; onLink: (id: string) => void }) {
   const pad = 30;
   const vw = d.width + 2 * pad + 160;
   const k = Math.max(1, vw / 380);            // drawing units per screen pixel at the panel's width
+  const placed = placeLabels(d, k, vw - pad, d.height + pad);
   return (
-    <div className="schem">
+    <div className="schem" data-dropped={placed.dropped.length}>
       <svg viewBox={`${-pad} ${-pad} ${vw} ${d.height + 2 * pad}`} role="img" aria-label={`Schematic of the routes as operated, ${d.label}`}>
         {d.lines.map((l, i) => (
           <polyline key={i} points={l.points.map(p => p.join(',')).join(' ')} fill="none" stroke={l.color} strokeWidth={2.4 * k}
@@ -80,11 +96,14 @@ export function SchematicView({ d, onLink }: { d: Schematic; onLink: (id: string
             {st.label && <title>{st.label}</title>}
           </circle>
         ))}
-        {placeLabels(d, k, vw - pad).map((l, i) => (
-          <text key={i} x={l.x} y={l.y} fontSize={11 * k} textAnchor={l.anchor} fill="#22201c" stroke="#f4f1ea" strokeWidth={3 * k} paintOrder="stroke">{l.text}</text>
+        {placed.labels.map((l, i) => (
+          <g key={i}>
+            {l.leader && <line x1={l.leader[0]} y1={l.leader[1]} x2={l.leader[2]} y2={l.leader[3]} stroke="#6b655a" strokeWidth={0.8 * k} />}
+            <text x={l.x} y={l.y} fontSize={11 * k} textAnchor={l.anchor} fill="#22201c" stroke="#f4f1ea" strokeWidth={3 * k} paintOrder="stroke">{l.text}</text>
+          </g>
         ))}
       </svg>
-      <p className="meta">Generated from the track model by scripts/build_schematic.py (parameters in gis/schematic-params.json); not drawn by hand. Lines are at 0, 45 or 90 degrees; distances near the centre are stretched.{d.lines.some(l => !l.route) ? ' Grey is the central loop, which every route used.' : ''}</p>
+      <p className="meta">Generated from the track model by scripts/build_schematic.py (parameters in gis/schematic-params.json); not drawn by hand. Lines are at 0, 45 or 90 degrees; distances near the centre are stretched.{d.lines.some(l => !l.route) ? ' Grey is the central loop, which every route used.' : ''}{placed.dropped.length ? ` Not enough room to label ${placed.dropped.join(', ')}; hover the stop for its name.` : ''}</p>
     </div>
   );
 }
@@ -115,27 +134,45 @@ function EventCard({ e, view, sel, onLink }: { e: EventView; view: View; sel: st
   );
 }
 
+/** Short axis label: 9,397,978 -> 9.4M, 523,279 -> 523k. */
+function fmtAxis(v: number): string {
+  const a = Math.abs(v);
+  if (a >= 1e6) return (v / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
+  if (a >= 1e4) return Math.round(v / 1e3) + 'k';
+  if (a >= 1e3) return (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'k';
+  return String(Math.round(v * 100) / 100);
+}
+
 export function Chart({ c, y }: { c: ChartView; y: number }) {
   const xs = c.points.map(p => p[0]), vs = c.points.map(p => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), v0 = Math.min(0, ...vs), v1 = Math.max(...vs);
-  const W = 360, H = 70;
-  const px = (x: number) => 8 + ((x - x0) / (x1 - x0 || 1)) * (W - 16);
+  const W = 360, H = 70, L = 40;                       // L: room for the y-axis labels
+  // a unit is named only where the title gives one in brackets ("(USD)", "(cents)"); other brackets are sources or notes
+  const unit = /\((USD|cents)\b/.exec(c.title)?.[1] ?? '';
+  const px = (x: number) => L + ((x - x0) / (x1 - x0 || 1)) * (W - L - 8);
   const py = (v: number) => H - 6 - ((v - v0) / (v1 - v0 || 1)) * (H - 14);
   const path = c.points.map((p, i) => (i ? 'L' : 'M') + px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1)).join(' ');
   const near = c.points.reduce((a, b) => (Math.abs(b[0] - y) < Math.abs(a[0] - y) ? b : a));
   const inRange = y >= x0 && y <= x1;
+  // min, max and zero; zero is left out where it would sit on top of the min label
+  const ticks = [...new Set([v0, ...(v0 < 0 && py(v0) - py(0) > 12 ? [0] : []), v1])];
   return (
     <div className="chart" data-chart={c.id}>
       <div className="t">{c.title}</div>
-      <svg viewBox={`0 0 ${W} ${H + 12}`} role="img" aria-label={`${c.title}, ${x0} to ${x1}; nearest value to ${y}: ${near[1].toLocaleString()} in ${near[0]}`}>
-        {v0 < 0 && <line x1={8} x2={W - 8} y1={py(0)} y2={py(0)} stroke="#bbb" strokeDasharray="3 3" />}
+      <svg viewBox={`0 0 ${W} ${H + 12}`} role="img" aria-label={`${c.title}, ${x0} to ${x1}, from ${fmtAxis(v0)} to ${fmtAxis(v1)}${unit ? ' ' + unit : ''}; nearest value to ${y}: ${near[1].toLocaleString()} in ${near[0]}`}>
+        <line x1={L - 3} x2={L - 3} y1={py(v1)} y2={py(v0)} stroke="#c9c1b0" />
+        {ticks.map(v => <g key={v} className="ytick">
+          <line x1={L - 6} x2={L - 3} y1={py(v)} y2={py(v)} stroke="#c9c1b0" />
+          <text x={L - 8} y={py(v) + 3.5} fontSize={10} fill="#6b655a" textAnchor="end">{fmtAxis(v)}</text>
+        </g>)}
+        {v0 < 0 && <line x1={L} x2={W - 8} y1={py(0)} y2={py(0)} stroke="#bbb" strokeDasharray="3 3" />}
         <path d={path} fill="none" stroke="#1d6b4f" strokeWidth={2} />
         {c.points.map(p => <circle key={p[0]} cx={px(p[0])} cy={py(p[1])} r={2.4} fill="#1d6b4f" />)}
         {inRange && <line x1={px(y)} x2={px(y)} y1={2} y2={H} stroke="#a8321d" strokeWidth={1.5} />}
-        <text x={8} y={H + 11} fontSize={10} fill="#6b655a">{x0}</text>
+        <text x={L} y={H + 11} fontSize={10} fill="#6b655a">{x0}</text>
         <text x={W - 8} y={H + 11} fontSize={10} fill="#6b655a" textAnchor="end">{x1}</text>
       </svg>
-      <div className="meta">{inRange ? <>Nearest to {y}: <b>{near[1].toLocaleString()}</b> ({near[0]})</> : `No data near ${y}`}</div>
+      <div className="meta">{inRange ? <>Nearest to {y}: <b>{near[1].toLocaleString()}</b>{unit ? ' ' + unit : ''} ({near[0]})</> : `No data near ${y}`}{unit && <> · axis in {unit}</>}</div>
       <details>
         <summary>Data table and sources</summary>
         <table>
@@ -195,7 +232,9 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
           <>
             <h2>{p.name}</h2>
             <p className="meta">{p.type} · {p.location}</p>
-            <p className="meta">Position: {p.positionConfidence || 'not located'}</p>
+            {p.lat == null || p.lon == null
+              ? <p className="note" id="no-position"><b>Position not known.</b> No source places this {p.type.toLowerCase() || 'place'} on the ground, so it is not on the map and the map has not moved. {p.location ? `The sources say: ${p.location}.` : ''}</p>
+              : <p className="meta">Position: {p.positionConfidence || 'not located'}</p>}
             {p.footprint && <p className="meta">Footprint: "{p.footprint.label}", traced on {p.footprint.source}. {p.footprint.note}</p>}
             <p className="meta">Basis: {p.source}</p>
             {p.operators.length > 0 && (

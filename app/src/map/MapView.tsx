@@ -239,14 +239,37 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       labelMarks.current = [];
       if (base !== 'roads' || m.getZoom() < 14.5) return;
       const b = m.getBounds(), y = yearOf(t);
+      const W = m.getContainer().clientWidth, H = m.getContainer().clientHeight;
+      // screen-space placement: a label must fit inside the map with a margin, not cover a place, photo or line-end
+      // marker, not overlap another label, and each street name is shown once in the view (pieces of one street, or a
+      // street split by a junction, would otherwise be labelled again and again)
+      const marks = m.queryRenderedFeatures({ layers: ['places', 'photos', 'ends'].filter(id => m.getLayer(id)) })
+        .map(f => m.project((f.geometry as GeoJSON.Point).coordinates as [number, number]));
+      const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
+      // the zoom and compass buttons are a keep-out area too
+      const cr = m.getContainer().getBoundingClientRect();
+      for (const c of m.getContainer().querySelectorAll('.maplibregl-ctrl-top-left .maplibregl-ctrl')) {
+        const r = c.getBoundingClientRect(); placed.push({ x0: r.left - cr.left - 4, y0: r.top - cr.top - 4, x1: r.right - cr.left + 4, y1: r.bottom - cr.top + 4 });
+      }
+      const lastAt: Record<string, { x: number; y: number }[]> = {};
+      const cands = view.labels.filter(l => b.contains([l.x, l.y]) && !(l.since && l.since > y))
+        .map(l => ({ l, ...labelName(l, y) }))
+        .sort((p, q) => Number(!!q.alt) - Number(!!p.alt));       // historic names get the first places
       let n = 0;
-      for (const l of view.labels) {
+      for (const { l, name, alt } of cands) {
         if (n >= 140) break;
-        if (!b.contains([l.x, l.y]) || (l.since && l.since > y)) continue;
-        const { name, alt } = labelName(l, y);
+        const pt = m.project([l.x, l.y]);
+        const w = name.length * 6.1 + 4, h = 12, a = (l.a * Math.PI) / 180;
+        const hw = (Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a))) / 2, hh = (Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a))) / 2;
+        const box = { x0: pt.x - hw, y0: pt.y - hh, x1: pt.x + hw, y1: pt.y + hh };
+        if (box.x0 < 6 || box.y0 < 6 || box.x1 > W - 6 || box.y1 > H - 26) continue;   // the attribution bar sits at the bottom
+        if (marks.some(q => q.x > box.x0 - 9 && q.x < box.x1 + 9 && q.y > box.y0 - 9 && q.y < box.y1 + 9)) continue;
+        if (placed.some(o => box.x0 < o.x1 + 3 && box.x1 > o.x0 - 3 && box.y0 < o.y1 + 2 && box.y1 > o.y0 - 2)) continue;
+        if (lastAt[name]) continue;
+        placed.push(box); (lastAt[name] ??= []).push({ x: pt.x, y: pt.y });
         const el = document.createElement('div');           // the marker positions el; the inner span is rotated
         const sp = document.createElement('span');
-        el.className = 'slabel' + (alt ? ' hist' : '');
+        el.className = 'slabel' + (alt ? ' hist' : ''); el.dataset.name = name;
         sp.textContent = name; sp.style.display = 'inline-block'; sp.style.transform = `rotate(${l.a}deg)`;
         el.appendChild(sp);
         if (alt) {
