@@ -4,7 +4,7 @@ evt:bb879fd5,seg:manitou-1,mentions,Manitou main street
 evt:65f8653f,seg:cheyenne-1,mentions,Cheyenne Canon line
 evt:1089e3b9,seg:tejon-n1,mentions,Tejon St centre lines
 evt:1089e3b9,seg:tejon-s1,mentions,Tejon St centre lines
-evt:1089e3b9,seg:ppeast-1,mentions,Pikes Peak Ave east to Wahsatch
+evt:1089e3b9,seg:ppeast-1a,mentions,Pikes Peak Ave east to Wahsatch
 evt:1089e3b9,seg:wahsatch-1,mentions,Wahsatch north
 evt:1089e3b9,seg:platte-1,mentions,Platte Ave east to Wahsatch
 evt:19892426,seg:tejon-n1,opens,N Tejon St horsecar 1887
@@ -54,7 +54,7 @@ evt:8e66200b,seg:boulder-1,reroutes,Boulder St Knob Hill route
 evt:8e66200b,seg:union-1,reroutes,Union Blvd to Printers Home
 evt:26c4da8e,seg:ruxton-1,mentions,Manitou Electric seasonal only
 evt:d59d4cf8,seg:ruxton-1,closes,Manitou Electric last day 1928
-evt:b45c1569,seg:ppeast-1,opens,Knob Hill line E Pikes Peak
+evt:b45c1569,seg:ppeast-1b,opens,Knob Hill line E Pikes Peak
 evt:b45c1569,seg:ppeast-2,opens,Knob Hill line E Pikes Peak east of Institute
 evt:2011760b,seg:cheyenne-1,proposed,new canon line planned
 evt:03185616,seg:costilla-1,construction,Costilla St line welded joints
@@ -146,10 +146,7 @@ evt:17eaf40e,seg:spruce-1,mentions,Spruce St
 evt:17eaf40e,seg:walnut-1,mentions,Walnut St
 evt:ea73ee00,seg:walnut-1,mentions,Huerfano & Walnut transfer point
 evt:ea73ee00,seg:hancock-1,mentions,Hancock & Pikes Peak transfer
-evt:2b5e18ee,seg:pinegrove-1,mentions,Stratton Park loop / Broadmoor Casino car
 evt:2b5e18ee,seg:lakecir-1,mentions,Broadmoor Casino car
-evt:77198f69,seg:pinegrove-1,mentions,Broadmoor Casino / Stratton Park loop
-evt:1bd18e48,seg:pinegrove-1,mentions,Broadmoor loop to Stratton Park
 evt:135c79f0,seg:tejon-n2,mentions,North End additions horse line
 evt:59b6c107,seg:college-1,mentions,Tejon horse route (college detour)
 evt:9ec6fdf6,seg:west-1,mentions,Colorado City-Manitou car operating 1898
@@ -176,7 +173,7 @@ evt:aa53225a,seg:loop-huerfano,mentions,Tejon Huerfano Pikes Peak and loop franc
 evt:aa53225a,seg:tejon-n1,mentions,Tejon Huerfano Pikes Peak and loop franchise
 evt:aa53225a,seg:tejon-s1,mentions,Tejon Huerfano Pikes Peak and loop franchise
 evt:3faa718c,seg:ppeast-2,mentions,1890 line east to city limits and Knob Hill
-evt:3faa718c,seg:ppeast-1,mentions,1890 line east to city limits
+evt:3faa718c,seg:ppeast-1b,mentions,1890 line east to city limits
 evt:49c17e8d,seg:loop-pp,mentions,franchise names Pikes Peak Ave loop
 evt:93621f57,seg:austin-1,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line
 evt:93621f57,seg:austin-2,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line
@@ -184,3 +181,10 @@ evt:93621f57,seg:austin-3,closes,Palmer Park short line closed 1892; taken as th
 evt:dfc115ef,seg:austin-1,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line
 evt:dfc115ef,seg:austin-2,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line
 evt:dfc115ef,seg:austin-3,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line
+evt:c6d3343d,seg:ppeast-1a,mentions,Pikes Peak line ends at the Santa Fe depot in 1913
+evt:c6d3343d,seg:ppeast-1b,mentions,Track east of the depot not restored by 1913
+evt:73c43520,seg:pinegrove-1,proposed,Loop to connect the Broadmoor and Canon lines postponed
+evt:51f184a7,seg:pinegrove-1,proposed,Loop letting Broadmoor and Canon cars run around the park
+evt:77198f69,seg:lakecir-1,mentions,Broadmoor loop
+evt:1bd18e48,seg:lakecir-1,mentions,Broadmoor loop
+evt:eb421ead,seg:institute-2,construction,Grading for the Institute street line Dec 1902

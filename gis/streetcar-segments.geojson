@@ -2612,16 +2612,16 @@
 {
 "type": "Feature",
 "properties": {
-"id": "ppeast-1",
-"line": "Pikes Peak Ave east",
+"id": "ppeast-1a",
+"line": "Pikes Peak Ave east (to the Santa Fe depot)",
 "street": "E Pikes Peak Ave",
 "from_street": "N Nevada Ave|S Nevada Ave",
-"to_street": "N Institute St|S Institute St",
+"to_street": "Shooks Run Trl",
 "valid_from": "1889",
 "valid_to": "1932-04-30",
 "confidence": "M",
 "sources": "1890s photos; 1909 bird's-eye; Cafky & Haney 1889 horse-car map (IMG_5633, reference)",
-"notes": "East end beyond Institute not yet fixed; Horse cars reached the Santa Fe depot near El Paso St by Dec 1889; electric east of there from 1890",
+"notes": "Horse cars reached the Santa Fe depot by Dec 1889; the Pikes Peak line ended at the depot in 1913 (Gazette 1913-03-15, page-checked); split point is Shooks Run Trl (El Paso St no longer crosses Pikes Peak Ave), just east of the depot site",
 "tracks": null,
 "scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
@@ -2849,6 +2849,116 @@
 -104.813189,
 38.833566
 ],
+[
+-104.812928,
+38.833564
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "ppeast-1b",
+"line": "Pikes Peak Ave east of the Santa Fe tracks",
+"street": "E Pikes Peak Ave",
+"from_street": "Shooks Run Trl",
+"to_street": "N Institute St|S Institute St",
+"valid_from": "1890",
+"valid_to": "1909-09-25",
+"confidence": "M",
+"sources": "1890s photos; 1909 bird's-eye; Cafky & Haney 1889 horse-car map (IMG_5633, reference); Gazette 1909-09-23 (checked); 1913-03-15 (page-checked)",
+"notes": "Torn up Sept 1909 for the Santa Fe undercrossing; line ended at the depot until the underpass opened; split point is Shooks Run Trl (El Paso St no longer crosses Pikes Peak Ave), just east of the depot site",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.812928,
+38.833564
+],
+[
+-104.812858,
+38.833564
+],
+[
+-104.812594,
+38.833563
+],
+[
+-104.812371,
+38.833509
+],
+[
+-104.812371,
+38.833509
+],
+[
+-104.812184,
+38.833509
+],
+[
+-104.812017,
+38.833509
+],
+[
+-104.811716,
+38.833508
+],
+[
+-104.811547,
+38.833508
+],
+[
+-104.810816,
+38.833482
+],
+[
+-104.810517,
+38.833472
+],
+[
+-104.810423,
+38.833464
+],
+[
+-104.81004,
+38.83345
+],
+[
+-104.80861,
+38.833401
+],
+[
+-104.808134,
+38.833385
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "ppeast-1c",
+"line": "Institute cars via the Santa Fe underpass",
+"street": "E Pikes Peak Ave",
+"from_street": "Shooks Run Trl",
+"to_street": "N Institute St|S Institute St",
+"valid_from": "1917",
+"valid_to": "1932-04-30",
+"confidence": "L",
+"sources": "Cafky & Haney p.41 (IMG_5673)",
+"notes": "After the underpass Institute cars ran east on Pikes Peak to Institute (p.41); exact reopening date not found; split point is Shooks Run Trl (El Paso St no longer crosses Pikes Peak Ave), just east of the depot site",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
 [
 -104.812928,
 38.833564
@@ -7929,11 +8039,11 @@
 "street": "Mesa Ave",
 "from_street": "Lake Cir",
 "to_street": "Pine Grove Ave",
-"valid_from": "1908",
+"valid_from": "1910",
 "valid_to": "1932-04-30",
 "confidence": "L",
-"sources": "Gazette 1908-07-01; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
-"notes": "Link from Lake Circle to Pine Grove",
+"sources": "Gazette 1908-07-01; Cafky & Haney Nov 1917 map (IMG_5634, reference); Gazette 1909-02-21 (page-checked); 1909-12-05 (page-checked)",
+"notes": "No Broadmoor\u2013Ca\u00f1on connection yet in 1909 (Gazette 1909-02-21, 1909-12-05); drawn on the Nov 1917 map; built 1910 or later",
 "tracks": null,
 "scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
@@ -8048,11 +8158,11 @@
 "street": "Pine Grove Ave",
 "from_street": "Mesa Ave",
 "to_street": "Evans Ave",
-"valid_from": "1908",
+"valid_from": "1910",
 "valid_to": "1932-04-30",
 "confidence": "L",
-"sources": "Gazette 1908-07-01; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
-"notes": "Broadmoor to the Stratton Park loop; opening date approximate",
+"sources": "Gazette 1908-07-01; Cafky & Haney Nov 1917 map (IMG_5634, reference); Gazette 1909-02-21 (page-checked); 1909-12-05 (page-checked)",
+"notes": "No Broadmoor\u2013Ca\u00f1on connection yet in 1909 (Gazette 1909-02-21, 1909-12-05); drawn on the Nov 1917 map; built 1910 or later",
 "tracks": null,
 "scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"

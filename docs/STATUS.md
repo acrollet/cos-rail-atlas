@@ -54,3 +54,18 @@ Brief: [GOAL.md](GOAL.md). Started 2026-12-12 21:11 (lead: Opus 5.5, high).
   - Candidates: nevada-s1 (1.13 mi, dotted on the 1932 map), oak-1 (0.37), elpaso-2 (0.75, extent unknown), spruce-1 (0.83) and ppeast-1 (1.17, which may not have run past the Santa Fe tracks after 1909).
   - Not changed without evidence; this is the next thing to settle with the 1932 map at higher resolution or the Sanborn sheets.
 - 1903 (SRJ: 39 track miles): the model gives 25.8 route / 29.0 track miles. That fails the 10% check. SRJ's figure counts all track (double track, sidings, barns) and the 1890s lines that the model still lacks (Austin Bluffs right of way, the Boulevard Park/Ivywild line). Listed in GAPS.
+
+### 2026-12-12 · Workstream E, page checks (61 events)
+- New tools:
+  - scripts/pagecheck.py finds a phrase in an IA Gazette PDF's text layer (fuzzy) and crops that spot of the scan to media/local/work/verify/.
+  - scripts/mark_checked.py appends "page-checked <date>: <what the scan says>" to an event by id.
+- Read on the scan this session: PUC Decisions 120 and 121 (1917) and 797/801 (1925); 38 Gazette items 1890–1913; Cafky & Haney p.41. Report: 61 of 260 events page-checked (was 12).
+- Corrections and new facts from the scans:
+  - PUC Decision 121 discontinued only Fontanero between Weber and Corona, not Tejon–Corona as p.41 says. fontanero-1 is now split (1a: Tejon–Weber, L; 1b: Weber–Corona, ends 1917-07-19). Claim recorded for the conflict.
+  - corona-1 opens 1917-07-19; weber-1 and sanmiguel-1 end 1917-07-19.
+  - Gazette 1913-03-15: the Pikes Peak line ended at the Santa Fe depot. ppeast-1 is now split at the depot: 1a (Nevada to the depot), 1b (east of the tracks, 1890 to Sept 1909) and 1c (after the 1917 underpass, L).
+  - Gazette 1909-02-21 and 1909-12-05: no Broadmoor–Cañon connection yet. mesa-1 and pinegrove-1 now start 1910 (L), and the 1908 "Broadmoor loop" ads link to lakecir-1.
+  - Gazette 1911-01-25: the Spruce extension sought was to the 1900 block of Cooper Ave (the event row says 1800).
+  - Gazette 1901-12-29: the new cañon line leaves the old line at Jenkins' pond in Ivywild and is double track throughout. This matches the tejon-cheyenne connector.
+  - Gazette 1910-08-22: the college detour (Cache la Poudre, Nevada) is confirmed in 1910.
+- Not confirmed on the scan (the crop missed or the item reads differently): 1903-01-01 year review, 1911-02-27 golf-club letter, 1913-11-20, 1910-01-25, 1911-08-18.
