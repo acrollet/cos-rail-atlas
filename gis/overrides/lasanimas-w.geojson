@@ -1,0 +1,52 @@
+{
+ "type": "Feature",
+ "properties": {
+  "id": "lasanimas-w",
+  "geometry_source": "TIGER W Las Animas St from Cascade to Sierra Madre, plus the Tejon\u2013Cascade block drawn straight along the historic street (absent from TIGER; W Las Animas St is continuous on the Davis & Hennigar map, Nov 1895). The Gazette of 1905-08-02 places the franchise on Las Animas west of Tejon."
+ },
+ "geometry": {
+  "type": "LineString",
+  "coordinates": [
+   [
+    -104.824088,
+    38.823045
+   ],
+   [
+    -104.826012,
+    38.823151
+   ],
+   [
+    -104.826353,
+    38.82316
+   ],
+   [
+    -104.826865,
+    38.823175
+   ],
+   [
+    -104.827376,
+    38.823189
+   ],
+   [
+    -104.827717,
+    38.8232
+   ],
+   [
+    -104.828072,
+    38.823213
+   ],
+   [
+    -104.828611,
+    38.823235
+   ],
+   [
+    -104.829137,
+    38.823259
+   ],
+   [
+    -104.829493,
+    38.823276
+   ]
+  ]
+ }
+}

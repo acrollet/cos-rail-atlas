@@ -6322,16 +6322,24 @@
 "valid_to": "1932-04-30",
 "confidence": "L",
 "sources": "Gazette 1890-12-14 (cars to run on the Spruce street line; OCR); Gazette 1892-01-01 p.15 (page-checked: system at the end of 1891); Gazette 1902-09-30 (checked); 1911-01-25",
-"notes": "Spruce street line ran from Huerfano St west of Monument Creek to the Rock Island addition at the end of 1891 (1892 text); North end near the 1000 block until 1911; drawn Pikes Peak to Mesa Rd",
+"notes": "Spruce street line ran from Huerfano St west of Monument Creek to the Rock Island addition at the end of 1891 (1892 text); North end near the 1000 block until 1911; drawn Pikes Peak to Mesa Rd; override geometry extends it south to Colorado Ave",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
-"basis": null,
-"geometry_source": "TIGER 2024 centreline (approximate)"
+"basis": "South end at Huerfano (Colorado Ave) per the page-checked 1892 text, so the line meets the Colorado City line",
+"geometry_source": "TIGER N/S Spruce St from Mesa Rd south to the end of today's S Spruce St, then about 90 m straight to W Colorado Ave (Huerfano St), where the page-checked 1892 text starts the line; that block of Spruce is gone today (I-25/Colorado Ave interchange)."
 },
 "geometry": {
 "type": "LineString",
 "coordinates": [
+[
+-104.83259673826537,
+38.83271225883916
+],
+[
+-104.832584,
+38.833536
+],
 [
 -104.832577,
 38.83415
@@ -6513,22 +6521,26 @@
 "id": "lasanimas-w",
 "line": "Power house spur (Las Animas)",
 "street": "W Las Animas St",
-"from_street": "S Cascade Ave",
+"from_street": "S Tejon St",
 "to_street": "S Sierra Madre St",
 "valid_from": "1902",
 "valid_to": "1932-04-30",
 "confidence": "L",
-"sources": "Gazette 1905-03-08; Cafky & Haney 1932 map",
-"notes": "drawn from Cascade (Tejon\u2013Cascade block missing)",
+"sources": "Gazette 1905-03-08; Cafky & Haney 1932 map; Gazette 1905-08-02 (OCR: franchise on Las Animas west of Tejon); Davis & Hennigar map Nov 1895 (street continuous)",
+"notes": "Override geometry: from Tejon (Gazette 1905-08-02: franchise on Las Animas west of Tejon); the Tejon\u2013Cascade block is drawn straight, as TIGER lacks it",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
 "basis": null,
-"geometry_source": "TIGER 2024 centreline (approximate)"
+"geometry_source": "TIGER W Las Animas St from Cascade to Sierra Madre, plus the Tejon\u2013Cascade block drawn straight along the historic street (absent from TIGER; W Las Animas St is continuous on the Davis & Hennigar map, Nov 1895). The Gazette of 1905-08-02 places the franchise on Las Animas west of Tejon."
 },
 "geometry": {
 "type": "LineString",
 "coordinates": [
+[
+-104.824088,
+38.823045
+],
 [
 -104.826012,
 38.823151

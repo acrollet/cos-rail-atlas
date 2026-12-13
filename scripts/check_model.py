@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Model guard (docs/GOAL-2.md, E1). Exits non-zero if any check fails.
+
+Checks, against atlas/dist/atlas.json (run build_atlas first) and atlas/links/*.csv:
+  1. every event-segment / event-place link names an existing event and segment/place;
+  2. no duplicate (event, segment) or (event, place) link rows;
+  3. every segment's valid_from is no later than its valid_to;
+  4. no islands: every streetcar segment touches (within TOL metres) another streetcar
+     segment that is in service at some time during its own life;
+  5. the length checks recorded as met in docs/GOAL.md and docs/GOAL-2.md still hold
+     (LENGTH_CHECKS below; add a row when a new length check is met).
+"""
+import csv, json, sys, os
+from collections import Counter
+from pyproj import Geod, Transformer
+from shapely.geometry import shape
+from shapely.ops import transform
+
+ROOT = os.path.join(os.path.dirname(__file__), '..')
+os.chdir(ROOT)
+TOL = 20.0  # metres
+
+# (label, date, measure, target, tolerance as a fraction)
+LENGTH_CHECKS = [
+    ('GOAL A: end of 1891, route miles (Gazette 1890-09-06, 1892-01-01)', '1891-12-31', 'route', 22.0, 0.10),
+    ('GOAL A: end of 1891, track miles (Gazette 1892-01-01 p.15)', '1891-12-31', 'track', 28.0, 0.10),
+    ('GOAL A: 1903 track miles (SRJ 1903)', '1903-10-01', 'track', 39.0, 0.10),
+]
+
+A = json.load(open('atlas/dist/atlas.json'))
+SEG, EV, PL = A['segments'], A['events'], A['places']
+fail = []
+
+# 1, 2: links
+for fname, key, table in (('atlas/links/event-segment.csv', 'segment_id', SEG),
+                          ('atlas/links/event-place.csv', 'place_id', PL)):
+    rows = list(csv.DictReader(open(fname)))
+    for i, r in enumerate(rows, start=2):
+        if r['event_id'] not in EV:
+            fail.append(f'{fname}:{i}: unknown event {r["event_id"]}')
+        if r[key] not in table:
+            fail.append(f'{fname}:{i}: unknown {key} {r[key]}')
+    for (e, t), n in Counter((r['event_id'], r[key]) for r in rows).items():
+        if n > 1:
+            fail.append(f'{fname}: duplicate link {e} -> {t} ({n} rows)')
+
+# 3: dates
+def lo(d):
+    return d.get('from') or d.get('to')
+def hi(d):
+    return d.get('to') or d.get('from')
+for k, s in SEG.items():
+    a, b = lo(s['valid_from']), hi(s['valid_to'])
+    if a and b and a > b:
+        fail.append(f'{k}: valid_from {s["valid_from"]["raw"]} is after valid_to {s["valid_to"]["raw"]}')
+
+# 4: islands
+to_m = Transformer.from_crs('EPSG:4326', 'EPSG:32613', always_xy=True).transform
+def life(s):
+    return (lo(s['valid_from']) or '1887-01-01', hi(s['valid_to']) or '1932-04-30')
+sc = {k: (transform(to_m, shape(s['geometry'])), life(s)) for k, s in SEG.items()
+      if s.get('mode', 'streetcar') == 'streetcar'}
+for k, (g, (a, b)) in sc.items():
+    ok = False
+    for k2, (g2, (a2, b2)) in sc.items():
+        if k2 == k or a2 > b or b2 < a:
+            continue
+        if g.distance(g2) <= TOL:
+            ok = True
+            break
+    if not ok:
+        fail.append(f'{k}: island (touches no streetcar segment in service during {a}..{b})')
+
+# 5: lengths
+G = Geod(ellps='WGS84')
+EXCLUDE = {'seg:ruxton-1'}
+def miles(d):
+    r = t = 0.0
+    for k, s in SEG.items():
+        if k in EXCLUDE or s.get('mode', 'streetcar') != 'streetcar':
+            continue
+        a, b = life(s)
+        if not (a <= d <= b):
+            continue
+        l = G.geometry_length(shape(s['geometry'])) / 1609.344
+        r += l
+        tf = (s.get('tracks_from') or {}).get('from')
+        t += l * ((int(s.get('tracks') or 1)) if (not tf or tf <= d) else 1)
+    return r, t
+for label, d, measure, target, tol in LENGTH_CHECKS:
+    r, t = miles(d)
+    v = r if measure == 'route' else t
+    if abs(v - target) > tol * target:
+        fail.append(f'{label}: {v:.2f} {measure} miles on {d}, target {target} ±{tol:.0%}')
+    else:
+        print(f'ok  {label}: {v:.2f} (target {target} ±{tol:.0%})')
+
+for f in fail:
+    print('FAIL', f)
+print(f'check_model: {len(fail)} failure(s)')
+sys.exit(1 if fail else 0)
