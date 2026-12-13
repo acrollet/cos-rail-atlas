@@ -1,12 +1,22 @@
 series,place,year,value,unit,source_url,source_page_or_table,notes
-csrt_track_miles_planned,Colorado Springs,1890,20,miles,https://archive.org/details/colorado-springs-gazette-1890-06-08,Gazette 1890-06-08,about twenty miles under construction
-csrt_rail_weight,Colorado Springs,1890,30,lb/yd,https://archive.org/details/colorado-springs-gazette-1890-06-08,Gazette 1890-06-08,
-csrt_motor_cars_ordered,Colorado Springs,1890,18,cars,https://archive.org/details/colorado-springs-gazette-1890-06-08,Gazette 1890-06-08,Pullman
-csrt_trail_cars_ordered,Colorado Springs,1890,10,cars,https://archive.org/details/colorado-springs-gazette-1890-06-08,Gazette 1890-06-08,Pullman
-streetcar_headway_austin_bluffs,Colorado Springs,1890,42,minutes,https://archive.org/details/colorado-springs-gazette-1890-11-01,Gazette 1890-11-01 timetable ad,"approx., derived from listed departures"
+csrt_track_miles_planned,Colorado Springs,1890,20,miles,https://archive.org/details/colorado-springs-gazette-1890-06-08,Gazette 1890-06-08 (checked against page image),about twenty miles under construction
+csrt_rail_weight,Colorado Springs,1890,30,lb/yd,https://archive.org/details/colorado-springs-gazette-1890-06-08,Gazette 1890-06-08 (checked against page image),
+csrt_motor_cars_ordered,Colorado Springs,1890,18,cars,https://archive.org/details/colorado-springs-gazette-1890-06-08,Gazette 1890-06-08 (checked against page image),Pullman
+csrt_trail_cars_ordered,Colorado Springs,1890,10,cars,https://archive.org/details/colorado-springs-gazette-1890-06-08,Gazette 1890-06-08 (checked against page image),Pullman
+streetcar_headway_austin_bluffs,Colorado Springs,1890,42,minutes,https://archive.org/details/colorado-springs-gazette-1890-11-01,Gazette 1890-11-01 timetable ad (checked against page image),"approx., derived from listed departures"
 csrt_ride_time_downtown_knob_hill,Colorado Springs,1890,7,minutes,https://archive.org/details/colorado-springs-gazette-1890-08-02,Gazette Knob Hill ad,
 streetcar_speed_limit_fire_limits,Colorado Springs,1901,8,mph,https://archive.org/details/colorado-springs-gazette-1901-03-07,Stratton franchise text,
 streetcar_speed_limit_outside,Colorado Springs,1901,16,mph,https://archive.org/details/colorado-springs-gazette-1901-03-07,Stratton franchise text,
 population_on_csi_lines,Colorado Springs + Colorado City + Manitou,1905,46547,people,https://archive.org/details/colorado-springs-gazette-1905-12-31,Gazette Annual Number,"directory figures: CS 38,547; Colo City 6,146; Manitou 1,860"
 csi_employees,Colorado Springs,1913,225,employees,https://archive.org/details/colorado-springs-gazette-1913-11-28,Gazette editorial,
-csi_car_cost_1903,Colorado Springs,1903,6000,USD per car,https://archive.org/details/colorado-springs-gazette-1914-05-28,Trolley Talks No. 19 (company ad),cars bought new in 1903
+csi_car_cost_1903,Colorado Springs,1903,6000,USD per car,https://archive.org/details/colorado-springs-gazette-1914-05-28,Trolley Talks No. 19 (company ad) (checked against page image),cars bought new in 1903
+csrt_power_house_size,Colorado Springs (Moreno between Cascade and Tejon),1890,50x115,feet,https://archive.org/details/colorado-springs-gazette-1890-06-08,Gazette 1890-06-08 p.1 (checked),"brick, faces Cascade; built by Grace & Hyde"
+csrt_car_house_capacity,Colorado Springs (Moreno and Tejon),1890,35,cars,https://archive.org/details/colorado-springs-gazette-1890-06-08,Gazette 1890-06-08 p.1 (checked),50x190 ft; built by Joseph Dozier
+csrt_buildings_cost,Colorado Springs,1890,15000,USD,https://archive.org/details/colorado-springs-gazette-1890-06-08,Gazette 1890-06-08 p.1 (checked),power house + car house
+csrt_motor_car_cost,Colorado Springs,1890,4000-5000,USD per car,https://archive.org/details/colorado-springs-gazette-1890-06-08,Gazette 1890-06-08 p.1 (checked),Pullman
+csi_bonds_outstanding,Colorado Springs,1906,1500000,USD,https://archive.org/details/colorado-springs-gazette-1906-11-08,Gazette 1906-11-08 p.4 (checked),5% interest
+csi_preferred_stock,Colorado Springs,1906,500000,USD,https://archive.org/details/colorado-springs-gazette-1906-11-08,Gazette 1906-11-08 p.4 (checked),6% dividends
+csi_net_earnings_1903_1905,Colorado Springs,1905,94000,USD (3 years after interest and pref. dividends),https://archive.org/details/colorado-springs-gazette-1906-11-08,Gazette 1906-11-08 p.4 (checked),mayor's committee finding; approximate
+csi_extension_cost_nob_hill,Colorado Springs,1906,20000,USD,https://archive.org/details/colorado-springs-gazette-1906-05-13,Gazette 1906-05-13 p.5 (checked),
+csi_extension_cost_kiowa,Colorado Springs,1910,6000,USD,https://archive.org/details/colorado-springs-gazette-1910-03-12,Gazette 1910-03-12 p.3 (checked),estimate
+streetcar_headway_kiowa_line,Colorado Springs,1910,15,minutes,https://archive.org/details/colorado-springs-gazette-1910-03-12,Gazette 1910-03-12 p.3 (checked),planned

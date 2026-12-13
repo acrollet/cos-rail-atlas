@@ -1,5 +1,5 @@
 line,segment_streets,event,date,confidence,source_url,source_page_or_table,notes
-CS&M Street Ry (horse),company incorporated,incorporated,1886-07-21,high,https://archive.org/details/colorado-springs-gazette-1886-07-21,Gazette 1886-07-21,"capital $100,000; Jackson, Hagerman, Hayes, Howbert"
+CS&M Street Ry (horse),company incorporated,incorporated,1886-07-21,high,https://archive.org/details/colorado-springs-gazette-1886-07-21,Gazette 1886-07-21,"capital $100,000; Jackson, Hagerman, Ehrich, J. Addison Hayes Jr., McIntyre, Davis, Howbert (checked)"
 Horse car line,North End additions / Cascade Ave,extended,1889-09/1890-02,medium,https://archive.org/details/colorado-springs-gazette-1889-09-28,"Gazette real-estate ads 1889-09-28, 1889-11-09, 1890-02-22",'now being extended'
 CS Rapid Transit,"Whole system: horse road rebuilt to standard gauge, Sprague overhead",under construction,1890-06-08,high,https://archive.org/details/colorado-springs-gazette-1890-06-08,Gazette 1890-06-08,~20 mi; 30-lb rail; 300 men; 18 Pullman motor + 10 trail cars
 CS Rapid Transit,Knob Hill line,opened,1890-07-26/1890-08-02,high,https://archive.org/details/colorado-springs-gazette-1890-08-02,Gazette ads 1890-07-26 (within 30 days) vs 1890-08-02 (in operation),
@@ -9,8 +9,8 @@ CS&I (Stratton),Institute St extension,construction stalled,1901-06-30,medium,ht
 CS&I (Stratton),New cañon line joining old Broadmoor line near Tenth St,built (planned),1901-12-29,medium,https://archive.org/details/colorado-springs-gazette-1901-12-29,Gazette 1901-12-29,"cuts about 1 mile of track, saves 10 min"
 CS&I,Costilla St line,under construction (welded joints),1905-11-30,medium,https://archive.org/details/colorado-springs-gazette-1905-11-30,Gazette 1905-11-30,
 MER&C (Manitou),Manitou car line route; bridge over Ruxton Creek to Cog depot,rerouted,1905-12-31,medium,https://archive.org/details/colorado-springs-gazette-1905-12-31,Gazette Annual Number 1905-12-31,
-CS&I,Broadmoor hill,double-tracked (announced),1906-02-25,medium,https://archive.org/details/colorado-springs-gazette-1906-02-25,Gazette 1906-02-25,
-CS&I,New Nob Hill line via Institute and Boulder St to east city limits,franchise granted; construction from 1906-06-20,1906-06-13,high,https://archive.org/details/colorado-springs-gazette-1906-06-13,"Gazette 1906-05-13, 1906-06-13, 1906-06-16",
+CS&I,Broadmoor hill,double-tracked (announced),1906-05 (finishing ~1906-05-14),medium,https://archive.org/details/colorado-springs-gazette-1906-02-25,Gazette 1906-02-25,1906-05-13 p.5: double-tracking to Broadmoor to be finished Monday
+CS&I,"New Nob Hill line over Kiowa, Boulder and Institute to the Printers Home",franchise granted; construction from 1906-06-20,1906-06-13,high,https://archive.org/details/colorado-springs-gazette-1906-06-13,"Gazette 1906-05-13, 1906-06-13, 1906-06-16","cost about $20,000 (checked 1906-05-13 p.5)"
 CS&I,Extension to Union Printers Home via Boulder and Union,planned,1909-01-28,medium,https://archive.org/details/colorado-springs-gazette-1909-01-28,Gazette 1909-01-28,
-CS&I,Kiowa St line,opened (planned 1 Apr 1910),1910-04-01,medium,https://archive.org/details/colorado-springs-gazette-1910-03-12,Gazette 1910-03-12,per Supt. Lathrop
+CS&I,"Kiowa St: Wahsatch east to Institute, north 2 blocks to the Institute line on E. Platte",opened (planned 1 Apr 1910),1910-04-01,medium,https://archive.org/details/colorado-springs-gazette-1910-03-12,Gazette 1910-03-12,"per Supt. S. M. Lathrop; about $6,000; 15-min service (checked)"
 CS&I,Line to Golf Club,extended,by 1911-02-27,medium,https://archive.org/details/colorado-springs-gazette-1911-02-27,Gazette letter 1911-02-27,presumably Patty Jewett / Town and Gown golf club
