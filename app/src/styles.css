@@ -77,3 +77,13 @@ button.b:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
 #vp .vp-top{display:flex;justify-content:space-between;align-items:center;gap:8px}#vp h2{font-size:15px;margin:0}#vp img{max-width:100%;display:block;margin:6px 0;border:1px solid var(--line)}#vp p{margin:4px 0}
 .vp-go{margin-top:6px}#vp .vp-more summary{cursor:pointer;font-size:12.5px;color:var(--mut)}
 @media(max-width:860px){#vp{top:6px;right:6px;left:6px;width:auto;max-height:45%}#vp{max-height:34%}#vp img{max-height:13dvh;margin:4px auto}#vp h2{font-size:14px}#vp-list{top:6px;right:6px;max-width:70%}#vp-close,.vp-go{min-height:44px}#vp-list summary{min-height:32px;line-height:32px}}
+
+/* a day at the depot (view=day): the clock, its controls, the trains at each depot, and the map labels */
+.day-clock{display:flex;gap:10px;align-items:center;margin:8px 0 2px}#day-time{font:700 26px/1 Georgia,serif;color:var(--acc);min-width:128px}
+#day-clock{width:100%;accent-color:var(--acc)}.day-nav{display:flex;justify-content:space-between;gap:8px;margin:4px 0}
+.day-trains{list-style:none;padding:0;margin:4px 0}.day-trains li{padding:3px 0;font-size:13.5px}
+.act{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;color:#fff;background:#5b3f8c}.act-arrives{background:#1d6b4f}.act-departs{background:#a8321d}.act-stands{background:#7a5a0c}
+.day-label{font:600 12px/1.2 system-ui,sans-serif;background:#fff;border:1px solid #22201c;border-radius:4px;padding:2px 5px;white-space:nowrap;pointer-events:none;color:#22201c}
+.day-label.day-arrives{border-color:#1d6b4f}.day-label.day-departs{border-color:#a8321d}.day-label.day-stands{border-color:#7a5a0c}
+@media(prefers-reduced-motion:no-preference){.day-label{animation:daypop .35s ease-out}@keyframes daypop{from{opacity:.2}to{opacity:1}}}
+@media(max-width:860px){#day-clock{height:44px}.day-nav button.b{flex:1}#day-time{font-size:22px;min-width:110px}#day-all button.lnk,.day-depot button.lnk,#day-now button.lnk{display:inline-block;min-height:44px;line-height:44px}}

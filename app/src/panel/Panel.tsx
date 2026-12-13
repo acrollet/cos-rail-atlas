@@ -2,8 +2,10 @@ import type { View } from '../data/load';
 import { yearOf, nearestSnapshot, serviceT, type EventView, type ChartView, type Scope } from '../data/derive';
 import type { Schematic, Service } from '../data/types';
 import { RidePanel, FieldPanel, type Here } from './RideField';
+import { DayPanel } from './DayPanel';
+import type { DayTable } from '../data/day';
 
-export type Tab = 'events' | 'data' | 'routes' | 'ride' | 'field';
+export type Tab = 'events' | 'data' | 'routes' | 'ride' | 'field' | 'day';
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthLabel = (m: number) => `${MO[m % 12]} ${Math.floor(m / 12)}`;
 
@@ -193,11 +195,12 @@ interface Props {
   routeMode?: 'map' | 'schematic'; onRouteMode?: (m: 'map' | 'schematic') => void;
   ride?: { route: string | null; step: number; onRoute: (id: string) => void; onStep: (i: number) => void };
   field?: { here: Here | null; picking: boolean; onPicking: (on: boolean) => void; onHere: (h: Here) => void };
+  day?: { d: DayTable | null; clock: number; playing: boolean; said: string; onClock: (m: number) => void; onPlay: () => void };
 }
 
-const TABS: [Tab, string][] = [['events', 'Events'], ['data', 'Data'], ['routes', 'Routes'], ['ride', 'Ride'], ['field', 'Here']];
+const TABS: [Tab, string][] = [['events', 'Events'], ['data', 'Data'], ['routes', 'Routes'], ['ride', 'Ride'], ['field', 'Here'], ['day', 'Day']];
 
-export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack, onModel, routeMode = 'map', onRouteMode, ride, field }: Props) {
+export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack, onModel, routeMode = 'map', onRouteMode, ride, field, day }: Props) {
   const y = yearOf(t);
   if (sel && view.routes[sel]) {
     const r = view.routes[sel];
@@ -262,7 +265,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
     );
   }
   // tabs (WAI-ARIA pattern): one tab stop; arrow keys, Home and End move between tabs and select them
-  const shown = TABS.filter(([k]) => k !== 'routes' || view.snapshots.length > 0).filter(([k]) => k !== 'ride' || (view.snapshots.length > 0 && ride));
+  const shown = TABS.filter(([k]) => k !== 'routes' || view.snapshots.length > 0).filter(([k]) => k !== 'ride' || (view.snapshots.length > 0 && ride)).filter(([k]) => k !== 'day' || day);
   const tabKey = (e: React.KeyboardEvent) => {
     const i = shown.findIndex(([k]) => k === tab);
     const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? shown.length - 1 : null;
@@ -285,6 +288,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
   );
   if (tab === 'ride' && ride) return <RidePanel view={view} route={ride.route} step={ride.step} onRoute={ride.onRoute} onStep={ride.onStep} onLink={onLink} tabs={tabs} />;
   if (tab === 'field' && field) return <FieldPanel view={view} t={t} here={field.here} picking={field.picking} onPicking={field.onPicking} onHere={field.onHere} onLink={onLink} tabs={tabs} />;
+  if (tab === 'day' && day) return <DayPanel view={view} t={t} {...day} onLink={onLink} tabs={tabs} />;
   if (tab === 'routes') {
     const sn = nearestSnapshot(view, t);
     if (!sn) return (

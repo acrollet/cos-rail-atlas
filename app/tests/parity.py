@@ -445,6 +445,60 @@ with sync_playwright() as p:
           'pick a point on the map' in dp.inner_text('#side').lower() and 'pt=' in h and dp.eval_on_selector('#field-pick', 'e => e.getAttribute("aria-pressed")') == 'false', h[-40:])
     dc.close()
 
+    # A day at the depot (view=day): printed depot times only, on a clock; nothing is placed between depots
+    dy = b.new_page(viewport={'width': 1400, 'height': 900})
+    dy.on('pageerror', lambda e: errors.append('day: ' + str(e)))
+    dclock = lambda pg: pg.evaluate("() => +document.getElementById('day-clock').value")
+    def dset(pg, m):
+        pg.evaluate(f"""() => {{ const s = document.getElementById('day-clock'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+            set.call(s, '{m}'); s.dispatchEvent(new Event('input', {{bubbles: true}})); }}""")
+        settle(pg)
+    trains = lambda pg: pg.eval_on_selector_all('#day-now [data-train]', 'els => Object.fromEntries(els.map(e => [e.dataset.train, e.dataset.act]))')
+    dy.goto(base + '#date=1939-11-01&view=day&t=1040'); settle(dy); dy.wait_for_selector('#day-now')
+    h = dy.evaluate('() => location.hash'); marks = rendered(dy, 'day-act')
+    ok = (dy.get_attribute('#tab-day', 'aria-selected') == 'true' and dclock(dy) == 640 and dy.get_attribute('#day-clock', 'aria-valuetext') == '10:40 AM'
+          and 'view=day' in h and 't=1040' in h and 'date=1939-11' in h and set(marks) == {'place:drg-depot', 'place:atsf-depot-1917'})
+    dy.evaluate("() => { location.hash = '#date=1909-12-01&view=day&t=1157'; }"); dy.wait_for_timeout(300); settle(dy)
+    check('Day: deep link restores the view, date and clock (t=HHMM); a followed link re-applies them; depots with trains are marked',
+          ok and dclock(dy) == 717 and 'December 1909' in dy.inner_text('#day-source'), f'{h}; marks {marks}')
+    t57 = trains(dy); m57 = rendered(dy, 'day-act')
+    dy.focus('#day-clock'); dy.keyboard.press('ArrowLeft'); settle(dy); t56 = trains(dy)
+    check('Day: 1909 D&RG No. 5 arrives at the Rio Grande depot at its printed 11:57 AM, and not a minute before',
+          t57.get('svc:1909-12-00') == 'arrives' and m57 == ['place:drg-depot'] and 'svc:1909-12-00' not in t56 and dclock(dy) == 716, f'{t57} / {t56}')
+    dset(dy, 640); a40 = trains(dy)   # still on the 1909 timetable: no 1939 train may appear
+    dy.goto(base + '#date=1939-11-01&view=day&t=1042'); dy.reload(); settle(dy); dy.wait_for_selector('#day-now'); s42 = trains(dy)
+    dset(dy, 645); s45 = trains(dy); dset(dy, 625); s25 = trains(dy); m25 = rendered(dy, 'day-act'); txt25 = dy.inner_text('#day-now')
+    check('Day: 1939 No. 1 Scenic Limited stands at the Rio Grande depot between its printed 10:40 and 10:45 AM and departs at 10:45; '
+          'the Rock Island train at 10:25 AM is listed without a map mark',
+          s42.get('svc:1939-11-00') == 'stands' and s45.get('svc:1939-11-00') == 'departs' and s25.get('svc:1939-11-13') == 'arrives'
+          and m25 == [] and 'not marked on the map' in txt25 and 'svc:1939-11-00' not in a40, f'{s42} / {s45} / {s25}')
+    check('Day: the view says only depot times are shown and why; streetcars are not shown',
+          all(w in dy.inner_text('#day-note').lower() for w in ('only depot times', 'not moved along the lines', 'stations between', 'streetcar')))
+    dset(dy, 600); dy.wait_for_timeout(900)
+    live = dy.eval_on_selector('#day-live', 'e => [e.getAttribute("aria-live"), e.textContent]')
+    dy.focus('#day-play'); dy.keyboard.press('Space'); dy.wait_for_timeout(150); on = dy.get_attribute('#day-play', 'aria-pressed')
+    dy.wait_for_timeout(1200); dy.keyboard.press('Space'); off = dy.get_attribute('#day-play', 'aria-pressed'); c1 = dclock(dy)
+    dy.wait_for_timeout(400); c2 = dclock(dy)
+    dy.focus('#day-clock'); dy.keyboard.press('PageUp'); c3 = dclock(dy)
+    check('Day: keyboard play and pause (Space on the button), Page Up moves an hour; a polite live region gives the clock',
+          on == 'true' and off == 'false' and c1 > 605 and c1 == c2 and c3 == c2 + 60 and live[0] == 'polite' and '10:00 AM' in live[1], f'{on}/{off} clock 600->{c1}->{c3}; live {live}')
+    dy.close()
+    rm = b.new_context(viewport={'width': 1400, 'height': 900}, reduced_motion='reduce').new_page()
+    rm.goto(base + '#date=1939-11-01&view=day&t=1040'); settle(rm); rm.wait_for_selector('#day-play')
+    rm.click('#day-play'); rm.wait_for_timeout(2400); r1 = dclock(rm); rm.click('#day-play')
+    check('Day: reduced motion steps from one printed time to the next', r1 == 645, f'10:40 AM -> {r1}')
+    rm.context.close()
+    ph = b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    ph.goto(base + '#date=1939-11-01&view=day&t=1040'); ph.reload(); ph.wait_for_selector('#day-now'); ph.wait_for_function(JS_READY, timeout=30000)
+    small = ph.eval_on_selector_all('#side button.b, #day-clock, #day-now button.lnk, #sheet-handle', 'els => els.filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.id || e.textContent)')
+    wide = ph.evaluate('() => Math.max(document.documentElement.scrollWidth, document.getElementById("side").scrollWidth)')
+    ph.click('#sheet-handle'); ph.wait_for_timeout(400)
+    pb = ph.eval_on_selector('#day-play', 'e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }')
+    ph.tap('#day-next'); ph.wait_for_timeout(200)
+    check('Day: phone layout (390x844): 44 px targets, no sideways scroll, clock and play inside the open sheet',
+          not small and wide <= 392 and 0 < pb[0] and pb[1] < 844 and dclock(ph) == 645, f'small {small[:3]}, width {wide}, play {pb}')
+    ph.close()
+
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'last-run.png'))
     check('no page errors or external requests', not errors, '; '.join(errors[:5]))
     b.close()

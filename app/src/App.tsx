@@ -8,10 +8,13 @@ import { readHash, writeHash, type ViewName } from './hash';
 import { rideSteps } from './data/geo';
 import type { Here } from './panel/RideField';
 import { ViewpointCard, ViewpointList } from './map/Viewpoint';
+import { DAY_MIN, dayTable, depotsAt, fmtClock, nextPrinted, printedMinutes } from './data/day';
+import { trainLabel } from './panel/DayPanel';
+import type { DayMark } from './map/MapView';
 
 /** The user's motion preference, read when used (it can change while the page is open). */
 export const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const tabOf = (v?: ViewName): Tab => (v === 'data' ? 'data' : v === 'routes' || v === 'schematic' ? 'routes' : v === 'ride' ? 'ride' : v === 'field' ? 'field' : 'events');
+const tabOf = (v?: ViewName): Tab => (v === 'data' ? 'data' : v === 'routes' || v === 'schematic' ? 'routes' : v === 'ride' ? 'ride' : v === 'field' ? 'field' : v === 'day' ? 'day' : 'events');
 
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -40,6 +43,13 @@ export function App() {
   const [vp, setVp] = useState<string | null>(null);   // photo viewpoint: the photo whose camera position the map stands at
   const vpOpener = useRef<HTMLElement | null>(null);
   const timer = useRef<number | null>(null);
+  // a day at the depot: the clock (minutes after midnight; null = the first printed time), its play state and live text
+  const [clock, setClock] = useState<number | null>(init.clock ?? null);
+  const [dayPlaying, setDayPlaying] = useState(false);
+  const [daySaid, setDaySaid] = useState('');
+  const day = useMemo(() => (view ? dayTable(view.allServices, t) : null), [view, t]);
+  const ck = clock ?? (day ? printedMinutes(day)[0] ?? 0 : 0);
+  const ckRef = useRef(ck); ckRef.current = ck;
 
   useEffect(() => { loadView().then(setView).catch(e => setErr(String(e))); }, []);
 
@@ -64,6 +74,7 @@ export function App() {
       if (h.view === 'field' && h.pt) setHere({ lat: h.pt[0], lon: h.pt[1], source: 'link' });
       if (h.view === 'schematic' || h.view === 'routes') setRouteMode(h.view === 'schematic' ? 'schematic' : 'map');
       setModel(h.view === 'model' ? h.model ?? null : null);
+      if (h.clock != null) setClock(h.clock);
       if (h.at) { setPos(h.at); setJump(h.at); } else if (h.sel && !rr) setFitKey(k => k + 1);
     };
     window.addEventListener('hashchange', on);
@@ -72,11 +83,45 @@ export function App() {
 
   useEffect(() => {
     const v: ViewName = model ? 'model' : tab === 'data' && !sel ? 'data' : tab === 'routes' ? (routeMode === 'schematic' ? 'schematic' : 'routes')
-      : tab === 'ride' && !sel ? 'ride' : tab === 'field' && !sel ? 'field' : 'map';
+      : tab === 'ride' && !sel ? 'ride' : tab === 'field' && !sel ? 'field' : tab === 'day' && !sel ? 'day' : 'map';
     const h = writeHash({ t, view: v, at: pos, sel: v === 'ride' ? rideRoute : sel, base, model, step: rideRoute ? rideStep + 1 : null,
-      pt: here && here.source !== 'gps' ? [here.lat, here.lon] : null });
+      pt: here && here.source !== 'gps' ? [here.lat, here.lon] : null, clock: v === 'day' ? (clock ?? (day ? ck : null)) : null });
     if (location.hash !== h) history.replaceState(null, '', h);
-  }, [t, tab, pos, sel, base, model, routeMode, rideRoute, rideStep, here]);
+  }, [t, tab, pos, sel, base, model, routeMode, rideRoute, rideStep, here, clock, day, ck]);
+
+  // a day at the depot plays minute by minute; with reduced motion it steps from one printed time to the next instead
+  useEffect(() => { if (tab !== 'day' || sel) setDayPlaying(false); }, [tab, sel]);
+  useEffect(() => {
+    if (!dayPlaying || !day) return;
+    const rm = reducedMotion();
+    const id = window.setInterval(() => {
+      const c = ckRef.current;
+      const n = rm ? nextPrinted(day, c, 1) : c + 1;
+      if (n == null || n <= c || n >= DAY_MIN) { setDayPlaying(false); return; }
+      setClock(n);
+    }, rm ? 2000 : 80);
+    return () => clearInterval(id);
+  }, [dayPlaying, day]);
+  // the clock, for screen readers: while playing only when a train arrives or departs; when stopped, once it settles
+  useEffect(() => {
+    if (tab !== 'day' || !day) return;
+    const now = depotsAt(day, ck);
+    const say = (stands: boolean) => now.flatMap(dp => dp.trains.filter(x => stands || x.act !== 'stands').map(x => `${trainLabel(x.tr)} ${x.act === 'stands' ? 'standing' : x.act}, ${dp.station}`));
+    if (dayPlaying) { const m = say(false); if (m.length) setDaySaid(`${fmtClock(ck)}: ${m.join('; ')}`); return; }
+    const id = window.setTimeout(() => { const m = say(true); setDaySaid(`Clock ${fmtClock(ck)}. ${m.length ? m.join('; ') : 'No train at a depot.'}`); }, 600);
+    return () => clearTimeout(id);
+  }, [ck, dayPlaying, tab, day]);
+  const dayMarks = useMemo<DayMark[] | null>(() => {
+    if (!view || !day || tab !== 'day' || sel) return null;
+    return depotsAt(day, ck).flatMap(dp => {
+      const p = dp.place ? view.places[dp.place] : null;
+      if (!p || p.lat == null || p.lon == null) return [];
+      const kinds = [...new Set(dp.trains.map(x => (x.act === 'arrives and departs' ? 'departs' : x.act)))];
+      return [{ id: p.id, lon: p.lon, lat: p.lat, name: p.name, kind: kinds.length === 1 ? kinds[0] : 'mixed',
+        label: dp.trains.map(x => `No. ${x.tr.sv.train} ${x.act === 'stands' ? 'standing' : x.act === 'arrives' ? 'arr' : x.act === 'departs' ? 'dep' : 'arr/dep'}`).join(' · ') } as DayMark];
+    });
+  }, [view, day, tab, sel, ck]);
+
 
   // the date, for screen readers: announced once the slider settles (and not on every step while playing)
   useEffect(() => {
@@ -165,7 +210,7 @@ export function App() {
         here={tab === 'field' && here ? [here.lon, here.lat] : null} picking={tab === 'field' && picking}
         onPick={(lat, lon) => { setHere({ lat, lon, source: 'map' }); setPicking(false); }}
         onFail={() => { if (new URLSearchParams(location.search).get('nofallback') === null) setTimeout(() => location.replace('atlas-leaflet.html' + legacyHash()), 1200); }}
-        viewpoint={vp ? view.photos.find(p => p.id === vp) ?? null : null} onViewpoint={openVp}>
+        viewpoint={vp ? view.photos.find(p => p.id === vp) ?? null : null} onViewpoint={openVp} dayMarks={dayMarks}>
         <ViewpointList photos={view.photos} onPick={openVp} />
         {vp && view.photos.find(p => p.id === vp) && <ViewpointCard photo={view.photos.find(p => p.id === vp)!} onClose={closeVp} />}
       </MapView>
@@ -176,7 +221,14 @@ export function App() {
         onLink={id => select(id, true)} onBack={() => setSel(null)} onModel={setModel}
         routeMode={routeMode} onRouteMode={setRouteMode}
         ride={{ route: rideRoute, step: rideStep, onRoute: chooseRide, onStep: setRideStep }}
-        field={{ here, picking, onPicking: setPicking, onHere: setHere }} />
+        field={{ here, picking, onPicking: setPicking, onHere: setHere }}
+        day={{ d: day, clock: ck, playing: dayPlaying, said: daySaid, onClock: setClock,
+          onPlay: () => {
+            setPlaying(false);
+            // at the end of the day (or, stepping, past the last printed time) play starts again from midnight
+            if (!dayPlaying && day && (ck >= DAY_MIN - 1 || (reducedMotion() && ck >= Math.max(...printedMinutes(day))))) setClock(0);
+            setDayPlaying(p => !p);
+          } }} />
       </div>
       {model && <Suspense fallback={<div className="modal"><p className="meta" role="status">Loading the 3D viewer…</p></div>}><ModelViewer models={view.models} id={model} onPick={setModel} onClose={() => setModel(null)} /></Suspense>}
     </div>

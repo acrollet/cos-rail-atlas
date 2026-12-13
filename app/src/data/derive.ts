@@ -73,6 +73,8 @@ export interface View {
   snapshots: Snapshot[];
   schematics: Schematic[];
   servicesByPlace: Record<string, Service[]>;
+  /** every timetable entry (a day at the depot plays the nearest timetable) */
+  allServices: Service[];
   labels: StreetLabel[];
   ends: OpenEnd[];
 }
@@ -171,7 +173,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
   const snapshots = Object.values(snaps).sort((a, b) => a.t - b.t);
   const servicesByPlace: Record<string, Service[]> = {};
   for (const sv of A.services || []) if (sv.place) (servicesByPlace[sv.place] ??= []).push(sv);
-  return { segs, places, events, eventsBy, charts, photos, layers, roads, models, vehicles, routes, snapshots, schematics, servicesByPlace, labels, ends: ends.filter(e => segs[e.seg]) };
+  return { segs, places, events, eventsBy, charts, photos, layers, roads, models, vehicles, routes, snapshots, schematics, servicesByPlace, allServices: A.services || [], labels, ends: ends.filter(e => segs[e.seg]) };
 }
 
 /** Whether any event dated in year y carries a month, so the label shows the month. */

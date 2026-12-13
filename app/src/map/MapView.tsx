@@ -40,8 +40,12 @@ interface Props {
   onPick?: (lat: number, lon: number) => void;
   viewpoint?: PhotoView | null; // photo viewpoint: fly to the camera position (and, where stated, turn to its bearing)
   onViewpoint?: (id: string) => void;
+  dayMarks?: DayMark[] | null; // a day at the depot: depots with a train arriving, standing or departing at the clock minute
   children?: ReactNode;   // overlays drawn over the map (viewpoint card)
 }
+/** A depot with activity at the day view's clock minute; drawn at the depot only, never between depots. */
+export interface DayMark { id: string; lon: number; lat: number; name: string; kind: 'arrives' | 'departs' | 'stands' | 'mixed'; label: string }
+const DAY_COLOR: ExpressionSpecification = ['match', ['get', 'kind'], 'arrives', '#1d6b4f', 'departs', '#a8321d', 'stands', '#b07a12', '#5b3f8c'];
 /** How far the drawn line of sight runs from the camera (a guide to the direction, not the extent of the view). */
 export const SIGHT_M = 2500;
 export const HERE_R = 150;
@@ -68,7 +72,7 @@ export function legacyHash(): string {
   return parts.length ? '#' + parts.join('&') : '';
 }
 
-export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onFail, routesSnap = null, rideRoute = null, focusSeg = null, here = null, picking = false, onPick, viewpoint = null, onViewpoint, children }: Props) {
+export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onFail, routesSnap = null, rideRoute = null, focusSeg = null, here = null, picking = false, onPick, viewpoint = null, onViewpoint, dayMarks = null, children }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const ready = useRef(false);
@@ -129,6 +133,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           routes: { type: 'geojson', data: { type: 'FeatureCollection', features: routeFeatures } },
           ends: { type: 'geojson', data: { type: 'FeatureCollection', features: endFeatures } },
           here: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          day: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           sight: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
         },
         layers: [
@@ -167,6 +172,9 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
             paint: { 'circle-radius': 10, 'circle-color': '#e8b04a', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 3 } },
           { id: 'photos', type: 'circle', source: 'photos',
             paint: { 'circle-radius': 7, 'circle-color': '#e8b04a', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 2 } },
+          // a day at the depot: a ring at each depot with a train there at the clock minute (no positions between depots)
+          { id: 'day-halo', type: 'circle', source: 'day', paint: { 'circle-radius': 16, 'circle-color': 'rgba(255,255,255,0.75)', 'circle-stroke-color': DAY_COLOR, 'circle-stroke-width': 2 } },
+          { id: 'day-act', type: 'circle', source: 'day', paint: { 'circle-radius': 8, 'circle-color': DAY_COLOR, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } },
           { id: 'here-ring', type: 'line', source: 'here', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': '#22201c', 'line-width': 2, 'line-dasharray': [2, 1.5] } },
           { id: 'here-pt', type: 'circle', source: 'here', filter: ['==', ['geometry-type'], 'Point'],
             paint: { 'circle-radius': 8, 'circle-color': '#1a73e8', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3 } },
@@ -187,7 +195,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     m.on('pitchend', tilt); m.on('load', tilt);
     m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Roads: US Census TIGER 2024, shown from their subdivision plat year (City of Colorado Springs; approximate). Overlays: USGS, Library of Congress (Sanborn).' }));
     const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
-    const hoverable = ['seg-solid', 'seg-low', 'routes', 'places', 'photos', 'footprints', 'ends'];
+    const hoverable = ['seg-solid', 'seg-low', 'routes', 'places', 'photos', 'footprints', 'ends', 'day-act'];
     for (const l of hoverable) {
       m.on('mousemove', l, e => {
         m.getCanvas().style.cursor = 'pointer';
@@ -295,6 +303,25 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     };
     if (ready.current) go(); else m.once('atlas:ready', go);
   }, [focusSeg, view]);
+
+  // a day at the depot: rings at the depots with activity, and a short HTML label (no glyph server is needed)
+  const dayLabels = useRef<maplibregl.Marker[]>([]);
+  const dayKey = JSON.stringify(dayMarks);
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const go = () => {
+      (m.getSource('day') as maplibregl.GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: (dayMarks ?? []).map(d => ({
+        type: 'Feature', geometry: { type: 'Point', coordinates: [d.lon, d.lat] }, properties: { id: d.id, name: `${d.name}: ${d.label}`, kind: d.kind } })) });
+      for (const x of dayLabels.current) x.remove();
+      dayLabels.current = (dayMarks ?? []).map(d => {
+        const el = document.createElement('div');
+        el.className = 'day-label day-' + d.kind; el.dataset.place = d.id; el.textContent = d.label;
+        return new maplibregl.Marker({ element: el, anchor: 'left', offset: [18, 0] }).setLngLat([d.lon, d.lat]).addTo(m);
+      });
+    };
+    if (ready.current) go(); else m.once('atlas:ready', go);
+  }, [dayKey]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // field mode: the point and its ring
   useEffect(() => {
