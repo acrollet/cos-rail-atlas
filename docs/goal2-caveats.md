@@ -1,0 +1,8 @@
+- Track geometry follows modern street centrelines and old road grades, not surveyed track. Low-confidence segments are drawn dashed.
+- 1920s length (A1): 1926, 1928 and 1930 are within 2.3% of the PUC, but 1921 and 1923 are about 19% high. Eight candidate segments are in GAPS.md.
+- Austin Bluffs line (B1): the 1892 closing date is our identification and is unverified. The mid-1895 network length depends on it (19.4 to 22.6 route miles).
+- Cañon line beyond the Broadmoor lake (B2, C2): Mesa Ave, Pine Grove and canon-old-1 are inferred. circle-1 rests on an 1890 franchise that allows alternative streets.
+- 15 events are unresolved, each with a reason in atlas/links/unmatched.txt. 35 data values have no source URL because they come from field photos of printed books; they are listed in GAPS.md.
+- 3D models: there are two, the 1902 CS&I car house and the Birney safety car. Features with no source are drawn grey and listed as assumed in each provenance file.
+- The 1891 Broadmoor plat (PPLD) stays local only, because PPLD asks permission for publication.
+- The published app needs WebGL for its map and 3D viewer. Without WebGL it switches to the Leaflet map. The headless tests had WebGL. The artifact check could show only the fallback.

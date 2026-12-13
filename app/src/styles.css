@@ -27,3 +27,4 @@ table.prov td{text-align:left;vertical-align:top}
 .swatch{display:inline-block;width:12px;height:12px;border:1px solid var(--ink);vertical-align:-1px;margin:0 3px 0 8px}.ev-sw{background:#b5543c}.as-sw{background:#b8b8b8}
 @media(max-width:860px){#app{grid-template-columns:1fr;grid-template-rows:auto 55vh auto}header{grid-column:1}#side{border-left:0;border-top:1px solid var(--line)}
  .modal-body{grid-template-columns:1fr;grid-template-rows:55% 45%}}
+.nomap{padding:40px;max-width:520px}

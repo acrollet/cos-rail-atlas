@@ -19,7 +19,13 @@ export function ModelViewer({ models, id, onPick, onClose }: { models: { id: str
     setProv(null); setErr(null);
     fetch(`media/models/${id}.provenance.json`).then(r => r.json()).then(setProv).catch(e => setErr(String(e)));
     const el = box.current as HTMLDivElement;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    } catch {
+      setErr('this browser did not start WebGL, which the 3D view needs; the provenance is listed here');
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(el.clientWidth, el.clientHeight);
     el.appendChild(renderer.domElement);
@@ -31,7 +37,7 @@ export function ModelViewer({ models, id, onPick, onClose }: { models: { id: str
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     let raf = 0, alive = true;
-    new GLTFLoader().load(`media/models/${id}.glb`, g => {
+    new GLTFLoader().load(`media/models/${id}.gltf.json`, g => {
       if (!alive) return;
       scene.add(g.scene);
       const b = new THREE.Box3().setFromObject(g.scene), size = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());

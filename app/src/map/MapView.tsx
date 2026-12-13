@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import maplibregl, { type Map as MLMap, type ExpressionSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { View } from '../data/load';
@@ -18,6 +18,7 @@ interface Props {
   onSelect: (id: string) => void;
   onMove: (p: MapPos) => void;
   onModel: (id: string) => void;
+  onFail?: () => void;
 }
 
 const RED = '#a8321d', BLUE = '#1f4e8c';
@@ -32,10 +33,21 @@ function nearestTopo(view: View, t: number) {
   return view.layers.topo.reduce((a, b) => (Math.abs(b.year - y) < Math.abs(a.year - y) ? b : a), view.layers.topo[0]);
 }
 
-export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel }: Props) {
+/** The prototype's hash form (#y=&m=&sel=&layer=), for the Leaflet fallback page. */
+export function legacyHash(): string {
+  const q = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const d = /^(\d{4})-(\d{2})/.exec(q.get('date') ?? '');
+  const parts = d ? [`y=${d[1]}`, `m=${Number(d[2])}`] : [];
+  if (q.get('sel')) parts.push('sel=' + q.get('sel'));
+  if (q.get('layer')) parts.push('layer=' + q.get('layer'));
+  return parts.length ? '#' + parts.join('&') : '';
+}
+
+export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onFail }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const ready = useRef(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const cb = useRef({ onSelect, onMove, onModel });
   cb.current = { onSelect, onMove, onModel };
 
@@ -57,7 +69,9 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[...(x.footprint as [number, number][]), (x.footprint as [number, number][])[0]]] },
         properties: { id: x.id, name: '3D model: ' + x.title, a: pl?.a ?? 0, b: pl?.b ?? 99999 } };
     });
-    const m = new maplibregl.Map({
+    let m: MLMap;
+    try {
+    m = new maplibregl.Map({
       container: div.current as HTMLDivElement,
       style: {
         version: 8,
@@ -87,6 +101,12 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       zoom: initialPos ? initialPos.zoom : 12.5,
       attributionControl: false,
     });
+    } catch (e) {
+      // no WebGL (old browser, locked-down viewer): keep the rest of the app working
+      setFailed(String((e as Error)?.message ?? e));
+      onFail?.();
+      return;
+    }
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
     m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Roads: US Census TIGER 2024. Overlays: USGS, Library of Congress (Sanborn).' }));
     const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
@@ -176,5 +196,14 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     m.fitBounds(b, { padding: 60, duration: 0 });
   }, [base, view]);
 
-  return <div ref={div} id="map" role="application" aria-label="Map of rail lines for the chosen date" />;
+  return (
+    <div ref={div} id="map" role="application" aria-label="Map of rail lines for the chosen date">
+      {failed && (
+        <div className="nomap" role="status">
+          <p><b>The map cannot draw here.</b> This browser did not start WebGL, which the map needs.</p>
+          <p className="meta">The timeline, events, evidence, charts and roster still work. <a href={'atlas-leaflet.html' + legacyHash()}>Open the simpler map</a>, which does not need WebGL.</p>
+        </div>
+      )}
+    </div>
+  );
 }

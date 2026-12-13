@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { loadView, type View } from './data/load';
 import { T0, T1, yearOf, hasMonthlyEvents, type Scope } from './data/derive';
-import { MapView, type Base, type MapPos } from './map/MapView';
+import { MapView, legacyHash, type Base, type MapPos } from './map/MapView';
 import { Panel, type Tab } from './panel/Panel';
 const ModelViewer = lazy(() => import('./models/ModelViewer').then(m => ({ default: m.ModelViewer })));
 import { readHash, writeHash } from './hash';
@@ -87,7 +87,8 @@ export function App() {
         </div>
       </header>
       <MapView view={view} t={t} base={base} sel={sel} fitKey={fitKey} initialPos={init.at ?? null} jump={jump}
-        onSelect={id => select(id)} onMove={setPos} onModel={setModel} />
+        onSelect={id => select(id)} onMove={setPos} onModel={setModel}
+        onFail={() => { if (new URLSearchParams(location.search).get('nofallback') === null) setTimeout(() => location.replace('atlas-leaflet.html' + legacyHash()), 1200); }} />
       <Panel view={view} t={t} sel={sel} tab={tab} scope={scope}
         onTab={x => { setTab(x); setSel(null); }} onScope={setScope}
         onLink={id => select(id, true)} onBack={() => setSel(null)} onModel={setModel} />

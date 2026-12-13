@@ -11,6 +11,18 @@ lines = ['<!-- goal2-table -->', '## Current state: GOAL-2 checks', '',
          '| Check | State | Evidence or reason | Unblock with |', '|---|---|---|---|']
 for r in rows:
     lines.append(f"| {r['check']} | {r['state']} | {r['evidence']} | {r['unblock']} |")
+import subprocess
+lines += ['', '### Headline numbers', '']
+if os.path.exists('atlas/dist/report.md'):
+    keep = ('segments:', 'segments with', 'places:', 'events:', 'events linked', 'claims:', 'media:')
+    for l in open('atlas/dist/report.md').read().split('\n## ')[0].splitlines():
+        if l.startswith('- ') and l[2:].startswith(keep):
+            lines.append(l)
+out = subprocess.run(['python3', 'scripts/check_model.py'], capture_output=True, text=True).stdout
+lines += ['', 'Length checks (scripts/check_model.py, run by every rebuild):', '']
+lines += ['- ' + l.split(None, 1)[1] for l in out.splitlines() if l.startswith(('ok ', 'FAIL'))]
+if os.path.exists('docs/goal2-caveats.md'):
+    lines += ['', '### Open caveats', '', open('docs/goal2-caveats.md').read().strip()]
 lines += ['', '<!-- /goal2-table -->']
 block = '\n'.join(lines)
 s = open('docs/STATUS.md').read()
