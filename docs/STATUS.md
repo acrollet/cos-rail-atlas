@@ -7,8 +7,8 @@ Brief: [GOAL-2.md](GOAL-2.md). 21 met, 4 blocked, 0 open.
 
 | Check | State | Evidence or reason | Unblock with |
 |---|---|---|---|
-| A1 1920s length within 5% of PUC | blocked | Met for 1926, 1928 and 1930 (within 2.3%, guarded by check_model); 1921 +19.8% and 1923 +18.2%. Tried: PUC definition and end-date rule; Cafky & Haney pp.42–43 with the 1917 and 1932 maps; ERJ full text including the June 1925 route map. Table in GAPS.md. | A dated source for the closing of any of the eight segments listed in GAPS.md before 1922 (PUC order, 1918–21 route map or timetable, post-1915 newspaper) |
-| A2 candidate table (if A1 blocked) | met | GAPS.md "1920s network length against the PUC": eight candidates with length, evidence for and against, and the residual (1921 +5.4%, 1923 +3.9% if all ended before 1921) |  |
+| A1 1920s length within 5% of PUC | blocked | Met for 1926, 1928 and 1930 (within 4%, guarded by check_model); 1921 +14.9% and 1923 +13.4% (after the 2026-12-13 street-geometry fix; if all eight candidate segments ended before 1921, both would be within 1%). Tried: PUC definition and end-date rule; Cafky & Haney pp.42–43 with the 1917 and 1932 maps; ERJ full text including the June 1925 route map. Table in GAPS.md. | A dated source for the closing of any of the eight segments listed in GAPS.md before 1922 (PUC order, 1918–21 route map or timetable, post-1915 newspaper) |
+| A2 candidate table (if A1 blocked) | met | GAPS.md "1920s network length against the PUC": eight candidates with length, evidence for and against, and the residual (1921 +0.5%, 1923 −0.9% if all ended before 1921) |  |
 | B1 Austin Bluffs closing date | blocked | Tried: IA full text of the Gazette for "Austin Bluffs" (109 hits, none on the car line 1892–97); the 1893 topo (no streetcar symbol); the 1895 Davis & Hennigar map (stops west of the line); ERJ full text 1918–25 (only the Roswell line). Opening moved to by 1890-08-24 (Gazette, page-checked). | A dated report of the Austin Bluffs (Palmer Park) line closing: Gazette or Telegraph 1891–95 on PPLD microfilm, or a CSRT annual report |
 | B2 Cañon line route 1890–1902 | blocked | Tried: 1893 topo; 1895 Davis & Hennigar map (stops at Ivywild); 1891 Broadmoor plat (line leaves the lake to the SW, toward Mesa Ave); Gazette 1895-06-14 (car line by the Casino at the mouth of the canons). The approach as far as Lake Circle is now evidenced; Mesa Ave and Pine Grove remain inferred. | A map or street list of the 1890–1902 line from the Broadmoor lake to the canon mouth (an 1890s Broadmoor or Cheyenne Canon plat; PPLD Special Collections) |
 | B3 Cañon and Austin Bluffs 5-mile figures | met | Cañon line 5.06 mi and Austin Bluffs line 5.12 mi measured from Pikes Peak & Tejon at 1891-12-31, against about 5 mi each (Gazette 1892-01-01 p.15); STATUS log 2026-12-13 |  |
@@ -46,19 +46,19 @@ Brief: [GOAL-2.md](GOAL-2.md). 21 met, 4 blocked, 0 open.
 
 Length checks (scripts/check_model.py, run by every rebuild):
 
-- GOAL A: end of 1891, route miles (Gazette 1890-09-06, 1892-01-01): 21.53 (target 22.0 ±10%)
-- GOAL A: end of 1891, track miles (Gazette 1892-01-01 p.15): 26.84 (target 28.0 ±10%)
-- GOAL A: 1903 track miles (SRJ 1903): 38.78 (target 39.0 ±10%)
-- GOAL-2 A1: PUC road operated 1926-01-01: 25.13 (target 24.56 ±5%)
-- GOAL-2 A1: PUC road operated 1928-01-01: 22.89 (target 22.46 ±5%)
-- GOAL-2 A1: PUC road operated 1930-01-01: 22.89 (target 22.4 ±5%)
+- GOAL A: end of 1891, route miles (Gazette 1890-09-06, 1892-01-01): 20.44 (target 22.0 ±10%)
+- GOAL A: end of 1891, track miles (Gazette 1892-01-01 p.15): 25.75 (target 28.0 ±10%)
+- GOAL A: 1903 track miles (SRJ 1903): 37.03 (target 39.0 ±10%)
+- GOAL-2 A1: PUC road operated 1926-01-01: 23.82 (target 24.56 ±5%)
+- GOAL-2 A1: PUC road operated 1928-01-01: 21.58 (target 22.46 ±5%)
+- GOAL-2 A1: PUC road operated 1930-01-01: 21.58 (target 22.4 ±5%)
 - GOAL-2 B3: Cañon line, 1891: 5.06 (target 5.0 ±15%)
-- GOAL-2 B3: Austin Bluffs line, 1891: 5.11 (target 5.0 ±15%)
+- GOAL-2 B3: Austin Bluffs line, 1891: 4.68 (target 5.0 ±15%)
 
 ### Open caveats
 
 - Track geometry follows modern street centrelines and old road grades, not surveyed track. Low-confidence segments are drawn dashed.
-- 1920s length (A1): 1926, 1928 and 1930 are within 2.3% of the PUC, but 1921 and 1923 are about 19% high. Eight candidate segments are in GAPS.md.
+- 1920s length (A1): 1926, 1928 and 1930 are within 4% of the PUC, but 1921 and 1923 are 13–15% high. Eight candidate segments are in GAPS.md.
 - Austin Bluffs line (B1): the 1892 closing date is our identification and is unverified. The mid-1895 network length depends on it (19.4 to 22.6 route miles).
 - Cañon line beyond the Broadmoor lake (B2, C2): Mesa Ave, Pine Grove and canon-old-1 are inferred. circle-1 rests on an 1890 franchise that allows alternative streets.
 - 15 events are unresolved, each with a reason in atlas/links/unmatched.txt. 35 data values have no source URL because they come from field photos of printed books; they are listed in GAPS.md.
@@ -376,3 +376,9 @@ Taken together, these mean the system was about 22 miles of line from late 1890,
   - Both within 15%: **B3 met.**
 
 **C.** All 44 low-confidence segments tested once (atlas/segment-review.csv): 26 confirmed, 7 contradicted and corrected or claimed, 11 no evidence; 6 raised to medium. 85 events page-checked (was 67).
+
+### 2026-12-13 · Owner feedback: track geometry fixes
+- **Doubled-back street centrelines.** Where TIGER gives a street as divided carriageways or has a ramp or loop under the same name, the stitched centreline doubled back on itself (the zigzag the owner saw on E Pikes Peak Ave and E Colorado Ave near Shooks Run in Sep 1911). `gis/build_segments.py` now takes the shortest path along the named street when the stitched line doubles back or runs more than 5% longer. This changed three segments: manitou-1 (2.48 → 1.84 mi; a parallel carriageway near 31st St), ppeast-1a (0.90 → 0.48 mi) and ehuerfano-1 (0.70 → 0.49 mi).
+- **D&RG main line gap downtown.** drg-main-s now includes TIGER rail 7, the joint line between the Manitou junction and Las Animas St, so the main line is continuous through town.
+- **Lengths after the fix** (all checks still pass): end of 1891 20.44 route mi and 25.75 track mi (22 and 28 ±10%); 1903 37.03 track mi (39 ±10%); PUC 1926, 1928, 1930 within 4%; Cañon line 5.06 mi and Austin Bluffs 4.68 mi (5 ±15%). The 1921 and 1923 excess falls to +14.9% and +13.4% (A1 still blocked). The earlier "Manitou line within 2% of SRJ 1903" and "within 2.3% of the PUC" figures were measured with the doubled-back geometry and are superseded.
+- **3D viewer.** The artifact host's content policy blocked GLTFLoader from fetching the embedded `data:` buffer; the viewer now decodes it and parses an in-memory GLB.

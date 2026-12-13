@@ -1,5 +1,5 @@
 - Track geometry follows modern street centrelines and old road grades, not surveyed track. Low-confidence segments are drawn dashed.
-- 1920s length (A1): 1926, 1928 and 1930 are within 2.3% of the PUC, but 1921 and 1923 are about 19% high. Eight candidate segments are in GAPS.md.
+- 1920s length (A1): 1926, 1928 and 1930 are within 4% of the PUC, but 1921 and 1923 are 13–15% high. Eight candidate segments are in GAPS.md.
 - Austin Bluffs line (B1): the 1892 closing date is our identification and is unverified. The mid-1895 network length depends on it (19.4 to 22.6 route miles).
 - Cañon line beyond the Broadmoor lake (B2, C2): Mesa Ave, Pine Grove and canon-old-1 are inferred. circle-1 rests on an 1890 franchise that allows alternative streets.
 - 15 events are unresolved, each with a reason in atlas/links/unmatched.txt. 35 data values have no source URL because they come from field photos of printed books; they are listed in GAPS.md.

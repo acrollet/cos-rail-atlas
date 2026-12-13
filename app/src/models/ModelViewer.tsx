@@ -37,7 +37,23 @@ export function ModelViewer({ models, id, onPick, onClose }: { models: { id: str
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     let raf = 0, alive = true;
-    new GLTFLoader().load(`media/models/${id}.gltf.json`, g => {
+    // The .gltf.json embeds its buffer as a base64 data: URI. Some hosts' content policy refuses to fetch data: URIs,
+    // so decode it here and hand GLTFLoader a binary GLB in memory instead.
+    fetch(`media/models/${id}.gltf.json`).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then(gltf => {
+      const toGlb = (j: any): ArrayBuffer => {
+        const uri: string = j.buffers[0].uri;
+        const bin = Uint8Array.from(atob(uri.slice(uri.indexOf(',') + 1)), ch => ch.charCodeAt(0));
+        const json = { ...j, buffers: [{ byteLength: bin.length }] };
+        const jb = new TextEncoder().encode(JSON.stringify(json));
+        const jl = Math.ceil(jb.length / 4) * 4, bl = Math.ceil(bin.length / 4) * 4;
+        const out = new Uint8Array(12 + 8 + jl + 8 + bl), dv = new DataView(out.buffer);
+        dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true);
+        dv.setUint32(12, jl, true); dv.setUint32(16, 0x4e4f534a, true); out.fill(0x20, 20, 20 + jl); out.set(jb, 20);
+        dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004e4942, true); out.set(bin, 28 + jl);
+        return out.buffer;
+      };
+      return new Promise<any>((res, rej) => new GLTFLoader().parse(toGlb(gltf), '', res, rej));
+    }).then((g: any) => {
       if (!alive) return;
       scene.add(g.scene);
       const b = new THREE.Box3().setFromObject(g.scene), size = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
@@ -45,7 +61,7 @@ export function ModelViewer({ models, id, onPick, onClose }: { models: { id: str
       camera.position.set(c.x - r * 1.05, c.y + r * 0.45, c.z + r * 0.95); // from the -x end: the street front of a building
       controls.target.copy(c); controls.update();
       const grid = new THREE.GridHelper(Math.ceil(r * 1.4), Math.ceil(r * 1.4), '#b9b0a0', '#d8d2c4'); grid.position.set(c.x, b.min.y, c.z); scene.add(grid);
-    }, undefined, e => setErr(String(e)));
+    }).catch(e => setErr(String(e)));
     const tick = () => { controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(tick); };
     tick();
     const onResize = () => { renderer.setSize(el.clientWidth, el.clientHeight); camera.aspect = el.clientWidth / el.clientHeight; camera.updateProjectionMatrix(); };

@@ -21,6 +21,57 @@ def cross_pt(line, names):
     if x.is_empty: return None
     pts = [g for g in getattr(x, 'geoms', [x]) if g.geom_type == 'Point'] or [x.centroid]
     return pts[0]
+
+import heapq, math
+def _reversals(line):
+    """Count places where the line doubles back on itself (a turn of more than about 135 degrees)."""
+    c = list(line.coords); n = 0
+    for a, b, d in zip(c, c[1:], c[2:]):
+        v1 = (b[0]-a[0], (b[1]-a[1])*1.28); v2 = (d[0]-b[0], (d[1]-b[1])*1.28)
+        m = math.hypot(*v1) * math.hypot(*v2)
+        if m and (v1[0]*v2[0] + v1[1]*v2[1]) / m < -0.7: n += 1
+    return n
+def street_path(names, a, b, gap=0.0004):
+    """Shortest path along the named street's TIGER edges between the vertices nearest a and b; dead ends closer
+    than `gap` (degrees) to another piece of the street are bridged. Used where the
+    stitched centreline doubles back (divided carriageways, ramps that share the street name)."""
+    adj = {}
+    for f in ROADS:
+        if f['properties']['name'] not in names.split('|'): continue
+        g = shape(f['geometry'])
+        for l in getattr(g, 'geoms', [g]):
+            c = [tuple(round(v, 6) for v in p) for p in l.coords]
+            for p, q in zip(c, c[1:]):
+                w = math.hypot(p[0]-q[0], (p[1]-q[1])*1.28)
+                adj.setdefault(p, []).append((q, w)); adj.setdefault(q, []).append((p, w))
+    if not adj: return None
+    comp = {}                                            # bridge gaps between separate TIGER pieces (dead end to the
+    for p0 in adj:                                       # nearest vertex of another piece, if closer than `gap`)
+        if p0 in comp: continue
+        stack = [p0]; comp[p0] = p0
+        while stack:
+            u = stack.pop()
+            for v, _ in adj[u]:
+                if v not in comp: comp[v] = p0; stack.append(v)
+    for p in [p for p in adj if len(adj[p]) == 1]:
+        cand = [(math.hypot(p[0]-q[0], (p[1]-q[1])*1.28), q) for q in adj if comp[q] != comp[p]]
+        if cand:
+            w, q = min(cand)
+            if w < gap: adj[p].append((q, w)); adj[q].append((p, w))
+    near = lambda pt: min(adj, key=lambda v: (v[0]-pt.x)**2 + ((v[1]-pt.y)*1.28)**2)
+    s, t = near(a), near(b)
+    dist, prev, pq = {s: 0}, {}, [(0, s)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if u == t: break
+        if d > dist[u]: continue
+        for v, w in adj[u]:
+            if d + w < dist.get(v, 1e9): dist[v] = d + w; prev[v] = u; heapq.heappush(pq, (d + w, v))
+    if t not in dist: return None
+    path = [t]
+    while path[-1] != s: path.append(prev[path[-1]])
+    from shapely.geometry import LineString
+    return LineString(path[::-1]) if len(path) > 1 else None
 feats, problems = [], []
 import os
 for r in csv.DictReader(open('gis/segments.csv')):
@@ -61,6 +112,11 @@ for r in csv.DictReader(open('gis/segments.csv')):
     seg = substring(part, min(da, db), max(da, db))
     props = {k: (v or None) for k, v in r.items()}
     props['geometry_source'] = 'TIGER 2024 centreline (approximate)'
+    if b is not None:   # where the stitched centreline doubles back or detours (divided carriageways, ramps and
+        sp = street_path(r['street'], a, b) or street_path(r['street'], a, b, gap=0.003)   # loops that share the street's name), take the shortest path along it
+        if sp is not None and not _reversals(sp) and (_reversals(seg) or seg.length > 1.05 * sp.length):
+            seg = sp; props['geometry_source'] = 'TIGER 2024 centreline, shortest path along the street (approximate)'
+        elif _reversals(seg): problems.append((r['id'], 'centreline doubles back'))
     feats.append({'type': 'Feature', 'properties': props, 'geometry': mapping(seg)})
 # Manual segments where the historic street no longer exists in TIGER
 from shapely.geometry import LineString

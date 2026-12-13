@@ -114,19 +114,19 @@ All 35 come from printed books or periodicals photographed at the Penrose Librar
 
 ## 1920s network length against the PUC (GOAL-2 A2, 2026-12-13)
 
-PUC "miles of road operated (single track)", Colorado Springs & Interurban, against the model's route miles (`python3 gis/route_length.py`, after commit for A):
+PUC "miles of road operated (single track)", Colorado Springs & Interurban, against the model's route miles (`python3 gis/route_length.py`; updated 2026-12-13 after the street-geometry fix, which removed about 1.3 mi of doubled-back centreline from manitou-1, ppeast-1a and ehuerfano-1):
 
 | Date | PUC | Model | Difference |
 |---|---|---|---|
-| 1921-12-31 | 24.92 | 29.84 | +19.8% |
-| 1923-12-31 | 25.02 | 29.58 | +18.2% |
-| 1926-01-01 | 24.56 | 25.13 | +2.3% |
-| 1928-01-01 | 22.46 | 22.89 | +1.9% |
-| 1930-01-01 | 22.40 | 22.89 | +2.2% |
+| 1921-12-31 | 24.92 | 28.63 | +14.9% |
+| 1923-12-31 | 25.02 | 28.37 | +13.4% |
+| 1926-01-01 | 24.56 | 23.82 | −3.0% |
+| 1928-01-01 | 22.46 | 21.58 | −3.9% |
+| 1930-01-01 | 22.40 | 21.58 | −3.7% |
 
 What was established:
 - "Road operated (single track)" is first-track mileage of road in operation (PUC biennial report headings, `media/local/work/puc/`). The Manitou Electric Railway (0.70 mi) is listed separately and is excluded from the model's count.
-- **Electric Railway Journal 65:23 (1925-06-06) p.885** (public domain; page-checked) maps the five car routes as operated in June 1925. Eight modelled segments are on no route, and now end "by 1925-06-06". With them out, 1926–30 agree within 2.3%.
+- **Electric Railway Journal 65:23 (1925-06-06) p.885** (public domain; page-checked) maps the five car routes as operated in June 1925. Eight modelled segments are on no route, and now end "by 1925-06-06". With them out, 1926–30 agree within 4%.
 - The Wahsatch route closed in March 1926 (Cafky & Haney p.42), which is the PUC's 2.10-mile drop between 1926 and 1928.
 - The Knob Hill line moved from Platte Ave to Boulder St in 1921 (Cafky & Haney p.42).
 - The Cemetery line (Cimarron and Hancock) was still operated in 1918–25, though the Nov 1917 map draws it abandoned (claims.csv).
@@ -143,7 +143,7 @@ Why 1921 and 1923 still fail: the same eight segments are in the model until Jun
 | platte-1 (Platte, Wahsatch–El Paso) | 0.26 | medium | 1909 bird's-eye | Not on a 1925 route | |
 | mesa-1 (Mesa Ave) | 0.23 | low | Built 1910; track on 1917 and 1932 maps | As pinegrove-1 | |
 | lasanimas-e (Las Animas, Tejon–Nevada) | 0.09 | low | 1901 franchise | Not on a 1925 route | |
-| **All eight** | **3.58** | | | | **26.26 (+5.4%); 1923: 26.00 (+3.9%)** |
+| **All eight** | **3.58** | | | | **25.05 (+0.5%); 1923: 24.79 (−0.9%)** |
 
 Also small: on 1921-12-31 both platte-2 (ends "1921") and boulder-0 (from "1921") count, because both dates are year-precision (+0.3 mi).
 
