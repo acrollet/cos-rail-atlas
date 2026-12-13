@@ -322,3 +322,7 @@ evt:84595e1f,seg:fontanero-1a,opens,New Tejon-Fontanero car running by 1910-07-2
 evt:84595e1f,seg:fontanero-1b,opens,New Tejon-Fontanero car running by 1910-07-24
 evt:c7eca366,seg:institute-2,mentions,Construction held up by the Santa Fe crossing (1902)
 evt:157a33f3,seg:institute-2,opens,First cars on Institute St to Uintah St
+evt:3b623e3c,seg:platte-1,mentions,Institute line reached Institute St along Platte Ave (1902)
+evt:3b623e3c,seg:platte-2,mentions,Bridge over Shook's Run on Platte Ave built for the Institute line
+evt:3b623e3c,seg:institute-1,mentions,Institute St north from Platte (1902)
+evt:3b623e3c,seg:institute-2,mentions,Cars promised to Uintah St

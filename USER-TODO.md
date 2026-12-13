@@ -123,6 +123,6 @@ Two things would unblock them:
 ## NewspaperArchive via PPLD (searched 2026-12-13, about 13 page views)
 - **Coverage of the Colorado Springs Gazette:** the daily is dense about 1902-1915. It is absent 1916-1926 (no hits for "street car") and sparse in the 1890s. The Weekly Gazette covers 1879-1906. So this database cannot settle the Austin Bluffs closing (1892) or the 1918-21 closings (A1).
 - **Fontanero St:** a franchise was requested in March 1909, the line was building in June 1910, and a "new Tejon-Fontanero car" was running by 1910-07-24. fontanero-1a and 1b are now dated by 1910-07-24.
-- **Institute St line:** the first cars ran about 1902-12-17, to Uintah St (the north end was moved from Cache la Poudre). It was delayed by the right to cross the Santa Fe tracks; which street it crossed on is still unknown. The 1902-11-26 letter (p.4) and the 1902-12-18 council report may say, if read on the page.
+- **Institute St line:** the first cars ran about 1902-12-17, to Uintah St (the north end was moved from Cache la Poudre). It was delayed by the right to cross the Santa Fe tracks. **Resolved:** the 1902-11-26 letter (p.4, read on the page) says residents paid for a bridge over Shook's Run on Platte Ave for this line, so platte-1, platte-2 and institute-1 now start by 1902-12-18 and institute-2 is no longer an island.
 - Events are in research/track-events/140-newspaperarchive-2026-12-13.csv (OCR snippets, not yet page-checked).
 

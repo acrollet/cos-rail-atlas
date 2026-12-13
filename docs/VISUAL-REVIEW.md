@@ -58,7 +58,7 @@ Four parity checks cover 14-17 (VR2). Parity: 36 of 36. Leaflet smoke test: 5 of
 
 ## Seen, not fixed (needs a source or a decision)
 
-- **Institute St line, 1902–1906.** institute-2 is drawn on its own: the 1901 franchise and the Gazette date it to 1902, but nothing says how it reached the network before the Nob Hill line opened in August 1906. It is listed as an island in `gis/geometry-exceptions.csv`.
+- **Institute St line, 1902–1906.** *(Resolved 2026-12-13: it ran along Platte Ave over a new Shook's Run bridge; Gazette 1902-11-26 p.4.)* institute-2 is drawn on its own: the 1901 franchise and the Gazette date it to 1902, but nothing says how it reached the network before the Nob Hill line opened in August 1906. It is listed as an island in `gis/geometry-exceptions.csv`.
 - **Colorado City: the railroad lies 200–300 m south of the D&RG depot.** The depot comes from the georeferenced Sanborn sheet 99. The shared D&RG Manitou branch and Colorado Midland corridor follows today's roads. A3 already notes that the corridor's west 1.5 km lies up to 208 m south of the 1909 topo's railroad. Sheet 99 draws the track by the depot, so it could serve to retrace that stretch. This is not done: it changes segment geometry and needs the same check as A3.
 - **The 1893 topo and the D&RG main line.** On the 1893 sheet, the main line north of downtown lies visibly west of the railroad drawn on the sheet. A3 found the line within 32 m (median) on the 1909 sheet, so the 1893 sheet's georeferencing is the likelier cause. It has not been checked.
 - **Data tab.** Most charts are about streetcars, so after 1932 the tab has little to show. The roster table wraps in the narrow panel.
