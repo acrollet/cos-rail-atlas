@@ -1,0 +1,343 @@
+{
+ "subject": "csi-power-house-1902",
+ "subject_ids": [
+  "place:csi-power-house-1902"
+ ],
+ "title": "Colorado Springs & Interurban power house, 1902, Sierra Madre and Rio Grande Sts",
+ "units": "metres (parameters keep the unit of their source)",
+ "origin": "Origin at the north-west corner of the building (W. Rio Grande St end, track side), at engine-room floor level, which the section draws at grade.",
+ "orientation": "Model x runs south from the W. Rio Grande St wall, y runs east from the west (boiler room) wall toward S. Sierra Madre St, z up (glTF: x, -z, y). Boiler room on the west, engine (generator) room on the east, as labelled on Sanborn 1907 sheet 61.",
+ "parameters": [
+  {
+   "name": "length",
+   "value": 164.5,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) text: 164 ft 6 in long",
+   "page": "p.647",
+   "confidence": "high"
+  },
+  {
+   "name": "width",
+   "value": 97.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) text: 97 ft wide, divided longitudinally into two sections, each 164 ft 6 in x 48 ft 6 in",
+   "page": "p.647",
+   "confidence": "high"
+  },
+  {
+   "name": "room_width",
+   "value": 48.5,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) text: boiler room and engine room each 164 ft 6 in x 48 ft 6 in; brick fire wall between",
+   "page": "p.647",
+   "confidence": "high"
+  },
+  {
+   "name": "wall_thickness",
+   "value": 17.0,
+   "unit": "in",
+   "source": "Street Railway Journal 22 (1903) text: main walls 17 ins. thick",
+   "page": "p.648",
+   "confidence": "high"
+  },
+  {
+   "name": "fire_wall_thickness",
+   "value": 17.5,
+   "unit": "in",
+   "source": "Street Railway Journal 22 (1903) cross-section of power plant (17 1/2\" at the dividing wall)",
+   "page": "p.648",
+   "confidence": "high"
+  },
+  {
+   "name": "wall_to_truss",
+   "value": 27.75,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) cross-section: 27'-9\" from engine-room floor level to the underside of the roof girders",
+   "page": "p.648",
+   "confidence": "high"
+  },
+  {
+   "name": "truss_and_parapet",
+   "value": 6.5,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) cross-section: 6'-6\" from the underside of the girders to the top of the side wall; Sanborn 1907 sheet 61 gives 30 ft to the roof",
+   "page": "p.648; Sanborn sheet 61",
+   "confidence": "high"
+  },
+  {
+   "name": "girder_depth",
+   "value": 4.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) text: roof carried on 4-ft lattice girders",
+   "page": "p.648",
+   "confidence": "high"
+  },
+  {
+   "name": "boiler_floor_below",
+   "value": 7.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) cross-section: boiler-room floor drawn about 7 ft below the engine-room floor (measured on the drawing; 7'-0\" basement under the engine floor)",
+   "page": "p.648",
+   "confidence": "medium"
+  },
+  {
+   "name": "end_wall_steps",
+   "value": [
+    [
+     0.0,
+     34.3
+    ],
+    [
+     0.133,
+     34.5
+    ],
+    [
+     0.276,
+     35.1
+    ],
+    [
+     0.413,
+     35.7
+    ],
+    [
+     0.44,
+     38.5
+    ],
+    [
+     0.467,
+     39.2
+    ],
+    [
+     0.529,
+     38.5
+    ],
+    [
+     0.591,
+     35.6
+    ],
+    [
+     0.724,
+     35.0
+    ],
+    [
+     0.867,
+     34.3
+    ]
+   ],
+   "unit": "[fraction of width from the west wall, top height ft]",
+   "source": "Street Railway Journal 22 (1903) cross-section: stepped outline of the end wall beyond the section, measured on the drawing (vertical scale from the 27'-9\" dimension)",
+   "page": "p.648",
+   "confidence": "medium"
+  },
+  {
+   "name": "monitor_width",
+   "value": 14.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) cross-section: gabled monitor over the fire wall, measured on the drawing",
+   "page": "p.648",
+   "confidence": "medium"
+  },
+  {
+   "name": "monitor_top",
+   "value": 37.6,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) cross-section: monitor ridge above engine-room floor, measured on the drawing",
+   "page": "p.648",
+   "confidence": "medium"
+  },
+  {
+   "name": "bays",
+   "value": 13,
+   "source": "Street Railway Journal 22 (1903) plan of power plant: 12 crane piers along the engine-room walls make 13 bays; Electric Railway Journal 34 (1909) exterior photo: 13 openings along the side wall",
+   "page": "SRJ p.647; ERJ 1909-10-02 Plate XV",
+   "confidence": "medium"
+  },
+  {
+   "name": "pilaster_every",
+   "value": 2,
+   "unit": "bays",
+   "source": "Electric Railway Journal 34 (1909) Plate XV, exterior of power station: brick pilasters about every second window on the side wall",
+   "page": "ERJ 1909-10-02 Plate XV (PDF p.39)",
+   "confidence": "medium"
+  },
+  {
+   "name": "pilaster_size",
+   "value": [
+    32.0,
+    12.0
+   ],
+   "unit": "in (wide, deep)",
+   "source": "Sanborn 1907 sheet 61: 'pilastered wall 12\" x 32\"'",
+   "page": "sheet 61",
+   "confidence": "medium"
+  },
+  {
+   "name": "window_sill",
+   "value": 5.4,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) cross-section: window opening in the side walls, measured on the drawing",
+   "page": "p.648",
+   "confidence": "medium"
+  },
+  {
+   "name": "window_head",
+   "value": 22.9,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) cross-section, measured; arched heads from the 1903 interior photos and the 1909 exterior photo",
+   "page": "p.648; p.648-649 photos; ERJ 1909 Plate XV",
+   "confidence": "medium"
+  },
+  {
+   "name": "window_width",
+   "value": 6.0,
+   "unit": "ft",
+   "source": "Electric Railway Journal 34 (1909) Plate XV, exterior photo, measured against the 164.5 ft wall (perspective; rough)",
+   "page": "ERJ 1909-10-02 Plate XV",
+   "confidence": "low"
+  },
+  {
+   "name": "stack_from_north",
+   "value": 79.3,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) plan: stack centre 85 ft 2 in from the south end (5'-0 + 30'-6 + 5'-0 + 24'-2 + 10'-6 + half of 20'-0); Sanborn 1907 sheet 61 puts the chimney just north of mid-length",
+   "page": "p.647; sheet 61",
+   "confidence": "high"
+  },
+  {
+   "name": "stack_from_west",
+   "value": 33.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) plan: stack centre measured on the drawing, about 33 ft from the outer boiler-room wall",
+   "page": "p.647",
+   "confidence": "medium"
+  },
+  {
+   "name": "stack_base_diameter",
+   "value": 20.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) text: concrete foundation extends 32 ft above the floor, 20 ft in diameter; plan draws it octagonal, 20'-0\" across",
+   "page": "p.649, p.647",
+   "confidence": "high"
+  },
+  {
+   "name": "stack_base_height",
+   "value": 32.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) text: concrete extends 32 ft above the boiler-room floor",
+   "page": "p.649",
+   "confidence": "high"
+  },
+  {
+   "name": "stack_steel_height",
+   "value": 152.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) text: the steel stack is 152 ft high; total height above the boiler-room floor 184 ft (Sanborn 1907: iron chimney on concrete base, 180 ft)",
+   "page": "p.649",
+   "confidence": "high"
+  },
+  {
+   "name": "stack_inside_diameter",
+   "value": 10.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) text: the inside diameter is 10 ft",
+   "page": "p.649",
+   "confidence": "high"
+  }
+ ],
+ "assumed": [
+  {
+   "feature": "monitor length",
+   "why": "The section shows a gabled monitor over the fire wall but not its length; drawn over the middle 11 bays, in grey."
+  },
+  {
+   "feature": "west-wall windows",
+   "why": "The section draws a window in the west (boiler room) wall; the count and spacing on that side are not shown, so they repeat the east side's 13 bays, in grey."
+  },
+  {
+   "feature": "door",
+   "why": "The 1909 photo shows one door in the side wall; its bay is not certain from the photo, drawn in grey in bay 10 from the north."
+  },
+  {
+   "feature": "roof",
+   "why": "Drawn as a flat slab on top of the 4-ft girders, under the parapets; the slight rise toward the monitor in the section is left out."
+  },
+  {
+   "feature": "interior",
+   "why": "Boilers, engines, generators, conveyor and crane are not modelled (SRJ 1903 lists them; the plan places them)."
+  },
+  {
+   "feature": "cornice",
+   "why": "The 1909 photo shows a simple brick band at the parapet; not modelled."
+  }
+ ],
+ "sources": [
+  {
+   "id": "srj-1903-p647",
+   "title": "Street Railway Journal 22, no. 14 (3 Oct 1903) p.647: plan of power plant, arrangement of boilers and generators; power house text",
+   "rights": "public domain (published 1903)",
+   "url": "media/public/streetcars/srj-1903-p647.jpg"
+  },
+  {
+   "id": "srj-1903-p648",
+   "title": "Street Railway Journal 22 (1903) p.648: cross-section of power plant; boiler room and engine room photos; wall and roof text",
+   "rights": "public domain (published 1903)",
+   "url": "media/public/streetcars/srj-1903-p648.jpg"
+  },
+  {
+   "id": "srj-1903-p649",
+   "title": "Street Railway Journal 22 (1903) p.649: stack and engine-room text; view of railway generators",
+   "rights": "public domain (published 1903)",
+   "url": "media/public/streetcars/srj-1903-p649.jpg"
+  },
+  {
+   "id": "erj-1909-10-02-plate-xv",
+   "title": "Electric Railway Journal 34, no. 14 (2 Oct 1909, convention issue) Plate XV: Colorado Springs & Interurban, exterior and interior of power station",
+   "rights": "public domain (published 1909)",
+   "url": "https://libraryarchives.metro.net/DPGTL/ERJ/erj-electric-railway-journal/1909-erj-volume-34-no-14-october-02-convention.pdf"
+  },
+  {
+   "id": "sanborn-1907-061",
+   "title": "Sanborn Fire Insurance Map, Colorado Springs, 1907, sheet 61 (Colorado Springs Inter Urban Ry Cos. Power House)",
+   "rights": "public domain (Library of Congress, no known restrictions)",
+   "url": "https://www.loc.gov/item/sanborn00976_005/"
+  },
+  {
+   "id": "cafky-haney-1983-p73",
+   "title": "Cafky & Haney, Pikes Peak Trolleys (1983) p.73: the same 1909 ERJ exterior, reprinted",
+   "rights": "reference only (used to identify the 1909 source; nothing copied or traced)",
+   "reference_only": true
+  }
+ ],
+ "checks": [
+  {
+   "name": "overall length (x)",
+   "axis": 0,
+   "target_m": 50.14,
+   "source": "SRJ text 164 ft 6 in"
+  },
+  {
+   "name": "overall width (y)",
+   "axis": 1,
+   "target_m": 29.57,
+   "source": "SRJ text 97 ft (pilasters add 1 ft)"
+  },
+  {
+   "name": "boiler-room floor to stack top (z)",
+   "axis": 2,
+   "target_m": 56.08,
+   "source": "SRJ text 184 ft"
+  }
+ ],
+ "bounds_m": [
+  [
+   0.0,
+   -0.09,
+   -2.284
+  ],
+  [
+   50.14,
+   29.87,
+   53.95
+  ]
+ ]
+}

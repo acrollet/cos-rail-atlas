@@ -149,6 +149,11 @@ for f in sorted(glob.glob('models/dist/*.glb')):
     G = json.load(open(f'{OUT}/media/models/{sid}.gltf.json'))
     h = max((a['max'][1] for a in G['accessors'] if len(a.get('max') or []) == 3), default=None)
     hp = [q for q in P['parameters'] if 'height' in q['name'] and 'door' not in q['name']]
+    ext = src.get('map_extrusion')       # a model whose top is not the building's (a stack) names the parameters
+    if ext:                              # that make up the wall height to extrude on the map
+        U = {'ft': 0.3048, 'in': 0.0254, 'm': 1.0}
+        hp = [q for q in P['parameters'] if q['name'] in ext['height_parameters']]
+        h = sum(q['value'] * U.get(q.get('unit', 'm'), 1.0) for q in hp)
     models.append({'id': sid, 'title': P['title'], 'subjects': P.get('subject_ids', []), 'footprint': fp,
                    'height_m': round(h, 2) if h else None,
                    'height_sourced': bool(hp) and all(q.get('source') and q.get('confidence') in ('high', 'medium') for q in hp),
