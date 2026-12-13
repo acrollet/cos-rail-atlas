@@ -101,3 +101,13 @@ This is a short list of what the collection still lacks before interpretation ca
   - The Santa Fe's in-town line is only roughly placed.
   - [desk: NARA RG 134 valuation maps]
 - **Depots.** Building-level positions wait on Sanborn sheets 57 (properly), 77–78, 99, 107, 112, 37.
+
+## Data values without a source URL (GOAL-2 D1, 2026-12-13)
+
+All 35 come from printed books or periodicals photographed at the Penrose Library on 2026-12-12. None is online, so there is no URL to give; each row cites the book, page and photo number in `source_page_or_table`, and the photos are catalogued under the ids below (`catalog/120-penrose-field.jsonl`). Closing this would need an online copy of the same pages, which does not exist for these titles.
+
+| Source | Values | Series (file, rows) |
+|---|---|---|
+| Cafky & Haney 1983 (field photos; catalog id field-cafky-haney-1983) | 27 | automobiles_registered (2); cs_bus_co_new_buses (1); csi_car_receipts_aug (1); csi_car_receipts_feb (1); csi_car_receipts_jul_sep (1); csi_city_property_tax (1); csi_deficit (3); csi_fare_base (1); csi_purchase_offer_price (1); horses_owned (1); streetcar_cars_owned (1); streetcar_headway_broadmoor (1); streetcar_headway_cheyenne_canon (1); streetcar_headway_institute_st (1); streetcar_headway_knob_hill (1); streetcar_headway_north_tejon (1); streetcar_headway_peak_manitou (1); streetcar_headway_prospect_lake (1); streetcar_headway_spruce_st (1); streetcar_headway_wahsatch (1); streetcar_motor_cars (2); streetcar_trail_cars (2) — 120-penrose-field.csv |
+| Lewis, Railroads of the Pikes Peak Region (field photos; field-lewis-pikes-peak-railroads) | 1 | csrt_track_miles (1) — 120-penrose-field.csv |
+| Official Guide, Nov 1939 (field photos; field-official-guide-1939-11) | 7 | daily_passenger_trains_each_way_at_cos (4); manitou_branch_passenger_service (1); train_time_denver_to_cos_minutes (2) — 115-timetable-extract.csv |
