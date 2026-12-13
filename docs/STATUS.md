@@ -2,7 +2,7 @@
 
 ## Session of 2026-12-13, 11:05-12:05 (owner away): summary
 
-Published version 1797190609-4107 (12:36; steam lines reach Manitou, parity 53 of 53, audit 9 warnings). Before that: 1797189837-2e60 (12:24; photo viewpoints). Earlier in the session: version 1797188470-e17d, parity 50 of 50, Leaflet smoke 5 of 5, model viewer 0 errors, check_model 0 failures, audit 0 errors (15 warnings).
+Published version 1797191338-5a4e (12:49; 21 of 24 places located, 13 events unresolved, rights review pass, parity 53 of 53). Before that: 1797190609-4107 (12:36; steam lines reach Manitou, parity 53 of 53, audit 9 warnings). Before that: 1797189837-2e60 (12:24; photo viewpoints). Earlier in the session: version 1797188470-e17d, parity 50 of 50, Leaflet smoke 5 of 5, model viewer 0 errors, check_model 0 failures, audit 0 errors (15 warnings).
 
 - **Built:** Ride the line (`view=ride`), field mode (`view=field`; tested with simulated GPS only), accessibility pass (7 checks).
 - **Geometry:** D&RG Manitou branch west of Colorado City now follows the northern line on the 1909 topo: median 8 m, max 64 m against the 1909 trace (was 64 m and 208 m). The west part was traced from that sheet, so real accuracy is about 60 m. The A3 row and the "up to 208 m" caveat below predate this.
@@ -10,6 +10,7 @@ Published version 1797190609-4107 (12:36; steam lines reach Manitou, parity 53 o
 - **Events:** 309; 14 unresolved.
 - **Not done:** sheet 77 stays held (depot is not on the National Register; no dated lengths for the 1911 and 1919 additions); D&RG depot model not built; no new vehicle models (no widths or heights).
 - **NewspaperArchive:** 34 page views in total today.
+- **Stopped at 12:50:** the remaining open items all wait on sources or owner decisions (USER-TODO.md, "From the 2026-12-13 away session" and the sections after it).
 
 <!-- goal3-table -->
 ## Current state: GOAL-3 checks
