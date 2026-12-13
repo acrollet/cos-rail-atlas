@@ -4,7 +4,7 @@
 - public media: 772 MB
 - catalog records: 1885
 - data values: 1500
-- errors: 0; warnings: 6; notes: 0
+- errors: 0; warnings: 8; notes: 0
 
 ## Errors
 
@@ -14,6 +14,8 @@
 - same URL in 3 assets: ['srj-1903-p648', 'srj-1903-p648a', 'srj-1903-p648b'] https://archive.org/download/streetrailwayjo221903newy/page/n667.jpg
 - same URL in 2 assets: ['srj-1903-p649', 'srj-1903-p649a'] https://archive.org/download/streetrailwayjo221903newy/page/n668.jpg
 - same URL in 2 assets: ['srj-1903-p650', 'srj-1903-p650a'] https://archive.org/download/streetrailwayjo221903newy/page/n669.jpg
+- orphan file not in manifest: media/local/directories/1906-07.pdf
+- orphan file not in manifest: media/local/directories/1906-07.txt
 - 35 data values without source_url
 
 ## Notes
