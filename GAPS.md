@@ -111,3 +111,40 @@ All 35 come from printed books or periodicals photographed at the Penrose Librar
 | Cafky & Haney 1983 (field photos; catalog id field-cafky-haney-1983) | 27 | automobiles_registered (2); cs_bus_co_new_buses (1); csi_car_receipts_aug (1); csi_car_receipts_feb (1); csi_car_receipts_jul_sep (1); csi_city_property_tax (1); csi_deficit (3); csi_fare_base (1); csi_purchase_offer_price (1); horses_owned (1); streetcar_cars_owned (1); streetcar_headway_broadmoor (1); streetcar_headway_cheyenne_canon (1); streetcar_headway_institute_st (1); streetcar_headway_knob_hill (1); streetcar_headway_north_tejon (1); streetcar_headway_peak_manitou (1); streetcar_headway_prospect_lake (1); streetcar_headway_spruce_st (1); streetcar_headway_wahsatch (1); streetcar_motor_cars (2); streetcar_trail_cars (2) — 120-penrose-field.csv |
 | Lewis, Railroads of the Pikes Peak Region (field photos; field-lewis-pikes-peak-railroads) | 1 | csrt_track_miles (1) — 120-penrose-field.csv |
 | Official Guide, Nov 1939 (field photos; field-official-guide-1939-11) | 7 | daily_passenger_trains_each_way_at_cos (4); manitou_branch_passenger_service (1); train_time_denver_to_cos_minutes (2) — 115-timetable-extract.csv |
+
+## 1920s network length against the PUC (GOAL-2 A2, 2026-12-13)
+
+PUC "miles of road operated (single track)", Colorado Springs & Interurban, against the model's route miles (`python3 gis/route_length.py`, after commit for A):
+
+| Date | PUC | Model | Difference |
+|---|---|---|---|
+| 1921-12-31 | 24.92 | 29.84 | +19.8% |
+| 1923-12-31 | 25.02 | 29.58 | +18.2% |
+| 1926-01-01 | 24.56 | 25.13 | +2.3% |
+| 1928-01-01 | 22.46 | 22.89 | +1.9% |
+| 1930-01-01 | 22.40 | 22.89 | +2.2% |
+
+What was established:
+- "Road operated (single track)" is first-track mileage of road in operation (PUC biennial report headings, `media/local/work/puc/`). The Manitou Electric Railway (0.70 mi) is listed separately and is excluded from the model's count.
+- **Electric Railway Journal 65:23 (1925-06-06) p.885** (public domain; page-checked) maps the five car routes as operated in June 1925. Eight modelled segments are on no route, and now end "by 1925-06-06". With them out, 1926–30 agree within 2.3%.
+- The Wahsatch route closed in March 1926 (Cafky & Haney p.42), which is the PUC's 2.10-mile drop between 1926 and 1928.
+- The Knob Hill line moved from Platte Ave to Boulder St in 1921 (Cafky & Haney p.42).
+- The Cemetery line (Cimarron and Hancock) was still operated in 1918–25, though the Nov 1917 map draws it abandoned (claims.csv).
+
+Why 1921 and 1923 still fail: the same eight segments are in the model until June 1925, because no source dates their end earlier. The PUC totals change by only 0.10 mi from 1921 to 1923 and by 0.46 mi across the Roswell closure, which suggests they were already out of operation in 1921; but that inference comes from the total itself, and GOAL-2 forbids moving a date to fit the number.
+
+| Segment | Miles | Confidence | Evidence it ran in the 1920s | Evidence against | Model 1921 if it ended before 1921 |
+|---|---|---|---|---|---|
+| nevada-s1 (S Nevada, Las Animas–Cheyenne Rd) | 1.13 | low | 1901 franchise; none later | Not on a 1925 route; the 1932 map draws it abandoned | |
+| elpaso-2 (S El Paso, Colorado Ave–Fountain) | 0.75 | low | 1909 bird's-eye only | Not on a 1925 route (only the Costilla–Cimarron block, now elpaso-5) | |
+| pinegrove-1 (Pine Grove Ave) | 0.48 | low | Built 1910; on the 1917 and 1932 maps as track | No 1925 route links Broadmoor and Stratton Park | |
+| oak-1 (Oak Ave) | 0.37 | low | 1891 plat; track on the 1917 and 1932 maps | Not on a 1925 route | |
+| kiowa-2 (Kiowa, El Paso–Institute) | 0.26 | high (opening) | Opened 1910 | Institute cars use Pikes Peak Ave from 1917 (p.41) and in 1925 | |
+| platte-1 (Platte, Wahsatch–El Paso) | 0.26 | medium | 1909 bird's-eye | Not on a 1925 route | |
+| mesa-1 (Mesa Ave) | 0.23 | low | Built 1910; track on 1917 and 1932 maps | As pinegrove-1 | |
+| lasanimas-e (Las Animas, Tejon–Nevada) | 0.09 | low | 1901 franchise | Not on a 1925 route | |
+| **All eight** | **3.58** | | | | **26.26 (+5.4%); 1923: 26.00 (+3.9%)** |
+
+Also small: on 1921-12-31 both platte-2 (ends "1921") and boulder-0 (from "1921") count, because both dates are year-precision (+0.3 mi).
+
+What would close it: a dated source for any of these closures before 1922: a PUC abandonment order (none found in the 1917–30 reports), a 1918–21 route map or timetable, or Gazette/Telegraph coverage after 1915 (not online).

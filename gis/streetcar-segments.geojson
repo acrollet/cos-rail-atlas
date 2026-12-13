@@ -3061,10 +3061,10 @@
 "from_street": "E Pikes Peak Ave",
 "to_street": "E Dale St",
 "valid_from": "1892",
-"valid_to": "by 1928-01-01",
+"valid_to": "1926-03",
 "confidence": "M",
-"sources": "1909 bird's-eye; PUC 1917; 1901 franchise (1914 Code); Cafky & Haney 1932 abandonment map (IMG_5635, reference); PUC miles of road operated: 24.56 mi on 1926-01-01, 22.46 mi on 1928-01-01",
-"notes": "Northern end and pre-1917 routing uncertain; North end taken to Dale, where the 1901 franchise turns east (Willamette or Dale); was drawn to Uintah; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi. Closing date not found",
+"sources": "Cafky & Haney 1983 p.42 (IMG_5665; read on the page): buses replaced cars on the Wahsatch route in March 1926, track dismantled that summer; 1909 bird's-eye; PUC 1917; 1901 franchise (1914 Code); Cafky & Haney 1932 abandonment map (IMG_5635, reference); PUC miles of road operated: 24.56 mi on 1926-01-01, 22.46 mi on 1928-01-01",
+"notes": "Northern end and pre-1917 routing uncertain; North end taken to Dale, where the 1901 franchise turns east (Willamette or Dale); was drawn to Uintah; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi.; closed March 1926 (buses), per p.42; agrees with the PUC drop of 2.10 mi between 1926-01-01 and 1928-01-01",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -3192,12 +3192,12 @@
 "line": "Platte Ave east",
 "street": "E Platte Ave",
 "from_street": "N Wahsatch Ave",
-"to_street": "N Institute St",
+"to_street": "N El Paso St",
 "valid_from": "1909",
-"valid_to": "1932-04-30",
+"valid_to": "by 1925-06-06",
 "confidence": "M",
-"sources": "1909 bird's-eye",
-"notes": "Dates are only 'shown 1909'",
+"sources": "1909 bird's-eye; Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
+"notes": "Dates are only 'shown 1909'; Split 2026-12-13 at El Paso: the El Paso\u2013Institute part is platte-2 (moved to Boulder St in 1921); Not on any car route in the June 1925 route map (ERJ 1925-06-06 p.885), so out of service by then; when service ended is not known",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -3302,6 +3302,35 @@
 [
 -104.812885,
 38.837784
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "platte-2",
+"line": "Knob Hill line (Platte, El Paso\u2013Institute)",
+"street": "E Platte Ave",
+"from_street": "N El Paso St",
+"to_street": "N Institute St",
+"valid_from": "1909",
+"valid_to": "1921",
+"confidence": "M",
+"sources": "1909 bird's-eye; Cafky & Haney 1983 p.42 (IMG_5665; read on the page): in 1921 CS&I moved its Knob Hill tracks from Platte Ave one block north to Boulder St rather than pay its share of paving",
+"notes": "Knob Hill cars via El Paso and Platte to Institute after 1917 (claims.csv); moved to Boulder St in 1921 (p.42)",
+"tracks": null,
+"tracks_from": null,
+"scope": "street",
+"basis": "Cafky & Haney p.42 (read on the page) for the 1921 move",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.812885,
+38.837784
 ],
 [
 -104.812868,
@@ -3382,6 +3411,148 @@
 [
 -104.808058,
 38.83771
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "boulder-0",
+"line": "Knob Hill line (Boulder, El Paso\u2013Institute)",
+"street": "E Boulder St",
+"from_street": "N El Paso St",
+"to_street": "N Institute St",
+"valid_from": "1921",
+"valid_to": "1932-04-30",
+"confidence": "L",
+"sources": "Cafky & Haney 1983 p.42 (IMG_5665; read on the page): Knob Hill tracks moved from Platte to Boulder St in 1921",
+"notes": "Replaces platte-2; the block of Boulder used is assumed to match the Platte block it replaced",
+"tracks": null,
+"tracks_from": null,
+"scope": "street",
+"basis": "Cafky & Haney p.42 (read on the page) for the 1921 move",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.812822,
+38.839216
+],
+[
+-104.812571,
+38.8392
+],
+[
+-104.812523,
+38.839197
+],
+[
+-104.81182,
+38.839177
+],
+[
+-104.81157,
+38.83917
+],
+[
+-104.811327,
+38.839163
+],
+[
+-104.810599,
+38.839143
+],
+[
+-104.810357,
+38.839137
+],
+[
+-104.810011,
+38.839127
+],
+[
+-104.80989,
+38.839122
+],
+[
+-104.808492,
+38.839067
+],
+[
+-104.808026,
+38.839049
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "elpaso-4",
+"line": "Knob Hill line (El Paso, Platte\u2013Boulder)",
+"street": "N El Paso St",
+"from_street": "E Platte Ave",
+"to_street": "E Boulder St",
+"valid_from": "1921",
+"valid_to": "1932-04-30",
+"confidence": "L",
+"sources": "Cafky & Haney 1983 p.42 (IMG_5665; read on the page): Knob Hill tracks moved from Platte to Boulder St in 1921",
+"notes": "Connects elpaso-3 to the 1921 Boulder St track",
+"tracks": null,
+"tracks_from": null,
+"scope": "street",
+"basis": "Cafky & Haney p.42 (read on the page) for the 1921 move",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.812885,
+38.837784
+],
+[
+-104.812885,
+38.83781
+],
+[
+-104.812881,
+38.837894
+],
+[
+-104.812881,
+38.837922
+],
+[
+-104.81288,
+38.837934
+],
+[
+-104.812879,
+38.83796
+],
+[
+-104.812879,
+38.83797
+],
+[
+-104.81287,
+38.838219
+],
+[
+-104.812859,
+38.838526
+],
+[
+-104.812835,
+38.838966
+],
+[
+-104.812822,
+38.839216
 ]
 ]
 }
@@ -3484,10 +3655,10 @@
 "from_street": "E Colorado Ave",
 "to_street": "E Fountain Blvd",
 "valid_from": "1909",
-"valid_to": "1932-04-30",
+"valid_to": "by 1925-06-06",
 "confidence": "L",
-"sources": "1909 bird's-eye",
-"notes": "Southern extent uncertain; starts at Colorado Ave (Huerfano), where S El Paso begins in TIGER",
+"sources": "1909 bird's-eye; Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
+"notes": "Southern extent uncertain; starts at Colorado Ave (Huerfano), where S El Paso begins in TIGER; Not on any car route in the June 1925 route map (ERJ 1925-06-06 p.885), so out of service by then; when service ended is not known",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -4049,10 +4220,10 @@
 "from_street": "N Corona St",
 "to_street": "N Prospect St",
 "valid_from": "1910-06",
-"valid_to": "by 1928-01-01",
+"valid_to": "1926-03",
 "confidence": "M",
-"sources": "Gazette 1909-04-01 (checked); 1910-06-07; Cafky & Haney 1932 abandonment map (IMG_5635, reference); PUC miles of road operated: 24.56 mi on 1926-01-01, 22.46 mi on 1928-01-01",
-"notes": "East end at the Town and Gown (Patty Jewett) golf club; end point approximate; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi. Closing date not found",
+"sources": "Cafky & Haney 1983 p.42 (IMG_5665; read on the page): buses replaced cars on the Wahsatch route in March 1926, track dismantled that summer; Gazette 1909-04-01 (checked); 1910-06-07; Cafky & Haney 1932 abandonment map (IMG_5635, reference); PUC miles of road operated: 24.56 mi on 1926-01-01, 22.46 mi on 1928-01-01",
+"notes": "East end at the Town and Gown (Patty Jewett) golf club; end point approximate; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi.; closed March 1926 (buses), per p.42; agrees with the PUC drop of 2.10 mi between 1926-01-01 and 1928-01-01",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -4146,10 +4317,10 @@
 "from_street": "E San Miguel St",
 "to_street": "E Fontanero St",
 "valid_from": "1917-07-19",
-"valid_to": "by 1928-01-01",
+"valid_to": "1926-03",
 "confidence": "H",
-"sources": "Cafky & Haney p.41; Cafky & Haney 1932 abandonment map (IMG_5635, reference); PUC miles of road operated: 24.56 mi on 1926-01-01, 22.46 mi on 1928-01-01; PUC Decision 121 (1917-07-19; report p.37, page-checked)",
-"notes": "PUC ordered the Wahsatch line extended on Corona from San Miguel to Fontanero; Built 1916\u201317 to merge the Wahsatch and Fontanero lines; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi. Closing date not found",
+"sources": "Cafky & Haney 1983 p.42 (IMG_5665; read on the page): buses replaced cars on the Wahsatch route in March 1926, track dismantled that summer; Cafky & Haney p.41; Cafky & Haney 1932 abandonment map (IMG_5635, reference); PUC miles of road operated: 24.56 mi on 1926-01-01, 22.46 mi on 1928-01-01; PUC Decision 121 (1917-07-19; report p.37, page-checked)",
+"notes": "PUC ordered the Wahsatch line extended on Corona from San Miguel to Fontanero; Built 1916\u201317 to merge the Wahsatch and Fontanero lines; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi.; closed March 1926 (buses), per p.42; agrees with the PUC drop of 2.10 mi between 1926-01-01 and 1928-01-01",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -4430,10 +4601,10 @@
 "from_street": "N El Paso St",
 "to_street": "N Institute St",
 "valid_from": "1910-04",
-"valid_to": "1932-04-30",
+"valid_to": "by 1925-06-06",
 "confidence": "H",
-"sources": "Gazette 1910-03-12 (checked)",
-"notes": "Wahsatch east to Institute; the Wahsatch\u2013El Paso part is kiowa-1",
+"sources": "Gazette 1910-03-12 (checked); Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
+"notes": "Wahsatch east to Institute; the Wahsatch\u2013El Paso part is kiowa-1; Not on any car route in the June 1925 route map (ERJ 1925-06-06 p.885), so out of service by then; when service ended is not known",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -5489,6 +5660,314 @@
 {
 "type": "Feature",
 "properties": {
+"id": "institute-pp",
+"line": "Institute line (Institute, Pikes Peak\u2013Kiowa)",
+"street": "N Institute St",
+"from_street": "E Pikes Peak Ave",
+"to_street": "E Kiowa St",
+"valid_from": "1917",
+"valid_to": null,
+"confidence": "L",
+"sources": "Cafky & Haney p.41 (IMG_5673; after the underpass Institute cars ran east on Pikes Peak to Institute); Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
+"notes": "Route 4 runs north on Institute from Pikes Peak on the 1925 map",
+"tracks": null,
+"tracks_from": null,
+"scope": "street",
+"basis": "1925 route map (public domain) and p.41",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.808134,
+38.833385
+],
+[
+-104.808124,
+38.833661
+],
+[
+-104.808119,
+38.83406
+],
+[
+-104.808094,
+38.834477
+],
+[
+-104.808093,
+38.83449
+],
+[
+-104.808091,
+38.834767
+],
+[
+-104.80809,
+38.834872
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "elpaso-5",
+"line": "Cemetery line (El Paso, Costilla\u2013Cimarron)",
+"street": "S El Paso St",
+"from_street": "E Costilla St",
+"to_street": "E Cimarron St",
+"valid_from": "by 1918-12-31",
+"valid_to": null,
+"confidence": "L",
+"sources": "Cafky & Haney 1983 p.42 (IMG_5665; read on the page): Birney cars 100-110 entered service in 1918 on the Knob Hill-Cemetery, Stratton Home and Roswell runs; Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
+"notes": "Link between the Costilla and Cimarron tracks on route 4 (Knob Hill\u2013Cemetery) in 1925; the 1925 map is schematic here",
+"tracks": null,
+"tracks_from": null,
+"scope": "street",
+"basis": "1925 route map (public domain) and p.42",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.813234,
+38.827868
+],
+[
+-104.813244,
+38.827637
+],
+[
+-104.813264,
+38.827207
+],
+[
+-104.813275,
+38.826944
+],
+[
+-104.813286,
+38.826714
+],
+[
+-104.813287,
+38.826675
+],
+[
+-104.813292,
+38.826558
+],
+[
+-104.813294,
+38.82652
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "cimarron-2",
+"line": "Cemetery line (Cimarron, 1918 on)",
+"street": "E Cimarron St",
+"from_street": "S El Paso St",
+"to_street": "S Hancock Ave",
+"valid_from": "by 1918-12-31",
+"valid_to": null,
+"confidence": "L",
+"sources": "Cafky & Haney 1983 p.42 (IMG_5665; read on the page): Birney cars 100-110 entered service in 1918 on the Knob Hill-Cemetery, Stratton Home and Roswell runs; Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
+"notes": "Route 4 (Knob Hill\u2013Cemetery) runs east on Cimarron to Hancock in June 1925; the Nov 1917 map (reference) draws the Cimarron track as abandoned (claims.csv)",
+"tracks": null,
+"tracks_from": null,
+"scope": "street",
+"basis": "1925 route map (public domain) and p.42",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.813294,
+38.82652
+],
+[
+-104.812774,
+38.826505
+],
+[
+-104.811217,
+38.826461
+],
+[
+-104.811019,
+38.826456
+],
+[
+-104.810698,
+38.826444
+],
+[
+-104.810214,
+38.826424
+],
+[
+-104.809684,
+38.826403
+],
+[
+-104.808762,
+38.826386
+],
+[
+-104.808279,
+38.826378
+],
+[
+-104.808112,
+38.826377
+],
+[
+-104.807796,
+38.826368
+],
+[
+-104.806575,
+38.826336
+],
+[
+-104.806349,
+38.826325
+],
+[
+-104.805867,
+38.826304
+],
+[
+-104.805519,
+38.826288
+],
+[
+-104.805307,
+38.826279
+],
+[
+-104.804912,
+38.826261
+],
+[
+-104.804477,
+38.826251
+],
+[
+-104.80413,
+38.826244
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "hancock-2",
+"line": "Cemetery line (Hancock, Cimarron\u2013Fountain)",
+"street": "S Hancock Ave",
+"from_street": "E Cimarron St",
+"to_street": "E Fountain Blvd",
+"valid_from": "by 1918-12-31",
+"valid_to": null,
+"confidence": "L",
+"sources": "Cafky & Haney 1983 p.42 (IMG_5665; read on the page): Birney cars 100-110 entered service in 1918 on the Knob Hill-Cemetery, Stratton Home and Roswell runs; Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
+"notes": "Route 4 turns south on Hancock to the cemetery terminal in June 1925; end point approximate",
+"tracks": null,
+"tracks_from": null,
+"scope": "street",
+"basis": "1925 route map (public domain) and p.42",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.80413,
+38.826244
+],
+[
+-104.804147,
+38.82597
+],
+[
+-104.804196,
+38.825212
+],
+[
+-104.804198,
+38.825149
+],
+[
+-104.80421,
+38.824876
+],
+[
+-104.804218,
+38.824673
+],
+[
+-104.804231,
+38.824373
+],
+[
+-104.804244,
+38.824067
+],
+[
+-104.804253,
+38.823866
+],
+[
+-104.804264,
+38.823593
+],
+[
+-104.804282,
+38.823194
+],
+[
+-104.804295,
+38.822886
+],
+[
+-104.804296,
+38.822776
+],
+[
+-104.8043,
+38.822504
+],
+[
+-104.804314,
+38.822226
+],
+[
+-104.804337,
+38.821802
+],
+[
+-104.804363,
+38.821395
+],
+[
+-104.804381,
+38.821119
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
 "id": "cheyenne-1",
 "line": "New Ca\u00f1on line (Cheyenne Blvd)",
 "street": "Cheyenne Blvd",
@@ -5964,10 +6443,10 @@
 "from_street": "S Tejon St",
 "to_street": "S Nevada Ave",
 "valid_from": "1901",
-"valid_to": "1932-04-30",
+"valid_to": "by 1925-06-06",
 "confidence": "L",
-"sources": "1901 Stratton franchise (Gazette 1901-03-07)",
-"notes": null,
+"sources": "1901 Stratton franchise (Gazette 1901-03-07); Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
+"notes": "Not on any car route in the June 1925 route map (ERJ 1925-06-06 p.885), so out of service by then; when service ended is not known",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -6009,10 +6488,10 @@
 "from_street": "E Las Animas St",
 "to_street": "E Cheyenne Rd",
 "valid_from": "1901",
-"valid_to": "1932-04-30",
+"valid_to": "by 1925-06-06",
 "confidence": "L",
-"sources": "1901 Stratton franchise; Cafky & Haney 1932 map",
-"notes": "Shown as abandoned on the 1932 map; dates need work",
+"sources": "1901 Stratton franchise; Cafky & Haney 1932 map; Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
+"notes": "Shown as abandoned on the 1932 map; dates need work; Not on any car route in the June 1925 route map (ERJ 1925-06-06 p.885), so out of service by then; when service ended is not known",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -7925,10 +8404,10 @@
 "from_street": "7th St",
 "to_street": "Pine Ave",
 "valid_from": "1890",
-"valid_to": "1932-04-30",
+"valid_to": "by 1925-06-06",
 "confidence": "L",
-"sources": "Broadmoor plat 1891 (PPLD 647.947885 B863 1891, page-checked: dashed Colorado Springs Rapid Transit Railway); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
-"notes": "Drawn as live track in Nov 1917, though its eastern connection is dotted",
+"sources": "Broadmoor plat 1891 (PPLD 647.947885 B863 1891, page-checked: dashed Colorado Springs Rapid Transit Railway); Cafky & Haney Nov 1917 map (IMG_5634, reference); Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
+"notes": "Drawn as live track in Nov 1917, though its eastern connection is dotted; Not on any car route in the June 1925 route map (ERJ 1925-06-06 p.885), so out of service by then; when service ended is not known; the 1932 abandonment map (reference) still draws the track, so it may have stayed in place unused",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -8272,10 +8751,10 @@
 "from_street": "Lake Cir",
 "to_street": "Pine Grove Ave",
 "valid_from": "1910",
-"valid_to": "1932-04-30",
+"valid_to": "by 1925-06-06",
 "confidence": "L",
-"sources": "Gazette 1908-07-01; Cafky & Haney Nov 1917 map (IMG_5634, reference); Gazette 1909-02-21 (page-checked); 1909-12-05 (page-checked)",
-"notes": "No Broadmoor\u2013Ca\u00f1on connection yet in 1909 (Gazette 1909-02-21, 1909-12-05); drawn on the Nov 1917 map; built 1910 or later",
+"sources": "Gazette 1908-07-01; Cafky & Haney Nov 1917 map (IMG_5634, reference); Gazette 1909-02-21 (page-checked); 1909-12-05 (page-checked); Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
+"notes": "No Broadmoor\u2013Ca\u00f1on connection yet in 1909 (Gazette 1909-02-21, 1909-12-05); drawn on the Nov 1917 map; built 1910 or later; Not on any car route in the June 1925 route map (ERJ 1925-06-06 p.885), so out of service by then; when service ended is not known; the 1932 abandonment map (reference) still draws the track, so it may have stayed in place unused",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -8393,10 +8872,10 @@
 "from_street": "Mesa Ave",
 "to_street": "Evans Ave",
 "valid_from": "1910",
-"valid_to": "1932-04-30",
+"valid_to": "by 1925-06-06",
 "confidence": "L",
-"sources": "Gazette 1908-07-01; Cafky & Haney Nov 1917 map (IMG_5634, reference); Gazette 1909-02-21 (page-checked); 1909-12-05 (page-checked)",
-"notes": "No Broadmoor\u2013Ca\u00f1on connection yet in 1909 (Gazette 1909-02-21, 1909-12-05); drawn on the Nov 1917 map; built 1910 or later",
+"sources": "Gazette 1908-07-01; Cafky & Haney Nov 1917 map (IMG_5634, reference); Gazette 1909-02-21 (page-checked); 1909-12-05 (page-checked); Electric Railway Journal 65:23 (1925-06-06) p.885, map of car routes as operated (public domain; page-checked)",
+"notes": "No Broadmoor\u2013Ca\u00f1on connection yet in 1909 (Gazette 1909-02-21, 1909-12-05); drawn on the Nov 1917 map; built 1910 or later; Not on any car route in the June 1925 route map (ERJ 1925-06-06 p.885), so out of service by then; when service ended is not known; the 1932 abandonment map (reference) still draws the track, so it may have stayed in place unused",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -8816,10 +9295,10 @@
 "from_street": "N Wahsatch Ave",
 "to_street": "N Corona St",
 "valid_from": "1902",
-"valid_to": "by 1928-01-01",
+"valid_to": "1926-03",
 "confidence": "L",
-"sources": "1901 franchise (1914 Code); Cafky & Haney Nov 1917 map (IMG_5634, reference); Cafky & Haney 1932 abandonment map (IMG_5635, reference); PUC miles of road operated: 24.56 mi on 1926-01-01, 22.46 mi on 1928-01-01",
-"notes": "Franchise reads Willamette or Dale; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi. Closing date not found",
+"sources": "Cafky & Haney 1983 p.42 (IMG_5665; read on the page): buses replaced cars on the Wahsatch route in March 1926, track dismantled that summer; 1901 franchise (1914 Code); Cafky & Haney Nov 1917 map (IMG_5634, reference); Cafky & Haney 1932 abandonment map (IMG_5635, reference); PUC miles of road operated: 24.56 mi on 1926-01-01, 22.46 mi on 1928-01-01",
+"notes": "Franchise reads Willamette or Dale; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi.; closed March 1926 (buses), per p.42; agrees with the PUC drop of 2.10 mi between 1926-01-01 and 1928-01-01",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -8865,10 +9344,10 @@
 "from_street": "E Dale St",
 "to_street": "E San Miguel St",
 "valid_from": "1902",
-"valid_to": "by 1928-01-01",
+"valid_to": "1926-03",
 "confidence": "L",
-"sources": "1901 franchise (1914 Code); Cafky & Haney p.41 (IMG_5673); Cafky & Haney 1932 abandonment map (IMG_5635, reference); PUC miles of road operated: 24.56 mi on 1926-01-01, 22.46 mi on 1928-01-01",
-"notes": "Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi. Closing date not found",
+"sources": "Cafky & Haney 1983 p.42 (IMG_5665; read on the page): buses replaced cars on the Wahsatch route in March 1926, track dismantled that summer; 1901 franchise (1914 Code); Cafky & Haney p.41 (IMG_5673); Cafky & Haney 1932 abandonment map (IMG_5635, reference); PUC miles of road operated: 24.56 mi on 1926-01-01, 22.46 mi on 1928-01-01",
+"notes": "Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi.; closed March 1926 (buses), per p.42; agrees with the PUC drop of 2.10 mi between 1926-01-01 and 1928-01-01",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",

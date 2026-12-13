@@ -15,7 +15,10 @@ def mon(d, end=False):
     s = (d.get('to') if end else d.get('from')) or d.get('from') or d.get('to')
     if not s: return None
     m = re.match(r'(\d{4})(?:-(\d{2}))?', s)
-    return int(m.group(1)) * 12 + (int(m.group(2)) - 1 if m.group(2) else (11 if end else 0))
+    i = int(m.group(1)) * 12 + (int(m.group(2)) - 1 if m.group(2) else (11 if end else 0))
+    if end and d.get('precision') == 'by' and s[8:10] == '01':
+        i -= 1   # 'by 1928-01-01': gone by that date, so last shown the month before
+    return i
 def rd(g, n=5):
     if isinstance(g, list): return [rd(x, n) for x in g]
     return round(g, n) if isinstance(g, float) else g

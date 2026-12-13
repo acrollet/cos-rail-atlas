@@ -244,3 +244,66 @@ evt:687eb9e4,seg:lakecir-1,mentions,1891 plat marks the railway on this street
 evt:e227a93d,seg:ivywild-1890,mentions,1890 petition: the electric railway ran beside the old county road through Colorado Springs Co. and Dorr land (Ivywild)
 evt:610335e5,seg:canon-old-2,franchise,1890 council terms for a right of way to and through South Cheyenne Canon
 evt:fb285c41,seg:canon-old-2,franchise,1890 conditional right of way in South Cheyenne Park toward the canon
+evt:f8a51bf5,seg:platte-2,reroutes,Knob Hill tracks moved from Platte to Boulder (1921)
+evt:f8a51bf5,seg:boulder-0,reroutes,Knob Hill tracks moved to Boulder St (1921)
+evt:f8a51bf5,seg:elpaso-4,reroutes,El Paso link to the new Boulder St track (1921)
+evt:3e0376a7,seg:wahsatch-1,closes,"Wahsatch route replaced by buses, March 1926"
+evt:3e0376a7,seg:dale-1,closes,"Wahsatch route replaced by buses, March 1926"
+evt:3e0376a7,seg:corona-0,closes,"Wahsatch route replaced by buses, March 1926"
+evt:3e0376a7,seg:corona-1,closes,"Wahsatch route replaced by buses, March 1926"
+evt:3e0376a7,seg:fontanero-2,closes,"Wahsatch route replaced by buses, March 1926"
+evt:34102afd,seg:roswell-1,closes,Roswell line abandoned 1925
+evt:34102afd,seg:roswell-2,closes,Roswell line abandoned 1925
+evt:34102afd,seg:roswell-3,closes,Roswell line abandoned 1925
+evt:34102afd,seg:roswell-4,closes,Roswell line abandoned 1925
+evt:34102afd,seg:roswell-5,closes,Roswell line abandoned 1925
+evt:9e5d1f5a,seg:west-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:manitou-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:loop-pp,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:loop-cascade,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:loop-huerfano,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:loop-nevada,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:tejon-n1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:college-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:college-2,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:college-3,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:tejon-n2,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:tejon-n3,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:tejon-s1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:tejon-s2,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:tejon-cheyenne,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:cheyenne-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:broadmoor-cutoff,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:seventh-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:lake-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:lakecir-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:spruce-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:ppeast-1a,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:ppeast-1c,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:institute-pp,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:institute-0,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:institute-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:institute-2,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:elpaso-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:elpaso-3,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:elpaso-4,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:boulder-0,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:boulder-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:union-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:costilla-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:elpaso-5,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:cimarron-2,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:hancock-2,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:wahsatch-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:dale-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:corona-0,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:corona-1,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:fontanero-2,mentions,On a car route in the June 1925 route map
+evt:9e5d1f5a,seg:nevada-s1,closes,Not on any car route in the June 1925 route map
+evt:9e5d1f5a,seg:lasanimas-e,closes,Not on any car route in the June 1925 route map
+evt:9e5d1f5a,seg:oak-1,closes,Not on any car route in the June 1925 route map
+evt:9e5d1f5a,seg:mesa-1,closes,Not on any car route in the June 1925 route map
+evt:9e5d1f5a,seg:pinegrove-1,closes,Not on any car route in the June 1925 route map
+evt:9e5d1f5a,seg:kiowa-2,closes,Not on any car route in the June 1925 route map
+evt:9e5d1f5a,seg:elpaso-2,closes,Not on any car route in the June 1925 route map
+evt:9e5d1f5a,seg:platte-1,closes,Not on any car route in the June 1925 route map

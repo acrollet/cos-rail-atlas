@@ -3,12 +3,12 @@
 <!-- goal2-table -->
 ## Current state: GOAL-2 checks
 
-Brief: [GOAL-2.md](GOAL-2.md). 5 met, 0 blocked, 20 open.
+Brief: [GOAL-2.md](GOAL-2.md). 6 met, 1 blocked, 18 open.
 
 | Check | State | Evidence or reason | Unblock with |
 |---|---|---|---|
-| A1 1920s length within 5% of PUC | open |  |  |
-| A2 candidate table (if A1 blocked) | open |  |  |
+| A1 1920s length within 5% of PUC | blocked | Met for 1926, 1928 and 1930 (within 2.3%, guarded by check_model); 1921 +19.8% and 1923 +18.2%. Tried: PUC definition and end-date rule; Cafky & Haney pp.42–43 with the 1917 and 1932 maps; ERJ full text including the June 1925 route map. Table in GAPS.md. | A dated source for the closing of any of the eight segments listed in GAPS.md before 1922 (PUC order, 1918–21 route map or timetable, post-1915 newspaper) |
+| A2 candidate table (if A1 blocked) | met | GAPS.md "1920s network length against the PUC": eight candidates with length, evidence for and against, and the residual (1921 +5.4%, 1923 +3.9% if all ended before 1921) |  |
 | B1 Austin Bluffs closing date | open |  |  |
 | B2 Cañon line route 1890–1902 | open |  |  |
 | B3 Cañon and Austin Bluffs 5-mile figures | open |  |  |

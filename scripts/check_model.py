@@ -25,6 +25,9 @@ LENGTH_CHECKS = [
     ('GOAL A: end of 1891, route miles (Gazette 1890-09-06, 1892-01-01)', '1891-12-31', 'route', 22.0, 0.10),
     ('GOAL A: end of 1891, track miles (Gazette 1892-01-01 p.15)', '1891-12-31', 'track', 28.0, 0.10),
     ('GOAL A: 1903 track miles (SRJ 1903)', '1903-10-01', 'track', 39.0, 0.10),
+    ('GOAL-2 A1: PUC road operated 1926-01-01', '1926-01-01', 'route', 24.56, 0.05),
+    ('GOAL-2 A1: PUC road operated 1928-01-01', '1928-01-01', 'route', 22.46, 0.05),
+    ('GOAL-2 A1: PUC road operated 1930-01-01', '1930-01-01', 'route', 22.40, 0.05),
 ]
 
 A = json.load(open('atlas/dist/atlas.json'))
@@ -71,24 +74,11 @@ for k, (g, (a, b)) in sc.items():
     if not ok:
         fail.append(f'{k}: island (touches no streetcar segment in service during {a}..{b})')
 
-# 5: lengths
-G = Geod(ellps='WGS84')
-EXCLUDE = {'seg:ruxton-1'}
-def miles(d):
-    r = t = 0.0
-    for k, s in SEG.items():
-        if k in EXCLUDE or s.get('mode', 'streetcar') != 'streetcar':
-            continue
-        a, b = life(s)
-        if not (a <= d <= b):
-            continue
-        l = G.geometry_length(shape(s['geometry'])) / 1609.344
-        r += l
-        tf = (s.get('tracks_from') or {}).get('from')
-        t += l * ((int(s.get('tracks') or 1)) if (not tf or tf <= d) else 1)
-    return r, t
+# 5: lengths (same rule as gis/route_length.py, which is the one place it is defined)
+sys.path.insert(0, 'gis')
+from route_length import miles
 for label, d, measure, target, tol in LENGTH_CHECKS:
-    r, t = miles(d)
+    r, t, _ = miles(d)
     v = r if measure == 'route' else t
     if abs(v - target) > tol * target:
         fail.append(f'{label}: {v:.2f} {measure} miles on {d}, target {target} ±{tol:.0%}')
