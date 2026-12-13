@@ -42,11 +42,11 @@ evt:c1683320,seg:corona-1,reroutes,Wahsatch onto Corona St
 evt:28524579,seg:corona-1,opens,Corona St San Miguel to Fontanero
 evt:4f1c7398,seg:sanmiguel-1,closes,San Miguel St discontinued
 evt:4f1c7398,seg:weber-1,closes,Weber St discontinued
-evt:4f1c7398,seg:fontanero-1,closes,Fontanero Tejon to Corona discontinued
+evt:4f1c7398,seg:fontanero-1b,closes,Fontanero Tejon to Corona discontinued
 evt:0946a370,seg:corona-1,opens,Corona St San Miguel to Fontanero built
 evt:2777d2b3,seg:sanmiguel-1,closes,San Miguel unused after Corona link
 evt:2777d2b3,seg:weber-1,closes,Weber unused after Corona link
-evt:2777d2b3,seg:fontanero-1,closes,Fontanero Tejon to Corona unused
+evt:2777d2b3,seg:fontanero-1b,closes,Fontanero Tejon to Corona unused
 evt:8e66200b,seg:elpaso-1,reroutes,El Paso route to Knob Hill
 evt:8e66200b,seg:platte-1,reroutes,Platte Ave Knob Hill route
 evt:8e66200b,seg:institute-1,reroutes,Institute St Knob Hill route

@@ -3749,16 +3749,16 @@
 {
 "type": "Feature",
 "properties": {
-"id": "fontanero-1",
-"line": "Fontanero (Tejon\u2013Corona)",
+"id": "fontanero-1a",
+"line": "Fontanero (Tejon\u2013Weber)",
 "street": "E Fontanero St",
 "from_street": "N Tejon St",
-"to_street": "N Corona St",
+"to_street": "N Weber St",
 "valid_from": null,
 "valid_to": "1917",
-"confidence": "M",
+"confidence": "L",
 "sources": "Cafky & Haney p.41",
-"notes": "Dismantled 1916\u201317; opening date unknown",
+"notes": "p.41 says Fontanero from Tejon to Corona was dismantled in 1916\u201317, but PUC Decision 121 discontinues only Weber\u2013Corona; end date for this block uncertain",
 "tracks": null,
 "scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
@@ -3802,6 +3802,33 @@
 -104.818808,
 38.860417
 ],
+[
+-104.818465,
+38.860404
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "fontanero-1b",
+"line": "Fontanero (Weber\u2013Corona)",
+"street": "E Fontanero St",
+"from_street": "N Weber St",
+"to_street": "N Corona St",
+"valid_from": null,
+"valid_to": "1917-07-19",
+"confidence": "H",
+"sources": "Cafky & Haney p.41; PUC Decision 121 (1917-07-19; report p.37, page-checked)",
+"notes": "Service discontinued by PUC Decision 121; part of the pre-1917 Wahsatch line via Weber",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
 [
 -104.818465,
 38.860404
@@ -3960,11 +3987,11 @@
 "street": "N Corona St",
 "from_street": "E San Miguel St",
 "to_street": "E Fontanero St",
-"valid_from": "1917",
+"valid_from": "1917-07-19",
 "valid_to": "by 1928-01-01",
-"confidence": "M",
-"sources": "Cafky & Haney p.41; Cafky & Haney 1932 abandonment map (IMG_5635, reference); PUC miles of road operated: 24.56 mi on 1926-01-01, 22.46 mi on 1928-01-01",
-"notes": "Built 1916\u201317 to merge the Wahsatch and Fontanero lines; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi. Closing date not found",
+"confidence": "H",
+"sources": "Cafky & Haney p.41; Cafky & Haney 1932 abandonment map (IMG_5635, reference); PUC miles of road operated: 24.56 mi on 1926-01-01, 22.46 mi on 1928-01-01; PUC Decision 121 (1917-07-19; report p.37, page-checked)",
+"notes": "PUC ordered the Wahsatch line extended on Corona from San Miguel to Fontanero; Built 1916\u201317 to merge the Wahsatch and Fontanero lines; Drawn as abandoned (dotted) on the 1932 map. The PUC mileage fell 2.10 mi between 1926-01-01 and 1928-01-01; the Wahsatch\u2013Corona\u2013Fontanero line models at 2.25 mi. Closing date not found",
 "tracks": null,
 "scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
@@ -4064,10 +4091,10 @@
 "from_street": "N Weber St",
 "to_street": "N Corona St",
 "valid_from": "1902",
-"valid_to": "1917",
-"confidence": "L",
-"sources": "1901 franchise; Cafky & Haney p.41",
-"notes": "Dismantled 1916\u201317",
+"valid_to": "1917-07-19",
+"confidence": "H",
+"sources": "1901 franchise; Cafky & Haney p.41; PUC Decision 121 (1917-07-19; report p.37, page-checked)",
+"notes": "Service discontinued by PUC Decision 121; Dismantled 1916\u201317",
 "tracks": null,
 "scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
@@ -4127,10 +4154,10 @@
 "from_street": "E San Miguel St",
 "to_street": "E Fontanero St",
 "valid_from": "1902",
-"valid_to": "1917",
-"confidence": "L",
-"sources": "1901 franchise; Cafky & Haney p.41",
-"notes": "Dismantled 1916\u201317; exact extent uncertain",
+"valid_to": "1917-07-19",
+"confidence": "M",
+"sources": "1901 franchise; Cafky & Haney p.41; PUC Decision 121 (1917-07-19; report p.37, page-checked)",
+"notes": "Service discontinued by PUC Decision 121; Dismantled 1916\u201317; exact extent uncertain",
 "tracks": null,
 "scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
