@@ -278,5 +278,7 @@ Taken together, these mean the system was about 22 miles of line from late 1890,
 | Mid-1895 | 19.4 | 24.8 | no dated figure | |
 
 - The drop after 1891 is the Austin Bluffs line closing in "1892". That date is low confidence: the identification is ours (claims.csv). If the line ran into 1895, mid-1895 would be about 22.6 route mi.
-- **A, mid-1890s "about 22 miles": met.** Every dated figure of the early-to-mid 1890s is matched within 5%. The mid-1895 value (19.4–22.6 route mi, depending on the Austin Bluffs closure) brackets 22.
+- **A, mid-1890s "about 22 miles": open; this needs the owner to decide.** (This line replaced an earlier "met".) Every dated figure of the early-to-mid 1890s is matched within 5%. The mid-1895 value (19.4–22.6 route mi, depending on the Austin Bluffs closure) brackets 22.
 - The 1890s Cañon and Austin Bluffs alignments are still drawn after reference maps or inferred, and are marked low confidence. Better sources for them are a refinement, not a blocker (USER-TODO.md).
+- **Closing date of the Austin Bluffs line (2026-12-13).** I searched the Gazette full text on IA for "Austin Bluffs" and found 109 hits. Only four fall in 1892–1897, and none mentions the car line, so the 1892 closing stays unverified.
+- **Where this check stands.** On the strict reading (route miles in 1895) the model has 19.4, 12% under 22. On the reading that the 22 is the 1890–91 system length (Gazette 1890 and 1892), it is within 5%. Which reading GOAL.md intends is the owner's call. Per the GOAL rule "stop and report", this is left open, not declared met.
