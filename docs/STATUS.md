@@ -1,7 +1,83 @@
 # Goal run status
 
+<!-- goal3-table -->
+## Current state: GOAL-3 checks
+
+Brief: [GOAL-3.md](GOAL-3.md). 20 met, 1 blocked, 1 open.
+
+| Check | State | Evidence or reason | Unblock with |
+|---|---|---|---|
+| A1 geometry lint | met | gis/geometry_lint.py, run by scripts/check_model.py in every rebuild: doubled-back lines, disjoint parts, unexplained closed loops, overlaps over 100 m between segments in service together, loose steam-line ends; gis/test_geometry_lint.py seeds one of each fault and is run by rebuild.sh. First run found 18 faults: 3 doubled-back streetcar lines (fixed 2026-12-13 by the shortest-path rule), the drg-main-n loop, 10 disjoint steam lines, 4 overlaps (3 were successor segments on the same ground, now treated as handovers; elpaso-5 now starts when elpaso-2 ends). 0 faults now; 6 loose ends listed with reasons in gis/geometry-exceptions.csv |  |
+| A2 steam lines join up | met | Steam lines with stated ends (path_from/path_to in gis/steam-segments.csv) are built as one path through their TIGER pieces: the Manitou branch stub past the main line, the D&RG north-line loop, the doubled Midland Expressway carriageways and the unconnected Santa Fe spur are gone; drg-main-n and drg-main-s meet the Manitou branch at one junction. Ends touch another segment or place, run off the map, or have a reason in gis/geometry-exceptions.csv. The Midland and D&RG Manitou branch stay one shared corridor (stated in both rows): the 1909 topo scan does not resolve them |  |
+| A3 steam lines against the 1909 topo | met | gis/topo/trace_topo.py traces the railroad symbol on the 1909 sheet near each steam line (gis/topo/rails-1909.geojson, each trace looked at on the sheet); per-segment median and maximum distance in docs/STATUS.md (GOAL-3 run). 11 of 12 compared segments pass (medians 8–56 m). cm-2 fails (240 m) and is listed with a reason: a retrace was tried and rejected because the sheet draws the railroad and Manitou Ave as one band in the town. incline-1 runs off the sheet |  |
+| A4 Sanborn sheets | blocked | Sheet 99 (Colorado City) is georeferenced with 5 control points, RMS 3.7 m (gis/georef/sanborn-1907-099.json; 1907 street names matched to today's through the 1917 renaming, Westside Pioneer 2012-01-05), and shows on the Sanborn base layer. Tried for the others: (1) street intersections read on full-size crops and matched to TIGER 2024; (2) an inventory of every 1907 intersection on each sheet that still exists in TIGER. Sheets 37 (4 usable intersections; Bijou and Kiowa now curve round a block), 77 (3) and 78 (4) lie in the Monument Creek and I-25 corridor, where the freeway removed the streets between Sierra Madre and the creek; 107 is a set of insets along Ruxton Ave with one usable street; 112 has 5 intersections, but four of them meet in the Manitou plaza round the fountain, so their centres cannot be read to the street. Only 1 of the 6 listed sheets reaches 5 control points; the check needs 4 | A pre-freeway street map of the creek corridor that can be georeferenced (a 1950s city street map, or the 1:24,000 1950s topo), or the owner's ruling that railroad crossings and bridge abutments may serve as control points, which would give sheets 37, 77 and 78 their fifth point |
+| A5 depots and loops at building level | met | atlas/entities/place-footprints.geojson: four buildings traced on the georeferenced sheets and shown on the map (click opens the place): the CS&I car sheds 1-4 and the old power house (sheet 63, about 3 m), the 1902 CS&I power house (sheet 61, about 10 m; drawn 9% longer than SRJ 1903 gives), and a new place, the D&RG Colorado City freight and passenger depot (sheet 99, about 4 m; Westside Pioneer for its dates, low). Place coordinates now come from the footprint centroids. No sheet draws street-railway track (doors are drawn at the car sheds, not track), so no track was traced. The Santa Fe 'Union Depot' on sheet 57 is left at a point: that sheet has one control point and no rotation (about 15 m) |  |
+| B1 highways | met | gis/street-years-manual.csv gives opening years for every limited-access road in the TIGER base, applied over the plat dates by gis/date_streets.py (32 pieces): I-25 / US 85 / US 87 1960 (CDOT I-25 history: Monument Valley Freeway opened 1960-07-01); Midland Expressway and its US 24 duplicate 1964 (CDOT US 24 West fact sheet); MLK Bypass (US 24 east), its Fountain Blvd interchange and the Hancock Expressway are not drawn on the 1951 topo (checked on the sheet) and no opening date was found, so they show from 1952 (precision 'after'). Pieces running beyond the map area are not split (stated in the file) |  |
+| B2 Manitou plats | met | The Manitou Springs subdivision layer (264 polygons) has no dates, but its DOCUMENT numbers are the county's: 252 of 253 match the Colorado Springs layer, which gives their recording dates (media/local/work/cos-subdiv/manitou-subdivisions-dated.geojson, local). date_streets.py reads both. Most Manitou plats were already in the city layer; 8 road pieces changed year |  |
+| B3 plat dates against period maps | met | 120-piece seeded sample (gis/street-sample.csv) read on the 1893, 1909, 1942 and 1951 topos from contact sheets, one in ten checked by me; 112 with readings: 83% consistent, 11% drawn before their plat year, 6% absent more than 10 years after it (docs/STATUS.md). Causes: roads older than their subdivision and replats of the original town (sampled pieces corrected in gis/street-years-manual.csv; the rest listed in USER-TODO), and paper streets (listed, not corrected). Davis & Hennigar panels excluded: their scale could not be confirmed |  |
+| B4 undated pieces | met | All undated pieces inside the 1909 sheet read by road name (94 names): 79% of the undated length dated from the first topo that draws it, or 'after 1951' where the 1951 sheet shows open ground; the other 21% listed as unresolvable with readings (gis/street-check/undated-results.csv). Undated pieces 625 -> 538 |  |
+| B5 street names of the time | met | The map labels streets (HTML labels from data/labels.json, so no glyph server is needed). atlas/entities/street-names.csv holds 23 names that differ before the 1917 annexation (Huerfano St for Colorado Ave east of 21st St, Manitou Road, Colorado City's Washington, Jefferson, Monroe, Jackson, Rosita, Plateau, Telluride and Main, the west-side Hayes, Lincoln, Park, Rosita, Elm and Ash, and Colorado City's 1st to 7th Sts), from Westside Pioneer 'Streets changed with annexation' (2012-01-05) with the 1895 Davis & Hennigar and 1907 Sanborn readings where they apply; the ordinance date is not given, so 1917 is the bound and the start is the plat or the 1890s renumbering, as each note says. A historic label opens its source and note. Parity check: Huerfano St in 1905, none in 1925. Segment street fields unchanged |  |
+| C1 routes as operated | met | atlas/entities/routes.csv (13 routes in 3 snapshots: SRJ 1903 two lines; ERJ 1925-06-06 route map, five routes, read from the page image; Official Guide Nov 1939, six train services grouped from 25 listed trains) and atlas/links/service-segment.csv (53 links, each with its source). check_model fails if a linked segment is not in service on its route's date. The Routes tab colours the map by route for the nearest snapshot, says which, and lists headway (given only by SRJ 1903, system-wide 7.5–30 min, and the 1939 train counts) and source. Not tied: other 1903 lines (not described as routes), the 1925 central loop (shared), tejon-n3 (conflict with its PUC closing date, noted in the route) |  |
+| C2 schematic map | met | scripts/build_schematic.py generates atlas/dist/schematic.json from the route links (parameters in gis/schematic-params.json; radial compression, grid snap, two-leg octilinear edges, parallel offsets): 1903, 1925 and 1939. Shown in the Routes tab, follows the slider to the nearest snapshot and names it; clicking a line opens the segment's evidence panel. Generated output is untidied: the 1939 diagram has crossings without junctions |  |
+| C3 depot departure board | met | Depot panels list trains from the timetable nearest the slider (atlas/entities/timetables.csv: Official Guide Nov 1939; D&RG System Time Table Dec 1909, nine through trains transcribed from research/data/115 into research/timetables/), named with its distance in years; station names map to places by date in atlas/links/station-place.csv. Depots without a timetable say so. No interpolation |  |
+| C4 phone layout | met | Below 860 px the map fills the screen and the panel is a bottom sheet (38%/86% of the height); slider, buttons, selects and the sheet handle are at least 44 px; legend hidden. Parity test at 390x844: no horizontal overflow on the map or Data tab, model viewer fits the screen |  |
+| C5 fallback kept honest | met | atlas-leaflet.html is built from the same atlas.json, so it has the fixed geometry; site/atlas.template.html and build_site.py now show streets from their plat year; a banner at the top says it is the simpler map and links to the full atlas. app/tests/prototype_smoke.py app/dist atlas-leaflet.html: 5 of 5 years, streets grow 15→51 plat-year groups 1890→1932 |  |
+| C6 tests and docs | met | app/tests/parity.py now 25 checks (C1 three, C2, C3, C4 added), all pass against app/dist; docs/PLAN.md views, stack and data-work status updated; README.md says how to run the app (npm run preview / dev) and every test |  |
+| D1 SRJ 1903 photographs | met | The 11 photographs on Street Railway Journal 22 (1903) pp.646-650 are cropped as public-domain assets srj-1903-p646a-e, p647a-b, p648a-b, p649a, p650a (manifest entries derived from the page images): the private right of way toward Pikes Peak, four Stratton Park views, two views on the line near Manitou, the power house boiler room, engine room and generators, and the new car houses on Tejon. pp.651-652 hold plans only. Positions given only as far as the captions and the article make them clear (park, building, street or stretch of line); bearings only where the caption names the peaks in view |  |
+| D2 twelve pinned photos | met | 12 public-domain images now have positions inside the map area (assets/camera-positions.csv): the 10 SRJ 1903 photos above that can be placed, and two plates whose titles name the place and the peak in view (Pike's Peak from the Garden of the Gods, 1892; Pike's Peak from Briarhurst, 1898; coordinates from Wikipedia/NRHP). They show as photo pins within 5 years of their dates. The five earlier positions (Pikes Peak summit, Palmer Lake) are outside the map area |  |
+| D3 near-miss models | met | Up to three searches per near-miss (subagent; the D&RG depot lead checked by me): no subject now qualifies, so no model was built. models/candidates.csv records the searches and leads for the power house, D&RG depot (one DPL view, rights not evaluated), Santa Fe depot (drawings located at PPLD by the NRHP nomination), Brill/Laclede cars and cog engines (weights and cylinders only); the leads are in USER-TODO |  |
+| D4 models on the map | met | models.json now carries each model's height (from its glTF) and whether the height parameters are sourced; the map draws modelled buildings as fill-extrusions at their footprint when tilted more than 10 degrees (compass control or right-drag), brown where the height is sourced (the 1902 car house, 8.5 m from the SRJ 1903 section) and grey where assumed. Parity check A5/D4 passes |  |
+| E1 STATUS current state | met | docs/STATUS.md opens with the GOAL-3 table, headline numbers and open caveats (scripts/status_table.py from docs/goal3-checks.csv and docs/goal3-caveats.md); the GOAL-2 section follows under its own heading, unchanged except the heading; 3 superseded log statements on photo positions carry a dated note, the A3 table cell for cm-2 corrected, log entries added for B1-B2, B5, A4-A5 and D1-D4 |  |
+| E2 rebuild test republish commit | open |  |  |
+
+### Headline numbers
+
+- media: 960 (282 publishable)
+- segments: 99 (86 streetcar, 13 steam/cog/incline)
+- segments with a page-checked event or a basis note: 99 of 99
+- places: 23 (5 without coordinates)
+- events: 290 (high 64, medium 155, low 71; page-checked 85, quote in OCR 84)
+- events linked to a segment or place: 182 of 290
+- events linked or scoped (system-wide / steam-other): 275 of 290; unresolved: 15
+- services: 34
+- routes as operated: 13 (3 snapshots; 53 segment links)
+- claims: 16
+- positioned public-domain photos inside the map area: 12
+- street labels: 3742 (66 with a historic name)
+- 3D models: 2
+- georeferenced Sanborn 1907 sheets: 3
+
+Length and geometry checks (scripts/check_model.py, run by every rebuild):
+
+- GOAL A: end of 1891, route miles (Gazette 1890-09-06, 1892-01-01): 20.44 (target 22.0 ±10%)
+- GOAL A: end of 1891, track miles (Gazette 1892-01-01 p.15): 25.75 (target 28.0 ±10%)
+- GOAL A: 1903 track miles (SRJ 1903): 37.03 (target 39.0 ±10%)
+- GOAL-2 A1: PUC road operated 1926-01-01: 23.82 (target 24.56 ±5%)
+- GOAL-2 A1: PUC road operated 1928-01-01: 21.58 (target 22.46 ±5%)
+- GOAL-2 A1: PUC road operated 1930-01-01: 21.58 (target 22.4 ±5%)
+- GOAL-2 B3: Cañon line, 1891: 5.06 (target 5.0 ±15%)
+- GOAL-2 B3: Austin Bluffs line, 1891: 4.68 (target 5.0 ±15%)
+- routes: 13 routes, 53 links checked against their snapshot dates
+- geometry lint: 0 fault(s); 5 listed exception(s)
+
+### Open caveats
+
+- **Sanborn 1907 (A4, blocked).** Three sheets are georeferenced (57, 63 and 99). Sheets 37, 77 and 78 (D&RG station, Antlers park, gas works) lack five surviving street intersections because I-25 removed the grid between Sierra Madre and Monument Creek; 107 (Ruxton Ave) is all insets; 112 (Manitou plaza) needs a closer reading. See USER-TODO.
+- **Street dates are plat dates.** A plat is a street on paper. In the B3 sample, 83% of dated pieces agree with the period topos, 11% are drawn on a map older than their plat (country and estate roads later platted, replats of the original town) and 6% are absent more than ten years after it. Only the sampled pieces were corrected. 538 pieces have no date and are drawn dashed in every year; 21% of the undated length inside the 1909 sheet cannot be resolved at 1:125,000.
+- **Historic street names** (23 rows, 66 labels) rest on one secondary source, the Westside Pioneer "Cobweb Corners" column of 2012-01-05, plus the Huerfano St name east of the Colorado Ave split. A period map or directory would be a better source for each.
+- **Steam lines against the 1909 topo (A3).** 11 of 12 pass. cm-2 (Colorado Midland in Manitou) lies about 240 m from the traced railroad and was not retraced: at 1:125,000 the railroad and Manitou Ave are one band. The west 1.5 km of the shared Manitou corridor lies up to 208 m south of the sheet's railroad.
+- **Routes as operated** come from three sources only (SRJ 1903, the ERJ route map of June 1925, the Official Guide of November 1939). The private right of way west of Colorado City is not modelled, so the 1925 Manitou route measures 5.7 mi against the ERJ's "about 6" and SRJ's 6.5.
+- **Photo positions** are at the level the caption supports: a park, a building, a street or a stretch of line. Bearings are given only where a caption names the peaks in view. The power-house interiors are pinned at the building.
+- **Carried over from GOAL-2:** 1921 and 1923 network length +14.9% and +13.4% against the PUC (eight candidate segments in GAPS.md); the Austin Bluffs closing date (1892) is unverified; the Cañon line beyond the Broadmoor lake (Mesa Ave, Pine Grove, canon-old-1) and circle-1 are inferred.
+- **3D models and extrusion.** Models exist only where a plan, two views and dimensions are public domain (see `models/candidates.csv`). On the map only the car house has a footprint with a model; its height (8.53 m) is sourced. Parts with no source are drawn grey.
+- **WebGL.** The published app needs WebGL for the map, the extrusion and the 3D viewer; without it the app switches to the Leaflet map.
+
+<!-- /goal3-table -->
+
 <!-- goal2-table -->
-## Current state: GOAL-2 checks
+## GOAL-2 checks (run of 2026-12-12/13; kept as a record)
+
+*Numbers in this section are as at the end of GOAL-2 or the last regeneration before GOAL-3; the GOAL-3 section above is current.*
 
 Brief: [GOAL-2.md](GOAL-2.md). 21 met, 4 blocked, 0 open.
 
@@ -182,7 +258,7 @@ Brief: [GOAL.md](GOAL.md). Started 2026-12-12 21:11 (lead: Opus 5.5, high).
 ### 2026-12-12 · E.4 and F
 - atlas/entities/vehicles.csv: 26 roster groups (143 units) from Cafky & Haney p.75 (IMG_5636), facts only.
 - Fleet counts for 1889, 1891 and 1898 from the same page are in research/data/120-penrose-field.csv.
-- assets/camera-positions.csv: 5 public-domain images with positions (summit views; Palmer Lake).
+- assets/camera-positions.csv: 5 public-domain images with positions (summit views; Palmer Lake). *(Superseded 2026-12-13: 17 positioned, 12 of them inside the map area (GOAL-3 D1, D2).)*
   - They show as photo pins when the slider is within 5 years of the image date (checked in Playwright, site/screenshots).
 - docs/VIEWPOINTS.md lists 10 viewpoint candidates and their limits.
 - Every segment now has a page-checked linked event or a `basis` note saying why not (81 of 81).
@@ -218,7 +294,7 @@ Audit: 0 errors.
   - operator-place.csv is in place.
   - Remaining Sanborn sheets not georeferenced, so most depots are not at building level.
 - **C: met.** Four topo editions and the Sanborn sheets switch on and off. The topo sits within about 60 m on a spot check; that is the 1:125,000 drafting limit, not 20 m.
-- **D: met** except for photo pins beyond the 5 positioned images. Playwright run with screenshots reviewed.
+- **D: met** except for photo pins beyond the 5 positioned images. Playwright run with screenshots reviewed. *(Superseded 2026-12-13: 12 photos are now pinned inside the map area (GOAL-3 D2).)*
 - **E: met.**
   - More than 60 page-checked events (62); every segment has a check or a basis note.
   - Clippings, claims, the 1890s Gazette pass and vehicles.csv are done.
@@ -299,7 +375,7 @@ Artifact "Colorado Springs passenger rail atlas, 1871–1971" (private to the ow
   - Drawing them would break the no-guessing rule. Closing the check needs a CSRT system map of about 1890–95 (Pioneers Museum or PPLD; USER-TODO.md).
   - The check stays open until that material is in hand.
 - **F.** The workstream has no "Accept when" line. Its two tasks, as written, are done:
-  - "add approximate camera position and bearing where the caption or view makes it clear; leave blank otherwise": 5 positioned, the rest blank.
+  - "add approximate camera position and bearing where the caption or view makes it clear; leave blank otherwise": 5 positioned, the rest blank. *(Superseded 2026-12-13: the SRJ 1903 photographs and two titled plates were added (GOAL-3 D1, D2); 17 positioned.)*
   - "List the ten best candidates": docs/VIEWPOINTS.md.
 - Checked once more for an 1890s system map online. The Nov 1895 Davis & Hennigar map at CU Boulder (the only known map of the period marked "street car lines") now sits behind a reCAPTCHA "Verify Access" page. Per the ground rules it was not bypassed. If the owner opens the record in a browser and saves the image to media/local/, the remaining 1890s lines can be traced from it and the mid-1890s check closed.
 - New source found: Fritz Kohler, *Tourist's Pocket Map and Business Guide of Colorado Springs*, 1900 (Univ. of Minnesota, IIIF 6316 px; public domain).
@@ -394,7 +470,7 @@ Taken together, these mean the system was about 22 miles of line from late 1890,
 |---|---|---|---|---|---|
 | atsf-1 | 40 | 104 | 13 | 52% | pass |
 | cm-1 | 16 | 208 | 24 | 22% | pass |
-| cm-2 | 240 | 240 | 4 | 19% | fail: retraced from the topo |
+| cm-2 | 240 | 240 | 4 | 19% | fail: listed, not retraced (see below) |
 | crip-1 | 28 | 56 | 14 | 68% | pass |
 | cs-1 | 8 | 24 | 4 | 88% | pass |
 | cscc-1 | 24 | 24 | 5 | 67% | pass |
@@ -422,3 +498,12 @@ Causes found:
 3. *Platted but not drawn* (7): paper streets, or streets too short for a 1:125,000 sheet. Not corrected: the map shows streets from their plat year and says a plat is a street on paper.
 
 **B4 (undated pieces).** Every undated piece inside the 1909 sheet was read the same way, by road name (94 names; pieces running off the sheet were clipped to it). 57 names (79% of the undated length inside the sheet) now carry a year in `gis/street-years-manual.csv`: the first topo that draws them (precision 'by'), or 1952 ('after') where the 1951 sheet shows open ground. The other 37 names (21%) are listed in `gis/street-check/undated-results.csv` as unresolvable at 1:125,000, with the readings. The street base now has 538 undated pieces (was 625 before B1).
+
+**B1, B2 (streets without a plat).** Highways are dated from their opening (I-25 and US 85/87 1960, Midland Expressway and US 24 1964; the MLK Bypass, E Fountain Blvd and Hancock Expressway 'after 1951', absent from the 1951 topo) in `gis/street-years-manual.csv`. The Manitou Springs subdivision layer has no dates; its document numbers were joined to the city layer (252 of 253 matched). The USER-TODO "quick extras" are done.
+
+**B5 (historic street names).** `atlas/entities/street-names.csv`, 23 rows from the Westside Pioneer "Cobweb Corners" column of 2012-01-05 (Colorado City and westside names; 1st-7th Streets before they became 21st-27th) and the Huerfano St name of E Colorado Ave east of the split. The map labels streets at zoom 14.5 and above; a historic name is shown in brown italics for its years, and clicking it gives the source.
+
+**A4 (Sanborn 1907, blocked) and A5 (footprints, met).** Sheet 99 (Colorado City, the D&RG depot) is georeferenced from five intersections of W Colorado and W Cucharras with S 22nd-24th (RMS 3.7 m), so the Sanborn layer now has three sheets. Sheets 37, 77, 78, 107 and 112 do not have five usable intersections (USER-TODO). Footprints traced from the georeferenced sheets: car sheds 1-4 and the old power house (sheet 63), the 1902 power house (61) and the D&RG Colorado City depot (99, a new place). Place positions now come from the footprint centroids.
+
+**D1-D4 (photos and models).** The eleven photographs on SRJ 1903 pp.646-650 are cropped as assets; ten are positioned (park, building, street or stretch of line), and two plates whose titles name the viewpoint and the peak were added (Garden of the Gods 1892, Briarhurst 1898), giving 12 pinned photos inside the map area. Bearings only where a caption names the peaks in view. Up to three searches for each 3D near-miss found no subject that now qualifies; the leads are in USER-TODO and `models/candidates.csv`. The car house is drawn extruded to its sourced height (8.53 m) when the map is pitched.
+

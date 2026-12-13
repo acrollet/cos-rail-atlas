@@ -1,36 +1,67 @@
 #!/usr/bin/env python3
-"""Rewrite the GOAL-2 check table at the top of docs/STATUS.md from docs/goal2-checks.csv.
-The table sits between the markers <!-- goal2-table --> and <!-- /goal2-table -->."""
-import csv, os
+"""Rewrite the GOAL-3 section at the top of docs/STATUS.md from docs/goal3-checks.csv.
+
+The GOAL-3 section sits between <!-- goal3-table --> and <!-- /goal3-table --> and is
+regenerated on every run (check table, headline numbers, open caveats from
+docs/goal3-caveats.md). The GOAL-2 section (<!-- goal2-table --> ... <!-- /goal2-table -->)
+is kept below it as a record of that run and is not regenerated."""
+import csv, json, os, subprocess
 os.chdir(os.path.join(os.path.dirname(__file__), '..'))
-rows = list(csv.DictReader(open('docs/goal2-checks.csv')))
-open_n = sum(r['state'] == 'open' for r in rows)
-lines = ['<!-- goal2-table -->', '## Current state: GOAL-2 checks', '',
-         f'Brief: [GOAL-2.md](GOAL-2.md). {sum(r["state"]=="met" for r in rows)} met, '
-         f'{sum(r["state"]=="blocked" for r in rows)} blocked, {open_n} open.', '',
+
+rows = list(csv.DictReader(open('docs/goal3-checks.csv')))
+n = {s: sum(r['state'] == s for r in rows) for s in ('met', 'blocked', 'open')}
+lines = ['<!-- goal3-table -->', '## Current state: GOAL-3 checks', '',
+         f"Brief: [GOAL-3.md](GOAL-3.md). {n['met']} met, {n['blocked']} blocked, {n['open']} open.", '',
          '| Check | State | Evidence or reason | Unblock with |', '|---|---|---|---|']
 for r in rows:
-    lines.append(f"| {r['check']} | {r['state']} | {r['evidence']} | {r['unblock']} |")
-import subprocess
+    cell = lambda s: (s or '').replace('|', '/').replace('\n', ' ')
+    lines.append(f"| {cell(r['check'])} | {r['state']} | {cell(r['evidence'])} | {cell(r['unblock'])} |")
+
 lines += ['', '### Headline numbers', '']
 if os.path.exists('atlas/dist/report.md'):
-    keep = ('segments:', 'segments with', 'places:', 'events:', 'events linked', 'claims:', 'media:')
+    keep = ('segments:', 'segments with', 'places:', 'events:', 'events linked', 'claims:', 'media:',
+            'routes as operated', 'services:')
     for l in open('atlas/dist/report.md').read().split('\n## ')[0].splitlines():
         if l.startswith('- ') and l[2:].startswith(keep):
             lines.append(l)
+# GOAL-3 additions: positioned photos, street base, labels, models
+try:
+    A = json.load(open('atlas/dist/atlas.json'))
+    inside = [m for m in A['media'].values() if m.get('camera') and m.get('publishable')
+              and -104.935 < m['camera']['lon'] < -104.745 and 38.775 < m['camera']['lat'] < 38.895]
+    lines.append(f'- positioned public-domain photos inside the map area: {len(inside)}')
+except Exception:
+    pass
+pub = 'app/public/data'
+try:
+    L = json.load(open(f'{pub}/labels.json'))
+    lines.append(f"- street labels: {len(L)} ({sum(1 for f in L if f.get('alt'))} with a historic name)")
+    M = json.load(open(f'{pub}/models.json'))['models']
+    lines.append(f'- 3D models: {len(M)}')
+    lines.append(f"- georeferenced Sanborn 1907 sheets: {len(json.load(open(f'{pub}/layers.json'))['sanborn'])}")
+except Exception as e:
+    lines.append(f'- (app data not built: {type(e).__name__})')
+
 out = subprocess.run(['python3', 'scripts/check_model.py'], capture_output=True, text=True).stdout
-lines += ['', 'Length checks (scripts/check_model.py, run by every rebuild):', '']
+lines += ['', 'Length and geometry checks (scripts/check_model.py, run by every rebuild):', '']
 lines += ['- ' + l.split(None, 1)[1] for l in out.splitlines() if l.startswith(('ok ', 'FAIL'))]
-if os.path.exists('docs/goal2-caveats.md'):
-    lines += ['', '### Open caveats', '', open('docs/goal2-caveats.md').read().strip()]
-lines += ['', '<!-- /goal2-table -->']
+if os.path.exists('docs/goal3-caveats.md'):
+    lines += ['', '### Open caveats', '', open('docs/goal3-caveats.md').read().strip()]
+lines += ['', '<!-- /goal3-table -->']
 block = '\n'.join(lines)
+
 s = open('docs/STATUS.md').read()
-a, b = '<!-- goal2-table -->', '<!-- /goal2-table -->'
+a, b = '<!-- goal3-table -->', '<!-- /goal3-table -->'
 if a in s:
     s = s[:s.index(a)] + block + s[s.index(b) + len(b):]
 else:
-    i = s.index('\n', s.index('# ')) + 1
-    s = s[:i] + '\n' + block + '\n' + s[i:]
+    g = '<!-- goal2-table -->'
+    i = s.index(g) if g in s else s.index('\n', s.index('# ')) + 1
+    s = s[:i] + block + '\n\n' + s[i:]
+# the GOAL-2 section is a record of that run
+s = s.replace('## Current state: GOAL-2 checks',
+              '## GOAL-2 checks (run of 2026-12-12/13; kept as a record)\n\n'
+              '*Numbers in this section are as at the end of GOAL-2 or the last regeneration before GOAL-3; '
+              'the GOAL-3 section above is current.*')
 open('docs/STATUS.md', 'w').write(s)
-print(f'table: {len(rows)} checks, {open_n} open')
+print(f"table: {len(rows)} checks, {n['open']} open")
