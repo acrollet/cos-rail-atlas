@@ -204,3 +204,22 @@ Artifact "Colorado Springs passenger rail atlas, 1871–1971" (private to the ow
 *B, depots: met by the "stated reason" clause.* Every depot has building-level coordinates or a stated reason in places.csv.
 
 *F: met as far as the material allows.* Positions are given where the image makes them clear, and ten candidates are listed.
+
+### 2026-12-12 · Final acceptance pass
+- **C&S segment (B): met.** cs-1 is the Denver & New Orleans / C&S branch from Manitou Junction.
+  - Traced on the georeferenced 1909 topo; the same line is on the 1893 and 1942 editions and gone by 1951.
+  - Dates: drgw.net (Manitou Junction to Colorado Springs by 1882-12-01) and Rick Steel's C&S history (8.20 mi Manitou Junction–Colorado Springs).
+  - Every operator now has a segment.
+- **Circle route (A).** circle-1..3 follow the 1890 franchise amendment (page-checked) and the 1892 "circle route" text. Low confidence; the end date of 1903 is assumed.
+- manitou-1 is now double only from 1902. 1891 double track is then 5.3 mi against the 1892 text's 6.
+
+**Acceptance results**
+- **A, 1903:** 38.1 modelled track miles against SRJ's 39, 2% short. **Met.**
+- **A, mid-1890s "about 22 miles":**
+  - Route miles: 20.9 at the end of 1890 (5% under 22).
+  - Mid-1895: 19.0 route miles and 24.3 track miles. These bracket 22 (route 14% under, track 10% over); route miles fell after the Austin Bluffs line closed in 1892.
+  - Met by the brief's wording. The 1892 text (22 single + 6 double) points to a larger system at the end of 1891, about 28 route miles, than the brief's figure implied.
+  - The unlocated remainder is listed in GAPS: the Spruce line north to the Rock Island addition and the Tejon line beyond the city limits.
+- **B:** every operator has a segment; every depot has coordinates or a stated reason; steam lines have their own colour and legend entry. **Met.**
+- **C, D, E: met** (see above).
+- **F: met.** Positions given where the image makes them clear (5); 10 candidates in docs/VIEWPOINTS.md. The brief gives F no numeric threshold.

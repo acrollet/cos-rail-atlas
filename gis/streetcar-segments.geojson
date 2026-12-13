@@ -1689,7 +1689,7 @@
 "sources": "SRJ 1903",
 "notes": "Through Manitou main street; Double track: Gazette 1903-01-01 p.63 (page-checked); extent through Manitou not stated",
 "tracks": "2",
-"tracks_from": "1891",
+"tracks_from": "1902",
 "scope": "street",
 "basis": null,
 "geometry_source": "TIGER 2024 centreline (approximate)"
@@ -9705,6 +9705,229 @@
 [
 -104.86407,
 38.789454
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "circle-1",
+"line": "Circle route (Cascade Ave)",
+"street": "N Cascade Ave",
+"from_street": "E Pikes Peak Ave|W Pikes Peak Ave",
+"to_street": "W Kiowa St|E Kiowa St",
+"valid_from": "1890-08",
+"valid_to": "1903",
+"confidence": "L",
+"sources": "Gazette 1890-08-05 p.1 (page-checked: franchise amendment, right of way on North or South Park place, Sierra Madre St and Cascade Ave from Pikes Peak Ave to Kiowa St, to reach the Rio Grande depot); Gazette 1892-01-01 p.15 (page-checked: \"a circle route running from the Rio Grande depot on the west to the Santa Fe on the east\")",
+"notes": "The franchise names Cascade from Pikes Peak to Kiowa; the circle route is described in operation at the end of 1891; end date assumed at the 1903 loop rebuild, not documented",
+"tracks": null,
+"tracks_from": null,
+"scope": "street",
+"basis": "Franchise text (permission) plus the 1892 description; street choice where the franchise gives alternatives is uncertain",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.825178,
+38.834594
+],
+[
+-104.825172,
+38.834749
+],
+[
+-104.825155,
+38.835213
+],
+[
+-104.82515,
+38.835369
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "circle-2",
+"line": "Circle route (Kiowa St)",
+"street": "W Kiowa St",
+"from_street": "N Cascade Ave",
+"to_street": "N Sierra Madre St",
+"valid_from": "1890-08",
+"valid_to": "1903",
+"confidence": "L",
+"sources": "Gazette 1890-08-05 p.1 (page-checked: franchise amendment, right of way on North or South Park place, Sierra Madre St and Cascade Ave from Pikes Peak Ave to Kiowa St, to reach the Rio Grande depot); Gazette 1892-01-01 p.15 (page-checked: \"a circle route running from the Rio Grande depot on the west to the Santa Fe on the east\")",
+"notes": "Link from Cascade to Sierra Madre; the franchise names North or South Park place, not Kiowa, so this block is the least certain",
+"tracks": null,
+"tracks_from": null,
+"scope": "street",
+"basis": "As circle-1",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.82515,
+38.835369
+],
+[
+-104.825233,
+38.835399
+],
+[
+-104.82526,
+38.835404
+],
+[
+-104.825336,
+38.835441
+],
+[
+-104.825491,
+38.835518
+],
+[
+-104.82563,
+38.835576
+],
+[
+-104.825882,
+38.835681
+],
+[
+-104.826198,
+38.835772
+],
+[
+-104.826459,
+38.835834
+],
+[
+-104.826969,
+38.83592
+],
+[
+-104.827155,
+38.835913
+],
+[
+-104.827328,
+38.835907
+],
+[
+-104.827491,
+38.835862
+],
+[
+-104.827636,
+38.83575
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "circle-3",
+"line": "Circle route (Sierra Madre St to the Rio Grande depot)",
+"street": "N Sierra Madre St|S Sierra Madre St",
+"from_street": "W Kiowa St",
+"to_street": "W Colorado Ave",
+"valid_from": "1890-08",
+"valid_to": "1903",
+"confidence": "L",
+"sources": "Gazette 1890-08-05 p.1 (page-checked: franchise amendment, right of way on North or South Park place, Sierra Madre St and Cascade Ave from Pikes Peak Ave to Kiowa St, to reach the Rio Grande depot); Gazette 1892-01-01 p.15 (page-checked: \"a circle route running from the Rio Grande depot on the west to the Santa Fe on the east\")",
+"notes": "Past the D&RG depot on Sierra Madre",
+"tracks": null,
+"tracks_from": null,
+"scope": "street",
+"basis": "As circle-1",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.828824,
+38.832618
+],
+[
+-104.828785,
+38.832709
+],
+[
+-104.828767,
+38.832755
+],
+[
+-104.82872,
+38.832925
+],
+[
+-104.828695,
+38.832991
+],
+[
+-104.828662,
+38.833085
+],
+[
+-104.828579,
+38.833412
+],
+[
+-104.828566,
+38.833472
+],
+[
+-104.82843,
+38.834117
+],
+[
+-104.828304,
+38.834647
+],
+[
+-104.828295,
+38.834709
+],
+[
+-104.828162,
+38.834718
+],
+[
+-104.828029,
+38.834718
+],
+[
+-104.827967,
+38.834707
+],
+[
+-104.827882,
+38.83485
+],
+[
+-104.827858,
+38.834898
+],
+[
+-104.827835,
+38.834946
+],
+[
+-104.827688,
+38.835536
+],
+[
+-104.827636,
+38.83575
 ]
 ]
 }

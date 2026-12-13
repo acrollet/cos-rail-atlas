@@ -12518,6 +12518,96 @@
 ]
 ]
 }
+},
+{
+"type": "Feature",
+"properties": {
+"id": "cs-1",
+"line": "Denver & New Orleans / Colorado & Southern branch (from Manitou Junction)",
+"operators": "op:cs",
+"mode": "steam",
+"geom": "ovr",
+"valid_from": "1882-12",
+"valid_to": "by 1951",
+"confidence": "M",
+"sources": "drgw.net D&NO history (Manitou Junction to Colorado Springs by 1882-12-01); Cobweb Corners 2009-09 (Manitou Junction 9-10 mi east); Rick Steel C&S history (8.20 mi Manitou Junction\u2013Colorado Springs); USGS topo 1893, 1909, 1942 (drawn), 1951 (gone)",
+"notes": "Traced on the 1909 topo; the same line is on the 1893 and 1942 editions and absent from the 1951 edition. The map area ends east of Union Blvd, so only the last 5 mi into town are drawn. The in-town link to the Gulf depot on West Huerfano St is not drawn; by 1905 C&S trains used the Santa Fe depot (Gazette 1905-03-13)",
+"basis": "Geometry from three USGS editions; dates from secondary histories",
+"geometry_source": "hand-placed override"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.7451,
+38.8278
+],
+[
+-104.7501,
+38.8301
+],
+[
+-104.7572,
+38.8318
+],
+[
+-104.7594,
+38.8314
+],
+[
+-104.7605,
+38.829
+],
+[
+-104.762,
+38.8265
+],
+[
+-104.7642,
+38.8239
+],
+[
+-104.7693,
+38.8226
+],
+[
+-104.7748,
+38.8235
+],
+[
+-104.7799,
+38.8228
+],
+[
+-104.7844,
+38.8216
+],
+[
+-104.7895,
+38.8207
+],
+[
+-104.7925,
+38.8198
+],
+[
+-104.7956,
+38.818
+],
+[
+-104.7986,
+38.8176
+],
+[
+-104.8016,
+38.8182
+],
+[
+-104.8044,
+38.8198
+]
+]
+}
 }
 ]
 }
