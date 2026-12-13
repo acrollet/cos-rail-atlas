@@ -87,3 +87,34 @@ button.b:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
 .day-label.day-arrives{border-color:#1d6b4f}.day-label.day-departs{border-color:#a8321d}.day-label.day-stands{border-color:#7a5a0c}
 @media(prefers-reduced-motion:no-preference){.day-label{animation:daypop .35s ease-out}@keyframes daypop{from{opacity:.2}to{opacity:1}}}
 @media(max-width:860px){#day-clock{height:44px}.day-nav button.b{flex:1}#day-time{font-size:22px;min-width:110px}#day-all button.lnk,.day-depot button.lnk,#day-now button.lnk{display:inline-block;min-height:44px;line-height:44px}}
+
+/* visual review 2 (2026-12-13) */
+/* B8: screen-reader-only text is absolutely placed; without a positioned ancestor it escaped the panel's scroll box and
+   widened the page. The roster also fits a phone sheet without sideways scrolling. */
+#side,.model-side,.roster-wrap,#tabpanel{position:relative}
+@media(max-width:860px){.roster td:nth-child(1),.roster td:nth-child(5){white-space:normal}.roster td:nth-child(2),.roster td:nth-child(4){min-width:4.6em}.roster{width:100%}}
+/* B1: the model's provenance column keeps its width; the model menu shrinks instead of pushing it under the canvas.
+   B3: long parameter values wrap inside the table. */
+.modal-body{grid-template-columns:minmax(0,1fr) 380px}.model-side{min-width:0}
+.model-top select{min-width:0;flex:1 1 auto;width:100%;max-width:calc(100% - 80px);font:inherit;font-size:13px}
+table.prov{width:100%;table-layout:fixed}table.prov td{overflow-wrap:anywhere}table.prov td:nth-child(1){width:30%}table.prov td:nth-child(2){width:28%}
+@media(max-width:860px){.modal-body{grid-template-columns:1fr}}
+/* B13: the "unchecked" badge reaches 4.5:1 with white text (was #8d8d8d, 3.3:1) */
+.tag.none{background:#666}
+/* B25: board times stay on one line */
+.board-t td:first-child{white-space:nowrap}
+/* A9, B14: 44 px touch targets on the phone for the map controls, the attribution toggle, the popup close button,
+   the photo-viewpoint and chart-table summaries, and the stand-alone link buttons in the panels (not links inside a sentence) */
+@media(max-width:860px){
+ .maplibregl-ctrl-group button{width:44px;height:44px}
+ .maplibregl-ctrl-attrib-button{width:44px!important;height:44px!important;background-position:center}
+ .maplibregl-ctrl-attrib.maplibregl-compact{min-height:44px;min-width:44px}
+ .maplibregl-popup-close-button{width:44px;height:44px;font-size:22px}
+ #vp-list summary,.chart details summary,.vp-more summary,details summary{min-height:44px;line-height:44px}
+ .ev>span>button.lnk,.ev>button.lnk,[data-route]>button.lnk,.field-list button.lnk,.ride-list button.lnk,#side p>button.lnk:only-child,#back,
+ #vp-list button.lnk,.ride-card p>button.lnk{display:inline-block;min-height:44px;line-height:20px;padding:12px 0}
+ #app.sheet-open .ctl{visibility:hidden}
+}
+.leg i.rt{border-top:3px solid #a8321d;border-image:linear-gradient(90deg,#a8321d 0 33%,#2e7d32 33% 66%,#6a3d9a 66%) 1}
+/* A6: on a phone a photo viewpoint keeps the camera pin in view: the sheet lowers, and the card is compact */
+@media(max-width:860px){#app.vp-open #sheet:not(.open){height:22dvh}#vp{max-height:40%}#vp img{max-height:11dvh}#vp p{margin:2px 0}}

@@ -317,7 +317,7 @@ with sync_playwright() as p:
     a.focus('#tab-events'); a.keyboard.press('ArrowRight'); a.wait_for_timeout(200)
     t1 = a.evaluate("() => [document.activeElement.id, document.querySelector('[role=tab][aria-selected=true]').id, document.getElementById('tab-data').getAttribute('aria-controls'), document.querySelectorAll('[role=tab][tabindex=\"0\"]').length]")
     check('A11Y: tabs follow the tablist pattern (arrow keys, one tab stop, aria-controls)', t1[0] == 'tab-data' and t1[1] == 'tab-data' and t1[2] == 'tabpanel' and t1[3] == 1, f'{t1}')
-    capt = a.evaluate("() => [...document.querySelectorAll('.chart table')].every(t => t.querySelector('caption') && t.querySelectorAll('th[scope=col]').length === 3)")
+    capt = a.evaluate("() => [...document.querySelectorAll('.chart table')].every(t => t.querySelector('caption') && t.querySelectorAll('th[scope=col]').length >= 3)")
     check('A11Y: chart tables have captions and column headers', capt and a.locator('.chart table').count() == 9)
     a.focus('#sl'); a.keyboard.press('ArrowRight'); a.wait_for_timeout(1000)
     live = a.evaluate("() => { const e = document.getElementById('date-live'); return [e.getAttribute('aria-live'), e.textContent, document.getElementById('sl').getAttribute('aria-valuetext')]; }")
@@ -499,6 +499,180 @@ with sync_playwright() as p:
           not small and wide <= 392 and 0 < pb[0] and pb[1] < 844 and dclock(ph) == 645, f'small {small[:3]}, width {wide}, play {pb}')
     ph.close()
 
+    # ---- visual review 2 (2026-12-13) ----
+    VIS = """pts => { const m = window.__atlasMap, cv = m.getContainer(), sh = document.getElementById('sheet');
+        const r = cv.getBoundingClientRect(), s = sh ? sh.getBoundingClientRect() : null;
+        const under = s && s.top < r.bottom && s.top > r.top ? r.bottom - s.top : 0;
+        return pts.filter(([x, y]) => { const q = m.project([x, y]); return !(q.x >= 0 && q.x <= cv.clientWidth && q.y >= 0 && q.y <= cv.clientHeight - under); }); }"""
+    def pts_of(g):
+        c = g['coordinates']
+        return [list(x) for x in (c if g['type'] == 'LineString' else [q for part in c for q in part])]
+    PL = atlas['places']
+    def ppt(i): return [PL[i]['lon'], PL[i]['lat']]
+    # B2: "Use my location" must never put the device position into the link, by at= or pt=, on any later move
+    glat, glon = 38.84123, -104.81234
+    for vp_ in ({'width': 1400, 'height': 900}, {'width': 390, 'height': 844}):
+        gc = b.new_context(viewport=vp_, geolocation={'latitude': glat, 'longitude': glon}, permissions=['geolocation'])
+        gp = gc.new_page(); gp.on('pageerror', lambda e: errors.append('gps: ' + str(e)))
+        gp.goto(base + '#date=1910-07-01&view=field'); settle(gp)
+        hs = []
+        gp.click('#field-gps'); gp.wait_for_selector('#field-res', timeout=10000); gp.wait_for_timeout(1200); hs.append(gp.evaluate('() => location.hash'))
+        gp.click('#tab-events'); gp.wait_for_timeout(500); hs.append(gp.evaluate('() => location.hash'))
+        gp.evaluate("() => window.__atlasMap.panBy([30, 20], {duration: 0})"); gp.wait_for_timeout(500); hs.append(gp.evaluate('() => location.hash'))
+        gp.click('#tab-field'); gp.wait_for_timeout(500); hs.append(gp.evaluate('() => location.hash'))
+        def leaks(h):
+            import re as _re
+            for k in ('at', 'pt'):
+                mm = _re.search(k + r'=([-0-9.]+),([-0-9.]+)', h)
+                if mm and abs(float(mm[1]) - glat) < 0.02 and abs(float(mm[2]) - glon) < 0.025: return True
+            return False
+        check(f'VR3 B2: "Use my location" never writes the GPS position into the link (at= or pt=), after the fix and later moves ({vp_["width"]} px)',
+              not any(leaks(h) for h in hs) and all('date=1910' in h for h in hs), ' | '.join(h[:70] for h in hs))
+        gc.close()
+    # A1: the opening view holds the whole network (every streetcar line, the cog depot, the Incline, the Midland end, every placed place)
+    want = [q for sg in atlas['segments'].values() if sg['mode'] == 'streetcar' for q in pts_of(sg['geometry'])]
+    want += pts_of(atlas['segments']['seg:incline-1']['geometry']) + [ppt(i) for i in PL if PL[i].get('lon') is not None]
+    want += [pts_of(atlas['segments']['seg:cm-2']['geometry'])[-1]]
+    for vp_ in ({'width': 1440, 'height': 900}, {'width': 390, 'height': 844}):
+        hp = b.new_page(viewport=vp_); hp.goto(base + '#date=1896-07-01&view=map'); settle(hp)
+        out = hp.evaluate(VIS, want)
+        home = hp.evaluate('() => window.__atlasHome')
+        check(f'VR3 A1: the opening view holds the whole network incl. the cog depot, Incline and Midland end, bounds from the data ({vp_["width"]} px)',
+              not out and home and home[0][0] < -104.935, f'{len(out)} of {len(want)} points outside; first {out[:2]}; home {home}')
+        hp.close()
+    # A2: a sel= link moves the map to the selection (segment and place, desktop and phone)
+    for h_, vp_, pts in (('#date=1950-07-01&view=map&sel=seg:incline-1', {'width': 1440, 'height': 900}, pts_of(atlas['segments']['seg:incline-1']['geometry'])),
+                         ('#date=1907-07-01&view=map&sel=place:cog-depot', {'width': 1440, 'height': 900}, [ppt('place:cog-depot')]),
+                         ('#date=1900-07-01&view=map&sel=seg:cm-2', {'width': 1440, 'height': 900}, pts_of(atlas['segments']['seg:cm-2']['geometry'])),
+                         ('#date=1910-07-01&view=map&sel=place:drg-manitou-depot', {'width': 390, 'height': 844}, [ppt('place:drg-manitou-depot')])):
+        sp = b.new_page(viewport=vp_); sp.goto(base + h_); settle(sp); sp.wait_for_timeout(300)
+        out = sp.evaluate(VIS, pts); z = sp.evaluate('() => window.__atlasMap.getZoom()')
+        check(f'VR3 A2: a sel= link frames the selection ({h_.split("sel=")[1]}, {vp_["width"]} px)', not out and z >= 14, f'{len(out)} of {len(pts)} outside, zoom {z:.1f}')
+        sp.close()
+    # A3: the Midland (to 1918) and the Midland Terminal (1919-1949) west ends in Manitou carry the "line not drawn beyond" ring
+    ep = fresh('#date=1911-07-01&view=map&at=38.85700,-104.92300,16.00'); e11 = rendered(ep, 'ends')
+    set_slider(ep, 1925); e25 = rendered(ep, 'ends'); ep.close()
+    check('VR3 A3: Midland and Midland Terminal west ends in Manitou are marked', 'seg:cm-2' in e11 and 'seg:mt-1' in e25 and 'seg:mt-1' not in e11, f'1911 {e11}, 1925 {e25}')
+    # A13: on a phone an at= link puts its point in the middle of the map above the sheet, and the link does not drift
+    ap = b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    ap.goto(base + '#date=1906-07-01&view=map&at=38.85800,-104.91500,14.80'); settle(ap); ap.wait_for_timeout(300)
+    q = ap.evaluate("""() => { const m = window.__atlasMap, cv = m.getContainer(), s = document.getElementById('sheet').getBoundingClientRect(), r = cv.getBoundingClientRect();
+        const under = s.top < r.bottom && s.top > r.top ? r.bottom - s.top : 0; const p = m.project([-104.915, 38.858]); return [p.x - cv.clientWidth / 2, p.y - (cv.clientHeight - under) / 2, under, location.hash]; }""")
+    check('VR3 A13: a phone at= link centres its point above the sheet; the link keeps the same position', abs(q[0]) < 2 and abs(q[1]) < 2 and q[2] > 0 and 'at=38.85800,-104.91500,14.80' in q[3], f'{q}')
+    ap.close()
+    def pg(h, vp_=None, mobile=False):
+        x = b.new_page(viewport=vp_ or {'width': 1440, 'height': 900}, is_mobile=mobile, has_touch=mobile)
+        x.on('pageerror', lambda e: errors.append('vr3: ' + str(e)))
+        x.goto(base + h); x.wait_for_function(JS_READY, timeout=30000); x.wait_for_timeout(400); return x
+    PHONE = {'width': 390, 'height': 844}
+    # B1 and B3: the model's provenance column is not under the canvas; list parameters read as lists
+    x = pg('#date=1907-07-01&view=model&model=csi-power-house-1902'); x.wait_for_selector('.model-side table.prov')
+    r = x.evaluate("""() => { const s = document.querySelector('.model-side').getBoundingClientRect(), c = document.querySelector('.model-canvas').getBoundingClientRect();
+        const kids = [...document.querySelectorAll('.model-side > *')].map(e => e.getBoundingClientRect().left);
+        return [Math.min(...kids) - s.left, c.right - s.left, document.querySelector('.model-side table.prov').getBoundingClientRect().right - s.right]; }""")
+    prov = x.inner_text('.model-side table.prov')
+    check('VR3 B1: the model provenance column lies beside the canvas, not under it', r[0] >= 0 and r[1] <= 1 and r[2] <= 1, f'{r}')
+    check('VR3 B3: list parameter values are separated (32 × 12 in; pairs in brackets)', ('32 × 12 in' in prov or '32.0 × 12.0 in' in prov) and '(0' in prov, prov[:80].replace('\n', ' '))
+    x.close()
+    # B5: long event text ends with an ellipsis and a "more" button that shows the rest
+    x = pg('#date=1912-07-01&view=map&sel=seg:fontanero-2')
+    n0 = x.locator('#side button.more').count(); t0 = x.inner_text('#side')
+    if n0: x.locator('#side button.more').first.click(); x.wait_for_timeout(200)
+    check('VR3 B5: event text cut at 420 characters ends with … and a "more" button', n0 > 0 and '…' in t0 and x.locator('#side button.more').count() == n0 - 1, f'{n0} cut')
+    x.close()
+    # B6: the Nov 1939 board at Jul 1939 is not "1 year from the slider date"
+    x = pg('#date=1939-07-01&view=map&sel=place:drg-depot'); bt = x.inner_text('.board')
+    x.goto(base + '#date=1939-07-01&view=day'); x.reload(); x.wait_for_selector('#day-source'); dt = x.inner_text('#day-source')
+    check('VR3 B6: a timetable four months away is not called a year away (board and Day view)', 'from the slider date' not in bt and 'from the slider date' not in dt, bt[:90])
+    x.close()
+    # B8: the Data tab does not widen the page; on a phone the roster fits its sheet
+    x = pg('#date=1901-07-01&view=data'); dw = x.evaluate('() => document.documentElement.scrollWidth'); x.close()
+    x = pg('#date=1901-07-01&view=data', PHONE, True)
+    rw = x.evaluate("() => { const w = document.querySelector('.roster-wrap'); return [w.scrollWidth, w.clientWidth, document.documentElement.scrollWidth]; }"); x.close()
+    check('VR3 B8: no sideways page scroll from the roster (1440 px); the roster fits the phone sheet', dw <= 1440 and rw[0] <= rw[1] + 1 and rw[2] <= 390, f'desktop {dw}, phone {rw}')
+    # B9: a link outside a line's life moves to the nearer end of it
+    x = pg('#date=1971-07-01&view=map&sel=seg:atsf-1'); yr1 = x.inner_text('#yr'); sl1 = x.evaluate("() => +document.getElementById('sl').value"); x.close()
+    check('VR3 B9: sel= after a line closed moves to its last month, not its first', sl1 == 1971 * 12 + 3, f'{yr1} ({sl1})')
+    # B10: the 1971 Santa Fe event counts as steam, not streetcar
+    x = pg('#date=1971-07-01&view=map'); x.select_option('#scope', 'streetcar'); x.wait_for_timeout(150)
+    st_ = x.locator('[data-event="evt:38177883"]').count(); x.select_option('#scope', 'steam'); x.wait_for_timeout(150)
+    stm = x.locator('[data-event="evt:38177883"]').count(); x.close()
+    check('VR3 B10: an event tied only to a railroad depot is filed under steam, not streetcar', st_ == 0 and stm == 1, f'streetcar {st_}, steam {stm}')
+    # B12: pipeline labels stay out of reader text
+    x = pg('#date=1891-07-01&view=map'); e91 = x.inner_text('#side')
+    x.goto(base + '#date=1939-11-01&view=day&t=1025'); x.reload(); x.wait_for_selector('#day-now'); d39 = x.inner_text('#side'); x.close()
+    bad = [k for k in ('pass 2', '1890s pass', '| quote in OCR', 'shown_on_map', 'IMG_', 'see sign #', 'place row') if k in e91 + d39]
+    check('VR3 B12: no research-pass tags, photo file numbers, raw types or OCR flags in reader text', not bad, f'{bad}')
+    # B13: badge contrast; B25: board times on one line
+    x = pg('#date=1941-07-01&view=map')
+    bg = x.evaluate("() => { const e = document.querySelector('.tag.none'); return e ? getComputedStyle(e).backgroundColor : null; }")
+    def lum(c):
+        v = [int(q) / 255 for q in c[c.index('(') + 1:c.index(')')].split(',')[:3]]
+        v = [q / 12.92 if q <= 0.03928 else ((q + 0.055) / 1.055) ** 2.4 for q in v]; return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+    cr_ = 1.05 / (lum(bg) + 0.05) if bg else 0
+    x.goto(base + '#date=1909-07-01&view=map&sel=place:drg-depot'); x.reload(); x.wait_for_selector('.board')
+    ws = x.evaluate("() => [...document.querySelectorAll('.board-t tbody td:first-child')].every(td => getComputedStyle(td).whiteSpace === 'nowrap' && td.scrollWidth <= td.clientWidth + 1)"); x.close()
+    check('VR3 B13/B25: "unchecked" badge at least 4.5:1; board times do not wrap', cr_ >= 4.5 and ws, f'{bg} {cr_:.2f}:1, one line {ws}')
+    # A9/B14 and B22: phone targets of 44 px; the Base select is hidden while the sheet is open
+    x = pg('#date=1909-07-01&view=map', PHONE, True)
+    small = x.evaluate("""() => [...document.querySelectorAll('.maplibregl-ctrl-group button, .maplibregl-ctrl-attrib-button, #vp-list summary')]
+        .filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.className || e.textContent)""")
+    x.click('#sheet-handle'); x.wait_for_timeout(400); vis = x.evaluate("() => getComputedStyle(document.querySelector('.ctl')).visibility")
+    x.click('#tab-data'); x.wait_for_timeout(300)
+    small += x.evaluate("() => [...document.querySelectorAll('#side details summary, .ev > span > button.lnk')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.textContent)")
+    x.close()
+    x = pg('#date=1925-06-06&view=routes', PHONE, True); x.click('#sheet-handle'); x.wait_for_timeout(400)
+    small += x.evaluate("() => [...document.querySelectorAll('[data-route] > button.lnk')].filter(e => e.getBoundingClientRect().height < 44).map(e => e.textContent)"); x.close()
+    check('VR3 A9/B14/B22: phone map controls, summaries and panel link buttons are 44 px; Base select hidden under the open sheet', not small and vis == 'hidden', f'small {small[:4]}, ctl {vis}')
+    # B16 and A6: the viewpoint card gives rights and source; on a phone the camera pin is in the free map
+    x = pg('#date=1903-10-01&view=map', PHONE, True)
+    x.click('#vp-list summary'); x.click('#vp-list button[data-photo="media:srj-1903-p648a"]'); x.wait_for_selector('#vp'); x.wait_for_timeout(1500)
+    vr_ = x.evaluate("""() => { const m = window.__atlasMap, f = m.getSource('sight')._data.features[0].geometry.coordinates, q = m.project(f), cr = m.getContainer().getBoundingClientRect();
+        const c = document.getElementById('vp').getBoundingClientRect(), s = document.getElementById('sheet').getBoundingClientRect(); return [cr.top + q.y, c.bottom, s.top]; }""")
+    rights = x.text_content('#vp-rights') if x.locator('#vp-rights').count() else ''
+    x.close()
+    check('VR3 A6/B16: phone viewpoint: camera pin between the card and the sheet; the card gives rights and source', vr_[1] < vr_[0] < vr_[2] and 'Rights:' in rights and 'Source:' in rights, f'{[round(v) for v in vr_]} {rights[:60]}')
+    # B17: Leaflet fallback credits its data and lists what it lacks
+    x = b.new_page(viewport={'width': 1440, 'height': 900}); x.route('**/*leaflet*.js', lambda r: r.abort()) if False else None
+    x.goto(f'http://127.0.0.1:{port}/atlas-leaflet.html#date=1907-07-01'); x.wait_for_timeout(1500)
+    note = x.inner_text('#simpler') if x.locator('#simpler').count() else ''
+    attr = x.inner_text('.leaflet-control-attribution') if x.locator('.leaflet-control-attribution').count() else '(no leaflet)'
+    x.close()
+    check('VR3 B17: Leaflet notice names ride, field and day as missing; data attribution (when Leaflet loads)', 'day at the depot' in note and ('TIGER' in attr or attr == '(no leaflet)'), attr[:60])
+    # B18 and B20: one "nearest" rule for every chart; different fares are not joined by a line
+    x = pg('#date=1971-07-01&view=data')
+    pop = x.inner_text('.chart[data-chart="ser:population_census"] .chart-near'); intro = x.inner_text('#tabpanel > p.meta')
+    x.goto(base + '#date=1901-07-01&view=data'); x.reload(); x.wait_for_selector('.chart')
+    fare = x.evaluate("() => { const c = document.querySelector('.chart[data-chart=\"ser:fare_streetcar_cents\"]'); return [c.querySelectorAll('path').length, !!c.querySelector('.chart-mixed')]; }")
+    x.close()
+    check('VR3 B18/B20: a value one year away is shown as nearest; no "red line" claim; fares of two places are points, not a line', '1970' in pop and 'The red line marks' not in intro and fare == [0, True], f'{pop}; {fare}')
+    # B23 and A17: 1939 ride note mentions printed depot times; step distances read as a range
+    x = pg('#date=1939-07-01&view=ride&sel=rt:1939-mpp&step=1'); x.wait_for_selector('#ride-note'); rn = x.inner_text('#ride-note')
+    x.goto(base + '#date=1925-06-06&view=ride&sel=rt:1925-2&step=12'); x.reload(); x.wait_for_selector('#ride-dist'); rdist = x.inner_text('#ride-dist'); x.close()
+    import re as _re
+    check('VR3 B23/A17: ride note admits printed depot times; distances are not "11 km to 11 km"', 'depot times' in rn and not _re.search(r'(\d+) km to \1 km', rdist), rdist[:50])
+    # B26 and B28: one entry per line in "Here"; no "to ?" for a line with no end date; ranges in words
+    x = pg('#date=1910-07-01&view=field&pt=38.83390,-104.82140'); x.wait_for_selector('#field-res')
+    names = x.evaluate("() => [...document.querySelectorAll('#field-res ul.field-list:not(.field-all) li > button')].map(e => e.textContent)")
+    x.goto(base + '#date=1911-07-01&view=map&sel=seg:mpp-1'); x.reload(); x.wait_for_function(JS_READY, timeout=30000); x.wait_for_timeout(300); mp = x.inner_text('#side')
+    x.goto(base + '#date=1912-07-01&view=map&sel=seg:fontanero-2'); x.reload(); x.wait_for_function(JS_READY, timeout=30000); x.wait_for_timeout(300); fo = x.inner_text('#side'); x.close()
+    check('VR3 B26/B28: each line listed once in "Here"; "no end date recorded", not "to ?"; date ranges in words', len(names) == len(set(names)) and 'to ?' not in mp and 'no end date recorded' in mp and '/1910' not in fo,
+          f'{names}')
+    # A10: street labels sit clear of the drawn rail lines
+    x = pg('#date=1911-07-01&view=map&at=38.83400,-104.82300,14.80'); x.wait_for_timeout(500)
+    over = x.evaluate("""() => { const m = window.__atlasMap, cr = m.getContainer().getBoundingClientRect(); const pts = [];
+        for (const f of m.queryRenderedFeatures({ layers: ['seg-solid', 'seg-low'] })) { const g = f.geometry; const ls = g.type === 'LineString' ? [g.coordinates] : g.coordinates;
+          for (const l of ls) for (let i = 1; i < l.length; i++) { const a = m.project(l[i - 1]), c = m.project(l[i]); const n = Math.ceil(Math.hypot(c.x - a.x, c.y - a.y) / 3) || 1; for (let j = 0; j <= n; j++) pts.push([a.x + (c.x - a.x) * j / n, a.y + (c.y - a.y) * j / n]); } }
+        return [...document.querySelectorAll('.slabel span')].filter(sp => { const r = sp.getBoundingClientRect(), cx = (r.left + r.right) / 2 - cr.left, cy = (r.top + r.bottom) / 2 - cr.top;
+          const a = parseFloat((sp.style.transform.match(/-?[\\d.]+/) || ['0'])[0]) * Math.PI / 180, w = sp.offsetWidth, h = sp.offsetHeight;
+          return pts.some(([x, y]) => { const dx = x - cx, dy = y - cy; return Math.abs(dx * Math.cos(a) + dy * Math.sin(a)) < w / 2 - 1 && Math.abs(-dx * Math.sin(a) + dy * Math.cos(a)) < h / 2 - 2; }); }).map(sp => sp.textContent); }""")
+    nl = x.locator('.slabel').count(); x.close()
+    check('VR3 A10: street labels do not lie on the rail lines', nl > 5 and not over, f'{nl} labels; on a line: {over[:5]}')
+    # A12 and A16: 1939 schematic names its depots and where the trains go; the legend follows the route colours
+    x = pg('#date=1939-11-01&view=schematic'); x.wait_for_selector('.schem svg')
+    tx = x.evaluate("() => [...document.querySelectorAll('.schem svg text')].map(e => e.textContent)"); lr = x.locator('#leg-routes').count()
+    x.goto(base + '#date=1939-11-01&view=map'); x.reload(); x.wait_for_function(JS_READY, timeout=30000); lm = x.locator('#leg-routes').count(); x.close()
+    check('VR3 A12/A16: 1939 schematic labels depots and destinations; route-colour legend in Routes only', 'to Denver' in tx and 'Santa Fe depot' in tx and lr == 1 and lm == 0, f'{tx}')
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'last-run.png'))
     check('no page errors or external requests', not errors, '; '.join(errors[:5]))
     b.close()

@@ -120,3 +120,22 @@ export function rideSteps(view: View, routeId: string): RideStep[] {
   }
   return out;
 }
+
+/** The opening view, derived from the data (visual review 2, A1): every streetcar line, every place with a position,
+ *  every "line not drawn beyond" marker, and every other line that stays within 2 km of those (the Incline, say).
+ *  Lines that run on out of the area (main lines to Denver and Pueblo, the cog line up the peak) count by their ends
+ *  and places only, so the view holds the local network rather than the whole state. */
+export function homeBounds(view: View): [LonLat, LonLat] {
+  let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+  const add = ([x, y]: LonLat) => { w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); };
+  const segs = Object.values(view.segs);
+  for (const sg of segs) if (sg.mode === 'streetcar') for (const ln of linesOf(sg.geometry)) ln.forEach(add);
+  for (const p of Object.values(view.places)) if (p.lat != null && p.lon != null) add([p.lon, p.lat]);
+  for (const x of view.ends) add([x.lon, x.lat]);
+  if (!Number.isFinite(w)) return [[-104.93, 38.77], [-104.76, 38.88]];
+  const core: [LonLat, LonLat] = [[w, s], [e, n]];
+  const mx = 2000 / (111320 * Math.cos(rad((s + n) / 2))), my = 2000 / 111320;
+  const near = ([x, y]: LonLat) => x >= core[0][0] - mx && x <= core[1][0] + mx && y >= core[0][1] - my && y <= core[1][1] + my;
+  for (const sg of segs) if (sg.mode !== 'streetcar') { const pts = linesOf(sg.geometry).flat(); if (pts.length && pts.every(near)) pts.forEach(add); }
+  return [[w, s], [e, n]];
+}

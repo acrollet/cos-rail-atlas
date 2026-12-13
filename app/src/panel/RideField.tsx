@@ -2,7 +2,7 @@
 // segments a dated source lists for a route; field mode lists what the track model puts near a point.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { View } from '../data/load';
-import { yearOf, type EventView } from '../data/derive';
+import { yearOf, rawDate, lifeText, type EventView } from '../data/derive';
 import { rideSteps, nearestOn, distM, bearingDeg, compass, type LonLat } from '../data/geo';
 
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -10,6 +10,8 @@ const monthLabel = (m: number) => `${MO[m % 12]} ${Math.floor(m / 12)}`;
 const CHECK: Record<string, string> = { page: 'checked on page', ocr: 'quote in OCR', none: 'unchecked' };
 const fmtM = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(m >= 10000 ? 0 : 1)} km` : `${Math.round(m / 5) * 5} m`);
 export const PHOTO_NEAR_M = 150;
+/** A from-to distance in one unit and precision, so a short step never reads "11 km to 11 km" (visual review 2, A17). */
+export const fmtRange = (a: number, b: number) => (b >= 1000 ? `${(a / 1000).toFixed(1)} to ${(b / 1000).toFixed(1)} km` : `${Math.round(a / 5) * 5} to ${Math.round(b / 5) * 5} m`);
 
 /** Photos whose stated camera position lies within r metres of a geometry. */
 function photosNear(view: View, g: GeoJSON.Geometry, r: number) {
@@ -19,7 +21,7 @@ function photosNear(view: View, g: GeoJSON.Geometry, r: number) {
 function ShortEvent({ e }: { e: EventView }) {
   return (
     <li className="ev" data-event={e.id}>
-      <b>{e.dateRaw || 'undated'}</b> · {e.verb} <span className={`tag ${e.confidence}`}>{e.confidence}</span><span className={`tag ${e.checked}`}>{CHECK[e.checked] ?? e.checked}</span>
+      <b>{rawDate(e.dateRaw) || 'undated'}</b> · {e.verb} <span className={`tag ${e.confidence}`}>{e.confidence}</span><span className={`tag ${e.checked}`}>{CHECK[e.checked] ?? e.checked}</span>
       <p>{e.text.length > 220 ? e.text.slice(0, 220) + '…' : e.text}</p>
       <div className="meta">Source: {e.url ? <a href={e.url} target="_blank" rel="noopener">{e.cite || e.url}</a> : e.cite}</div>
     </li>
@@ -65,7 +67,9 @@ export function RidePanel({ view, route, step, onRoute, onStep, onLink, tabs }: 
       {r && (
         <>
           <p className="meta"><span className="swatch" style={{ background: r.color }} /> {r.label}. Headway: {r.headway || 'not given'}. Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${r.page}` : ''}.</p>
-          <p className="meta" id="ride-note">The source lists the track, not stops or times, so none are shown. The order of the segments, and the distances (about {fmtM(total)} in all), come from the track model, which follows modern centrelines and is approximate.</p>
+          <p className="meta" id="ride-note">{r.services.some(sv => sv.arr || sv.dep)
+            ? <>The source prints depot times for these trains ({r.services.length} listed; see the Day tab), but no stops or times along the track between depots, so none are shown here.</>
+            : <>The source lists the track, not stops or times, so none are shown.</>} The order of the segments, and the distances (about {fmtM(total)} in all), come from the track model, which follows modern centrelines and is approximate.</p>
           <div className="ride-nav" role="group" aria-label="Step through the route" onKeyDown={key}>
             <button className="b" id="ride-first" onClick={() => onStep(0)} disabled={i === 0} aria-label="First segment">⏮</button>
             <button className="b" id="ride-prev" onClick={() => onStep(i - 1)} disabled={i === 0}><span aria-hidden="true">◀ </span>Previous</button>
@@ -79,7 +83,7 @@ export function RidePanel({ view, route, step, onRoute, onStep, onLink, tabs }: 
               aria-label={`Step ${i + 1} of ${steps.length}: ${s.name}. Arrow keys move along the route.`}>
               <h3>Step {i + 1} of {steps.length}</h3>
               <p className="ride-name"><b>{s.name}</b> <span className={`tag ${s.confidence}`}>{s.confidence}</span></p>
-              <p className="meta">About {fmtM(cur.startM)} to {fmtM(cur.startM + cur.lengthM)} from the start ({fmtM(cur.lengthM)} of track) · in use {s.fromRaw || '?'} to {s.toRaw || '?'}</p>
+              <p className="meta" id="ride-dist">About {fmtRange(cur.startM, cur.startM + cur.lengthM)} from the start ({fmtM(cur.lengthM)} of track) · in use {lifeText(s.fromRaw, s.toRaw)}</p>
               {cur.gapM != null && <p className="note ride-gap"><b>Gap of about {fmtM(cur.gapM)} before this piece.</b> The track model does not join it to the previous segment; the route is known to have used both, but not how they connected.</p>}
               <p className="meta">Basis: {s.sources}</p>
               {s.basis && <p className="meta">Check status: {s.basis}</p>}
@@ -156,7 +160,15 @@ export function FieldPanel({ view, t, here, picking, onPicking, onHere, onLink, 
     return { near, nearest, places, photos };
   }, [view, here]);
   const y = yearOf(t);
-  const now = res ? res.near.filter(x => x.s.a <= t && t <= x.s.b) : [];
+  // one entry per line: two segments with one name (and, over time, the same dates) are listed once, at the nearer
+  // distance (visual review 2, B26)
+  const once = <X extends { s: { id: string; name: string; fromRaw: string; toRaw: string }; d: number }>(xs: X[], key: (x: X) => string) => {
+    const best = new Map<string, X>();
+    for (const x of xs) { const k = key(x), o = best.get(k); if (!o || x.d < o.d) best.set(k, x); }
+    return xs.filter(x => best.get(key(x)) === x);
+  };
+  const now = res ? once(res.near.filter(x => x.s.a <= t && t <= x.s.b), x => x.s.name) : [];
+  const overTime = res ? once(res.near, x => `${x.s.name}|${x.s.fromRaw}|${x.s.toRaw}`) : [];
   const dir = (d: number, b: number) => `${fmtM(d)} ${compass(b)} (${Math.round(b)}°)`;
   return (
     <aside id="side" aria-label="What ran here">
@@ -169,16 +181,16 @@ export function FieldPanel({ view, t, here, picking, onPicking, onHere, onLink, 
       </div>
       <div role="status" aria-live="polite" id="field-msg" className={msg ? 'note' : 'sr-only'}>{msg ?? (picking ? 'Tap or click the map to choose a point.' : '')}</div>
       {here && res && (
-        <div id="field-res" data-n-now={now.length} data-n-all={res.near.length}>
+        <div id="field-res" data-n-now={now.length} data-n-all={overTime.length}>
           <p className="meta">Point {here.lat.toFixed(5)}, {here.lon.toFixed(5)} · {here.source === 'gps' ? `from your device${here.acc ? `, accurate to about ${fmtM(here.acc)}` : ''}` : here.source === 'map' ? 'picked on the map' : 'from the link'}. Distances and directions are from the point to the nearest part of each line, as the track model draws it (approximate, tens of metres).</p>
           {here.acc != null && here.acc > FIELD_R && <p className="note">Your device reports an accuracy of about {fmtM(here.acc)}, wider than the {FIELD_R} m search ring; lines a little farther away may belong here too.</p>}
           <h3>In {monthLabel(t)}, within {FIELD_R} m ({now.length})</h3>
           {now.length ? <ul className="field-list">{now.map(({ s, d, brg }) => (
             <li key={s.id} data-seg={s.id}><button className="lnk" onClick={() => onLink(s.id)}>{s.name}</button> · {s.mode} · <span className="field-dir">{dir(d, brg)}</span></li>
           ))}</ul> : <p className="meta">Nothing the atlas records ran within {FIELD_R} m in {y}. Move the time slider, or see the list over time below.</p>}
-          <h3>Over time, within {FIELD_R} m ({res.near.length})</h3>
-          {res.near.length ? <ul className="field-list field-all">{res.near.map(({ s, d, brg }) => (
-            <li key={s.id} data-seg={s.id}><button className="lnk" onClick={() => onLink(s.id)}>{s.name}</button> · {s.fromRaw || '?'} to {s.toRaw || '?'} · {s.mode} · {dir(d, brg)} <span className={`tag ${s.confidence}`}>{s.confidence}</span></li>
+          <h3>Over time, within {FIELD_R} m ({overTime.length})</h3>
+          {overTime.length ? <ul className="field-list field-all">{overTime.map(({ s, d, brg }) => (
+            <li key={s.id} data-seg={s.id}><button className="lnk" onClick={() => onLink(s.id)}>{s.name}</button> · {lifeText(s.fromRaw, s.toRaw)} · {s.mode} · {dir(d, brg)} <span className={`tag ${s.confidence}`}>{s.confidence}</span></li>
           ))}</ul> : <p className="meta">No line in the atlas passes within {FIELD_R} m of this point. The nearest is {res.nearest.s.name}, {dir(res.nearest.d, res.nearest.brg)}.</p>}
           <h3>Nearest places</h3>
           <ul className="field-list">{res.places.map(({ q, d, brg }) => (

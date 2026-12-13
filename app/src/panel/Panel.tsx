@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import type { View } from '../data/load';
-import { yearOf, nearestSnapshot, serviceT, type EventView, type ChartView, type Scope } from '../data/derive';
+import { yearOf, nearestSnapshot, timetableT, rawDate, lifeText, type EventView, type ChartView, type Scope } from '../data/derive';
 import type { Schematic, Service } from '../data/types';
 import { RidePanel, FieldPanel, type Here } from './RideField';
 import { DayPanel } from './DayPanel';
@@ -20,7 +21,7 @@ function clock(s: string | null): number {
 export function DepartureBoard({ services, t }: { services: Service[]; t: number }) {
   const tables = new Map<string, Service[]>();
   for (const sv of services) (tables.get(sv.timetable) ?? tables.set(sv.timetable, []).get(sv.timetable)!).push(sv);
-  const tt = (g: Service[]) => Math.min(...g.map(serviceT));
+  const tt = timetableT;
   const list = [...tables.values()].sort((a, b) => tt(a) - tt(b));
   const near = list.reduce((a, b) => (Math.abs(tt(b) - t) < Math.abs(tt(a) - t) ? b : a));
   const rows = near.filter(sv => sv.arr || sv.dep).sort((a, b) => clock(a.dep || a.arr) - clock(b.dep || b.arr));
@@ -50,9 +51,17 @@ export function DepartureBoard({ services, t }: { services: Service[]; t: number
 type Box = [number, number, number, number];
 interface PlacedLabel { x: number; y: number; text: string; anchor: 'start' | 'end' | 'middle'; leader: [number, number, number, number] | null }
 function placeLabels(d: Schematic, k: number, right: number, bottom: number): { labels: PlacedLabel[]; dropped: string[] } {
-  const fs = 11 * k, w = (t: string) => t.length * fs * 0.56, h = fs;
+  const fs = 11 * k, w = (t: string) => t.length * fs * 0.6, h = fs;
   const boxes: Box[] = d.stops.map(s => [s.x - 4 * k, s.y - 4 * k, s.x + 4 * k, s.y + 4 * k]);
-  const hit = (b: Box) => b[0] < -28 || b[2] > right || b[1] < -28 || b[3] > bottom || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  // the drawn lines are obstacles too (visual review 2, A12: a label lay across a route line): points every 2 units
+  const linePts: [number, number][] = [];
+  for (const l of d.lines) for (let i = 1; i < l.points.length; i++) {
+    const [x0, y0] = l.points[i - 1], [x1, y1] = l.points[i], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (2 * k)));
+    for (let j = 0; j <= n; j++) linePts.push([x0 + ((x1 - x0) * j) / n, y0 + ((y1 - y0) * j) / n]);
+  }
+  let avoidLines = true;
+  const hit = (b: Box) => b[0] < -28 || b[2] > right || b[1] < -28 || b[3] > bottom || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])
+    || (avoidLines && linePts.some(([x, y]) => x > b[0] && x < b[2] && y > b[1] && y < b[3]));
   const out: PlacedLabel[] = [], dropped: string[] = [];
   // a box for text whose anchor point is (ax, ay): 'start' text runs right of ax, 'end' left of it, 'middle' centred
   const at = (ax: number, ay: number, an: 'start' | 'end' | 'middle', W: number): Box => {
@@ -66,11 +75,14 @@ function placeLabels(d: Schematic, k: number, right: number, bottom: number): { 
       [s.x + g, s.y - g / 2, 'start', false], [s.x - g, s.y - g / 2, 'end', false],
       [s.x, s.y - g - 2, 'middle', false], [s.x, s.y + g + h, 'middle', false],
     ];
-    for (const r of [24 * k, 40 * k]) for (const [dx, dy] of [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]]) {
+    for (const r of [24 * k, 40 * k, 58 * k, 76 * k]) for (const [dx, dy] of [[1, -1], [-1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]]) {
       const an = dx > 0 ? 'start' : dx < 0 ? 'end' : 'middle';
       tries.push([s.x + dx * r * 0.75, s.y + dy * r * 0.6 + (dy >= 0 ? h * 0.8 : 0), an, true]);
     }
-    const t = tries.map(x => ({ x, b: at(x[0], x[1], x[2], W) })).find(c => !hit(c.b));
+    const cands = tries.map(x => ({ x, b: at(x[0], x[1], x[2], W) }));
+    avoidLines = true;
+    let t = cands.find(c => !hit(c.b));
+    if (!t) { avoidLines = false; t = cands.find(c => !hit(c.b)); avoidLines = true; }   // clear of lines if it can be
     if (!t) { dropped.push(s.label); continue; }
     const [ax, ay, an, lead] = t.x;
     // the leader runs from the stop's edge to the nearest point of the label's box
@@ -112,14 +124,24 @@ export function SchematicView({ d, onLink }: { d: Schematic; onLink: (id: string
 }
 const CHECK: Record<string, string> = { page: 'checked on page', ocr: 'quote in OCR', none: 'unchecked' };
 
+/** Event text: long texts are cut at a word with an ellipsis, and the rest is a click away (visual review 2, B5). */
+const CUT = 420;
+export function EventText({ text, cut = CUT }: { text: string; cut?: number }) {
+  const [all, setAll] = useState(false);
+  if (text.length <= cut || all) return <p>{text}</p>;
+  const sp = text.lastIndexOf(' ', cut);
+  const head = text.slice(0, sp > cut * 0.7 ? sp : cut).replace(/[\s,;:.(|-]+$/, '');
+  return <p>{head}… <button className="lnk more" aria-label="Show the whole text" onClick={() => setAll(true)}>more</button></p>;
+}
+
 function EventCard({ e, view, sel, onLink }: { e: EventView; view: View; sel: string | null; onLink: (id: string) => void }) {
   const links = [...e.segments, ...e.places].filter(x => x !== sel && (view.segs[x] || view.places[x]));
   return (
     <div className="ev" data-event={e.id}>
-      <b>{e.dateRaw || 'undated'}</b> · {e.verb} <span className={`tag ${e.confidence}`}>{e.confidence}</span>
+      <b>{rawDate(e.dateRaw) || 'undated'}</b> · {e.verb} <span className={`tag ${e.confidence}`}>{e.confidence}</span>
       <span className={`tag ${e.checked}`}>{CHECK[e.checked] ?? e.checked}</span>
       <div className="meta">{e.line}{e.where ? ' — ' + e.where : ''}</div>
-      <p>{e.text}</p>
+      <EventText text={e.text} />
       <div className="meta">
         Source: {e.url ? <a href={e.url} target="_blank" rel="noopener">{e.cite || e.url}</a> : e.cite}
         {e.rights ? ` · rights: ${e.rights}` : ''}
@@ -146,6 +168,8 @@ function fmtAxis(v: number): string {
   return String(Math.round(v * 100) / 100);
 }
 
+/** How far (in years) a chart value may be from the slider year and still be called the nearest. */
+export const NEAR_Y = 5;
 export function Chart({ c, y }: { c: ChartView; y: number }) {
   const xs = c.points.map(p => p[0]), vs = c.points.map(p => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), v0 = Math.min(0, ...vs), v1 = Math.max(...vs);
@@ -156,6 +180,8 @@ export function Chart({ c, y }: { c: ChartView; y: number }) {
   const py = (v: number) => H - 6 - ((v - v0) / (v1 - v0 || 1)) * (H - 14);
   const path = c.points.map((p, i) => (i ? 'L' : 'M') + px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1)).join(' ');
   const near = c.points.reduce((a, b) => (Math.abs(b[0] - y) < Math.abs(a[0] - y) ? b : a));
+  // one rule for every chart (visual review 2, B18): a value is "nearest" only within NEAR_Y years of the slider year
+  const close = Math.abs(near[0] - y) <= NEAR_Y;
   const inRange = y >= x0 && y <= x1;
   // min, max and zero; zero is left out where it would sit on top of the min label
   const ticks = [...new Set([v0, ...(v0 < 0 && py(v0) - py(0) > 12 ? [0] : []), v1])];
@@ -169,19 +195,20 @@ export function Chart({ c, y }: { c: ChartView; y: number }) {
           <text x={L - 8} y={py(v) + 3.5} fontSize={10} fill="#6b655a" textAnchor="end">{fmtAxis(v)}</text>
         </g>)}
         {v0 < 0 && <line x1={L} x2={W - 8} y1={py(0)} y2={py(0)} stroke="#bbb" strokeDasharray="3 3" />}
-        <path d={path} fill="none" stroke="#1d6b4f" strokeWidth={2} />
-        {c.points.map(p => <circle key={p[0]} cx={px(p[0])} cy={py(p[1])} r={2.4} fill="#1d6b4f" />)}
+        {!c.mixed && <path d={path} fill="none" stroke="#1d6b4f" strokeWidth={2} />}
+        {c.points.map(p => <circle key={p[0]} cx={px(p[0])} cy={py(p[1])} r={c.mixed ? 3.4 : 2.4} fill="#1d6b4f" />)}
         {inRange && <line x1={px(y)} x2={px(y)} y1={2} y2={H} stroke="#a8321d" strokeWidth={1.5} />}
         <text x={L} y={H + 11} fontSize={10} fill="#6b655a">{x0}</text>
         <text x={W - 8} y={H + 11} fontSize={10} fill="#6b655a" textAnchor="end">{x1}</text>
       </svg>
-      <div className="meta">{inRange ? <>Nearest to {y}: <b>{near[1].toLocaleString()}</b>{unit ? ' ' + unit : ''} ({near[0]})</> : `No data near ${y}`}{unit && <> · axis in {unit}</>}</div>
+      <div className="meta chart-near">{close ? <>Nearest to {y}: <b>{near[1].toLocaleString()}</b>{unit ? ' ' + unit : ''} ({near[0]}{c.mixed && near[3] ? `, ${near[3]}` : ''})</> : `No value within ${NEAR_Y} years of ${y}`}{unit && <> · axis in {unit}</>}</div>
+      {c.mixed && <div className="meta chart-mixed">The values come from different places or services, so they are shown as points, not joined by a line; the table names each.</div>}
       <details>
         <summary>Data table and sources</summary>
         <table>
           <caption className="sr-only">{c.title}: values by year, with sources</caption>
-          <thead><tr><th scope="col">Year</th><th scope="col">Value</th><th scope="col" style={{ textAlign: 'left' }}>Source</th></tr></thead>
-          <tbody>{c.points.map(p => <tr key={p[0]}><th scope="row">{p[0]}</th><td>{p[1].toLocaleString()}</td><td style={{ textAlign: 'left' }}>{p[2]}</td></tr>)}</tbody>
+          <thead><tr><th scope="col">Year</th><th scope="col">Value</th>{c.mixed && <th scope="col" style={{ textAlign: 'left' }}>Place or service</th>}<th scope="col" style={{ textAlign: 'left' }}>Source</th></tr></thead>
+          <tbody>{c.points.map(p => <tr key={p[0]}><th scope="row">{p[0]}</th><td>{p[1].toLocaleString()}</td>{c.mixed && <td style={{ textAlign: 'left' }}>{p[3]}</td>}<td style={{ textAlign: 'left' }}>{p[2]}</td></tr>)}</tbody>
         </table>
       </details>
     </div>
@@ -230,7 +257,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
         {s ? (
           <>
             <h2>{s.name}</h2>
-            <p className="meta">{s.mode === 'streetcar' ? 'Streetcar' : s.mode[0].toUpperCase() + s.mode.slice(1)} segment · in use {s.fromRaw || '?'} to {s.toRaw || '?'} · <span className={`tag ${s.confidence}`}>{s.confidence}</span></p>
+            <p className="meta">{s.mode === 'streetcar' ? 'Streetcar' : s.mode[0].toUpperCase() + s.mode.slice(1)} segment · in use {lifeText(s.fromRaw, s.toRaw)} · <span className={`tag ${s.confidence}`}>{s.confidence}</span></p>
             {s.operators.length > 0 && <p className="meta">Operator: {s.operators.join('; ')}</p>}
             <p className="meta">Basis: {s.sources}</p>
             {s.notes && <p className="meta">{s.notes}</p>}
@@ -258,7 +285,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
           ? <DepartureBoard services={view.servicesByPlace[p.id]} t={t} />
           : p.type.toLowerCase().includes('depot') && <p className="meta">No timetable in the collection for this depot.</p>)}
         {modelId && <p><button className="b" onClick={() => onModel(modelId)}>View 3D reconstruction</button></p>}
-        <p><button className="lnk" id="back" onClick={onBack}>← Back to {y}</button></p>
+        <p><button className="lnk" id="back" onClick={onBack}>← Back to the events of {y}</button></p>
         <h3>Linked events ({ids.length})</h3>
         {ids.length ? ids.map(id => <EventCard key={id} e={view.events[id]} view={view} sel={sel} onLink={onLink} />) : <p className="meta">No events linked yet.</p>}
       </aside>
@@ -323,7 +350,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
     return (
       <aside id="side" aria-label="Details">
         <h2>{y}</h2>{tabs}<div role="tabpanel" id="tabpanel" aria-labelledby="tab-data">
-        <p className="meta">The red line marks {y}. Each chart has a table with its sources.</p>
+        <p className="meta">On each chart whose years reach {y}, a red line marks it. Each chart has a table with its sources.</p>
         {view.charts.map(c => <Chart key={c.id} c={c} y={y} />)}
         <h3>Rolling stock (roster)</h3>
         <p className="meta">Car groups from the Cafky &amp; Haney equipment roster (p.75; facts only). A 3D reconstruction is offered only where the sources give its dimensions and views.</p>

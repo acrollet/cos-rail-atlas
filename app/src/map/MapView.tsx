@@ -3,7 +3,7 @@ import maplibregl, { type Map as MLMap, type ExpressionSpecification } from 'map
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { View } from '../data/load';
 import { yearOf, labelName } from '../data/derive';
-import { boundsOf, circle, along, type LonLat } from '../data/geo';
+import { boundsOf, circle, along, homeBounds, type LonLat } from '../data/geo';
 import type { PhotoView } from '../data/derive';
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,8 +17,6 @@ export const CASING = '#ffffff';
 
 export type Base = 'roads' | 'topo' | 'sanborn';
 export interface MapPos { lat: number; lon: number; zoom: number }
-/** The opening view: Manitou to the east side, Roswell to Broadmoor and the Cheyenne Cañon terminal. */
-export const HOME_BOUNDS: [[number, number], [number, number]] = [[-104.925, 38.778], [-104.765, 38.875]];
 
 interface Props {
   view: View;
@@ -118,6 +116,9 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     }
     const endFeatures: GeoJSON.Feature[] = view.ends.map(e => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [e.lon, e.lat] },
       properties: { id: e.seg, name: 'Line not drawn beyond here: ' + e.reason, a: view.segs[e.seg].a, b: view.segs[e.seg].b } }));
+    // the opening view holds the whole local network, derived from the data (not a constant): see homeBounds
+    const HOME = homeBounds(view);
+    (window as unknown as { __atlasHome: [LonLat, LonLat] }).__atlasHome = HOME;
     let m: MLMap;
     try {
     m = new maplibregl.Map({
@@ -181,7 +182,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
         ],
       },
       ...(initialPos ? { center: [initialPos.lon, initialPos.lat] as [number, number], zoom: initialPos.zoom }
-        : { bounds: HOME_BOUNDS, fitBoundsOptions: { padding: 20 } }),
+        : { bounds: HOME, fitBoundsOptions: { padding: 20 } }),
       attributionControl: false,
     });
     } catch (e) {
@@ -235,14 +236,25 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       el.appendChild(go);
       if (!known) { const q = document.createElement('p'); q.className = 'meta'; q.textContent = 'Direction of view not known.'; el.appendChild(q); }
     });
-    m.on('moveend', () => { const c = m.getCenter(); cb.current.onMove({ lat: c.lat, lon: c.lng, zoom: m.getZoom() }); });
+    // the position written into the link is the centre of the part of the map the user sees: on a phone the panel
+    // sheet covers the lower part, so that is the centre above the sheet (visual review 2, A13); an at= link is
+    // opened the same way, so a link opens where it was taken
+    m.on('moveend', () => {
+      const under = sheetCover(m), cv = m.getContainer();
+      const c = under ? m.unproject([cv.clientWidth / 2, (cv.clientHeight - under) / 2]) : m.getCenter();
+      cb.current.onMove({ lat: c.lat, lon: c.lng, zoom: m.getZoom() });
+    });
     m.on('load', () => {
       // fit again once the layout has settled (on a phone the map's height is known only after the panel sheet is laid out)
-      if (!initialPos) {
+      if (initialPos) {
+        m.resize();
+        const under = sheetCover(m);
+        if (under) m.easeTo({ center: [initialPos.lon, initialPos.lat], zoom: initialPos.zoom, offset: [0, -under / 2], duration: 0 });
+      } else {
         m.resize();
         // on a phone the panel is a sheet over the lower part of the map: keep the network above it
         const under = sheetCover(m);
-        m.fitBounds(HOME_BOUNDS, { padding: { top: 20, left: 20, right: 20, bottom: 20 + under }, duration: 0 });
+        m.fitBounds(HOME, { padding: { top: 20, left: 20, right: 20, bottom: 20 + under }, duration: 0 });
       }
       for (const o of [...view.layers.topo, ...view.layers.sanborn]) {
         m.addSource('ov-' + o.id, { type: 'image', url: o.url, coordinates: corners(o.bounds) });
@@ -368,13 +380,20 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       const fs: GeoJSON.Feature[] = [{ type: 'Feature', geometry: { type: 'Point', coordinates: cam }, properties: {} }];
       if (v.bearing != null) fs.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: [cam, along(cam, v.bearing, SIGHT_M)] }, properties: {} });
       src?.setData({ type: 'FeatureCollection', features: fs });
-      const h = m.getContainer().clientHeight, under = sheetCover(m);
+      // the camera point goes in the part of the map left free: below the photo card on a phone (visual review 2,
+      // A6; the card spans the map's width there) and above the panel sheet
+      const cv = m.getContainer(), h = cv.clientHeight, under = sheetCover(m);
+      const card = document.getElementById('vp')?.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+      const top = card && under && card.width > cr.width * 0.8 ? Math.max(0, card.bottom - cr.top) : 0;
+      const free0 = top, free1 = h - under;
       const opts = v.bearing != null
-        ? { center: cam, zoom: 15.2, bearing: v.bearing, pitch: 60, offset: [0, Math.round((h - under) * 0.3) - under / 2] as [number, number] }
-        : { center: cam, zoom: 15.2, bearing: 0, pitch: 0, offset: [0, -under / 2] as [number, number] };
+        ? { center: cam, zoom: 15.2, bearing: v.bearing, pitch: 60, offset: [0, Math.round(free0 + (free1 - free0) * 0.8 - h / 2)] as [number, number] }
+        : { center: cam, zoom: 15.2, bearing: 0, pitch: 0, offset: [0, Math.round((free0 + free1) / 2 - h / 2)] as [number, number] };
       if (reduced()) m.easeTo({ ...opts, duration: 0 }); else m.flyTo({ ...opts, duration: 2200 });
     };
-    if (ready.current) go(); else m.once('atlas:ready', go);
+    // on a phone the sheet lowers while a viewpoint is open (a CSS transition): measure once it has settled
+    const later = () => { if (viewpoint && sheetCover(m)) window.setTimeout(go, reduced() ? 30 : 260); else go(); };
+    if (ready.current) later(); else m.once('atlas:ready', later);
   }, [viewpoint, view]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // street labels (HTML, so no glyph server is needed): name in use at the slider date, only streets that exist then
@@ -394,6 +413,18 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       const marks = m.queryRenderedFeatures({ layers: ['places', 'photos', 'ends'].filter(id => m.getLayer(id)) })
         .map(f => m.project((f.geometry as GeoJSON.Point).coordinates as [number, number]));
       const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
+      // the drawn rail lines are kept clear too (visual review 2, A10): screen points every 4 px along each line
+      const railPts: { x: number; y: number }[] = [];
+      const railLayers = ['seg-solid', 'seg-low', 'routes'].filter(id => m.getLayer(id));
+      for (const f of m.queryRenderedFeatures({ layers: railLayers })) {
+        const g = f.geometry as GeoJSON.Geometry;
+        const lines = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+        for (const ln of lines) for (let i = 1; i < ln.length; i++) {
+          const a = m.project(ln[i - 1] as [number, number]), c = m.project(ln[i] as [number, number]);
+          const n = Math.max(1, Math.ceil(Math.hypot(c.x - a.x, c.y - a.y) / 4));
+          for (let j = 0; j <= n; j++) railPts.push({ x: a.x + ((c.x - a.x) * j) / n, y: a.y + ((c.y - a.y) * j) / n });
+        }
+      }
       // the zoom and compass buttons are a keep-out area too
       const cr = m.getContainer().getBoundingClientRect();
       for (const c of m.getContainer().querySelectorAll('.maplibregl-ctrl-top-left .maplibregl-ctrl')) {
@@ -406,14 +437,23 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       let n = 0;
       for (const { l, name, alt } of cands) {
         if (n >= 140) break;
-        const pt = m.project([l.x, l.y]);
+        const p0 = m.project([l.x, l.y]);
         const w = name.length * 6.1 + 4, h = 12, a = (l.a * Math.PI) / 180;
         const hw = (Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a))) / 2, hh = (Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a))) / 2;
-        const box = { x0: pt.x - hw, y0: pt.y - hh, x1: pt.x + hw, y1: pt.y + hh };
-        if (box.x0 < 6 || box.y0 < 6 || box.x1 > W - 6 || box.y1 > H - 26) continue;   // the attribution bar sits at the bottom
-        if (marks.some(q => q.x > box.x0 - 9 && q.x < box.x1 + 9 && q.y > box.y0 - 9 && q.y < box.y1 + 9)) continue;
-        if (placed.some(o => box.x0 < o.x1 + 3 && box.x1 > o.x0 - 3 && box.y0 < o.y1 + 2 && box.y1 > o.y0 - 2)) continue;
         if (lastAt[name]) continue;
+        // a label on a street that carries a line moves to one side of it (its normal), clear of the line
+        const nx = -Math.sin(a), ny = Math.cos(a);
+        let pt = p0, box = { x0: 0, y0: 0, x1: 0, y1: 0 }, shift = 0, ok = false;
+        for (const d of [0, 11, -11]) {
+          pt = { x: p0.x + nx * d, y: p0.y + ny * d } as typeof p0;
+          box = { x0: pt.x - hw, y0: pt.y - hh, x1: pt.x + hw, y1: pt.y + hh };
+          if (box.x0 < 6 || box.y0 < 6 || box.x1 > W - 6 || box.y1 > H - 26) continue;   // the attribution bar sits at the bottom
+          if (marks.some(q => q.x > box.x0 - 9 && q.x < box.x1 + 9 && q.y > box.y0 - 9 && q.y < box.y1 + 9)) continue;
+          if (railPts.some(q => { const dx = q.x - pt.x, dy = q.y - pt.y; return Math.abs(dx * Math.cos(a) + dy * Math.sin(a)) < w / 2 + 2 && Math.abs(-dx * Math.sin(a) + dy * Math.cos(a)) < h / 2 + 2; })) continue;
+          if (placed.some(o => box.x0 < o.x1 + 3 && box.x1 > o.x0 - 3 && box.y0 < o.y1 + 2 && box.y1 > o.y0 - 2)) continue;
+          shift = d; ok = true; break;
+        }
+        if (!ok) continue;
         placed.push(box); (lastAt[name] ??= []).push({ x: pt.x, y: pt.y });
         const el = document.createElement('div');           // the marker positions el; the inner span is rotated
         const sp = document.createElement('span');
@@ -435,7 +475,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
             new maplibregl.Popup({ maxWidth: '300px' }).setLngLat([l.x, l.y]).setDOMContent(box).addTo(m);
           });
         }
-        labelMarks.current.push(new maplibregl.Marker({ element: el, rotationAlignment: 'viewport' }).setLngLat([l.x, l.y]).addTo(m));
+        labelMarks.current.push(new maplibregl.Marker({ element: el, rotationAlignment: 'viewport', offset: [nx * shift, ny * shift] }).setLngLat([l.x, l.y]).addTo(m));
         n++;
       }
     };
@@ -446,24 +486,34 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
   }, [t, base, view]);
 
   useEffect(() => {
-    if (jump && map.current) map.current.jumpTo({ center: [jump.lon, jump.lat], zoom: jump.zoom });
+    const m = map.current;
+    if (jump && m) m.easeTo({ center: [jump.lon, jump.lat], zoom: jump.zoom, offset: [0, -sheetCover(m) / 2], duration: 0 });
   }, [jump]);
 
   // fit to the selection when asked (only when fitKey changes, not on every selection)
   const selRef = useRef(sel);
   selRef.current = sel;
+  // A sel= deep link asks for this on load: it waits until the map is ready, so the opening view (fitted on load)
+  // does not override it (visual review 2, A2); on a phone the selection is kept above the panel sheet.
   useEffect(() => {
-    const m = map.current, sel = selRef.current;
-    if (!m || !sel || !fitKey) return;
-    const s = view.segs[sel], p = view.places[sel], r = view.routes[sel];
-    if (s || r) {
-      const b = new maplibregl.LngLatBounds();
-      const walk = (c: unknown): void => { if (Array.isArray(c) && typeof c[0] === 'number') b.extend(c as [number, number]); else if (Array.isArray(c)) c.forEach(walk); };
-      for (const g of s ? [s.geometry] : r.segs.map(id => view.segs[id]?.geometry).filter(Boolean)) walk((g as GeoJSON.LineString).coordinates);
-      m.fitBounds(b, { padding: 80, maxZoom: 16, duration: 0 });
-    } else if (p && p.lat != null && p.lon != null) {
-      m.jumpTo({ center: [p.lon, p.lat], zoom: Math.max(m.getZoom(), 15) });
-    }
+    const m = map.current;
+    if (!m || !fitKey) return;
+    const go = () => {
+      const sel = selRef.current;
+      if (!sel) return;
+      const s = view.segs[sel], p = view.places[sel], r = view.routes[sel];
+      const under = sheetCover(m);
+      if (s || r) {
+        const b = new maplibregl.LngLatBounds();
+        const walk = (c: unknown): void => { if (Array.isArray(c) && typeof c[0] === 'number') b.extend(c as [number, number]); else if (Array.isArray(c)) c.forEach(walk); };
+        for (const g of s ? [s.geometry] : r.segs.map(id => view.segs[id]?.geometry).filter(Boolean)) walk((g as GeoJSON.LineString).coordinates);
+        const cv = m.getContainer(), pad = Math.min(80, Math.max(20, Math.floor(Math.min(cv.clientWidth, cv.clientHeight - under) / 6)));
+        m.fitBounds(b, { padding: { top: pad, left: pad, right: pad, bottom: pad + under }, maxZoom: 16, duration: 0 });
+      } else if (p && p.lat != null && p.lon != null) {
+        m.easeTo({ center: [p.lon, p.lat], zoom: Math.max(m.getZoom(), 15), offset: [0, -under / 2], duration: 0 });
+      }
+    };
+    if (ready.current) go(); else m.once('atlas:ready', go);
   }, [fitKey, view]);
 
   // fit to the Sanborn sheets when that base is chosen

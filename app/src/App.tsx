@@ -5,7 +5,7 @@ import { MapView, legacyHash, type Base, type MapPos } from './map/MapView';
 import { Panel, type Tab } from './panel/Panel';
 const ModelViewer = lazy(() => import('./models/ModelViewer').then(m => ({ default: m.ModelViewer })));
 import { readHash, writeHash, type ViewName } from './hash';
-import { rideSteps } from './data/geo';
+import { rideSteps, distM } from './data/geo';
 import type { Here } from './panel/RideField';
 import { ViewpointCard, ViewpointList } from './map/Viewpoint';
 import { DAY_MIN, dayTable, depotsAt, fmtClock, nextPrinted, printedMinutes } from './data/day';
@@ -16,6 +16,9 @@ import type { DayMark } from './map/MapView';
 export const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tabOf = (v?: ViewName): Tab => (v === 'data' ? 'data' : v === 'routes' || v === 'schematic' ? 'routes' : v === 'ride' ? 'ride' : v === 'field' ? 'field' : v === 'day' ? 'day' : 'events');
 
+/** A date moved into a line's or place's life: to the nearer end, not always to its first month (visual review 2, B9). */
+export const intoLife = (x: number, o: { a: number; b: number }) =>
+  x < o.a ? Math.min(Math.max(o.a, T0), T1) : x > o.b ? Math.min(Math.max(o.b, T0), T1) : x;
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function App() {
@@ -29,8 +32,10 @@ export function App() {
   const [tab, setTab] = useState<Tab>(tabOf(init.view));
   const [rideRoute, setRideRoute] = useState<string | null>(rideInit);
   const [rideStep, setRideStep] = useState((init.step ?? 1) - 1);
-  const [here, setHere] = useState<Here | null>(init.view === 'field' && init.pt ? { lat: init.pt[0], lon: init.pt[1], source: 'link' } : null);
+  const gpsFixes = useRef<[number, number][]>([]);   // every GPS fix taken in this page (never written anywhere)
+  const [here, setHere0] = useState<Here | null>(init.view === 'field' && init.pt ? { lat: init.pt[0], lon: init.pt[1], source: 'link' } : null);
   const [picking, setPicking] = useState(false);
+  const setHere = useCallback((h: Here | null) => { if (h?.source === 'gps') gpsFixes.current.push([h.lat, h.lon]); setHere0(h); }, []);
   const [said, setSaid] = useState('');
   const [routeMode, setRouteMode] = useState<'map' | 'schematic'>(init.view === 'schematic' ? 'schematic' : 'map');
   const [scope, setScope] = useState<'all' | Scope>('all');
@@ -58,7 +63,7 @@ export function App() {
   useEffect(() => {
     if (!view || !init.sel || rideInit) return;
     const o = view.segs[init.sel] ?? view.places[init.sel];
-    if (o) setT(x => (x < o.a || x > o.b ? Math.min(Math.max(o.a, T0), T1) : x));
+    if (o) setT(x => intoLife(x, o));
   }, [view, init.sel]);
 
   // a link followed inside the page (hashchange) re-applies the state it names
@@ -84,7 +89,11 @@ export function App() {
   useEffect(() => {
     const v: ViewName = model ? 'model' : tab === 'data' && !sel ? 'data' : tab === 'routes' ? (routeMode === 'schematic' ? 'schematic' : 'routes')
       : tab === 'ride' && !sel ? 'ride' : tab === 'field' && !sel ? 'field' : tab === 'day' && !sel ? 'day' : 'map';
-    const h = writeHash({ t, view: v, at: pos, sel: v === 'ride' ? rideRoute : sel, base, model, step: rideRoute ? rideStep + 1 : null,
+    // privacy (visual review 2, B2): a GPS position is never written into the link. The map centres on the fix, and
+    // its centre would otherwise go out as at=, so no at= is written while the map centre is within 2 km of any fix
+    // taken in this page (pt= is never written for a GPS point either).
+    const nearFix = !!pos && gpsFixes.current.some(g => distM([g[1], g[0]], [pos.lon, pos.lat]) < 2000);
+    const h = writeHash({ t, view: v, at: nearFix ? null : pos, sel: v === 'ride' ? rideRoute : sel, base, model, step: rideRoute ? rideStep + 1 : null,
       pt: here && here.source !== 'gps' ? [here.lat, here.lon] : null, clock: v === 'day' ? (clock ?? (day ? ck : null)) : null });
     if (location.hash !== h) history.replaceState(null, '', h);
   }, [t, tab, pos, sel, base, model, routeMode, rideRoute, rideStep, here, clock, day, ck]);
@@ -147,7 +156,7 @@ export function App() {
     const o = view.segs[id] ?? view.places[id];
     if (!o) return;
     setSel(id);
-    setT(x => (x < o.a || x > o.b ? Math.min(Math.max(o.a, T0), T1) : x));
+    setT(x => intoLife(x, o));
     if (fit) setFitKey(k => k + 1);
   }, [view]);
 
@@ -184,9 +193,11 @@ export function App() {
 
   function nearestSnapshotOf(m: number) { return nearestSnapshot(view as View, m)?.snapshot ?? null; }
   const y = yearOf(t);
+  // visual review 2, A16: in Routes and Ride the map draws route colours, so the header legend says so
+  const routeColours = (tab === 'routes' && !!(sel && view.routes[sel] ? sel : nearestSnapshotOf(t))) || (tab === 'ride' && !!rideRoute && !sel);
   const label = (hasMonthlyEvents(view, y) ? MO[t % 12] + ' ' : '') + y;
   return (
-    <div id="app">
+    <div id="app" className={[sheetOpen ? 'sheet-open' : '', vp ? 'vp-open' : ''].join(' ').trim() || undefined}>
       <header>
         <h1>Passenger rail in Colorado Springs, 1871–1971</h1>
         <button className="b" id="play" aria-pressed={playing} title="Play through time" onClick={() => setPlaying(p => !p)}><span aria-hidden="true">{playing ? '❚❚ ' : '▶ '}</span>{playing ? 'Pause' : 'Play'}</button>
@@ -199,7 +210,9 @@ export function App() {
           <label>Base <select id="base" aria-label="Base layer" value={base} onChange={e => setBase(e.target.value as Base)}>
             <option value="roads">Modern streets</option><option value="topo">USGS topo (nearest edition)</option><option value="sanborn">Sanborn 1907 sheets</option>
           </select></label>
-          <span className="leg"><i />streetcar</span><span className="leg"><i className="s" />steam, cog, incline</span>
+          {routeColours
+            ? <span className="leg" id="leg-routes"><i className="rt" />lines in route colours (key in the panel); other track faded</span>
+            : <><span className="leg"><i />streetcar</span><span className="leg"><i className="s" />steam, cog, incline</span></>}
           <span className="leg"><i className="d" />low confidence</span><span className="leg" title="Modern streets appear from the year their subdivision plat was recorded (City of Colorado Springs records). A plat is a street on paper, not always built yet. Dashed grey streets have no plat date and show in every year."><i className="r" />street (from plat year)</span><span className="leg" title="The line continues, but its route here is not known or not drawn; hover the marker for the reason"><i className="o" />line not drawn beyond</span><span>● place</span><span style={{ color: '#b07a12' }}>● photo</span>
         </div>
       </header>

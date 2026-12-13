@@ -4,10 +4,18 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-interface Param { name: string; value: string | number; unit?: string; source: string; page?: string; confidence: string }
+interface Param { name: string; value: string | number | (number | string | (number | string)[])[]; unit?: string; source: string; page?: string; confidence: string }
 interface Provenance {
   subject: string; title: string; units: string; origin: string; orientation: string;
   parameters: Param[]; assumed: { feature: string; why: string }[]; sources: { id: string; title: string; rights: string; url?: string }[];
+}
+
+/** A parameter value as text (visual review 2, B3): lists are separated, pairs are bracketed, sizes read "32 × 12". */
+export function fmtParam(name: string, v: Param['value']): string {
+  const num = (x: unknown) => String(x);
+  if (!Array.isArray(v)) return String(v);
+  if (v.some(Array.isArray)) return v.map(x => (Array.isArray(x) ? `(${x.map(num).join(', ')})` : num(x))).join('; ');
+  return v.map(num).join(/size|dims?$/i.test(name) ? ' × ' : ', ');
 }
 
 export function ModelViewer({ models, id, onPick, onClose }: { models: { id: string; title: string }[]; id: string; onPick: (id: string) => void; onClose: () => void }) {
@@ -124,7 +132,7 @@ export function ModelViewer({ models, id, onPick, onClose }: { models: { id: str
               <h3>Parameters</h3>
               <table className="prov"><tbody>
                 {prov.parameters.map(p => (
-                  <tr key={p.name}><td>{p.name}</td><td>{p.value}{p.unit ? ' ' + p.unit : ''}</td><td>{p.source}{p.page ? ', ' + p.page : ''} <span className={`tag ${p.confidence}`}>{p.confidence}</span></td></tr>
+                  <tr key={p.name}><td>{p.name}</td><td className="pv">{fmtParam(p.name, p.value)}{p.unit ? ' ' + p.unit : ''}</td><td>{p.source}{p.page ? ', ' + p.page : ''} <span className={`tag ${p.confidence}`}>{p.confidence}</span></td></tr>
                 ))}
               </tbody></table>
               <h3>Assumed</h3>

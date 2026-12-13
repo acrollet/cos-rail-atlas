@@ -82,6 +82,40 @@ for msg in _lint(A['segments'], frozenset(), A['places']):
     side = ('east' if dx > 0 else 'west') if abs(dx) * 0.78 > abs(dy) else ('north' if dy > 0 else 'south')
     rs = [x for x in _EXC[sid] if x.lower().startswith(side)] or [x for x in _EXC[sid] if not re.match(r'(east|west|north|south) end', x.lower())] or _EXC[sid]
     _ends.append({'seg': sid, 'lon': round(lon, 6), 'lat': round(lat, 6), 'reason': rs[0]})
+# visual review 2 (A3): the lint counts any touching segment as a join, whatever its dates, so the Midland's west end
+# (cm-2), which touches only its successor mt-1, was dropped. An end of a listed segment is also open when nothing in
+# service at the same time (and no place) lies within 25 m of it; such an end is marked for that segment's life.
+from pyproj import Transformer as _T
+_to_m = _T.from_crs('EPSG:4326', 'EPSG:32613', always_xy=True).transform
+from shapely.ops import transform as _tf
+from shapely.geometry import Point as _Pt
+def _life(s):
+    a = (s.get('valid_from') or {}); b = (s.get('valid_to') or {})
+    return (a.get('from') or a.get('to') or '1871-01-01', b.get('to') or b.get('from') or '9999-12-31')
+_M = {k: _tf(_to_m, shape(s['geometry'])) for k, s in A['segments'].items() if s.get('geometry')}
+_P = [_tf(_to_m, _Pt(p['lon'], p['lat'])) for p in A['places'].values() if p.get('lon') is not None]
+_have = {(e['seg'], round(e['lon'], 4), round(e['lat'], 4)) for e in _ends}
+for sid in sorted(_EXC):
+    if sid not in _M: continue
+    g = _M[sid]; L = _life(A['segments'][sid])
+    for part in getattr(g, 'geoms', [g]):
+        for c in (part.coords[0], part.coords[-1]):
+            e = _Pt(c)
+            lon, lat = _T.from_crs('EPSG:32613', 'EPSG:4326', always_xy=True).transform(*c)
+            if (sid, round(lon, 4), round(lat, 4)) in _have: continue
+            joined = False
+            for k2, g2 in _M.items():
+                if k2 == sid or g2.distance(e) > 25 or g2.hausdorff_distance(g) <= 25: continue
+                L2 = _life(A['segments'][k2])
+                if L2[0] <= L[1] and L[0] <= L2[1]: joined = True; break
+            if joined or any(q.distance(e) <= 25 for q in _P): continue
+            dist = lambda q: _math.dist(q, c)
+            far = max(part.coords, key=dist)
+            dx, dy = c[0] - far[0], c[1] - far[1]
+            side = ('east' if dx > 0 else 'west') if abs(dx) > abs(dy) else ('north' if dy > 0 else 'south')
+            rs = [x for x in _EXC[sid] if x.lower().startswith(side)]
+            if not rs: continue          # only an end whose side the exception names
+            _ends.append({'seg': sid, 'lon': round(lon, 6), 'lat': round(lat, 6), 'reason': rs[0]})
 json.dump(_ends, open(f'{OUT}/data/ends.json', 'w'), indent=0)
 
 def copy(src, rel):
@@ -109,7 +143,7 @@ if os.path.exists('site/atlas.html'):
     html = open('site/atlas.html').read().replace('../media/public/', 'media/public/')
     note = ('<div id="simpler" role="note" style="flex:1 1 100%;padding:6px 10px;background:#fff6dc;border:1px solid #d8d2c4;border-radius:6px;font:13px system-ui">'
             'This is the <b>simpler map</b> (Leaflet), for browsers without WebGL. It has the same track, streets and evidence, '
-            'but not the routes view, schematic, departure boards or 3D models. <a href="index.html">Open the full atlas</a>.</div>')
+            'but not the routes view, schematic, departure boards, ride the line, field mode (Here), the day at the depot or 3D models. <a href="index.html">Open the full atlas</a>.</div>')
     html = html.replace('<header>', '<header>' + note, 1)
     open(f'{OUT}/atlas-leaflet.html', 'w').write(html)   # its clippings and photos are the media copied below
 

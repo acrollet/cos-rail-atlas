@@ -1,5 +1,6 @@
 segment_id,fault,reason,source,other
 cm-2,loose-end,West end: the line continues up Ute Pass beyond the drawn part (Midland Ave ends here),USGS topo 1909; CSPM Colorado Midland history,
+mt-1,loose-end,"West end: the Midland Terminal continued up Ute Pass to Divide (leased from 1919) beyond the drawn part (Midland Ave ends here); the map does not draw it",ICC Valuation vol. 110 summary; USGS topo 1909,
 cscc-1,loose-end,East end: the Short Line reached Colorado Springs over other roads' track (Ormes); that link is not drawn,Ormes p.90; USGS topo 1909,
 atsf-1,loose-end,"North end: north of the surviving Shooks Run Trail the Santa Fe grade toward Denver has no surviving road or rail to follow, so it is not drawn",USGS topo 1909,
 incline-1,loose-end,Base station: about 130 m from the cog depot place; neither is placed to the building (Ormes gives no position),Ormes p.90,

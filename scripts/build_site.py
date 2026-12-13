@@ -3,6 +3,10 @@
 Rasters are not inlined: overlays load from site/overlays/ and clippings from media/public/clippings/ (paths relative to site/)."""
 import json, os, glob, re
 from shapely.geometry import shape
+def _cut(x, n=420):   # visual review 2, B5: a long text is cut at a word, with an ellipsis
+    if len(x) <= n: return x
+    sp = x.rfind(' ', 0, n)
+    return x[:sp if sp > n * 0.7 else n].rstrip(' ,;:.(|-') + '…'
 os.chdir(os.path.join(os.path.dirname(__file__), '..'))
 A = json.load(open('atlas/dist/atlas.json'))
 # modern streets grouped by subdivision plat year (gis/street-years.json); 'u' = undated, shown in every year
@@ -37,7 +41,7 @@ for k, e in A['events'].items():
     sc = e.get('scope') or ('steam' if segs and all(s in steam_segs for s in segs) else 'streetcar' if segs or e['places'] else 'other')
     sc = {'system-wide': 'system', 'steam-other': 'steam', 'unresolved': 'streetcar'}.get(sc, sc)
     ev[k] = {'d': e['date']['raw'], 't0': mon(e['date']), 'l': e['line_name'], 'w': e['where'], 'v': e['verb'], 'c': e['confidence'], 'k': e['checked'],
-             'u': e['source_url'], 's': e['cite'], 'r': src_rights.get(e.get('source')), 'x': (e['text'] or '')[:420], 'g': segs,
+             'u': e['source_url'], 's': e['cite'], 'r': src_rights.get(e.get('source')), 'x': _cut(e['text'] or ''), 'g': segs,
              'p': [x['id'] for x in e['places']], 'sc': sc, 'clip': clip.get(k)}
 seg = {k: {'n': s['line_name'], 'm': s['mode'], 'o': [ops.get(o, o) for o in s.get('operators', [])],
            'a': mon(s['valid_from']) or 1887 * 12, 'b': mon(s['valid_to'], True) or (1932 * 12 + 3 if s['mode'] == 'streetcar' else 1971 * 12 + 11),

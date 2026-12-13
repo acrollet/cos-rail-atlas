@@ -27,6 +27,8 @@ export function ViewpointCard({ photo, onClose }: { photo: PhotoView; onClose: (
       <details className="vp-more" open={!phone}>
         <summary>Camera position and sources</summary>
         <p className="meta">Camera position: {photo.confidence}. Basis: {photo.basis}.</p>
+        <p className="meta" id="vp-rights">Rights: {photo.rights ?? 'not recorded'}{photo.credit ? ` · credit: ${photo.credit}` : ''}{photo.holder ? ` · held by ${photo.holder}` : ''}.{' '}
+          Source: {photo.sourceUrl ? <a href={photo.sourceUrl} target="_blank" rel="noopener">{photo.sourceTitle || photo.sourceUrl}</a> : photo.sourceTitle ?? 'not recorded'}.</p>
         <p className="meta">The map shows the lines and today's streets, not the landscape. No then-and-now comparison: no modern photograph from this spot is publishable.</p>
       </details>
     </aside>

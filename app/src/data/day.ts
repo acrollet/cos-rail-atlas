@@ -2,7 +2,7 @@
 // placed between depots: the timetables give no times for the stations between, and those stations are not placed on
 // the drawn lines, so any position between depots would be invented.
 import type { Service } from './types';
-import { serviceT } from './derive';
+import { timetableT } from './derive';
 
 export const DAY_MIN = 24 * 60;
 
@@ -44,7 +44,7 @@ export function dayTable(services: Service[], t: number): DayTable | null {
   const tables = new Map<string, Service[]>();
   for (const sv of services) (tables.get(sv.timetable) ?? tables.set(sv.timetable, []).get(sv.timetable)!).push(sv);
   if (!tables.size) return null;
-  const tt = (g: Service[]) => Math.min(...g.map(serviceT));
+  const tt = timetableT;
   const list = [...tables.values()];
   const near = list.reduce((a, b) => (Math.abs(tt(b) - t) < Math.abs(tt(a) - t) ? b : a));
   const trains: DayTrain[] = [], untimed: Service[] = [];

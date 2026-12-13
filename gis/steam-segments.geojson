@@ -2629,42 +2629,62 @@
 "path_from": "-104.89606 38.85816",
 "path_to": "-104.83107 38.82708",
 "bridge_m": null,
-"geometry_source": "TIGER 2024 rails/roads on the old grade (approximate); extended: USGS 1:125,000 topo 1909: the southern railroad symbol through Manitou (the 1893 sheet letters it Midland), traced with gis/rails/trace_1909_125k.py, half width 30 m, guide gis/rails/midland-manitou-1909-guide.json; ends at the east end of cm-2 (Midland Ave)"
+"geometry_source": "TIGER 2024 rails/roads on the old grade (approximate); extended: USGS 1:125,000 topo 1909: the southern railroad symbol through Manitou (the 1893 sheet letters it Midland), traced with gis/rails/trace_1909_125k.py, half width 30 m, guide gis/rails/midland-manitou-1909-guide.json; guide extended 2026-12-13 about 120 m west along the symbol to where it meets Midland Ave at -104.9161 (visual review 2 A4: the old join hooked south to the east end of Midland Ave and made a W-shaped notch); last point snapped 8 m onto Midland Ave; ends at the east end of cm-2"
 },
 "geometry": {
 "type": "LineString",
 "coordinates": [
 [
--104.91476,
-38.85471
+-104.916111,
+38.85494
 ],
 [
--104.91466,
-38.854946
+-104.915867,
+38.855021
 ],
 [
--104.914436,
-38.854987
+-104.915632,
+38.855026
 ],
 [
--104.914212,
-38.855029
+-104.915397,
+38.855032
 ],
 [
--104.913987,
-38.85507
+-104.915162,
+38.855038
 ],
 [
--104.913763,
-38.855112
+-104.914938,
+38.85508
 ],
 [
--104.913539,
-38.855154
+-104.914713,
+38.855121
 ],
 [
--104.913315,
-38.855195
+-104.914489,
+38.855163
+],
+[
+-104.914254,
+38.855169
+],
+[
+-104.91403,
+38.855211
+],
+[
+-104.913795,
+38.855217
+],
+[
+-104.91356,
+38.855224
+],
+[
+-104.913325,
+38.85523
 ],
 [
 -104.91309,
@@ -3625,9 +3645,9 @@
 "valid_to": "1918-08-05",
 "confidence": "L",
 "sources": "USGS topo 1909; CSPM Colorado Midland history",
-"notes": "Short stretch through Manitou on today's Midland Ave; the line continued up Ute Pass beyond the map area",
+"notes": "Short stretch through Manitou on today's Midland Ave; the line continued up Ute Pass beyond the map area. East end moved 2026-12-13 to where the traced 1909 railroad symbol meets Midland Ave (about 120 m west of the avenue's east end; visual review 2 A4)",
 "basis": "1909 topo",
-"path_from": "-104.91476 38.85471",
+"path_from": "-104.916111 38.85494",
 "path_to": "-104.92283 38.85807",
 "bridge_m": "60",
 "geometry_source": "TIGER 2024 rails/roads on the old grade (approximate)"
@@ -3635,50 +3655,6 @@
 "geometry": {
 "type": "LineString",
 "coordinates": [
-[
--104.914761,
-38.854711
-],
-[
--104.914918,
-38.854771
-],
-[
--104.91494,
-38.854782
-],
-[
--104.915194,
-38.854918
-],
-[
--104.915409,
-38.855056
-],
-[
--104.915437,
-38.855078
-],
-[
--104.915591,
-38.855196
-],
-[
--104.91565,
-38.855113
-],
-[
--104.915672,
-38.855103
-],
-[
--104.915823,
-38.855042
-],
-[
--104.916024,
-38.85497
-],
 [
 -104.916111,
 38.85494
@@ -3859,7 +3835,7 @@
 "path_from": "-104.89606 38.85816",
 "path_to": "-104.83107 38.82708",
 "bridge_m": null,
-"geometry_source": "TIGER 2024 rails/roads on the old grade (approximate); extended: USGS 1:125,000 topo 1909: the southern railroad symbol through Manitou (the 1893 sheet letters it Midland), traced with gis/rails/trace_1909_125k.py, half width 30 m, guide gis/rails/midland-manitou-1909-guide.json; ends at the east end of cm-2 (Midland Ave); then cm-2 (Midland Ave, the Midland grade through Manitou, copied from gis/steam-segments.geojson 2026-12-13) to the west edge of the drawn line"
+"geometry_source": "TIGER 2024 rails/roads on the old grade (approximate); extended: USGS 1:125,000 topo 1909: the southern railroad symbol through Manitou (the 1893 sheet letters it Midland), traced with gis/rails/trace_1909_125k.py, half width 30 m, guide gis/rails/midland-manitou-1909-guide.json; guide extended 2026-12-13 to where the symbol meets Midland Ave (visual review 2 A4); then cm-2 (Midland Ave, the Midland grade through Manitou, copied from gis/steam-segments.geojson 2026-12-13, recopied after the A4 fix) to the west edge of the drawn line"
 },
 "geometry": {
 "type": "LineString",
@@ -4025,76 +4001,52 @@
 38.85494
 ],
 [
--104.916024,
-38.85497
+-104.915867,
+38.855021
 ],
 [
--104.915823,
-38.855042
+-104.915632,
+38.855026
 ],
 [
--104.915672,
-38.855103
+-104.915397,
+38.855032
 ],
 [
--104.91565,
-38.855113
+-104.915162,
+38.855038
 ],
 [
--104.915591,
-38.855196
+-104.914938,
+38.85508
 ],
 [
--104.915437,
-38.855078
+-104.914713,
+38.855121
 ],
 [
--104.915409,
-38.855056
+-104.914489,
+38.855163
 ],
 [
--104.915194,
-38.854918
+-104.914254,
+38.855169
 ],
 [
--104.91494,
-38.854782
+-104.91403,
+38.855211
 ],
 [
--104.914918,
-38.854771
+-104.913795,
+38.855217
 ],
 [
--104.91476,
-38.85471
+-104.91356,
+38.855224
 ],
 [
--104.91466,
-38.854946
-],
-[
--104.914436,
-38.854987
-],
-[
--104.914212,
-38.855029
-],
-[
--104.913987,
-38.85507
-],
-[
--104.913763,
-38.855112
-],
-[
--104.913539,
-38.855154
-],
-[
--104.913315,
-38.855195
+-104.913325,
+38.85523
 ],
 [
 -104.91309,

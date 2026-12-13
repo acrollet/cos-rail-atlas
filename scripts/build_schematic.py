@@ -15,7 +15,7 @@ Method (no hand placement; every output is regenerated from the model):
      so every line is at 0, 45 or 90 degrees. Which leg comes first is chosen to keep the bend nearer the junction.
   5. Routes that share an edge are drawn side by side, offset by `line_gap`.
 Generated, not tidied by hand: if a diagram reads badly, change the parameters and regenerate."""
-import json, math, os, sys
+import json, math, os, re, sys
 from pyproj import Transformer
 from shapely.geometry import shape, Point
 from shapely.ops import transform as _tr
@@ -110,7 +110,7 @@ def build(snapshot, routes):
     W, H = (max(xs) - x0 + 2) * G, (max(ys) - y0 + 2) * G
     color = {r['id']: PALETTE[i % len(PALETTE)] for i, r in enumerate(routes)}
     color['shared'] = P['shared_color']
-    lines = []
+    lines, drawn = [], []
     for path, segs in chains:
         a, b = XY[path[0]], XY[path[-1]]
         dx, dy = b[0] - a[0], b[1] - a[1]
@@ -127,12 +127,80 @@ def build(snapshot, routes):
         for i, rid in enumerate(rs):
             off = (i - (len(rs) - 1) / 2) * P['line_gap']
             lines.append({'route': None if rid == 'shared' else rid, 'color': color[rid], 'segments': segs, 'points': offset(pts, off)})
+        drawn.append((path, segs, pts))
     term = [n for n in keep if len(adj[n]) == 1]
     stops = []
     for n in keep:
         near = [p for p in A['places'].values() if p.get('lon') is not None and math.dist(to_m(p['lon'], p['lat']), nodes[n]) < P['label_m']]
         lab = near[0]['name'].split(' (')[0] if near and (n in term or len(adj[n]) > 2) else None
         stops.append({'x': XY[n][0], 'y': XY[n][1], 'terminal': n in term, 'junction': len(adj[n]) > 2, 'label': lab})
+    # visual review 2 (A12): stops named from the sources, not only from places beside a node.
+    # (a) a terminal with no place near it is named by where the trains go, as the timetable rows of the routes on
+    #     that line print it ("northbound to Denver", "southbound from Denver", "up to Summit"); a destination
+    #     printed with "only" is a short working and is skipped. (b) depots that the routes' timetable rows name and
+    #     that have a position become stops on their line, placed along the drawn edge in proportion to the ground.
+    svc = {x['id']: x for x in A.get('services', [])}
+    opp = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}
+    def heads(d):
+        d = d or ''; out = []
+        m = re.match(r'(north|south|east|west)bound\b(.*)', d)
+        if m:
+            h, rest = m[1], m[2]
+            for x in re.findall(r'\bto ([A-Z][A-Za-z .]+?)(?=[;),]|$| only| via)', rest):
+                if not re.search(r'\bto ' + re.escape(x) + r' only', rest): out.append((h, x.strip()))
+            for x in re.findall(r'\bfrom ([A-Z][A-Za-z .]+?)(?=[;),]|$| via)', rest): out.append((opp[h], x.strip()))
+            pm = re.search(r'([A-Z][A-Za-z .]+?)-([A-Z][A-Za-z .]+?)(?=[;),]|$)', rest)
+            if pm and 'Colorado Springs' in (pm[1].strip(), pm[2].strip()):
+                if pm[2].strip() == 'Colorado Springs': out.append((opp[h], pm[1].strip()))
+                else: out.append((h, pm[2].strip()))
+        m = re.match(r'(up|down) (?:to|from) ([A-Z][A-Za-z .]+)', d)
+        if m: out.append(('up', m[2].strip()))
+        return out
+    rsvc = {}
+    for r in routes:
+        for sv in r.get('services') or []:
+            if sv in svc: rsvc.setdefault(r['id'], []).append(svc[sv])
+    seg_at = {}
+    for path, segs, pts in drawn:
+        seg_at.setdefault(path[0], segs[0]); seg_at.setdefault(path[-1], segs[-1])
+    for n, st in zip(keep, stops):
+        if st['label'] or not st['terminal'] or n not in seg_at: continue
+        sid = seg_at[n]; sg = A['segments'][sid]
+        a, b = ends(sg); far = b if math.dist(a, nodes[n]) < math.dist(b, nodes[n]) else a
+        dx, dy = nodes[n][0] - far[0], nodes[n][1] - far[1]
+        h = ('east' if dx > 0 else 'west') if abs(dx) > abs(dy) else ('north' if dy > 0 else 'south')
+        dests = []
+        for rid in segroutes.get(sid, []):
+            for sv in rsvc.get(rid, []):
+                for hh, x in heads(sv.get('direction')):
+                    if (hh == h or (hh == 'up' and sg.get('mode') == 'cog')) and x != 'Colorado Springs': dests.append(x)
+        if dests: st['label'] = 'to ' + max(dests, key=lambda x: (dests.count(x), -dests.index(x)))   # the most printed
+    for r in routes:
+        for sv in rsvc.get(r['id'], []):
+            pl = A['places'].get(sv.get('place') or '')
+            if not pl or pl.get('lon') is None: continue
+            pm_ = to_m(pl['lon'], pl['lat'])
+            best = None
+            for path, segs, pts in drawn:
+                if not set(segs) & {l['id'] for l in r['segments']}: continue
+                dd = min(geoms[x].distance(Point(pm_)) for x in segs)
+                if dd < 150 and (best is None or dd < best[0]): best = (dd, path, segs, pts)
+            if not best: continue
+            _, path, segs, pts = best
+            da, db = math.dist(nodes[path[0]], pm_), math.dist(nodes[path[-1]], pm_)
+            f = da / ((da + db) or 1)
+            L = sum(math.dist(p, q) for p, q in zip(pts, pts[1:])); want = f * L; xy = list(pts[0])
+            for p, q in zip(pts, pts[1:]):
+                l_ = math.dist(p, q)
+                if want <= l_: xy = [p[0] + (q[0] - p[0]) * want / (l_ or 1), p[1] + (q[1] - p[1]) * want / (l_ or 1)]; break
+                want -= l_; xy = list(q)
+            name = pl['name'].split(' (')[0]
+            if any(x['label'] == name for x in stops): continue
+            near = [x for x in stops if math.dist((x['x'], x['y']), xy) < P['grid'] * 1.5]
+            if near:
+                if not near[0]['label']: near[0]['label'] = name
+                continue
+            stops.append({'x': round(xy[0], 1), 'y': round(xy[1], 1), 'terminal': False, 'junction': False, 'label': name, 'depot': True})
     seen = set()
     for st in stops:                       # one label per place
         if st['label'] in seen: st['label'] = None
