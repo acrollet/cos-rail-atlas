@@ -76,7 +76,7 @@ for k, (g, (a, b)) in sc.items():
 
 # 5: lengths (same rule as gis/route_length.py, which is the one place it is defined)
 sys.path.insert(0, 'gis')
-from route_length import miles
+from route_length import miles, G
 for label, d, measure, target, tol in LENGTH_CHECKS:
     r, t, _ = miles(d)
     v = r if measure == 'route' else t
@@ -84,6 +84,18 @@ for label, d, measure, target, tol in LENGTH_CHECKS:
         fail.append(f'{label}: {v:.2f} {measure} miles on {d}, target {target} ±{tol:.0%}')
     else:
         print(f'ok  {label}: {v:.2f} (target {target} ±{tol:.0%})')
+
+# 6: GOAL-2 B3, line lengths in the Gazette of 1892-01-01 p.15 (about 5 mi each), measured from Pikes Peak & Tejon
+PATHS = [('GOAL-2 B3: Cañon line, 1891', ['tejon-s1', 'tejon-s2', 'fountain-1', 'nevada-s1', 'broadmoor-old', 'oak-1', 'seventh-1', 'lake-1', 'lakecir-1', 'canon-old-1', 'canon-old-2'], 5.0, 0.15),
+         ('GOAL-2 B3: Austin Bluffs line, 1891', ['ppeast-1a', 'ppeast-1b', 'ppeast-2', 'austin-1', 'austin-2', 'austin-3', 'austin-4'], 5.0, 0.15)]
+from route_length import on as _on
+for label, ids, target, tol in PATHS:
+    miss = [i for i in ids if 'seg:' + i not in SEG or not _on(SEG['seg:' + i], '1891-12-31')]
+    if miss:
+        fail.append(f'{label}: segments missing or not in service on 1891-12-31: {miss}'); continue
+    v = sum(G.geometry_length(shape(SEG['seg:' + i]['geometry'])) for i in ids) / 1609.344
+    if abs(v - target) > tol * target: fail.append(f'{label}: {v:.2f} mi, target {target} ±{tol:.0%}')
+    else: print(f'ok  {label}: {v:.2f} (target {target} ±{tol:.0%})')
 
 for f in fail:
     print('FAIL', f)
