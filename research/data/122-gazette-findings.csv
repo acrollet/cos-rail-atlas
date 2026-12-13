@@ -27,3 +27,7 @@ csi_share_bond_interest,Colorado Springs,1910,17.9,% of gross receipts,https://a
 csi_share_dividends,Colorado Springs,1910,6.8,% of gross receipts,https://archive.org/details/colorado-springs-gazette-1911-08-14,Gazette 1911-08-14 p.18 (checked),
 csi_share_taxes,Colorado Springs,1910,6.5,% of gross receipts,https://archive.org/details/colorado-springs-gazette-1911-08-14,Gazette 1911-08-14 p.18 (checked),
 drg_cos_denver_trains_daily,Colorado Springs,1895,4,trains each way,https://archive.org/details/colorado-springs-gazette-1895-07-17,Gazette 1895-07-17 p.7 D&RG ad (checked),"leaving 4:12, 7:55, 10:50 am, 2:39 pm; Denver round trip $1.75"
+streetcar_headway_prospect_lake,Colorado Springs,1910,20,minutes,https://archive.org/details/colorado-springs-gazette-1910-04-15,Gazette 1910-04-15 p.5 (checked),was 15 min before the Kiowa rerouting
+streetcar_headway_nob_hill,Colorado Springs,1910,20,minutes,https://archive.org/details/colorado-springs-gazette-1910-04-15,Gazette 1910-04-15 p.5 (checked),was 30 min before the Kiowa rerouting
+streetcar_headway_manitou_loop,Colorado Springs,1890,15,minutes,https://archive.org/details/colorado-springs-gazette-1890-12-07,Gazette 1890-12-07 p.7 (checked),Manitou line around the depot loop from 8 Dec 1890
+atsf_cos_station_appropriation,Colorado Springs,1912,250000,USD,https://archive.org/details/colorado-springs-gazette-1912-10-29,Gazette 1912-10-29 p.1 AP dispatch (checked),"plus $20,000 for land; hotel and dining room; joint with C&S"
