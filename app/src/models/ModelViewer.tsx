@@ -12,6 +12,28 @@ interface Provenance {
 
 export function ModelViewer({ models, id, onPick, onClose }: { models: { id: string; title: string }[]; id: string; onPick: (id: string) => void; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
+  const dlg = useRef<HTMLDivElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  // keyboard orbit: arrow keys turn the camera round the model, + and - zoom (set by the effect below)
+  const orbit = useRef<((dAz: number, dPol: number, k: number) => void) | null>(null);
+
+  // dialog behaviour: focus moves in on open and back to the opener on close; Escape closes; Tab stays inside
+  const closeRef = useRef(onClose); closeRef.current = onClose;
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    closeBtn.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); return; }
+      if (e.key !== 'Tab' || !dlg.current) return;
+      const f = [...dlg.current.querySelectorAll<HTMLElement>('button, select, a[href], [tabindex="0"]')].filter(x => !x.hasAttribute('disabled'));
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); if (opener && document.contains(opener)) opener.focus(); };
+  }, []);
   const [prov, setProv] = useState<Provenance | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -62,23 +84,36 @@ export function ModelViewer({ models, id, onPick, onClose }: { models: { id: str
       controls.target.copy(c); controls.update();
       const grid = new THREE.GridHelper(Math.ceil(r * 1.4), Math.ceil(r * 1.4), '#b9b0a0', '#d8d2c4'); grid.position.set(c.x, b.min.y, c.z); scene.add(grid);
     }).catch(e => setErr(String(e)));
+    orbit.current = (dAz, dPol, k) => {
+      const off = camera.position.clone().sub(controls.target);
+      const sph = new THREE.Spherical().setFromVector3(off);
+      sph.theta += dAz; sph.phi = Math.max(0.1, Math.min(Math.PI / 2 - 0.02, sph.phi + dPol)); sph.radius *= k;
+      camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sph));
+      camera.lookAt(controls.target);
+      el.dataset.az = sph.theta.toFixed(3);
+    };
     const tick = () => { controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(tick); };
     tick();
     const onResize = () => { renderer.setSize(el.clientWidth, el.clientHeight); camera.aspect = el.clientWidth / el.clientHeight; camera.updateProjectionMatrix(); };
     window.addEventListener('resize', onResize);
-    return () => { alive = false; cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); controls.dispose(); renderer.dispose(); el.removeChild(renderer.domElement); };
+    return () => { orbit.current = null; alive = false; cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); controls.dispose(); renderer.dispose(); el.removeChild(renderer.domElement); };
   }, [id]);
 
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-label="3D reconstruction">
+    <div className="modal" role="dialog" aria-modal="true" aria-label="3D reconstruction" ref={dlg}>
       <div className="modal-body">
-        <div className="model-canvas" ref={box} aria-label={`3D model of ${prov?.title ?? id}; drag to orbit, scroll to zoom`} />
+        <div className="model-canvas" ref={box} tabIndex={0} role="img" aria-roledescription="3D view"
+          aria-label={`3D model of ${prov?.title ?? id}. Drag, or use the arrow keys, to turn it; scroll, or press plus and minus, to zoom.`}
+          onKeyDown={e => {
+            const k = { ArrowLeft: [-0.15, 0, 1], ArrowRight: [0.15, 0, 1], ArrowUp: [0, -0.1, 1], ArrowDown: [0, 0.1, 1], '+': [0, 0, 0.85], '=': [0, 0, 0.85], '-': [0, 0, 1.18] }[e.key];
+            if (k && orbit.current) { e.preventDefault(); orbit.current(k[0], k[1], k[2]); }
+          }} />
         <div className="model-side">
           <div className="model-top">
             <select aria-label="Model" value={id} onChange={e => onPick(e.target.value)}>
               {models.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}
             </select>
-            <button className="b" onClick={onClose}>Close</button>
+            <button className="b" ref={closeBtn} onClick={onClose}>Close</button>
           </div>
           {err && <p className="meta">Could not load: {err}</p>}
           {prov && (

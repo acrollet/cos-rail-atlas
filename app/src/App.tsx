@@ -4,7 +4,13 @@ import { T0, T1, yearOf, hasMonthlyEvents, nearestSnapshot, type Scope } from '.
 import { MapView, legacyHash, type Base, type MapPos } from './map/MapView';
 import { Panel, type Tab } from './panel/Panel';
 const ModelViewer = lazy(() => import('./models/ModelViewer').then(m => ({ default: m.ModelViewer })));
-import { readHash, writeHash } from './hash';
+import { readHash, writeHash, type ViewName } from './hash';
+import { rideSteps } from './data/geo';
+import type { Here } from './panel/RideField';
+
+/** The user's motion preference, read when used (it can change while the page is open). */
+export const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tabOf = (v?: ViewName): Tab => (v === 'data' ? 'data' : v === 'routes' || v === 'schematic' ? 'routes' : v === 'ride' ? 'ride' : v === 'field' ? 'field' : 'events');
 
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -14,8 +20,14 @@ export function App() {
   const [err, setErr] = useState<string | null>(null);
   const [t, setT] = useState(init.t ?? 1907 * 12 + 6);
   const [base, setBase] = useState<Base>(init.base ?? 'roads');
-  const [sel, setSel] = useState<string | null>(init.sel ?? null);
-  const [tab, setTab] = useState<Tab>(init.view === 'data' ? 'data' : init.view === 'routes' || init.view === 'schematic' ? 'routes' : 'events');
+  const rideInit = init.view === 'ride' && init.sel?.startsWith('rt:') ? init.sel : null;
+  const [sel, setSel] = useState<string | null>(rideInit ? null : init.sel ?? null);
+  const [tab, setTab] = useState<Tab>(tabOf(init.view));
+  const [rideRoute, setRideRoute] = useState<string | null>(rideInit);
+  const [rideStep, setRideStep] = useState((init.step ?? 1) - 1);
+  const [here, setHere] = useState<Here | null>(init.view === 'field' && init.pt ? { lat: init.pt[0], lon: init.pt[1], source: 'link' } : null);
+  const [picking, setPicking] = useState(false);
+  const [said, setSaid] = useState('');
   const [routeMode, setRouteMode] = useState<'map' | 'schematic'>(init.view === 'schematic' ? 'schematic' : 'map');
   const [scope, setScope] = useState<'all' | Scope>('all');
   const [fitKey, setFitKey] = useState(init.sel && !init.at ? 1 : 0);
@@ -31,7 +43,7 @@ export function App() {
   // a deep link that selects a line or place not in service at its date moves the date into its life, as a click on
   // a link does; otherwise the panel would describe something the map does not draw
   useEffect(() => {
-    if (!view || !init.sel) return;
+    if (!view || !init.sel || rideInit) return;
     const o = view.segs[init.sel] ?? view.places[init.sel];
     if (o) setT(x => (x < o.a || x > o.b ? Math.min(Math.max(o.a, T0), T1) : x));
   }, [view, init.sel]);
@@ -42,28 +54,42 @@ export function App() {
       const h = readHash(location.hash);
       if (h.t != null) setT(h.t);
       if (h.base) setBase(h.base);
-      setSel(h.sel ?? null);
-      setTab(h.view === 'data' ? 'data' : h.view === 'routes' || h.view === 'schematic' ? 'routes' : 'events');
+      const rr = h.view === 'ride' && h.sel?.startsWith('rt:') ? h.sel : null;
+      setSel(rr ? null : h.sel ?? null);
+      setTab(tabOf(h.view));
+      if (rr) { setRideRoute(rr); setRideStep((h.step ?? 1) - 1); }
+      if (h.view === 'field' && h.pt) setHere({ lat: h.pt[0], lon: h.pt[1], source: 'link' });
       if (h.view === 'schematic' || h.view === 'routes') setRouteMode(h.view === 'schematic' ? 'schematic' : 'map');
       setModel(h.view === 'model' ? h.model ?? null : null);
-      if (h.at) { setPos(h.at); setJump(h.at); } else if (h.sel) setFitKey(k => k + 1);
+      if (h.at) { setPos(h.at); setJump(h.at); } else if (h.sel && !rr) setFitKey(k => k + 1);
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
 
   useEffect(() => {
-    const v = model ? 'model' : tab === 'data' && !sel ? 'data' : tab === 'routes' ? (routeMode === 'schematic' ? 'schematic' : 'routes') : 'map';
-    const h = writeHash({ t, view: v, at: pos, sel, base, model });
+    const v: ViewName = model ? 'model' : tab === 'data' && !sel ? 'data' : tab === 'routes' ? (routeMode === 'schematic' ? 'schematic' : 'routes')
+      : tab === 'ride' && !sel ? 'ride' : tab === 'field' && !sel ? 'field' : 'map';
+    const h = writeHash({ t, view: v, at: pos, sel: v === 'ride' ? rideRoute : sel, base, model, step: rideRoute ? rideStep + 1 : null,
+      pt: here && here.source !== 'gps' ? [here.lat, here.lon] : null });
     if (location.hash !== h) history.replaceState(null, '', h);
-  }, [t, tab, pos, sel, base, model, routeMode]);
+  }, [t, tab, pos, sel, base, model, routeMode, rideRoute, rideStep, here]);
+
+  // the date, for screen readers: announced once the slider settles (and not on every step while playing)
+  useEffect(() => {
+    if (playing) return;
+    const id = window.setTimeout(() => setSaid(`Date: ${MO[t % 12]} ${Math.floor(t / 12)}`), 600);
+    return () => clearTimeout(id);
+  }, [t, playing]);
 
   useEffect(() => {
     if (!playing) return;
+    // with reduced motion the map changes a year at a time, slowly, instead of a quarter at a time several times a second
+    const [step, ms] = reducedMotion() ? [12, 1500] : [3, 180];
     timer.current = window.setInterval(() => {
       setSel(null);
-      setT(x => { if (x + 3 > T1) { setPlaying(false); return T1; } return x + 3; });
-    }, 180);
+      setT(x => { if (x + step > T1) { setPlaying(false); return T1; } return x + step; });
+    }, ms);
     return () => { if (timer.current) clearInterval(timer.current); };
   }, [playing]);
 
@@ -77,6 +103,19 @@ export function App() {
     if (fit) setFitKey(k => k + 1);
   }, [view]);
 
+  const chooseRide = useCallback((id: string) => {
+    if (!view?.routes[id]) return;
+    setRideRoute(id); setRideStep(0); setSel(null);
+    setT(view.routes[id].snap);           // ride on the date of the route's source, so the route and its track are drawn
+  }, [view]);
+  const rideSeg = useMemo(() => {
+    if (!view || tab !== 'ride' || sel || !rideRoute) return null;
+    const st = rideSteps(view, rideRoute);
+    return st[Math.max(0, Math.min(rideStep, st.length - 1))]?.seg ?? null;
+  }, [view, tab, sel, rideRoute, rideStep]);
+  // a ride deep link draws the route on its source date unless the link names another date
+  useEffect(() => { if (view && rideInit && init.t == null && view.routes[rideInit]) setT(view.routes[rideInit].snap); }, [view, rideInit, init.t]);
+
   if (err) return <p className="meta" style={{ padding: 20 }}>Could not load the atlas data: {err}</p>;
   if (!view) return <p className="meta" style={{ padding: 20 }}>Loading the atlas…</p>;
 
@@ -87,10 +126,11 @@ export function App() {
     <div id="app">
       <header>
         <h1>Passenger rail in Colorado Springs, 1871–1971</h1>
-        <button className="b" id="play" aria-pressed={playing} title="Play through time" onClick={() => setPlaying(p => !p)}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
-        <div id="yr" aria-live="polite">{label}</div>
+        <button className="b" id="play" aria-pressed={playing} title="Play through time" onClick={() => setPlaying(p => !p)}><span aria-hidden="true">{playing ? '❚❚ ' : '▶ '}</span>{playing ? 'Pause' : 'Play'}</button>
+        <div id="yr" aria-hidden="true">{label}</div>
+        <div id="date-live" className="sr-only" role="status" aria-live="polite">{said}</div>
         <input id="sl" type="range" min={T0} max={T1} step={1} value={t} aria-label="Date (month steps; Page Up and Page Down move a year)"
-          onChange={e => setT(Number(e.target.value))}
+          aria-valuetext={`${MO[t % 12]} ${y}`} onChange={e => setT(Number(e.target.value))}
           onKeyDown={e => { if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); setT(x => Math.max(T0, Math.min(T1, x + (e.key === 'PageUp' ? 12 : -12)))); } }} />
         <div className="ctl">
           <label>Base <select id="base" aria-label="Base layer" value={base} onChange={e => setBase(e.target.value as Base)}>
@@ -102,16 +142,21 @@ export function App() {
       </header>
       <MapView view={view} t={t} base={base} sel={sel} fitKey={fitKey} initialPos={init.at ?? null} jump={jump}
         onSelect={id => select(id)} onMove={setPos} onModel={setModel}
-        routesSnap={tab === 'routes' ? (sel && view.routes[sel] ? view.routes[sel].snapshot : nearestSnapshotOf(t)) : null}
+        routesSnap={tab === 'routes' ? (sel && view.routes[sel] ? view.routes[sel].snapshot : nearestSnapshotOf(t)) : tab === 'ride' && rideRoute && !sel ? view.routes[rideRoute]?.snapshot ?? null : null}
+        rideRoute={tab === 'ride' && !sel ? rideRoute : null} focusSeg={rideSeg}
+        here={tab === 'field' && here ? [here.lon, here.lat] : null} picking={tab === 'field' && picking}
+        onPick={(lat, lon) => { setHere({ lat, lon, source: 'map' }); setPicking(false); }}
         onFail={() => { if (new URLSearchParams(location.search).get('nofallback') === null) setTimeout(() => location.replace('atlas-leaflet.html' + legacyHash()), 1200); }} />
       <div id="sheet" className={sheetOpen ? 'open' : ''}>
-      <button id="sheet-handle" aria-expanded={sheetOpen} onClick={() => setSheetOpen(o => !o)}>{sheetOpen ? 'Show more map' : 'Show more of the panel'}</button>
+      <button id="sheet-handle" aria-expanded={sheetOpen} aria-controls="side" onClick={() => setSheetOpen(o => !o)}>{sheetOpen ? 'Show more map' : 'Show more of the panel'}</button>
       <Panel view={view} t={t} sel={sel} tab={tab} scope={scope}
         onTab={x => { setTab(x); setSel(null); }} onScope={setScope}
         onLink={id => select(id, true)} onBack={() => setSel(null)} onModel={setModel}
-        routeMode={routeMode} onRouteMode={setRouteMode} />
+        routeMode={routeMode} onRouteMode={setRouteMode}
+        ride={{ route: rideRoute, step: rideStep, onRoute: chooseRide, onStep: setRideStep }}
+        field={{ here, picking, onPicking: setPicking, onHere: setHere }} />
       </div>
-      {model && <Suspense fallback={<div className="modal"><p className="meta">Loading the 3D viewer…</p></div>}><ModelViewer models={view.models} id={model} onPick={setModel} onClose={() => setModel(null)} /></Suspense>}
+      {model && <Suspense fallback={<div className="modal"><p className="meta" role="status">Loading the 3D viewer…</p></div>}><ModelViewer models={view.models} id={model} onPick={setModel} onClose={() => setModel(null)} /></Suspense>}
     </div>
   );
 }

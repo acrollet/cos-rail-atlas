@@ -1,8 +1,9 @@
 import type { View } from '../data/load';
 import { yearOf, nearestSnapshot, serviceT, type EventView, type ChartView, type Scope } from '../data/derive';
 import type { Schematic, Service } from '../data/types';
+import { RidePanel, FieldPanel, type Here } from './RideField';
 
-export type Tab = 'events' | 'data' | 'routes';
+export type Tab = 'events' | 'data' | 'routes' | 'ride' | 'field';
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthLabel = (m: number) => `${MO[m % 12]} ${Math.floor(m / 12)}`;
 
@@ -176,8 +177,9 @@ export function Chart({ c, y }: { c: ChartView; y: number }) {
       <details>
         <summary>Data table and sources</summary>
         <table>
-          <thead><tr><th>Year</th><th>Value</th><th style={{ textAlign: 'left' }}>Source</th></tr></thead>
-          <tbody>{c.points.map(p => <tr key={p[0]}><td>{p[0]}</td><td>{p[1].toLocaleString()}</td><td style={{ textAlign: 'left' }}>{p[2]}</td></tr>)}</tbody>
+          <caption className="sr-only">{c.title}: values by year, with sources</caption>
+          <thead><tr><th scope="col">Year</th><th scope="col">Value</th><th scope="col" style={{ textAlign: 'left' }}>Source</th></tr></thead>
+          <tbody>{c.points.map(p => <tr key={p[0]}><th scope="row">{p[0]}</th><td>{p[1].toLocaleString()}</td><td style={{ textAlign: 'left' }}>{p[2]}</td></tr>)}</tbody>
         </table>
       </details>
     </div>
@@ -189,14 +191,18 @@ interface Props {
   onTab: (t: Tab) => void; onScope: (s: 'all' | Scope) => void; onLink: (id: string) => void; onBack: () => void;
   onModel: (id: string) => void;
   routeMode?: 'map' | 'schematic'; onRouteMode?: (m: 'map' | 'schematic') => void;
+  ride?: { route: string | null; step: number; onRoute: (id: string) => void; onStep: (i: number) => void };
+  field?: { here: Here | null; picking: boolean; onPicking: (on: boolean) => void; onHere: (h: Here) => void };
 }
 
-export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack, onModel, routeMode = 'map', onRouteMode }: Props) {
+const TABS: [Tab, string][] = [['events', 'Events'], ['data', 'Data'], ['routes', 'Routes'], ['ride', 'Ride'], ['field', 'Here']];
+
+export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack, onModel, routeMode = 'map', onRouteMode, ride, field }: Props) {
   const y = yearOf(t);
   if (sel && view.routes[sel]) {
     const r = view.routes[sel];
     return (
-      <aside id="side" aria-live="polite">
+      <aside id="side" aria-label="Details">
         <h2><span className="swatch" style={{ background: r.color }} /> {r.name}</h2>
         <p className="meta">Route as operated · {r.label}</p>
         <p className="meta">Headway: {r.headway || 'not given'}</p>
@@ -217,7 +223,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
     const ids = view.eventsBy[sel] ?? [];
     const modelId = view.models.find(m => m.subjects.includes(sel))?.id;
     return (
-      <aside id="side" aria-live="polite">
+      <aside id="side" aria-label="Details">
         {s ? (
           <>
             <h2>{s.name}</h2>
@@ -255,26 +261,42 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
       </aside>
     );
   }
+  // tabs (WAI-ARIA pattern): one tab stop; arrow keys, Home and End move between tabs and select them
+  const shown = TABS.filter(([k]) => k !== 'routes' || view.snapshots.length > 0).filter(([k]) => k !== 'ride' || (view.snapshots.length > 0 && ride));
+  const tabKey = (e: React.KeyboardEvent) => {
+    const i = shown.findIndex(([k]) => k === tab);
+    const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? shown.length - 1 : null;
+    if (j == null) return;
+    e.preventDefault();
+    const k = shown[(j + shown.length) % shown.length][0];
+    onTab(k);
+    requestAnimationFrame(() => document.getElementById('tab-' + k)?.focus());
+  };
   const tabs = (
-    <div className="tabs" role="tablist">
-      <button className="b" role="tab" aria-selected={tab === 'events'} onClick={() => onTab('events')}>Events</button>
-      <button className="b" role="tab" aria-selected={tab === 'data'} onClick={() => onTab('data')}>Data</button>
-      {view.snapshots.length > 0 && <button className="b" role="tab" aria-selected={tab === 'routes'} onClick={() => onTab('routes')}>Routes</button>}
+    <div className="tabs">
+      <div role="tablist" aria-label="Panel views" onKeyDown={tabKey} className="tablist">
+        {shown.map(([k, label]) => (
+          <button key={k} className="b" role="tab" id={'tab-' + k} aria-selected={tab === k} aria-controls="tabpanel" tabIndex={tab === k ? 0 : -1}
+            onClick={() => onTab(k)}>{label}</button>
+        ))}
+      </div>
       {view.models.length > 0 && <button className="b" onClick={() => onModel(view.models[0].id)}>3D models</button>}
     </div>
   );
+  if (tab === 'ride' && ride) return <RidePanel view={view} route={ride.route} step={ride.step} onRoute={ride.onRoute} onStep={ride.onStep} onLink={onLink} tabs={tabs} />;
+  if (tab === 'field' && field) return <FieldPanel view={view} t={t} here={field.here} picking={field.picking} onPicking={field.onPicking} onHere={field.onHere} onLink={onLink} tabs={tabs} />;
   if (tab === 'routes') {
     const sn = nearestSnapshot(view, t);
     if (!sn) return (
-      <aside id="side" aria-live="polite"><h2>{y}</h2>{tabs}
+      <aside id="side" aria-label="Details"><h2>{y}</h2>{tabs}<div role="tabpanel" id="tabpanel" aria-labelledby="tab-routes">
         <p className="meta" id="snap-label">No dated source for the routes as operated lies within ten years of {y}, so no routes are drawn. Routes are known only on the dates of their sources:</p>
         <ul>{view.snapshots.map(x => <li key={x.snapshot}><button className="lnk" onClick={() => onLink(x.routes[0])}>{x.label}</button> ({x.routes.length} routes)</li>)}</ul>
-      </aside>
+      </div></aside>
     );
     const d = view.schematics.find(x => x.snapshot === sn.snapshot);
     return (
-      <aside id="side" aria-live="polite">
-        <h2>{y}</h2>{tabs}
+      <aside id="side" aria-label="Details">
+        <h2>{y}</h2>{tabs}<div role="tabpanel" id="tabpanel" aria-labelledby="tab-routes">
         <p className="meta" id="snap-label">Showing routes as operated in <b>{sn.label}</b>, the dated source nearest to {y}. Routes are known only on the dates of their sources: {view.snapshots.map(x => x.snapshot.slice(0, 4)).join(', ')}.</p>
         <div className="tabs">
           <button className="b" aria-pressed={routeMode === 'map'} onClick={() => onRouteMode?.('map')}>On the map</button>
@@ -290,34 +312,35 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
             {r.notes && <div className="meta">{r.notes}</div>}
           </div>
         ); })}
-      </aside>
+      </div></aside>
     );
   }
   if (tab === 'data') {
     return (
-      <aside id="side" aria-live="polite">
-        <h2>{y}</h2>{tabs}
+      <aside id="side" aria-label="Details">
+        <h2>{y}</h2>{tabs}<div role="tabpanel" id="tabpanel" aria-labelledby="tab-data">
         <p className="meta">The red line marks {y}. Each chart has a table with its sources.</p>
         {view.charts.map(c => <Chart key={c.id} c={c} y={y} />)}
         <h3>Rolling stock (roster)</h3>
         <p className="meta">Car groups from the Cafky &amp; Haney equipment roster (p.75; facts only). A 3D reconstruction is offered only where the sources give its dimensions and views.</p>
-        <table className="roster">
-          <thead><tr><th>Nos.</th><th style={{ textAlign: 'left' }}>Type</th><th>Built</th><th style={{ textAlign: 'left' }}>Builder</th><th>Length</th><th /></tr></thead>
+        <div className="roster-wrap"><table className="roster">
+          <caption className="sr-only">Rolling stock: car groups from the Cafky and Haney roster</caption>
+          <thead><tr><th scope="col">Nos.</th><th scope="col" style={{ textAlign: 'left' }}>Type</th><th scope="col">Built</th><th scope="col" style={{ textAlign: 'left' }}>Builder</th><th scope="col">Length</th><th scope="col"><span className="sr-only">3D model</span></th></tr></thead>
           <tbody>{view.vehicles.map(v => {
             const m = view.models.find(x => x.subjects.includes(v.id));
             return <tr key={v.id} data-vehicle={v.id}><td>{v.numbers || '—'} ({v.count})</td><td style={{ textAlign: 'left' }}>{v.type}</td><td>{v.built}</td><td style={{ textAlign: 'left' }}>{v.builder}</td><td>{v.length}</td>
-              <td>{m && <button className="lnk" onClick={() => onModel(m.id)}>3D</button>}</td></tr>;
+              <td>{m && <button className="lnk" aria-label={`3D model of ${v.type}`} onClick={() => onModel(m.id)}>3D</button>}</td></tr>;
           })}</tbody>
-        </table>
-      </aside>
+        </table></div>
+      </div></aside>
     );
   }
   const ids = Object.values(view.events)
     .filter(e => e.t0 != null && yearOf(e.t0) === y && (scope === 'all' || e.scope === scope))
     .sort((a, b) => (a.t0 as number) - (b.t0 as number));
   return (
-    <aside id="side" aria-live="polite">
-      <h2>{y}</h2>{tabs}
+    <aside id="side" aria-label="Details">
+      <h2>{y}</h2>{tabs}<div role="tabpanel" id="tabpanel" aria-labelledby="tab-events">
       <p className="meta">Click a line or a place to see the evidence behind it. Red lines are streetcars, blue are steam, cog and incline lines; dashed lines are low confidence. Track follows modern street centrelines or old grades and is approximate.</p>
       <label className="meta">Show <select id="scope" value={scope} onChange={e => onScope(e.target.value as 'all' | Scope)}>
         <option value="all">all events</option><option value="streetcar">streetcar</option>
@@ -325,6 +348,6 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
       </select></label>
       <h3>Events dated {y} ({ids.length})</h3>
       {ids.length ? ids.map(e => <EventCard key={e.id} e={e} view={view} sel={sel} onLink={onLink} />) : <p className="meta">None recorded for this filter.</p>}
-    </aside>
+    </div></aside>
   );
 }

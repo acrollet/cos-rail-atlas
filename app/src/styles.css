@@ -52,3 +52,20 @@ table.prov td{text-align:left;vertical-align:top}
 .slabel{font:11px/1 system-ui,sans-serif;color:#6b655a;white-space:nowrap;pointer-events:auto;text-shadow:0 0 2px #ebe6da,0 0 2px #ebe6da}
 .slabel.hist{color:#7a3b10;font-style:italic;font-weight:600}
 .note{background:#fbf3dc;border-left:3px solid #b07a12;padding:6px 8px;margin:6px 0;font-size:13px;line-height:1.4}
+/* accessibility pass (2026-12-13): visible focus everywhere, screen-reader-only text, reduced motion */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+button.lnk:focus-visible,#sheet-handle:focus-visible,.maplibregl-canvas:focus-visible,.model-canvas:focus-visible,.ride-card:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+button.b:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+.tabs{flex-wrap:wrap;align-items:center}.tablist{display:flex;gap:6px;flex-wrap:wrap}
+.roster-wrap{overflow-x:auto;max-width:100%}.roster td,.roster th{white-space:nowrap}.roster td:nth-child(2),.roster td:nth-child(4){white-space:normal;min-width:7em}
+/* ride the line and field mode */
+.ride-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}.ride-count{font:600 14px/1 system-ui;color:var(--mut);min-width:3.5em;text-align:center}
+.ride-card{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#fbfaf6}.ride-card h3{margin-top:4px}
+.ride-name{margin:2px 0;font-size:15px}
+.ride-photos{list-style:none;padding:0;margin:4px 0;display:grid;gap:8px}.ride-photos img{max-width:100%;border:1px solid var(--line);display:block}
+.ride-events,.field-list{list-style:none;padding:0;margin:4px 0}.field-list li{padding:4px 0;border-top:1px solid var(--line);font-size:13.5px}
+.ride-list{padding-left:22px;font-size:13.5px}.ride-list li{margin:2px 0}.ride-list button[aria-current]{font-weight:700;text-decoration:none;color:var(--ink)}
+.field-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#ride-route{max-width:100%;font:inherit;font-size:14px}
+@media(max-width:860px){#ride-route{min-height:44px;width:100%}.ride-list button.lnk,.field-list button.lnk{display:inline-block;min-height:32px;line-height:32px}}
+@media(prefers-reduced-motion:reduce){#sheet{transition:none}*{scroll-behavior:auto}}

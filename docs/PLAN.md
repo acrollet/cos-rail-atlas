@@ -17,9 +17,9 @@ Status as of 2026-12-13 (GOAL-3). "Built" means in `app/` with a test in `app/te
 | 3D models | three.js viewer for models built by script from sourced parameters (1902 car house, Birney car); provenance beside it, assumed parts grey | Built |
 | Fallback | `atlas-leaflet.html`, the Leaflet prototype, for browsers without WebGL | Built |
 | A day in 1907 | Cars and trains move by the real timetables | Not started: no streetcar headways or schedules have been found (research/82) |
-| Ride the line | Follow one car end to end with photos and clippings | Not started |
+| Ride the line | Follow one car end to end with photos and clippings | Built (view=ride): steps through the segments a dated route source lists, in an order taken from the track model, with each segment's photos, linked events and evidence; gaps where the model does not join are stated; no stops or times (none in the sources) |
 | Photo viewpoints | Fly to the photographer's position; then/now slider | Partly: photo pins at stated camera positions |
-| Field mode (phone, GPS) | What ran where you stand | Not started |
+| Field mode (phone, GPS) | What ran where you stand | Built (view=field): lines within 150 m at the slider date and over time, nearest places, photos, with distance and bearing; location only on a tap, with a pick-on-the-map fallback. Tested with mocked geolocation only; real GPS and the artifact viewer's permission policy are untested |
 
 Deferred: ghost lines (proposals never built) and guided stories. The data model already carries them (`status: proposed`, `story` entities) so they can be switched on later.
 
@@ -27,7 +27,7 @@ Deferred: ghost lines (proposals never built) and guided stories. The data model
 - Static site: React + TypeScript + Vite, MapLibre GL, three.js (lazy-loaded). All libraries are bundled; the built app loads nothing from other hosts.
 - Data: `scripts/build_atlas.py` compiles repo files to `atlas/dist/atlas.json`; `scripts/build_app_data.py` copies it, the dated street base, overlays, public media, models (as `.gltf.json`) and the schematic into `app/public/`. The data is small enough that PMTiles and COGs are not needed yet.
 - Hosting: the built app is published as a private claude.ai artifact; any static host works.
-- Deep links: `#date=1907-07-01&view=map|data|routes|schematic|model&at=lat,lon,zoom&sel=<entity id>&layer=roads|topo|sanborn&model=<id>`.
+- Deep links: `#date=1907-07-01&view=map|data|routes|schematic|model|ride|field&at=lat,lon,zoom&sel=<entity id>&layer=roads|topo|sanborn&model=<id>&step=<n>&pt=<lat,lon>`.
 
 ## Phases
 1. **Spine**: data model, build and validation, evidence panel on the existing prototype. *Done.*

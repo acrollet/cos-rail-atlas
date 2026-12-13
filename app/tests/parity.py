@@ -302,6 +302,111 @@ with sync_playwright() as p:
           f'view {[round(x, 3) for x in bb]}; after links: {yr} "{head}", {yr2}, no-position note {nopos}')
     lf.close()
 
+    # Accessibility pass (2026-12-13, Lane 3)
+    a = b.new_page(viewport={'width': 1400, 'height': 900})
+    a.on('pageerror', lambda e: errors.append('a11y: ' + str(e)))
+    a.goto(base + '#date=1907-07-01&view=map'); settle(a)
+    seen, ring = [], {}
+    for _ in range(40):
+        a.keyboard.press('Tab')
+        r = a.evaluate("() => { const e = document.activeElement; const cs = getComputedStyle(e); return [e.id || (e.classList.contains('maplibregl-canvas') ? 'canvas' : e.className || e.tagName), cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2]; }")
+        seen.append(r[0]); ring[r[0]] = r[1]
+    need = ['play', 'sl', 'base', 'tab-events']
+    check('A11Y: slider, play, layer switch, map and tabs are reached by Tab with a visible focus ring',
+          all(n in seen for n in need) and all(ring[n] for n in need) and ring.get('canvas'), f'order {seen[:8]}')
+    a.focus('#tab-events'); a.keyboard.press('ArrowRight'); a.wait_for_timeout(200)
+    t1 = a.evaluate("() => [document.activeElement.id, document.querySelector('[role=tab][aria-selected=true]').id, document.getElementById('tab-data').getAttribute('aria-controls'), document.querySelectorAll('[role=tab][tabindex=\"0\"]').length]")
+    check('A11Y: tabs follow the tablist pattern (arrow keys, one tab stop, aria-controls)', t1[0] == 'tab-data' and t1[1] == 'tab-data' and t1[2] == 'tabpanel' and t1[3] == 1, f'{t1}')
+    capt = a.evaluate("() => [...document.querySelectorAll('.chart table')].every(t => t.querySelector('caption') && t.querySelectorAll('th[scope=col]').length === 3)")
+    check('A11Y: chart tables have captions and column headers', capt and a.locator('.chart table').count() == 9)
+    a.focus('#sl'); a.keyboard.press('ArrowRight'); a.wait_for_timeout(1000)
+    live = a.evaluate("() => { const e = document.getElementById('date-live'); return [e.getAttribute('aria-live'), e.textContent, document.getElementById('sl').getAttribute('aria-valuetext')]; }")
+    check('A11Y: a polite live region announces the date', live[0] == 'polite' and 'Aug 1907' in live[1] and live[2] == 'Aug 1907', f'{live}')
+    a.goto(base + '#date=1910-07-01&view=map&sel=place:csi-power-house-1902'); a.reload(); settle(a)
+    a.focus('#side button:has-text("View 3D reconstruction")'); a.keyboard.press('Enter'); a.wait_for_selector('.model-side h2', timeout=20000); a.wait_for_timeout(800)
+    inside = a.evaluate("() => !!document.activeElement.closest('[role=dialog]')")
+    a.focus('.model-canvas'); az0 = a.evaluate("() => document.querySelector('.model-canvas').dataset.az"); a.keyboard.press('ArrowLeft'); a.wait_for_timeout(100)
+    az1 = a.evaluate("() => document.querySelector('.model-canvas').dataset.az")
+    a.keyboard.press('Escape'); a.wait_for_timeout(300)
+    back = a.evaluate("() => [!document.querySelector('[role=dialog]'), document.activeElement.textContent]")
+    check('A11Y: model viewer takes focus, turns with the arrow keys, closes with Escape and returns focus', inside and az1 is not None and az1 != az0 and back[0] and '3D' in back[1], f'focus inside {inside}, azimuth {az0}->{az1}, after Escape {back}')
+    a.goto(base + '#date=1925-06-01&view=routes'); a.reload(); settle(a)
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    cr = lambda x, y: (max(lum(x), lum(y)) + 0.05) / (min(lum(x), lum(y)) + 0.05)
+    cols = sorted(set(a.evaluate("() => window.__atlasMap.queryRenderedFeatures({layers: ['routes']}).map(f => f.properties.color)")))
+    case = a.evaluate("() => window.__atlasMap.getPaintProperty('routes-case', 'line-color')")
+    ncase = a.evaluate("() => window.__atlasMap.queryRenderedFeatures({layers: ['routes-case']}).length")
+    worst = min(cr(c, case) for c in cols) if cols else 0
+    a.select_option('#base', 'sanborn'); settle(a); sv = a.evaluate("() => window.__atlasMap.getLayoutProperty('seg-case', 'visibility')")
+    a.select_option('#base', 'topo'); settle(a); tv = a.evaluate("() => window.__atlasMap.getLayoutProperty('seg-case', 'visibility')")
+    check('A11Y: every route colour sits on a white casing (>= 3:1) on each base; lines get a light edge on topo and Sanborn',
+          cols and ncase > 0 and worst >= 3 and sv == 'visible' and tv == 'visible', f'{len(cols)} colours, worst {worst:.2f}:1')
+    a.close()
+    rm = b.new_context(viewport={'width': 1400, 'height': 900}, reduced_motion='reduce').new_page()
+    rm.goto(base + '#date=1900-01-01&view=map'); settle(rm)
+    t0 = rm.evaluate("() => +document.getElementById('sl').value"); rm.click('#play'); rm.wait_for_timeout(1700); rm.click('#play')
+    t1 = rm.evaluate("() => +document.getElementById('sl').value")
+    rm.goto(base + '#date=1925-06-01&view=ride&sel=rt:1925-4&step=1'); rm.reload(); settle(rm); rm.click('#ride-next'); rm.wait_for_timeout(60)
+    moving = rm.evaluate("() => window.__atlasMap.isMoving() || window.__atlasMap.isEasing()")
+    check('A11Y: reduced motion: play steps a year at a time, ride moves the map without animation', (t1 - t0) % 12 == 0 and 12 <= t1 - t0 <= 24 and not moving, f'{t0}->{t1}, moving {moving}')
+    rm.context.close()
+
+    # Ride the line (view=ride)
+    rd = b.new_page(viewport={'width': 1400, 'height': 900})
+    rd.on('pageerror', lambda e: errors.append('ride: ' + str(e)))
+    rd.goto(base + '#date=1925-06-01&view=ride&sel=rt:1925-4&step=1'); settle(rd); rd.wait_for_selector('.ride-card')
+    rsegs = [x['id'] for x in routes['rt:1925-4']['segments']]
+    n = len(rsegs); order = []
+    for k in range(n):
+        order.append(rd.eval_on_selector('.ride-card', 'e => e.dataset.seg'))
+        if k < n - 1: rd.focus('.ride-card'); rd.keyboard.press('ArrowRight'); rd.wait_for_timeout(120)
+    h = rd.evaluate('() => location.hash'); last = rd.inner_text('.ride-card h3'); live = rd.inner_text('#ride-live')
+    cur = rd.evaluate("() => window.__atlasMap.getFilter('ride-cur')")
+    check('Ride: steps through every segment of the route once, by keyboard, with no stops or times added',
+          sorted(order) == sorted(rsegs) and f'step={n}' in h and f'step {n} of {n}' in last.lower() and order[-1] in json.dumps(cur) and 'Step' in live,
+          f'{n} steps; hash {h[-30:]}')
+    rd.keyboard.press('Home'); rd.wait_for_timeout(150)
+    sec = rd.inner_text('.ride-card').lower()
+    check('Ride: each step shows its evidence, events and photographs; Home goes back to the start',
+          rd.eval_on_selector('.ride-card', 'e => e.dataset.step') == '1' and 'basis:' in sec and 'linked events' in sec and 'photographs within' in sec)
+    rd.goto(base + '#date=1903-10-01&view=ride&sel=rt:1903-canon&step=2'); rd.reload(); settle(rd); rd.wait_for_selector('.ride-card')
+    ok = rd.eval_on_selector('.ride-card', 'e => e.dataset.step') == '2' and rd.input_value('#ride-route') == 'rt:1903-canon'
+    rd.select_option('#ride-route', 'rt:1903-manitou'); rd.wait_for_timeout(300)
+    check('Ride: deep link restores route and step; choosing a route starts at step 1',
+          ok and 'sel=rt:1903-manitou' in rd.evaluate('() => location.hash') and rd.eval_on_selector('.ride-card', 'e => e.dataset.step') == '1')
+    rd.close()
+    ph = b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    ph.goto(base + '#date=1925-06-01&view=ride&sel=rt:1925-1&step=1'); ph.reload(); ph.wait_for_selector('.ride-card'); ph.wait_for_function(JS_READY, timeout=30000)
+    small = ph.eval_on_selector_all('#side button.b, #ride-route', 'els => els.filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).length')
+    wide = ph.evaluate('() => Math.max(document.documentElement.scrollWidth, document.getElementById("side").scrollWidth)')
+    check('Ride: phone layout (390x844): 44 px controls, no sideways scroll', small == 0 and wide <= 392, f'small {small}, width {wide}')
+    ph.close()
+
+    # Field mode (view=field): mocked geolocation only; real GPS and the artifact viewer's permission policy are untested
+    seg = atlas['segments']['seg:west-1']['geometry']; cs = seg['coordinates'] if seg['type'] == 'LineString' else seg['coordinates'][0]
+    lon, lat = cs[len(cs) // 2]
+    fc = b.new_context(viewport={'width': 1400, 'height': 900}, geolocation={'latitude': lat, 'longitude': lon}, permissions=['geolocation'])
+    fp = fc.new_page(); fp.on('pageerror', lambda e: errors.append('field: ' + str(e)))
+    fp.goto(base + '#date=1907-07-01&view=field'); settle(fp); fp.click('#field-gps'); fp.wait_for_selector('#field-res', timeout=10000)
+    txt = fp.inner_text('#field-res'); h = fp.evaluate('() => location.hash')
+    here_pt = fp.evaluate("() => window.__atlasMap.querySourceFeatures('here').length")
+    check('Field: "Use my location" lists what ran within 150 m, now and over time, with distance and bearing; GPS not written to the link',
+          fp.locator('#field-res li[data-seg="seg:west-1"]').count() >= 1 and int(fp.eval_on_selector('#field-res', 'e => e.dataset.nNow')) >= 1
+          and ' m ' in txt and '°' in txt and 'pt=' not in h and here_pt > 0, f'{fp.eval_on_selector("#field-res", "e => [e.dataset.nNow, e.dataset.nAll]")}')
+    fc.close()
+    dc = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)   # no permission granted: denied
+    dp = dc.new_page(); dp.goto(base + '#date=1907-07-01&view=field'); dp.wait_for_function(JS_READY, timeout=30000)
+    dp.click('#field-gps'); dp.wait_for_function("() => document.getElementById('field-msg').textContent.includes('refused')", timeout=10000)
+    dp.click('#field-pick')
+    box = dp.eval_on_selector('#map', 'e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + 120]; }')
+    dp.mouse.click(box[0], box[1]); dp.wait_for_selector('#field-res', timeout=10000)
+    h = dp.evaluate('() => location.hash')
+    check('Field: a refused permission says so and the "pick a point on the map" fallback works; the picked point is in the link',
+          'pick a point on the map' in dp.inner_text('#side').lower() and 'pt=' in h and dp.eval_on_selector('#field-pick', 'e => e.getAttribute("aria-pressed")') == 'false', h[-40:])
+    dc.close()
+
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'last-run.png'))
     check('no page errors or external requests', not errors, '; '.join(errors[:5]))
     b.close()

@@ -69,3 +69,20 @@ Four parity checks cover 14-17 (VR2). Parity: 36 of 36. Leaflet smoke test: 5 of
 - **Colorado City corridor:** retrace the shared D&RG Manitou branch and Colorado Midland past the depot from Sanborn sheet 99.
 - **1921 and 1923 lengths:** keep as a caveat. Do not end the eight candidate segments without a dated source.
 - **3D sources:** copyrighted or rights-unclear photos may be used as reference only (read for shape and facts, never published or traced into published files). Parameters taken from them are flagged in the model's provenance.
+
+## Open items reviewed (2026-12-13, Lane 3)
+- **Institute St line, 1902–1906:** done (data). It ran along Platte Ave over the new Shook's Run bridge (Gazette 1902-11-26 p.4); the island exception was removed.
+- **Colorado City: railroad south of the D&RG depot:** done (data). drg-manitou was retraced from Sanborn sheet 99 and the 1948 1:24,000 topo and now passes 10 m from the depot (STATUS, follow-up to the review).
+- **The 1893 topo and the D&RG main line:** left. Checking it means measuring the 1893 sheet's registration in gis/topo, which belongs to the GIS lane.
+- **Data tab after 1932:** left. It needs post-1932 series from sources, not an app change.
+- **Roster table wraps in the narrow panel:** fixed. Numbers, years and lengths no longer wrap; the table scrolls sideways inside its own box if it must, so the panel does not.
+- **Street labels with the modern name:** left. This is a source question (atlas/entities/street-names.csv).
+
+Also fixed in the accessibility pass (parity checks "A11Y"):
+- visible focus ring on every control, including the text-style links and the phone sheet handle (they had none);
+- the panel tabs follow the tablist pattern (arrow keys, Home and End, one tab stop);
+- the date is announced by a polite live region once the slider settles; the panel no longer re-reads itself;
+- chart and roster tables have captions and header scopes;
+- the 3D viewer takes focus, turns with the arrow keys and zooms with + and -, closes with Escape, and gives focus back;
+- route colours are drawn on a white casing, so each keeps at least 3:1 contrast on the street, topo and Sanborn bases (on the Sanborn sheets, four of the seven colours were below 2:1 without it); lines get a light edge on the topo and Sanborn bases;
+- with reduced motion, Play steps a year every 1.5 s and the map moves without animation.

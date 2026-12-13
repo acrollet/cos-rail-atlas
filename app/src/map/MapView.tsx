@@ -3,6 +3,16 @@ import maplibregl, { type Map as MLMap, type ExpressionSpecification } from 'map
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { View } from '../data/load';
 import { yearOf, labelName } from '../data/derive';
+import { boundsOf, circle, type LonLat } from '../data/geo';
+
+const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Height of the phone's panel sheet over the map's lower edge, so a fit keeps its subject above the sheet. */
+function sheetCover(m: MLMap): number {
+  const mr = m.getContainer().getBoundingClientRect(), sr = document.getElementById('sheet')?.getBoundingClientRect();
+  return sr && sr.top < mr.bottom && sr.top > mr.top ? mr.bottom - sr.top : 0;
+}
+/** Route casing: every route colour is drawn on a white edge, so it keeps at least 3:1 contrast on any base layer. */
+export const CASING = '#ffffff';
 
 export type Base = 'roads' | 'topo' | 'sanborn';
 export interface MapPos { lat: number; lon: number; zoom: number }
@@ -22,7 +32,13 @@ interface Props {
   onModel: (id: string) => void;
   onFail?: () => void;
   routesSnap?: string | null; // when set, colour the map by the routes of this snapshot date
+  rideRoute?: string | null;  // ride the line: draw only this route
+  focusSeg?: string | null;   // ride the line: the current segment, highlighted and brought into view
+  here?: LonLat | null;       // field mode: the point and its search ring
+  picking?: boolean;          // field mode: the next click on the map picks the point
+  onPick?: (lat: number, lon: number) => void;
 }
+export const HERE_R = 150;
 
 const RED = '#a8321d', BLUE = '#1f4e8c';
 const corners = (b: [[number, number], [number, number]]): [[number, number], [number, number], [number, number], [number, number]] => {
@@ -46,13 +62,13 @@ export function legacyHash(): string {
   return parts.length ? '#' + parts.join('&') : '';
 }
 
-export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onFail, routesSnap = null }: Props) {
+export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onFail, routesSnap = null, rideRoute = null, focusSeg = null, here = null, picking = false, onPick }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const ready = useRef(false);
   const [failed, setFailed] = useState<string | null>(null);
-  const cb = useRef({ onSelect, onMove, onModel });
-  cb.current = { onSelect, onMove, onModel };
+  const cb = useRef({ onSelect, onMove, onModel, onPick, picking });
+  cb.current = { onSelect, onMove, onModel, onPick, picking };
 
   useEffect(() => {
     const segFeatures: GeoJSON.Feature[] = Object.values(view.segs).map(s => ({
@@ -106,6 +122,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           footprints: { type: 'geojson', data: { type: 'FeatureCollection', features: footprints } },
           routes: { type: 'geojson', data: { type: 'FeatureCollection', features: routeFeatures } },
           ends: { type: 'geojson', data: { type: 'FeatureCollection', features: endFeatures } },
+          here: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
         },
         layers: [
           { id: 'bg', type: 'background', paint: { 'background-color': '#ebe6da' } },
@@ -119,11 +136,17 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           { id: 'footprints-3d', type: 'fill-extrusion', source: 'footprints', filter: ['>', ['coalesce', ['get', 'h'], 0], 0],
             layout: { visibility: 'none' },
             paint: { 'fill-extrusion-color': ['case', ['to-boolean', ['get', 'hs']], '#b5543c', '#b8b8b8'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.9 } },
+          // a light edge under the lines on the darker topo and Sanborn bases (shown only there), for contrast
+          { id: 'seg-case', type: 'line', source: 'segs', layout: { visibility: 'none', 'line-cap': 'round' }, paint: { 'line-color': CASING, 'line-width': 7, 'line-opacity': 0.85 } },
           { id: 'seg-sel', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#22201c', 'line-width': 9 }, layout: { 'line-cap': 'round' } },
           { id: 'seg-solid', type: 'line', source: 'segs', filter: ['!', ['get', 'low']],
             paint: { 'line-color': ['case', ['get', 'steam'], BLUE, RED], 'line-width': ['case', ['get', 'steam'], 3.5, 4] }, layout: { 'line-cap': 'round' } },
           { id: 'seg-low', type: 'line', source: 'segs', filter: ['get', 'low'],
             paint: { 'line-color': ['case', ['get', 'steam'], BLUE, RED], 'line-width': ['case', ['get', 'steam'], 3.5, 4], 'line-dasharray': [1.5, 1.75] } },
+          // ride the line: a wide blue band under the route marks the current segment
+          { id: 'ride-cur', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#1a73e8', 'line-width': 18, 'line-opacity': 0.55 }, layout: { 'line-cap': 'round' } },
+          { id: 'routes-case', type: 'line', source: 'routes', filter: ['==', ['get', 'snap'], ''],
+            paint: { 'line-color': CASING, 'line-width': 7.5, 'line-offset': ['get', 'off'] }, layout: { 'line-cap': 'round', 'line-join': 'round' } },
           { id: 'routes', type: 'line', source: 'routes', filter: ['==', ['get', 'snap'], ''],
             paint: { 'line-color': ['get', 'color'], 'line-width': 4, 'line-offset': ['get', 'off'] }, layout: { 'line-cap': 'round', 'line-join': 'round' } },
           { id: 'ends', type: 'circle', source: 'ends',
@@ -132,6 +155,9 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
             paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 1.5 } },
           { id: 'photos', type: 'circle', source: 'photos',
             paint: { 'circle-radius': 7, 'circle-color': '#e8b04a', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 2 } },
+          { id: 'here-ring', type: 'line', source: 'here', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': '#22201c', 'line-width': 2, 'line-dasharray': [2, 1.5] } },
+          { id: 'here-pt', type: 'circle', source: 'here', filter: ['==', ['geometry-type'], 'Point'],
+            paint: { 'circle-radius': 8, 'circle-color': '#1a73e8', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3 } },
         ],
       },
       ...(initialPos ? { center: [initialPos.lon, initialPos.lat] as [number, number], zoom: initialPos.zoom }
@@ -158,16 +184,21 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       });
       m.on('mouseleave', l, () => { m.getCanvas().style.cursor = ''; tip.remove(); });
     }
+    // field mode: a click picks the point (and does nothing else)
+    m.on('click', e => { if (cb.current.picking) cb.current.onPick?.(e.lngLat.lat, e.lngLat.lng); });
     for (const l of ['seg-solid', 'seg-low', 'places', 'ends']) m.on('click', l, e => {
+      if (cb.current.picking) return;
       if (e.features?.length && m.queryRenderedFeatures(e.point, { layers: ['routes'] }).length) return; // a route line on top wins
       const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id);
     });
-    m.on('click', 'routes', e => { const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id); });
+    m.on('click', 'routes', e => { if (cb.current.picking) return; const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id); });
     m.on('click', 'footprints', e => {
+      if (cb.current.picking) return;
       const f = e.features?.[0]; if (!f) return;
       if (f.properties.place) cb.current.onSelect(f.properties.id); else cb.current.onModel(f.properties.id);
     });
     m.on('click', 'photos', e => {
+      if (cb.current.picking) return;
       const f = e.features?.[0];
       if (!f) return;
       const el = document.createElement('div');
@@ -182,8 +213,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       if (!initialPos) {
         m.resize();
         // on a phone the panel is a sheet over the lower part of the map: keep the network above it
-        const mr = m.getContainer().getBoundingClientRect(), sr = document.getElementById('sheet')?.getBoundingClientRect();
-        const under = sr && sr.top < mr.bottom && sr.top > mr.top ? mr.bottom - sr.top : 0;
+        const under = sheetCover(m);
         m.fitBounds(HOME_BOUNDS, { padding: { top: 20, left: 20, right: 20, bottom: 20 + under }, duration: 0 });
       }
       for (const o of [...view.layers.topo, ...view.layers.sanborn]) {
@@ -215,9 +245,14 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       m.setFilter('footprints', f);
       m.setFilter('footprints-3d', ['all', f, ['>', ['coalesce', ['get', 'h'], 0], 0]]);
       const rsel = sel && view.routes[sel] ? view.routes[sel] : null;
+      m.setFilter('ride-cur', ['==', ['get', 'id'], focusSeg ?? '']);
       m.setFilter('seg-sel', rsel ? ['in', ['get', 'id'], ['literal', rsel.segs]] : ['all', ['==', ['get', 'id'], sel ?? ''], f]);
-      // routes view: colour by route for the snapshot and fade the plain network
-      m.setFilter('routes', ['==', ['get', 'snap'], routesSnap ?? '']);
+      m.setFilter('seg-case', f);
+      m.setLayoutProperty('seg-case', 'visibility', base !== 'roads' ? 'visible' : 'none');
+      // routes view: colour by route for the snapshot and fade the plain network; a ride draws only its route
+      const rf: ExpressionSpecification = rideRoute ? ['all', ['==', ['get', 'snap'], routesSnap ?? ''], ['==', ['get', 'id'], rideRoute]] : ['==', ['get', 'snap'], routesSnap ?? ''];
+      m.setFilter('routes', rf);
+      m.setFilter('routes-case', rf);
       for (const l of ['seg-solid', 'seg-low']) m.setPaintProperty(l, 'line-opacity', routesSnap ? 0.22 : 1);
       m.setPaintProperty('places', 'circle-color', ['case', ['==', ['get', 'id'], sel ?? ''], RED, '#fff']);
       const topo = view.layers.topo.length ? nearestTopo(view, t) : null;
@@ -227,7 +262,43 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       m.setPaintProperty('roads-undated', 'line-opacity', base === 'topo' ? 0.3 : 1);
     };
     if (ready.current) apply(); else m.once('atlas:ready', apply);
-  }, [t, base, sel, view, routesSnap]);
+  }, [t, base, sel, view, routesSnap, rideRoute, focusSeg]);
+
+  // ride the line: bring the current segment into view (no animation when the user asks for reduced motion)
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !focusSeg) return;
+    const go = () => {
+      const b = boundsOf([view.segs[focusSeg]?.geometry]);
+      if (!b) return;
+      m.fitBounds(b, { padding: { top: 60, left: 60, right: 60, bottom: 60 + sheetCover(m) }, maxZoom: 15.5, duration: reduced() ? 0 : 700 });
+    };
+    if (ready.current) go(); else m.once('atlas:ready', go);
+  }, [focusSeg, view]);
+
+  // field mode: the point and its ring
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const go = () => {
+      const src = m.getSource('here') as maplibregl.GeoJSONSource | undefined;
+      src?.setData({ type: 'FeatureCollection', features: here ? [
+        { type: 'Feature', geometry: { type: 'Point', coordinates: here }, properties: {} },
+        { type: 'Feature', geometry: { type: 'Polygon', coordinates: [circle(here, HERE_R)] }, properties: {} },
+      ] : [] });
+      if (here) {
+        const z = Math.max(m.getZoom(), 15.5);
+        const off = sheetCover(m) / 2;
+        m.easeTo({ center: here, zoom: z, offset: [0, -off], duration: reduced() ? 0 : 600 });
+      }
+    };
+    if (ready.current) go(); else m.once('atlas:ready', go);
+  }, [here?.[0], here?.[1]]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const c = map.current?.getCanvas();
+    if (c) c.style.cursor = picking ? 'crosshair' : '';
+  }, [picking]);
 
   // street labels (HTML, so no glyph server is needed): name in use at the slider date, only streets that exist then
   const labelMarks = useRef<maplibregl.Marker[]>([]);
@@ -331,7 +402,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
   }, [base, view]);
 
   return (
-    <div ref={div} id="map" role="application" aria-label="Map of rail lines for the chosen date">
+    <div ref={div} id="map" role="region" aria-label="Map of rail lines for the chosen date. When the map has focus, arrow keys pan and plus and minus zoom; lines and places are also listed in the panel.">
       {failed && (
         <div className="nomap" role="status">
           <p><b>The map cannot draw here.</b> This browser did not start WebGL, which the map needs.</p>
