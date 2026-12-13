@@ -73,7 +73,8 @@ with sync_playwright() as p:
     page.select_option('#base', 'sanborn'); settle(page); vs = vis()
     page.select_option('#base', 'roads'); settle(page); vr = vis()
     check('base layers: topo nearest edition', v1907 == ['ov-usgs-topo-1909-125000-402962'] and v1946 == ['ov-usgs-topo-1942-125000-466822'], f'{v1907} / {v1946}')
-    check('base layers: Sanborn sheets and roads', len(vs) == 2 and all(x.startswith('ov-sanborn') for x in vs) and vr == [], f'{vs}')
+    nsan = len(json.load(open(os.path.join(DIST, 'data', 'layers.json')))['sanborn'])
+    check('base layers: Sanborn sheets and roads', len(vs) == nsan and nsan >= 2 and all(x.startswith('ov-sanborn') for x in vs) and vr == [], f'{vs}')
 
     # 5. Evidence panel: sources, rights, confidence, check status, clipping
     page.goto(base + '#date=1890-07-01&view=map&sel=seg:west-1'); settle(page)
