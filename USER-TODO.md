@@ -60,3 +60,8 @@ Ask whether Cafky & Haney, *Pikes Peak Trolleys*, is available for reading at th
 - **Choose licences.** A common split: code (scripts/, gis/*.py) under MIT; research notes and data tables under CC BY 4.0; media/public remains public domain as recorded per file. Tell Claude which, and it will add LICENSE files.
 - **Rights review queue:** `catalog/rights-review.csv` lists records whose usage tier looks inconsistent with their date or rights statement. Skim it before publishing anything derived from them.
 - **Repo size:** about 830 MB of history, mostly Sanborn and report derivatives. That's under GitHub's limits. If you'd rather have a lighter repo, the full-sheet Sanborn derivatives could move to Git LFS or a release asset.
+
+## From the Cafky & Haney bibliography (see research/121-cafky-haney-bibliography.md)
+- **Penrose Special Collections:** ask for **Haney's taped CS&I employee interviews** (on file at Local History). Also ask for the Chamber "Daily Doings" and "100 Winter Days" booklets, the *Snyder's Guide* of July 1907, King's *From Colorado Springs to Manitou on the Street Cars* (1911), and the Ormes *Index of the Colorado Springs Gazette 1872–1929*.
+- **Pioneers Museum:** the Booth manuscripts, Dudley's "I Remember", Shideler's "Street Car Memories", and the **1920 "Street Railway Time Schedule"**.
+- **Colorado College Tutt Library:** *Facts* magazine (1898–1902), *Mountain Sunshine* (1899–1902), the Borrup manuscript (1962), and the Beeler report to the Stratton trustees (1925).

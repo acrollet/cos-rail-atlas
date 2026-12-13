@@ -61,7 +61,7 @@ Lead: find the originals of the 1889 timetable, the 1891 blueprint and the 1894 
 
 PPLD call number CO 385.2 B967o 1939. The pages photographed are the cover, the map, the station index (Colorado Springs entries), D&RGW pp.72x–73x (officers, condensed through-car schedules, branch tables), Santa Fe (Table 4 Colorado, Tables 8–9), Rock Island (Table M, Kansas City–Colorado Springs), and p.1166 **Midland Terminal Ry and Manitou & Pike's Peak Ry summer timetable**.
 
-**Not yet done:** extract the Colorado Springs train times into `research/data/115-timetable-extract.csv`. That gives a 1939 snapshot to set between 1909 and 1944.
+**Done:** the train times at Colorado Springs are in `research/timetables/1939-11-official-guide-colorado-springs.csv` (24 rows), with summary counts in `research/data/115-timetable-extract.csv`. Daily trains each way: D&RGW 3 (Scenic Limited 1/2, 3/4, 15/16); Santa Fe 2 plus C&S 2 (5/6, 13/14, 27/28); Rock Island 2 (to Kansas City); Midland Terminal motor 2 (daily except Sunday). The Manitou & Pike's Peak cog ran in summer only. **The D&RGW Manitou Branch (Table 3) was freight only by 1939.** The tables carry their own dates (D&RGW 24 Sep 1939, Santa Fe Oct 1939, MT Mar 1939, M&PP Jun 1939).
 
 ## 4. Robert M. Ormes, *Tracking Ghost Railroads in Colorado* (Century One Press, 1975) — 10 photos (IMG_5717–5726)
 

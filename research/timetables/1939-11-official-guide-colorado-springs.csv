@@ -1,0 +1,26 @@
+railroad,train,name,direction,cos_station,cos_arr,cos_dep,origin,origin_time,destination,dest_time,days,og_table,table_date,og_page,photo,notes
+D&RGW,1,Scenic Limited,southbound (Denver-Pueblo-Salt Lake via Royal Gorge),Rio Grande depot,10:40 AM,10:45 AM,Denver,8:45 AM,Pueblo,11:45 AM,daily,Table 1,1939-09-24,736,IMG_5706,
+D&RGW,3,,southbound (to Pueblo; St. Louis cars via MoPac 12),Rio Grande depot,4:59 PM,5:03 PM,Denver,3:10 PM,Pueblo,5:55 PM,daily,Table 1,1939-09-24,736,IMG_5706,
+D&RGW,15,,southbound (Denver-Alamosa-Durango line),Rio Grande depot,9:35 PM,9:45 PM,Denver,7:30 PM,Pueblo,10:50 PM,daily,Table 1,1939-09-24,736,IMG_5706,"Table 2 (dated June 1939, IMG_5707) shows 9:07 PM at CS; Table 1 is newer"
+D&RGW,2,Scenic Limited,northbound,Rio Grande depot,5:10 PM,5:15 PM,Pueblo,3:55 PM,Denver,7:25 PM,daily,Table 1,1939-09-24,736,IMG_5706,read-up column
+D&RGW,4,,northbound (St. Louis cars from MoPac 11),Rio Grande depot,11:30 AM,11:35 AM,Pueblo,10:35 AM,Denver,1:30 PM,daily,Table 1,1939-09-24,736,IMG_5706,read-up column; AM/PM inferred from column headers
+D&RGW,16,,northbound (from Alamosa line),Rio Grande depot,5:00 AM,5:05 AM,Pueblo,3:35 AM,Denver,7:30 AM,daily,Table 1,1939-09-24,736,IMG_5706,read-up column
+D&RGW,Manitou Branch,,Colorado Springs-Colorado City-Manitou (5.2 mi),Rio Grande depot,,,,,,,,Table 3,1939,73x,IMG_5707,"""Freight Service only"" - no passenger trains on the Manitou branch in 1939"
+AT&SF,6,,northbound to Denver,Santa Fe depot,6:10 AM,6:15 AM,Pueblo,5:00 AM,Denver,8:15 AM,daily,Table 6,1939-10,925,IMG_5709,
+AT&SF,14,,northbound to Denver,Santa Fe depot,10:40 AM,10:45 AM,Pueblo,9:35 AM,Denver,12:50 PM,daily,Table 6,1939-10,925,IMG_5709,a second No. 14 column (extra-fare variant) shows the same CS times
+C&S (in Santa Fe table),28,,northbound to Denver,Santa Fe depot,6:10 PM,6:15 PM,Pueblo,5:10 PM,Denver,8:10 PM,daily,Table 6,1939-10,925,IMG_5709,"Note on table: Nos. 27 and 28 are C&S trains, Santa Fe tickets honored; times hard to read"
+C&S (in Santa Fe table),27,,southbound from Denver,Santa Fe depot,10:00 AM,10:05 AM,Denver,8:00 AM,Pueblo,11:00 AM,daily,Table 6,1939-10,925,IMG_5709,read-up column
+AT&SF,13,,southbound from Denver,Santa Fe depot,7:50 PM,7:55 PM,Denver,5:45 PM,Pueblo,8:55 PM,daily,Table 6,1939-10,925,IMG_5709,read-up column
+AT&SF,5,,southbound from Denver,Santa Fe depot,10:20 PM,10:25 PM,Denver,8:20 PM,Pueblo,11:20 PM,daily,Table 6,1939-10,925,IMG_5709,read-up column
+CRI&P,7 (via 23-31),,westbound Kansas City-Colorado Springs,Rock Island station,10:25 AM,,Kansas City,8:10 PM (prev. day),Colorado Springs,10:25 AM,daily,Table M,1939,,IMG_5712,Colorado Springs section; Denver section arr 10:35 AM
+CRI&P,5 (via 43-225),,westbound Kansas City-Colorado Springs,Rock Island station,6:20 AM,,Kansas City,9:45 AM (prev. day),Colorado Springs,6:20 AM,see sign #,Table M,1939,,IMG_5712,
+CRI&P,8 (to 32-24),,eastbound Colorado Springs-Kansas City,Rock Island station,,3:50 PM,Colorado Springs,3:50 PM,Kansas City,7:29 AM,daily,Table M,1939,,IMG_5712,
+CRI&P,6 (to 226-18),,eastbound Colorado Springs-Kansas City,Rock Island station,,9:00 PM,Colorado Springs,9:00 PM,Kansas City,4:30 PM,see sign #,Table M,1939,,IMG_5712,
+Midland Terminal,1,Motor,westbound to Cripple Creek,Santa Fe depot,,8:30 AM,Colorado Springs,8:30 AM,Cripple Creek,11:30 AM,daily except Sunday,MT table,1939-03,1166,IMG_5716,motor car; 55.7 mi
+Midland Terminal,3,Motor,westbound to Manitou only,Santa Fe depot,,5:40 PM,Colorado Springs,5:40 PM,Manitou,6:00 PM,daily except Sunday,MT table,1939-03,1166,IMG_5716,
+Midland Terminal,2,Motor,eastbound from Cripple Creek,Santa Fe depot,5:35 PM,,Cripple Creek,2:40 PM,Colorado Springs,5:35 PM,daily except Sunday,MT table,1939-03,1166,IMG_5716,
+Midland Terminal,4,Motor,eastbound from Colorado City,Santa Fe depot,7:30 AM,,Colorado City,7:10 AM,Colorado Springs,7:30 AM,daily except Sunday,MT table,1939-03,1166,IMG_5716,
+Manitou & Pike's Peak,12,,up to Summit,Manitou depot,,9:00 AM,Manitou,9:00 AM,Summit,10:40 AM,daily (summer),Summer time-table,1939-06,1166,IMG_5716,no trains in winter
+Manitou & Pike's Peak,14,,up to Summit,Manitou depot,,1:50 PM,Manitou,1:50 PM,Summit,3:30 PM,daily (summer),Summer time-table,1939-06,1166,IMG_5716,
+Manitou & Pike's Peak,11,,down from Summit,Manitou depot,12:40 PM,,Summit,11:20 AM,Manitou,12:40 PM,daily (summer),Summer time-table,1939-06,1166,IMG_5716,
+Manitou & Pike's Peak,13,,down from Summit,Manitou depot,5:20 PM,,Summit,4:00 PM,Manitou,5:20 PM,daily (summer),Summer time-table,1939-06,1166,IMG_5716,"some trains run July and August only (marked vertically on table)"
