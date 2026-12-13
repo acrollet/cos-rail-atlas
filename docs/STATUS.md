@@ -1,5 +1,40 @@
 # Goal run status
 
+<!-- goal2-table -->
+## Current state: GOAL-2 checks
+
+Brief: [GOAL-2.md](GOAL-2.md). 5 met, 0 blocked, 20 open.
+
+| Check | State | Evidence or reason | Unblock with |
+|---|---|---|---|
+| A1 1920s length within 5% of PUC | open |  |  |
+| A2 candidate table (if A1 blocked) | open |  |  |
+| B1 Austin Bluffs closing date | open |  |  |
+| B2 Cañon line route 1890–1902 | open |  |  |
+| B3 Cañon and Austin Bluffs 5-mile figures | open |  |  |
+| C1 review of the 38 low-confidence segments | open |  |  |
+| C2 three placeholder segments | open |  |  |
+| C3 at least 85 page-checked events | open |  |  |
+| D1 data values without source_url | met | 35 remain, all from field photos of printed books with no online copy; listed in GAPS.md (commit after 38ecb2b) |  |
+| D2 events with unparsed dates | met | All 7 carry notes saying the source gives no date (research/track-events, files 91–93) |  |
+| D3 18 unresolved events | met | 3 linked, 1 scoped steam-other, 14 unresolved each with a reason in atlas/links/unmatched.txt (commit 1d5f6a1) |  |
+| D4 duplicate links; one 1895 map copy | met | Duplicate west-1 link removed; the full-size map now sits under its original asset id cu-1895-davis-hennigar (commit 38ecb2b) |  |
+| D5 Current state section in STATUS.md | open |  |  |
+| E1 model guard | met | scripts/check_model.py, run by rebuild.sh; tested with a seeded duplicate; found and fixed two islands (commit 44c38d2) |  |
+| E2 headless app check and republish | open |  |  |
+| F1 Vite + TypeScript app builds | open |  |  |
+| F2 parity with the prototype | open |  |  |
+| F3 dashed low-confidence track; deep links | open |  |  |
+| F4 typed data module | open |  |  |
+| F5 rebuild builds the app | open |  |  |
+| G1 3D candidate inventory | open |  |  |
+| G2 generated models | open |  |  |
+| G3 provenance per model | open |  |  |
+| G4 model viewer | open |  |  |
+| G5 blocked classes named in USER-TODO | open |  |  |
+
+<!-- /goal2-table -->
+
 Brief: [GOAL.md](GOAL.md). Started 2026-12-12 21:11 (lead: Opus 5.5, high).
 
 ## Plan for this run
