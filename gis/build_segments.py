@@ -135,8 +135,53 @@ for r in csv.DictReader(open('gis/segments.csv')):
         feats.append({'type': 'Feature', 'properties': props, 'geometry': mapping(LineString([a, b]))})
         problems = [p for p in problems if p[0] != 'elpaso-1']
 json.dump({'type': 'FeatureCollection', 'features': feats}, open('gis/streetcar-segments.geojson', 'w'), indent=0)
+
+def piece_path(geom, a_txt, b_txt, bridge_m):
+    """Shortest path through the parts of geom from the vertex nearest a to the vertex nearest b. The stated ends
+    are added to the line when they lie off it (within 150 m), so a junction given as an end is touched exactly."""
+    from shapely.geometry import LineString
+    K = 1 / 111000.0                                      # metres to degrees of latitude
+    a = tuple(map(float, a_txt.split())); b = tuple(map(float, b_txt.split()))
+    adj = {}
+    lines = list(getattr(geom, 'geoms', [geom]))
+    for l in lines:
+        c = [tuple(round(v, 6) for v in p) for p in l.coords]
+        for p, q in zip(c, c[1:]):
+            w = math.hypot(p[0]-q[0], (p[1]-q[1])*1.28)
+            adj.setdefault(p, []).append((q, w)); adj.setdefault(q, []).append((p, w))
+    comp = {}
+    for p0 in adj:
+        if p0 in comp: continue
+        st = [p0]; comp[p0] = p0
+        while st:
+            u = st.pop()
+            for v, _ in adj[u]:
+                if v not in comp: comp[v] = p0; st.append(v)
+    for p in list(adj):
+        cand = [(math.hypot(p[0]-q[0], (p[1]-q[1])*1.28), q) for q in adj if comp[q] != comp[p]]
+        if cand:
+            w, q = min(cand)
+            if w < bridge_m * K * 1.28: adj[p].append((q, w)); adj[q].append((p, w))
+    near = lambda pt: min(adj, key=lambda v: (v[0]-pt[0])**2 + ((v[1]-pt[1])*1.28)**2)
+    s0, t0 = near(a), near(b)
+    dist, prev, pq = {s0: 0}, {}, [(0, s0)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if u == t0: break
+        if d > dist[u]: continue
+        for v, w in adj[u]:
+            if d + w < dist.get(v, 1e9): dist[v] = d + w; prev[v] = u; heapq.heappush(pq, (d + w, v))
+    if t0 not in dist: return None
+    path = [t0]
+    while path[-1] != s0: path.append(prev[path[-1]])
+    path = path[::-1]
+    gap = lambda p, q: math.hypot(p[0]-q[0], (p[1]-q[1])*1.28) / K / 1.28
+    if 0.5 < gap(a, path[0]) < 150: path.insert(0, a)
+    if 0.5 < gap(b, path[-1]) < 150: path.append(b)
+    return LineString(path)
 # Steam, cog and incline lines: gis/steam-segments.csv, geometry from TIGER rails ('rail:i+j'), TIGER roads on old
-# grades ('road:Name'), or gis/overrides/<id>.geojson ('ovr'); parts joined with '+'.
+# grades ('road:Name'), or gis/overrides/<id>.geojson ('ovr'); parts joined with '+'. With path_from and path_to
+# ('lon lat') the line is the single path between them through those parts (see piece_path).
 RAILS = json.load(open('gis/base/tiger2024-rails-cos.geojson'))['features']
 sfeats = []
 for r in csv.DictReader(open('gis/steam-segments.csv')):
@@ -154,6 +199,12 @@ for r in csv.DictReader(open('gis/steam-segments.csv')):
                 else: parts.append(g)
     if not parts: problems.append((r['id'], 'no geometry')); continue
     u = unary_union(parts); m = linemerge(u) if u.geom_type == 'MultiLineString' else u
+    if r.get('path_from') and r.get('path_to'):
+        # one line between two stated ends through the pieces: drops divided-carriageway duplicates, loops and spurs,
+        # and bridges gaps between pieces up to bridge_m metres (straight; stated in the row's notes)
+        pth = piece_path(m, r['path_from'], r['path_to'], float(r.get('bridge_m') or 120))
+        if pth is None: problems.append((r['id'], 'no path between path_from and path_to'))
+        else: m = pth
     props = {k: (v or None) for k, v in r.items()}
     props['geometry_source'] = 'TIGER 2024 rails/roads on the old grade (approximate)' if spec != 'ovr' else 'hand-placed override'
     sfeats.append({'type': 'Feature', 'properties': props, 'geometry': mapping(m)})

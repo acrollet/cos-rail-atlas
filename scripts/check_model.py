@@ -8,7 +8,10 @@ Checks, against atlas/dist/atlas.json (run build_atlas first) and atlas/links/*.
   4. no islands: every streetcar segment touches (within TOL metres) another streetcar
      segment that is in service at some time during its own life;
   5. the length checks recorded as met in docs/GOAL.md and docs/GOAL-2.md still hold
-     (LENGTH_CHECKS below; add a row when a new length check is met).
+     (LENGTH_CHECKS below; add a row when a new length check is met);
+  7. geometry lint (docs/GOAL-3.md A1, gis/geometry_lint.py): no doubled-back lines, disjoint parts, unexplained
+     loops, unexplained overlaps between segments in service together, or loose steam-line ends, except the
+     (segment, fault) pairs listed with a reason in gis/geometry-exceptions.csv.
 """
 import csv, json, sys, os
 from collections import Counter
@@ -96,6 +99,15 @@ for label, ids, target, tol in PATHS:
     v = sum(G.geometry_length(shape(SEG['seg:' + i]['geometry'])) for i in ids) / 1609.344
     if abs(v - target) > tol * target: fail.append(f'{label}: {v:.2f} mi, target {target} ±{tol:.0%}')
     else: print(f'ok  {label}: {v:.2f} (target {target} ±{tol:.0%})')
+
+# 7: geometry lint
+import warnings; warnings.filterwarnings('ignore', category=DeprecationWarning)
+from geometry_lint import lint
+EXC = {(r['segment_id'], r['fault']) for r in csv.DictReader(open('gis/geometry-exceptions.csv'))} \
+    if os.path.exists('gis/geometry-exceptions.csv') else set()
+gl = lint(SEG, EXC, PL)
+fail += ['geometry: ' + f for f in gl]
+print(f'ok  geometry lint: {len(gl)} fault(s); {len(EXC)} listed exception(s)' if not gl else f'geometry lint: {len(gl)} fault(s)')
 
 for f in fail:
     print('FAIL', f)
