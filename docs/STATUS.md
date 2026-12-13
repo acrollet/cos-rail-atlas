@@ -234,3 +234,9 @@ Artifact "Colorado Springs passenger rail atlas, 1871–1971" (private to the ow
   - "add approximate camera position and bearing where the caption or view makes it clear; leave blank otherwise": 5 positioned, the rest blank.
   - "List the ten best candidates": docs/VIEWPOINTS.md.
 - Checked once more for an 1890s system map online. The Nov 1895 Davis & Hennigar map at CU Boulder (the only known map of the period marked "street car lines") now sits behind a reCAPTCHA "Verify Access" page. Per the ground rules it was not bypassed. If the owner opens the record in a browser and saves the image to media/local/, the remaining 1890s lines can be traced from it and the mid-1890s check closed.
+- New source found: Fritz Kohler, *Tourist's Pocket Map and Business Guide of Colorado Springs*, 1900 (Univ. of Minnesota, IIIF 6316 px; public domain).
+  - It draws "Electric Ry." lines over the city core, and its street-car service box lists the routes.
+  - First use: tejon-n4, Tejon past the Rock Island to Fillmore (fits the 1892 "a mile beyond the city limits").
+  - Model now: 21.2 route miles at the end of 1891 and 19.3 in mid-1895. The remaining gap to the 1892 text's ~28 is outside this map's area (the Cañon and Austin Bluffs lines), and the mid-1890s check stays open.
+  - Local copy: media/local/maps/umn/kohler-1900-3158.jpg.
+  - Next: a full-resolution tracing pass for the Spruce/Walnut and depot lines as of 1900.

@@ -9935,6 +9935,107 @@
 {
 "type": "Feature",
 "properties": {
+"id": "tejon-n4",
+"line": "North Tejon beyond the Rock Island (to Fillmore)",
+"street": "N Tejon St",
+"from_street": "E Harrison St",
+"to_street": "E Fillmore St",
+"valid_from": "by 1891-12-31",
+"valid_to": "1925-01-15",
+"confidence": "L",
+"sources": "Gazette 1892-01-01 p.15 (page-checked: Tejon line to a mile beyond the city limits); Kohler, Tourist's pocket map of Colorado Springs, 1900 (Univ. of Minnesota, public domain; electric railway drawn on Tejon north past Fillmore)",
+"notes": "Ends at Fillmore, the top edge of the 1900 map; the line may have run further. End date taken with the Roswell loop closure (1925); the 1932 map shows Tejon only to Harrison",
+"tracks": null,
+"tracks_from": null,
+"scope": "street",
+"basis": "1900 printed map (public domain, read on the image) and the 1892 description",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.821623,
+38.869414
+],
+[
+-104.821616,
+38.869485
+],
+[
+-104.821595,
+38.869698
+],
+[
+-104.821589,
+38.86977
+],
+[
+-104.82159,
+38.870101
+],
+[
+-104.82159,
+38.870191
+],
+[
+-104.821589,
+38.870213
+],
+[
+-104.821589,
+38.870549
+],
+[
+-104.821589,
+38.870662
+],
+[
+-104.821574,
+38.870917
+],
+[
+-104.821546,
+38.87143
+],
+[
+-104.821534,
+38.871682
+],
+[
+-104.821522,
+38.871938
+],
+[
+-104.821505,
+38.87219
+],
+[
+-104.821454,
+38.872945
+],
+[
+-104.821438,
+38.873198
+],
+[
+-104.82142,
+38.873446
+],
+[
+-104.821368,
+38.87419
+],
+[
+-104.821352,
+38.874439
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
 "id": "elpaso-1",
 "line": "El Paso St",
 "street": "N El Paso St|El Paso St",
