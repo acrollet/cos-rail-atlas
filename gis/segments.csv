@@ -14,6 +14,29 @@ ruxton-1,Ruxton Ave (Manitou Electric),Ruxton Ave,Manitou Ave,,1895,1930,M,PUC 1
 ppeast-1,Pikes Peak Ave east,E Pikes Peak Ave,N Nevada Ave|S Nevada Ave,N Institute St|S Institute St,1890,1932-04-30,M,1890s photos; 1909 bird's-eye,East end beyond Institute not yet fixed
 wahsatch-1,Wahsatch / Knob Hill,N Wahsatch Ave,E Pikes Peak Ave,E Uintah St,1892,1932-04-30,M,1909 bird's-eye; PUC 1917,Northern end and pre-1917 routing uncertain
 platte-1,Platte Ave east,E Platte Ave,N Wahsatch Ave,N Institute St,1909,1932-04-30,M,1909 bird's-eye,Dates are only 'shown 1909'
-kiowa-1,Nob Hill (Kiowa),E Kiowa St,N Wahsatch Ave,N El Paso St,,1917-07-18,H,PUC 1917 decision,Discontinued Kiowa St Wahsatch-El Paso
+kiowa-1,Nob Hill (Kiowa),E Kiowa St,N Wahsatch Ave,N El Paso St,1910-04,1917-07-18,H,PUC 1917 decision,Discontinued Kiowa St Wahsatch-El Paso
 elpaso-1,El Paso St,N El Paso St|El Paso St,E Kiowa St,E Pikes Peak Ave,1917-07-18,1932-04-30,H,PUC 1917 decision,Extension authorized 1917
 elpaso-2,El Paso St,S El Paso St,E Colorado Ave,E Fountain Blvd,1909,1932-04-30,L,1909 bird's-eye,"Southern extent uncertain; starts at Colorado Ave (Huerfano), where S El Paso begins in TIGER"
+tejon-n2,North Tejon,N Tejon St,E Uintah St,E Fontanero St,1890,1932-04-30,M,Gazette 1890-06-08 (checked); Cafky & Haney 1932 map,
+tejon-n3,North Tejon / Roswell,N Tejon St,E Fontanero St,E Harrison St|W Harrison St,1890,1932-04-30,L,Gazette 1902-01-01 (to the Rock Island tracks); Cafky & Haney 1932 map,North end and Roswell branch not yet resolved
+fontanero-1,Fontanero (Tejon–Corona),E Fontanero St,N Tejon St,N Corona St,,1917,M,Cafky & Haney p.41,Dismantled 1916–17; opening date unknown
+fontanero-2,Fontanero to golf grounds,E Fontanero St,N Corona St,N Prospect St,1910-06,1932-04-30,M,Gazette 1909-04-01 (checked); 1910-06-07,East end at the Town and Gown (Patty Jewett) golf club; end point approximate
+corona-1,Wahsatch line (Corona link),N Corona St,E San Miguel St,E Fontanero St,1917,1932-04-30,M,Cafky & Haney p.41,Built 1916–17 to merge the Wahsatch and Fontanero lines
+sanmiguel-1,Wahsatch line (San Miguel),E San Miguel St,N Weber St,N Corona St,1902,1917,L,1901 franchise; Cafky & Haney p.41,Dismantled 1916–17
+weber-1,Wahsatch line (Weber),N Weber St,E San Miguel St,E Fontanero St,1902,1917,L,1901 franchise; Cafky & Haney p.41,Dismantled 1916–17; exact extent uncertain
+institute-0,Institute line (Kiowa link),N Institute St,E Kiowa St,E Platte Ave,1910-04,1932-04-30,H,Gazette 1910-03-12 (checked); 1910-04-15 (checked),
+kiowa-2,Kiowa St line,E Kiowa St,N El Paso St,N Institute St,1910-04,1932-04-30,H,Gazette 1910-03-12 (checked),Wahsatch east to Institute; the Wahsatch–El Paso part is kiowa-1
+institute-1,Nob Hill line (Institute),N Institute St,E Platte Ave,E Boulder St,1906-08,1932-04-30,M,Gazette 1906-05-13 (checked); 1906-06-16 franchise,
+boulder-1,Nob Hill line (Boulder),E Boulder St,N Institute St,N Union Blvd,1906-08,1932-04-30,M,Gazette 1906-05-13 (checked); Cafky & Haney p.41,To the east city limits
+union-1,Nob Hill line (Union to Printers Home),N Union Blvd|S Union Blvd,E Boulder St,E Pikes Peak Ave,1906-08,1932-04-30,M,Gazette 1906-05-13 (checked); 1906-08-06 loop,Ends in a loop at the Printers Home gate
+institute-2,Institute St line (north),N Institute St,E Boulder St,E Cache la Poudre St,1902,1932-04-30,L,1901 franchise; Gazette 1901-06-30; Cafky & Haney 1932 map,North end uncertain
+ppeast-2,Old Nob Hill line (E Pikes Peak),E Pikes Peak Ave,N Institute St|S Institute St,N Union Blvd|S Union Blvd,1890,1909-09-25,M,Gazette 1909-09-23 (checked); 1913-01-29 (checked),Torn up Sept 1909 for the Santa Fe undercrossing; ran past St. Francis Hospital
+costilla-1,Costilla St line,E Costilla St,S Tejon St,S El Paso St,1906,1932-04-30,M,1905 franchise (1914 Code); Gazette 1905-11-30,Welded rail joints
+cimarron-1,Prospect Lake line (Cimarron),E Cimarron St,S El Paso St,S Hancock Ave,1906,1932-04-30,L,1905 franchise (1914 Code),
+hancock-1,Prospect Lake line (Hancock),S Hancock Ave,E Pikes Peak Ave,E Fountain Blvd,1902,1932-04-30,M,Gazette 1902-03-03; 1902-09-30 (checked),Transfer point with Knob Hill cars at Hancock and Pikes Peak; south end toward Evergreen Cemetery
+cheyenne-1,New Cañon line (Cheyenne Blvd),Cheyenne Blvd,S Cascade Ave,,1902,1932-04-30,M,Gazette 1901-12-29 (checked); 1902-03-16 (checked),Double track; to Stratton Park; geometry starts at S Cascade Ave (link from S Tejon not drawn)
+lasanimas-e,Broadmoor line (Las Animas),E Las Animas St,S Tejon St,S Nevada Ave,1901,1932-04-30,L,1901 Stratton franchise (Gazette 1901-03-07),
+nevada-s1,Broadmoor line (S Nevada),S Nevada Ave,E Las Animas St,E Cheyenne Rd,1901,1932-04-30,L,1901 Stratton franchise; Cafky & Haney 1932 map,Shown as abandoned on the 1932 map; dates need work
+lake-1,Broadmoor line (Lake Ave),Lake Ave,S Nevada Ave,,1890,1932-04-30,L,Gazette 1890-06-08; Cafky & Haney 1932 map,To the Broadmoor Casino
+spruce-1,Spruce St line,N Spruce St,W Pikes Peak Ave,Mesa Rd,1902,1932-04-30,L,Gazette 1902-09-30 (checked); 1911-01-25,North end near the 1000 block until 1911; drawn Pikes Peak to Mesa Rd
+lasanimas-w,Power house spur (Las Animas),W Las Animas St,S Cascade Ave,S Sierra Madre St,1902,1932-04-30,L,Gazette 1905-03-08; Cafky & Haney 1932 map,drawn from Cascade (Tejon–Cascade block missing)

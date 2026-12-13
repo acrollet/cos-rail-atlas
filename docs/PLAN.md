@@ -32,7 +32,7 @@ Deferred: ghost lines (proposals never built) and guided stories. The data model
 5. **Hero 3D**.
 
 ## Data work the app depends on
-1. Tie the 260 track events to track segments (only 18 segments are drawn). Most important.
+1. Tie the track events to segments. **Started 2026-12-12:** 41 segments drawn; 112 of 260 events linked (`atlas/links/`). `atlas/links/unmatched.txt` lists 66 streets and places that events name but that have no segment or place yet (Roswell, the Santa Fe depot loop, Ivywild/Broadmoor, Austin Bluffs, Spruce extension). New segments from the 1932 reference map are low confidence until traced from Sanborn sheets.
 2. Georeference the Sanborn sheets and the 1889/1917/1932 reference maps; trace segments from them.
 3. Locate places (depots, barns, power houses, parks) to the lot.
 4. Camera positions for the publishable photos.

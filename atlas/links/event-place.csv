@@ -1,1 +1,61 @@
-event_id,place_id,role
+event_id,place_id,role,why
+evt:6f663c03,place:atsf-depot-1917,opens,555 E Pikes Peak Ave depot 1917
+evt:38177883,place:atsf-depot-1917,mentions,Pikes Peak Ave depot passenger trains end
+evt:7ce18568,place:atsf-depot-old,mentions,AT&SF terminal on Pikes Peak Ave
+evt:7201ec35,place:stratton-park,mentions,Car 71 at Stratton Park
+evt:0e48901a,place:stratton-park,mentions,1919 map Stratton Park area
+evt:bb879fd5,place:central-loop,mentions,Manitou line from central loop
+evt:65f8653f,place:stratton-park,mentions,Stratton Park terminus
+evt:65f8653f,place:central-loop,mentions,22000 ft from central loop
+evt:64bff3f6,place:central-loop,mentions,Central loop double track
+evt:1089e3b9,place:central-loop,mentions,loop around Antlers/library blocks
+evt:14a8bae1,place:atsf-depot-old,mentions,Santa Fe depot on Pikes Peak Ave
+evt:1d06cc9e,place:atsf-depot-old,mentions,Santa Fe depot on Pikes Peak Ave
+evt:e6cf28c8,place:csrt-car-house-1890,mentions,Tejon St car shops
+evt:e6cf28c8,place:atsf-depot-old,mentions,Santa Fe station on Pikes Peak Ave
+evt:098c93b5,place:csi-power-house-1902,mentions,power house at Sierra Madre
+evt:061e9efb,place:stratton-park,mentions,Cheyenne Park terminus 1898
+evt:7d7cf312,place:stratton-park,opens,Stratton Park terminal built 1902
+evt:47158a71,place:stratton-park,mentions,Stratton Park lines extended
+evt:8e66200b,place:printers-home-loop,mentions,Printers Home loop
+evt:8e66200b,place:atsf-depot-1917,mentions,new Santa Fe depot
+evt:9c6912b4,place:manitou-loop,mentions,Manitou Ave loop at Ruxton
+evt:5292c065,place:printers-home-loop,mentions,to Printers Home
+evt:91a20423,place:printers-home-loop,mentions,Printers Home
+evt:3d9c7d06,place:atsf-depot-old,mentions,Santa Fe station undercrossing loop
+evt:4bd6d6c2,place:csrt-power-house-1890,mentions,power plant Cascade and Moreno
+evt:4bd6d6c2,place:csi-power-house-1902,proposed,new power station planned
+evt:4fc38f9d,place:manitou-loop,construction,Manitou terminus loop
+evt:da7258b6,place:atsf-depot-old,franchise,Pikes Peak Ave depot loop
+evt:3b479153,place:atsf-depot-old,franchise,Pikes Peak Ave depot loop
+evt:1b60c8a0,place:printers-home-loop,construction,Printers Home loop begun
+evt:3c1cfdc0,place:csrt-car-house-1890,mentions,S Tejon car barns
+evt:2b5e18ee,place:stratton-park,mentions,Stratton Park loop
+evt:1f168046,place:printers-home-loop,mentions,Printers Home
+evt:7bb6b33e,place:atsf-depot-old,mentions,Pikes Peak Ave at Santa Fe tracks
+evt:1de520d3,place:atsf-depot-old,mentions,Santa Fe depot underpass
+evt:6abd6fbf,place:atsf-depot-old,mentions,tracks removed near depot
+evt:b1d704d1,place:atsf-depot-old,proposed,Santa Fe loop dispute at depot
+evt:1ac500ac,place:manitou-loop,construction,loop near Ruxton Ave Manitou
+evt:544222f3,place:manitou-loop,proposed,Manitou loop petition and blasting
+evt:a3b74f24,place:manitou-loop,construction,court allows Manitou loop
+evt:c502fef8,place:manitou-loop,construction,Manitou loop nearly complete
+evt:8f950e15,place:atsf-depot-old,proposed,loop Huerfano to Pikes Peak at Santa Fe depot
+evt:048f6cf3,place:csrt-car-house-1890,mentions,Tejon and Moreno street car barns
+evt:6e5212ec,place:csrt-car-house-1890,mentions,car barns photo caption
+evt:c5631d2e,place:csrt-power-house-1890,mentions,Rapid Transit power house engine started
+evt:64678039,place:drg-depot,franchise,franchise amendment Rio Grande depot
+evt:0a0498b3,place:csi-power-house-1902,mentions,new power house on car line 1902
+evt:5ddf3b32,place:central-loop,mentions,transfer at the loop
+evt:ea79ed20,place:atsf-depot-old,franchise,Pikes Peak Ave loop west of Santa Fe tracks
+evt:d7dffee9,place:atsf-depot-old,franchise,Pikes Peak Ave loop west of Santa Fe tracks
+evt:be605c15,place:atsf-depot-old,franchise,Pikes Peak Ave loop right
+evt:77198f69,place:stratton-park,mentions,Broadmoor Loop at Stratton Park
+evt:e1307138,place:stratton-park,mentions,sightseeing trip to Stratton Park
+evt:1bd18e48,place:stratton-park,mentions,Stratton Park loop end of line
+evt:3f6fa826,place:printers-home-loop,franchise,extension to Union Printers Home
+evt:f6720601,place:printers-home-loop,mentions,Union Printers Home service
+evt:d423c776,place:stratton-park,mentions,Stratton Park street car loop
+evt:465f5513,place:manitou-loop,construction,Manitou loop begun June 1911
+evt:c696b3e8,place:manitou-loop,construction,hill cut south of Manitou loop
+evt:285d2173,place:stratton-park,proposed,scenic railroad Manitou to Stratton Park

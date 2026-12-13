@@ -1,0 +1,66 @@
+Roswell loop / Roswell terminus | evt:098c93b5
+Roswell loop | evt:78bf0b40
+E Pikes Peak Ave Cascade-Nevada pre-1903 (Tejon trunk crossing) | evt:4e3644fb
+Pikes Peak Ave tracks 1890-1898 | evt:d36c032e
+Boulevard Park (Ivywild) line | evt:3fbdb74c
+Boulevard Park trolley park extension | evt:5dc9af22
+Palmer Park short line | evt:dfc115ef
+Palmer Park short line | evt:93621f57
+Myron Stratton Home extension from Broadmoor | evt:9eb8d4fb
+Dixon Park North Canon line | evt:c5685063
+Garden of the Gods / Balanced Rock / Iron Springs line | evt:79b27900
+Soda Springs trolley stop, Manitou | evt:88889829
+26th St at W Colorado Ave, Colorado City | evt:5e74b8d9
+Santa Fe ground loop at Kiowa | evt:53ea9ee1
+Weber St / Fontanero feeders to N Tejon line | evt:fe8f72f4
+Roswell line / Roswell loop | evt:b79d8b85
+Roswell line / Roswell loop | evt:94fa427c
+Roswell line / Roswell loop | evt:f14ca3dc
+Roswell bridge | evt:1dc67c64
+Spruce and Walnut Sts Yampa to Huerfano | evt:17eaf40e
+South line ATSF bridge to Ivywild and Broadmoor | evt:5bc9c7d7
+First St Ivywild connecting cut-off / Tejon | evt:62b97e54
+Pikes Peak Ave at Prospect St | evt:3c952f0c
+Prospect St and Cache la Poudre St extension | evt:f36de100
+Prospect St and Cache la Poudre St extension | evt:4ec94b74
+East Huerfano St east of Nevada to Santa Fe depot | evt:392423a4
+East Huerfano St east of Nevada to Santa Fe depot | evt:7bb6b33e
+Broadmoor loop | evt:73c43520
+Broadmoor hill double track | evt:7bbf4040
+Austin Bluffs line | evt:415e3225
+North Cascade Ave North End horse line | evt:135c79f0
+South Cheyenne Canon line 1890 | evt:fb285c41
+Tejon St extension to Palmer Park | evt:9be6e770
+Balanced Rock station Manitou line | evt:58ab7ac7
+Cheyenne Mtn zoo line | evt:63ac1112
+Red Peak Scenic Incline Manitou | evt:620fda08
+Las Animas St (extent unspecified) | evt:a5204c6d
+Institute St extension north 1901 | evt:37131dbb
+Roswell district car line extension / branch | b8466921
+Roswell district car line extension / branch | a463e061
+Roswell district car line extension / branch | 6201762f
+Roswell district car line extension / branch | cfcad3c3
+Roswell district car line extension / branch | 1df43958
+Pikes Peak Ave loop west of Santa Fe tracks / depot loop (Huerfano to Pikes Peak) | b1d704d1
+Pikes Peak Ave loop west of Santa Fe tracks / depot loop (Huerfano to Pikes Peak) | 8f950e15
+Pikes Peak Ave loop west of Santa Fe tracks / depot loop (Huerfano to Pikes Peak) | ea79ed20
+Pikes Peak Ave loop west of Santa Fe tracks / depot loop (Huerfano to Pikes Peak) | d7dffee9
+Pikes Peak Ave loop west of Santa Fe tracks / depot loop (Huerfano to Pikes Peak) | be605c15
+Bijou / Huerfano viaduct and bridge (Monument Creek) | 585a918e
+Bijou / Huerfano viaduct and bridge (Monument Creek) | 495797a2
+Spruce St extension 1000 block to 1800 block (Cooper Ave) | 1143120d
+S Nevada Ave under-crossing at D&RG tracks | a29a593e
+N Cascade Ave Pikes Peak to Kiowa; Sierra Madre St; North/South Park Place | 64678039
+Pikes Peak Ave crossing of Santa Fe railway (1909 vacation/undercrossing) | 554c976d
+Loop connecting the depots (1890 Manitou line) | 49525118
+Tejon St and Pikes Peak Ave intersection switch | 8406d807
+N Nevada Ave Cache la Poudre to Pampa | f8961ced
+Knob Hill / Grand View / East Colorado Springs 1890 line to city limits | 3faa718c
+Casino (Manitou) | 44984a22
+Cog depot / Crystal Park (Manitou) | 048f6cf3
+Day's addition line | 50a0d40f
+Adams Crossing | 49a68816
+Scenic railroad Manitou along foothills to Stratton Park | 285d2173
+Colorado City double-track streets | 4b71423a
+Line extension to the mines | 6c983253
+Garden of the Gods / old county road trolley | b25b07e0

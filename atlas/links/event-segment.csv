@@ -1,1 +1,121 @@
-event_id,segment_id,role
+event_id,segment_id,role,why
+evt:bb879fd5,seg:west-1,mentions,Colorado Ave via Colorado City to Manitou
+evt:bb879fd5,seg:manitou-1,mentions,Manitou main street
+evt:65f8653f,seg:cheyenne-1,mentions,Cheyenne Canon line
+evt:1089e3b9,seg:tejon-n1,mentions,Tejon St centre lines
+evt:1089e3b9,seg:tejon-s1,mentions,Tejon St centre lines
+evt:1089e3b9,seg:ppeast-1,mentions,Pikes Peak Ave east to Wahsatch
+evt:1089e3b9,seg:wahsatch-1,mentions,Wahsatch north
+evt:1089e3b9,seg:platte-1,mentions,Platte Ave east to Wahsatch
+evt:19892426,seg:tejon-n1,opens,N Tejon St horsecar 1887
+evt:19892426,seg:tejon-s1,opens,S Tejon St horsecar 1887
+evt:14a8bae1,seg:west-1,opens,Colorado Ave west to 28th St horse line
+evt:1d06cc9e,seg:west-1,opens,Colorado Ave west to 28th St horse line
+evt:e6cf28c8,seg:west-1,opens,Huerfano/Colorado Ave to Colorado City electric
+evt:f600608f,seg:manitou-1,opens,Colorado City to Manitou electric
+evt:5e74b8d9,seg:west-1,mentions,26th and West Colorado Ave
+evt:53ea9ee1,seg:kiowa-1,proposed,Kiowa St Wahsatch to El Paso franchise
+evt:53ea9ee1,seg:kiowa-2,proposed,Kiowa St to connect Wahsatch and Institute lines
+evt:9b8b0e34,seg:loop-pp,mentions,Pikes Peak Ave and Tejon switch
+evt:9b8b0e34,seg:tejon-n1,mentions,Tejon at Pikes Peak
+evt:9b8b0e34,seg:tejon-s1,mentions,Tejon at Pikes Peak
+evt:25d84a5c,seg:west-1,mentions,West Colorado Ave downtown to Manitou
+evt:3f0a30e3,seg:west-1,closes,Colorado Ave 7th-8th block track removed
+evt:9bbcd6ba,seg:west-1,mentions,Colorado Ave inside lanes rails
+evt:7b2bd39b,seg:elpaso-1,opens,El Paso St extension 1917
+evt:9bfd675a,seg:elpaso-1,opens,El Paso St Kiowa to Pikes Peak
+evt:0184c362,seg:ruxton-1,mentions,Ruxton Ave cog depot line
+evt:f19f5c4a,seg:ruxton-1,franchise,Ruxton Ave franchise 1893
+evt:bb3a4262,seg:ruxton-1,construction,Ruxton Ave construction 1895
+evt:ad2504e1,seg:ruxton-1,mentions,Ruxton Ave listed 1930
+evt:d26131b1,seg:ruxton-1,closes,Ruxton Ave line abandoned
+evt:efc42c16,seg:kiowa-1,closes,Kiowa St Nob Hill line dropped
+evt:e1e6ac55,seg:kiowa-1,closes,Kiowa St Wahsatch to El Paso
+evt:fe8f72f4,seg:college-1,mentions,Cache la Poudre Tejon to Nevada
+evt:fe8f72f4,seg:college-2,mentions,Nevada Cache la Poudre to Uintah
+evt:fe8f72f4,seg:college-3,mentions,Uintah Nevada to Tejon
+evt:fe8f72f4,seg:tejon-n2,mentions,N Tejon Uintah to Fontanero
+evt:fe8f72f4,seg:tejon-n3,mentions,N Tejon to Harrison terminus
+evt:098c93b5,seg:lasanimas-w,mentions,power house at Sierra Madre and Las Animas
+evt:1821ffab,seg:spruce-1,proposed,Spruce St line extension
+evt:59b6c107,seg:tejon-n1,opens,Tejon St horse route
+evt:59b6c107,seg:tejon-s1,opens,Tejon St horse route
+evt:c1683320,seg:corona-1,reroutes,Wahsatch onto Corona St
+evt:28524579,seg:corona-1,opens,Corona St San Miguel to Fontanero
+evt:4f1c7398,seg:sanmiguel-1,closes,San Miguel St discontinued
+evt:4f1c7398,seg:weber-1,closes,Weber St discontinued
+evt:4f1c7398,seg:fontanero-1,closes,Fontanero Tejon to Corona discontinued
+evt:0946a370,seg:corona-1,opens,Corona St San Miguel to Fontanero built
+evt:2777d2b3,seg:sanmiguel-1,closes,San Miguel unused after Corona link
+evt:2777d2b3,seg:weber-1,closes,Weber unused after Corona link
+evt:2777d2b3,seg:fontanero-1,closes,Fontanero Tejon to Corona unused
+evt:8e66200b,seg:elpaso-1,reroutes,El Paso route to Knob Hill
+evt:8e66200b,seg:platte-1,reroutes,Platte Ave Knob Hill route
+evt:8e66200b,seg:institute-1,reroutes,Institute St Knob Hill route
+evt:8e66200b,seg:boulder-1,reroutes,Boulder St Knob Hill route
+evt:8e66200b,seg:union-1,reroutes,Union Blvd to Printers Home
+evt:26c4da8e,seg:ruxton-1,mentions,Manitou Electric seasonal only
+evt:d59d4cf8,seg:ruxton-1,closes,Manitou Electric last day 1928
+evt:b45c1569,seg:ppeast-1,opens,Knob Hill line E Pikes Peak
+evt:b45c1569,seg:ppeast-2,opens,Knob Hill line E Pikes Peak east of Institute
+evt:2011760b,seg:cheyenne-1,proposed,new canon line planned
+evt:03185616,seg:costilla-1,construction,Costilla St line welded joints
+evt:9ebf0811,seg:ruxton-1,reroutes,bridge over Ruxton Creek to Cog depot
+evt:5292c065,seg:institute-1,franchise,Nob Hill line Institute St
+evt:5292c065,seg:boulder-1,franchise,Nob Hill line Boulder St
+evt:91a20423,seg:boulder-1,proposed,Boulder to Printers Home
+evt:91a20423,seg:union-1,proposed,Union to Printers Home
+evt:4f5c2bb5,seg:kiowa-1,opens,Kiowa St Wahsatch to El Paso
+evt:4f5c2bb5,seg:kiowa-2,opens,Kiowa St El Paso to Institute
+evt:4f5c2bb5,seg:institute-0,opens,Institute St Kiowa to Platte
+evt:f1e21d8d,seg:fontanero-2,opens,line to golf club
+evt:d1cdec3c,seg:hancock-1,construction,Prospect Lake line from Pikes Peak Ave
+evt:94c0887c,seg:hancock-1,opens,Prospect Lake line opened 1902
+evt:94c0887c,seg:cheyenne-1,opens,new canon line opened 1902
+evt:94c0887c,seg:wahsatch-1,opens,Wahsatch St opened 1902
+evt:94c0887c,seg:institute-2,opens,Institute St line 1902
+evt:5affe25e,seg:lasanimas-w,franchise,Las Animas west of Tejon forfeited
+evt:da7258b6,seg:boulder-1,franchise,Boulder St
+evt:da7258b6,seg:institute-1,franchise,Institute St
+evt:1b60c8a0,seg:union-1,construction,Nob Hill line to Printers Home
+evt:1f168046,seg:fontanero-2,proposed,north to Town and Gown club
+evt:1f168046,seg:union-1,proposed,east to Printers Home
+evt:1f168046,seg:spruce-1,proposed,Spruce St northwest
+evt:7bb6b33e,seg:fontanero-2,proposed,Fontanero to golf grounds
+evt:7bb6b33e,seg:boulder-1,proposed,E Boulder to Printers Home
+evt:7bb6b33e,seg:union-1,proposed,Union to Printers Home
+evt:1de520d3,seg:ppeast-2,closes,E Pikes Peak Nob Hill torn up
+evt:f8961ced,seg:college-1,mentions,Cache la Poudre Tejon to Nevada derailment
+evt:f8961ced,seg:tejon-n1,mentions,North Tejon northbound car derailed
+evt:1143120d,seg:spruce-1,proposed,Spruce St line extension north
+evt:cfcad3c3,seg:spruce-1,mentions,Roswell extension from Spruce St line
+evt:1df43958,seg:spruce-1,mentions,Roswell line to meet Spruce St line
+evt:4caa997f,seg:loop-nevada,mentions,Nevada Pikes Peak to Huerfano franchise exception
+evt:e2f1b953,seg:ppeast-2,closes,Pikes Peak Ave east of Santa Fe tracks abandoned
+evt:c6d3343d,seg:ppeast-2,proposed,extension E Pikes Peak to St Francis Hospital
+evt:49349cd1,seg:ppeast-2,proposed,extension to St Francis Hospital
+evt:1510b5c6,seg:ruxton-1,franchise,Manitou Electric franchise on Ruxton Ave
+evt:47586a50,seg:manitou-1,franchise,Manitou Ave right of way east limits to D&RG depot
+evt:8774be9b,seg:lake-1,mentions,Broadmoor line switch near Casino
+evt:239c63bb,seg:wahsatch-1,franchise,Wahsatch avenue line franchise extension
+evt:239c63bb,seg:hancock-1,franchise,Prospect Lake line franchise extension
+evt:f9016c41,seg:costilla-1,mentions,Costilla St Santa Fe crossing litigation
+evt:eb421ead,seg:spruce-1,mentions,Spruce St cars to run over new line
+evt:77198f69,seg:lake-1,mentions,Casino car to end of line
+evt:1bd18e48,seg:lake-1,mentions,Broadmoor Casino car
+evt:51f184a7,seg:lasanimas-e,double-tracks,double-track Broadmoor line
+evt:51f184a7,seg:nevada-s1,double-tracks,double-track Broadmoor line
+evt:51f184a7,seg:lake-1,double-tracks,double-track Broadmoor line
+evt:84523321,seg:fontanero-2,proposed,Fontanero line extension to golf club
+evt:768acca0,seg:loop-huerfano,double-tracks,Huerfano Cascade to Nevada
+evt:7bed4b7d,seg:loop-huerfano,double-tracks,Huerfano Cascade to Tejon
+evt:7bed4b7d,seg:loop-pp,reroutes,cars return via Pikes Peak
+evt:7bed4b7d,seg:tejon-s1,reroutes,cars down Tejon to Huerfano
+evt:f6720601,seg:kiowa-2,opens,Kiowa line Wahsatch east to Institute
+evt:f6720601,seg:kiowa-1,opens,Kiowa St Wahsatch to El Paso
+evt:f6720601,seg:institute-0,opens,Institute Kiowa to Platte link
+evt:f6720601,seg:loop-pp,reroutes,Prospect Lake cars skip Pikes Peak loop
+evt:f6720601,seg:platte-1,mentions,East Platte Ave routing
+evt:f6720601,seg:wahsatch-1,mentions,Wahsatch routing
+evt:0e9a346c,seg:fontanero-2,construction,new line to golf club; Fontanero crossing
+evt:827a6f14,seg:ruxton-1,mentions,derailment Ruxton Ave below switch
