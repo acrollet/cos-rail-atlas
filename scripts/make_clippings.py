@@ -34,7 +34,7 @@ for eid, d, page, src in CLIPS:
         'first_publication_year': int(d[:4]), 'rights_statement': None, 'rights_url': None, 'credit_line': f'Colorado Springs Gazette, {d}, via Internet Archive',
         'pd_basis': 'published-before-1931', 'pd_evidence': f'Newspaper issue published {d} in the United States, before 1931.',
         'notes': 'Crop of the page scan made to page-check the linked event; produced with scripts/pagecheck.py.', 'event_id': eid, 'page': page,
-        'local_path': dst, 'committed': True, 'sha256': hashlib.sha256(b).hexdigest(), 'bytes': len(b), 'content_type': 'image/jpeg', 'fetch_skip': True})
+        'local_path': dst, 'committed': True, 'sha256': hashlib.sha256(b).hexdigest(), 'bytes': len(b), 'content_type': 'image/jpeg', 'derived_from': 'page scan crop'})
 with open('assets/candidates/130-gazette-clippings.jsonl', 'w') as f:
     for r in out: f.write(json.dumps(r) + '\n')
 print(len(out), 'clippings;', round(sum(r['bytes'] for r in out) / 1e6, 1), 'MB')

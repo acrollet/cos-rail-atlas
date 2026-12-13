@@ -1,0 +1,11 @@
+operator_id,place_id,valid_from,valid_to,source,note
+op:drg,place:drg-depot,1887,1971,Gazette 1895-07-17 p.7 (checked); place row,D&RG's own depot
+op:crip,place:drg-depot,by 1905-08-22,,Gazette 1905-08-22 ('D&RG-Rock Island depot'),Rock Island trains entered over 1.30 mi of leased D&RG track (ICC valuation summary)
+op:cm,place:drg-depot,1905-03-01,,Gazette 1905-03-14; 1905-08-14,Midland's Cripple Creek and Ute Pass trains moved to the D&RG depot from 1905-03-01
+op:atsf,place:atsf-depot-old,by 1901-10-27,1917,Gazette 1901-10-27 ('Union station, East Pike's Peak Avenue'); 1905-09-06,Replaced by the 1917 depot
+op:cs,place:atsf-depot-old,by 1905-03-13,,Gazette 1905-03-13 ('Santa Fe-Colorado & Southern depot'),
+op:cscc,place:atsf-depot-old,by 1905-03-13,,Gazette 1905-03-13; 1905-09-02,Short Line trains used the Santa Fe-C&S depot
+op:cm,place:atsf-depot-old,by 1905-08-14,,Gazette 1905-08-14,Midland Pacific Coast trains used the Santa Fe-C&S depot
+op:cs,place:gulf-depot,by 1895-09-06,,Gazette 1895-09-06 ('Gulf depot, West Huerfano St.'); 1895-07-17,Union Pacific Denver & Gulf (later C&S)
+op:atsf,place:atsf-depot-1917,1917,1971-04-30,NRHP 79000597 (1917); chicagorailfan (last train 1971-05-01),
+op:mpp,place:cog-depot,1891-06,,ICC valuation summary; Gazette 1905-07-22,

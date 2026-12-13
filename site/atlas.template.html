@@ -1,64 +1,116 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colorado Springs passenger rail atlas (prototype)</title>
+<title>Colorado Springs passenger rail atlas, 1871–1971</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--bg:#f4f1ea;--ink:#22201c;--mut:#6b655a;--line:#d8d2c4;--acc:#a8321d;--hi:#1d6b4f;--med:#b07a12;--lo:#8a8478}
+:root{--bg:#f4f1ea;--ink:#22201c;--mut:#6b655a;--line:#d8d2c4;--acc:#a8321d;--steam:#1f4e8c;--hi:#1d6b4f;--med:#9a6a0f;--lo:#7a7468}
 *{box-sizing:border-box}html,body{height:100%;margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-#app{display:grid;grid-template-columns:1fr 400px;grid-template-rows:auto 1fr;height:100%}
-header{grid-column:1/3;display:flex;gap:18px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-h1{font-size:17px;margin:0}#yr{font:700 30px/1 Georgia,serif;color:var(--acc);min-width:76px}
+#app{display:grid;grid-template-columns:1fr 410px;grid-template-rows:auto 1fr;height:100%}
+header{grid-column:1/3;display:flex;gap:14px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:16px;margin:0;max-width:210px;line-height:1.2}#yr{font:700 28px/1 Georgia,serif;color:var(--acc);min-width:118px}
 #sl{flex:1;min-width:200px;accent-color:var(--acc)}
-.leg{font-size:12.5px;color:var(--mut);display:flex;gap:12px;align-items:center}.leg i{display:inline-block;width:26px;border-top:3px solid var(--acc);vertical-align:middle;margin-right:4px}.leg i.d{border-top-style:dashed}
-#map{background:#ebe6da}#side{border-left:1px solid var(--line);overflow:auto;padding:14px 16px}
+button.b{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 9px;cursor:pointer}
+.ctl{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.leg i{display:inline-block;width:24px;border-top:3px solid var(--acc);vertical-align:middle;margin-right:4px}.leg i.d{border-top-style:dashed}.leg i.s{border-top-color:var(--steam)}
+#map{background:#ebe6da}#side{border-left:1px solid var(--line);overflow:auto;padding:12px 16px}
 #side h2{font-size:16px;margin:0 0 4px}#side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 6px}
 .meta{color:var(--mut);font-size:13px;margin:2px 0}.ev{border-top:1px solid var(--line);padding:8px 0}.ev b{font-weight:600}
 .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;color:#fff;margin-right:4px;vertical-align:1px}
-.high{background:var(--hi)}.medium{background:var(--med)}.low{background:var(--lo)}.page{background:#234a8a}.ocr{background:#5a6f8f}.none{background:#aaa}
+.high{background:var(--hi)}.medium{background:var(--med)}.low{background:var(--lo)}.page{background:#234a8a}.ocr{background:#4f6280}.none{background:#8d8d8d}
 .ev p{margin:4px 0 2px;font-size:13.5px}.ev a,.meta a{color:var(--acc)}button.lnk{all:unset;cursor:pointer;color:var(--acc);text-decoration:underline}
-button.lnk:focus-visible,#sl:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media(max-width:800px){#app{grid-template-columns:1fr;grid-template-rows:auto 55vh auto}header{grid-column:1}#side{border-left:0;border-top:1px solid var(--line)}}
+.ev img{max-width:100%;border:1px solid var(--line);margin-top:4px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.chart{margin:6px 0 12px}.chart svg{width:100%;height:84px;display:block}.chart .t{font-size:13px;font-weight:600}
+details summary{cursor:pointer;color:var(--mut);font-size:12.5px}table{font-size:12px;border-collapse:collapse}td,th{padding:1px 6px;border-bottom:1px solid var(--line);text-align:right}
+.tabs{display:flex;gap:6px;margin:6px 0}.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+@media(max-width:860px){#app{grid-template-columns:1fr;grid-template-rows:auto 55vh auto}header{grid-column:1}#side{border-left:0;border-top:1px solid var(--line)}}
 </style></head><body><div id="app">
-<header><h1>Colorado Springs streetcars, 1887–1932</h1><div id="yr" aria-live="polite">1907</div>
-<input id="sl" type="range" min="1887" max="1932" value="1907" aria-label="Year">
-<div class="leg"><span><i></i>high or medium confidence</span><span><i class="d"></i>low confidence</span><span>● place</span><label><input type="checkbox" id="ovc"> Sanborn 1907 sheets</label></div></header>
-<div id="map" role="application" aria-label="Map of streetcar lines"></div>
+<header><h1>Passenger rail in Colorado Springs, 1871–1971</h1>
+<button class="b" id="play" aria-pressed="false" title="Play through time">▶ Play</button>
+<div id="yr" aria-live="polite">1907</div>
+<input id="sl" type="range" step="1" aria-label="Date (month steps; Page Up and Page Down move a year)">
+<div class="ctl"><label>Base <select id="base" aria-label="Base layer"><option value="roads">Modern streets</option><option value="topo">USGS topo (nearest edition)</option><option value="sanborn">Sanborn 1907 sheets</option></select></label>
+<span class="leg"><i></i>streetcar</span><span class="leg"><i class="s"></i>steam, cog, incline</span><span class="leg"><i class="d"></i>low confidence</span><span>● place</span></div></header>
+<div id="map" role="application" aria-label="Map of rail lines for the chosen date"></div>
 <aside id="side" aria-live="polite"></aside></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 /*DATA*/
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const map=L.map('map',{preferCanvas:true,zoomSnap:.5}).setView([38.8335,-104.822],13.5);
-L.polyline(D.roads.map(r=>r.map(c=>[c[1],c[0]])),{color:'#cfc8b8',weight:1,interactive:false}).addTo(map);
-const ovL=L.layerGroup(D.ov.map(o=>L.imageOverlay(o.u,o.b,{opacity:.85,alt:o.n})));document.getElementById('ovc').onchange=e=>{e.target.checked?(ovL.addTo(map),map.fitBounds(L.latLngBounds(D.ov.flatMap(o=>o.b)).pad(.1))):ovL.remove()};
-const segL={},plL={};let year=1907,sel=null;
-const evBy={};for(const[id,e]of Object.entries(D.ev)){for(const t of[...e.g,...e.p])(evBy[t]??=[]).push(id)}
-for(const[id,s]of Object.entries(D.seg)){
-  const l=L.geoJSON(s.geo,{style:{color:'#a8321d',weight:4,dashArray:s.c==='low'?'6 7':null}});
-  l.on('click',()=>show(id));segL[id]=l}
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const T0=1871*12,T1=1971*12+11;let t=1907*12+6,sel=null,tab='events',scope='all',base='roads',playing=null;
+const yrOf=x=>Math.floor(x/12);
+const map=L.map('map',{preferCanvas:true,zoomSnap:.5}).setView([38.835,-104.835],13);
+const roadL=L.polyline(D.roads.map(r=>r.map(c=>[c[1],c[0]])),{color:'#c9c1b0',weight:1,interactive:false}).addTo(map);
+const sanL=L.layerGroup(D.ov.map(o=>L.imageOverlay(o.u,o.b,{opacity:.85,alt:'Sanborn 1907 sheet '+o.n})));
+const topoL={};for(const o of D.topo)topoL[o.id]=L.imageOverlay(o.u,o.b,{opacity:.9,alt:'USGS topographic map '+o.y});
+let curTopo=null;
+function setBase(){if(base==='topo'&&curTopo&&D.topo.length){const y=yrOf(t);const o=D.topo.reduce((a,b)=>Math.abs(b.y-y)<Math.abs(a.y-y)?b:a);if(topoL[o.id]===curTopo)return}
+  sanL.remove();if(curTopo){curTopo.remove();curTopo=null}
+  if(base==='sanborn'){sanL.addTo(map);sanL.eachLayer(l=>l.bringToBack())}
+  if(base==='topo'&&D.topo.length){const y=yrOf(t);const o=D.topo.reduce((a,b)=>Math.abs(b.y-y)<Math.abs(a.y-y)?b:a);curTopo=topoL[o.id].addTo(map);curTopo.bringToBack();
+    document.getElementById('base').title='Showing the '+o.y+' edition (1:'+o.s.toLocaleString()+')'}}
+const segL={},plL={};const evBy={};for(const[id,e]of Object.entries(D.ev)){for(const x of[...e.g,...e.p])(evBy[x]??=[]).push(id)}
+const col=s=>s.m==='streetcar'?'#a8321d':'#1f4e8c';
+for(const[id,s]of Object.entries(D.seg)){const l=L.geoJSON(s.geo,{style:{color:col(s),weight:s.m==='streetcar'?4:3.5,dashArray:s.c==='low'?'6 7':null}});
+  l.bindTooltip(s.n,{sticky:true});l.on('click',()=>show(id));segL[id]=l}
 for(const[id,p]of Object.entries(D.pl)){if(p.lat==null)continue;
-  const m=L.circleMarker([p.lat,p.lon],{radius:6,color:'#22201c',weight:1.5,fillColor:'#fff',fillOpacity:1});
-  m.bindTooltip(p.n);m.on('click',()=>show(id));plL[id]=m}
-function draw(){document.getElementById('yr').textContent=year;
-  for(const[id,l]of Object.entries(segL)){const s=D.seg[id],on=year>=s.a&&year<=s.b;on?l.addTo(map):l.remove();
-    l.setStyle({weight:id===sel?7:4,color:id===sel?'#22201c':'#a8321d'})}
-  for(const[id,m]of Object.entries(plL)){const p=D.pl[id];(year>=p.a&&year<=p.b)?m.addTo(map):m.remove();m.setStyle({fillColor:id===sel?'#a8321d':'#fff'})}
-  if(!sel)feed()}
+  const m=L.circleMarker([p.lat,p.lon],{radius:6,color:'#22201c',weight:1.5,fillColor:'#fff',fillOpacity:1});m.bindTooltip(p.n);m.on('click',()=>show(id));plL[id]=m}
+const phL=L.layerGroup().addTo(map);
+function label(){const y=yrOf(t),m=t%12;return (stepMonths()?MO[m]+' ':'')+y}
+function stepMonths(){const y=yrOf(t);return Object.values(D.ev).some(e=>e.t0!=null&&yrOf(e.t0)===y&&/^\d{4}-\d{2}/.test(e.d||''))}
+function draw(){document.getElementById('yr').textContent=label();sl.value=t;
+  for(const[id,l]of Object.entries(segL)){const s=D.seg[id],on=t>=s.a&&t<=s.b;on?l.addTo(map):l.remove();
+    l.setStyle({weight:id===sel?7:(s.m==='streetcar'?4:3.5),color:id===sel?'#22201c':col(s)})}
+  for(const[id,m]of Object.entries(plL)){const p=D.pl[id];(t>=p.a&&t<=p.b)?m.addTo(map):m.remove();m.setStyle({fillColor:id===sel?'#a8321d':'#fff'})}
+  phL.clearLayers();for(const p of D.ph)if(yrOf(t)>=p.a&&yrOf(t)<=p.b)L.marker([p.lat,p.lon],{alt:p.n}).bindPopup(`<b>${esc(p.n)}</b><br><img src="${esc(p.u)}" alt="${esc(p.n)}" style="max-width:220px">`).addTo(phL);
+  if(base==='topo')setBase();
+  if(!sel)panel();hash()}
 function evHtml(id){const e=D.ev[id];
   return `<div class="ev"><b>${esc(e.d||'undated')}</b> · ${esc(e.v)} <span class="tag ${e.c}">${e.c}</span><span class="tag ${e.k}">${e.k==='page'?'checked on page':e.k==='ocr'?'quote in OCR':'unchecked'}</span>
-  <div class="meta">${esc(e.l)}${e.w?' — '+esc(e.w):''}</div><p>${esc(e.t)}</p><div class="meta">Source: ${e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.s||e.u)}</a>`:esc(e.s)}</div>
-  ${[...e.g,...e.p].filter(t=>t!==sel).map(t=>`<button class="lnk" data-t="${t}">${esc((D.seg[t]||D.pl[t]).n)}</button>`).join(' · ')}</div>`}
-function feed(){const ids=Object.keys(D.ev).filter(i=>D.ev[i].y===year);
-  side.innerHTML=`<h2>${year}</h2><p class="meta">Click a line or a place to see the evidence behind it. Dashed lines are low confidence. Track follows modern street centrelines and is approximate.</p>
-  <h3>Events dated ${year} (${ids.length})</h3>${ids.map(evHtml).join('')||'<p class="meta">None recorded.</p>'}`}
-function show(id){sel=id;const s=D.seg[id],p=D.pl[id];
-  const ids=(evBy[id]||[]).sort((a,b)=>D.ev[a].y-D.ev[b].y);
-  const head=s?`<h2>${esc(s.n)}</h2><p class="meta">Track segment · in use ${esc(s.ar||'?')} to ${esc(s.br||'?')} · <span class="tag ${s.c}">${s.c}</span></p>
-    <p class="meta">Basis: ${esc(s.src)}</p>${s.note?`<p class="meta">${esc(s.note)}</p>`:''}`
-   :`<h2>${esc(p.n)}</h2><p class="meta">${esc(p.t)} · ${esc(p.loc)}</p><p class="meta">Position: ${esc(p.pc||'not located')}</p><p class="meta">Basis: ${esc(p.src)}</p>`;
-  side.innerHTML=head+`<p><button class="lnk" id="back">← Back to ${year}</button></p><h3>Linked events (${ids.length})</h3>${ids.map(evHtml).join('')||'<p class="meta">No events linked yet.</p>'}`;
+  <div class="meta">${esc(e.l)}${e.w?' — '+esc(e.w):''}</div><p>${esc(e.x)}</p>
+  <div class="meta">Source: ${e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.s||e.u)}</a>`:esc(e.s)}${e.r?` · rights: ${esc(e.r)}`:''}</div>
+  ${e.clip?`<details><summary>Page clipping (public domain)</summary><img loading="lazy" src="${esc(e.clip)}" alt="Clipping from ${esc(e.s)}"></details>`:''}
+  ${[...e.g,...e.p].filter(x=>x!==sel&&(D.seg[x]||D.pl[x])).map(x=>`<button class="lnk" data-t="${x}">${esc((D.seg[x]||D.pl[x]).n)}</button>`).join(' · ')}</div>`}
+function chartHtml(c){const y=yrOf(t),xs=c.p.map(p=>p[0]),vs=c.p.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),v0=Math.min(0,...vs),v1=Math.max(...vs);
+  const W=360,H=70,px=x=>8+(x-x0)/(x1-x0||1)*(W-16),py=v=>H-6-(v-v0)/(v1-v0||1)*(H-14);
+  const path=c.p.map((p,i)=>(i?'L':'M')+px(p[0]).toFixed(1)+' '+py(p[1]).toFixed(1)).join(' ');
+  const near=c.p.reduce((a,b)=>Math.abs(b[0]-y)<Math.abs(a[0]-y)?b:a);const inR=y>=x0&&y<=x1;
+  return `<div class="chart"><div class="t">${esc(c.t)}</div><svg viewBox="0 0 ${W} ${H+12}" role="img" aria-label="${esc(c.t)}, ${x0} to ${x1}; nearest value to ${y}: ${near[1].toLocaleString()} in ${near[0]}">
+  ${v0<0?`<line x1="8" x2="${W-8}" y1="${py(0)}" y2="${py(0)}" stroke="#bbb" stroke-dasharray="3 3"/>`:''}
+  <path d="${path}" fill="none" stroke="#1d6b4f" stroke-width="2"/>${c.p.map(p=>`<circle cx="${px(p[0])}" cy="${py(p[1])}" r="2.4" fill="#1d6b4f"/>`).join('')}
+  ${inR?`<line x1="${px(y)}" x2="${px(y)}" y1="2" y2="${H}" stroke="#a8321d" stroke-width="1.5"/>`:''}
+  <text x="8" y="${H+11}" font-size="10" fill="#6b655a">${x0}</text><text x="${W-8}" y="${H+11}" font-size="10" fill="#6b655a" text-anchor="end">${x1}</text></svg>
+  <div class="meta">${inR?`Nearest to ${y}: <b>${near[1].toLocaleString()}</b> (${near[0]})`:`No data near ${y}`}</div>
+  <details><summary>Data table and sources</summary><table><tr><th>Year</th><th>Value</th><th style="text-align:left">Source</th></tr>${c.p.map(p=>`<tr><td>${p[0]}</td><td>${p[1].toLocaleString()}</td><td style="text-align:left">${esc(p[2])}</td></tr>`).join('')}</table></details></div>`}
+function panel(){const y=yrOf(t);
+  const tabs=`<div class="tabs" role="tablist"><button class="b" role="tab" data-tab="events" aria-selected="${tab==='events'}">Events</button><button class="b" role="tab" data-tab="data" aria-selected="${tab==='data'}">Data</button></div>`;
+  if(tab==='data'){side.innerHTML=`<h2>${y}</h2>${tabs}<p class="meta">The red line marks ${y}. Each chart has a table with its sources.</p>${D.ch.map(chartHtml).join('')}`;return}
+  const ids=Object.keys(D.ev).filter(i=>D.ev[i].t0!=null&&yrOf(D.ev[i].t0)===y&&(scope==='all'||D.ev[i].sc===scope)).sort((a,b)=>D.ev[a].t0-D.ev[b].t0);
+  side.innerHTML=`<h2>${y}</h2>${tabs}<p class="meta">Click a line or a place to see the evidence behind it. Red lines are streetcars, blue are steam, cog and incline lines; dashed lines are low confidence. Track follows modern street centrelines or old grades and is approximate.</p>
+  <label class="meta">Show <select id="scope"><option value="all">all events</option><option value="streetcar">streetcar</option><option value="steam">steam and other railways</option><option value="system">system-wide (fares, finance, people)</option></select></label>
+  <h3>Events dated ${y} (${ids.length})</h3>${ids.map(evHtml).join('')||'<p class="meta">None recorded for this filter.</p>'}`;
+  const s=document.getElementById('scope');s.value=scope;s.onchange=()=>{scope=s.value;panel()}}
+function show(id,fit){sel=id;const s=D.seg[id],p=D.pl[id];if(!s&&!p){sel=null;return draw()}
+  if(fit){if(s)map.fitBounds(segL[id].getBounds().pad(.6));else if(p.lat!=null)map.setView([p.lat,p.lon],Math.max(map.getZoom(),15))}
+  const ids=(evBy[id]||[]).sort((a,b)=>(D.ev[a].t0??0)-(D.ev[b].t0??0));
+  const head=s?`<h2>${esc(s.n)}</h2><p class="meta">${s.m==='streetcar'?'Streetcar':s.m[0].toUpperCase()+s.m.slice(1)} segment · in use ${esc(s.ar||'?')} to ${esc(s.br||'?')} · <span class="tag ${s.c}">${s.c}</span></p>
+    ${s.o.length?`<p class="meta">Operator: ${esc(s.o.join('; '))}</p>`:''}<p class="meta">Basis: ${esc(s.src)}</p>${s.note?`<p class="meta">${esc(s.note)}</p>`:''}<p class="meta">Geometry: ${esc(s.gs)}</p>`
+   :`<h2>${esc(p.n)}</h2><p class="meta">${esc(p.t)} · ${esc(p.loc)}</p><p class="meta">Position: ${esc(p.pc||'not located')}</p><p class="meta">Basis: ${esc(p.src)}</p>
+    ${p.ops.length?`<h3>Railroads using it</h3>${p.ops.map(o=>`<p class="meta"><b>${esc(o.n)}</b> ${esc(o.f||'?')} to ${esc(o.to||'?')} · ${esc(o.s)}</p>`).join('')}`:''}`;
+  side.innerHTML=head+`<p><button class="lnk" id="back">← Back to ${yrOf(t)}</button></p><h3>Linked events (${ids.length})</h3>${ids.map(evHtml).join('')||'<p class="meta">No events linked yet.</p>'}`;
   document.getElementById('back').onclick=()=>{sel=null;draw()};draw()}
 const side=document.getElementById('side');
-side.addEventListener('click',e=>{const t=e.target.dataset?.t;if(t){const o=D.seg[t]||D.pl[t];if(year<o.a||year>o.b){year=Math.min(Math.max(o.a,1887),1932);sl.value=year}show(t)}});
-const sl=document.getElementById('sl');sl.oninput=()=>{year=+sl.value;draw()};draw();
+side.addEventListener('click',e=>{const x=e.target.dataset?.t;if(x){const o=D.seg[x]||D.pl[x];if(t<o.a||t>o.b)t=Math.min(Math.max(o.a,T0),T1);show(x,true)}
+  const tb=e.target.dataset?.tab;if(tb){tab=tb;sel=null;draw()}});
+const sl=document.getElementById('sl');sl.min=T0;sl.max=T1;
+sl.oninput=()=>{t=+sl.value;draw()};
+sl.addEventListener('keydown',e=>{if(e.key==='PageUp'||e.key==='PageDown'){e.preventDefault();t=Math.max(T0,Math.min(T1,t+(e.key==='PageUp'?12:-12)));draw()}});
+document.getElementById('base').onchange=e=>{base=e.target.value;setBase();if(base==='sanborn')map.fitBounds(L.latLngBounds(D.ov.flatMap(o=>o.b)).pad(.2));hash()};
+const pb=document.getElementById('play');pb.onclick=()=>{if(playing){clearInterval(playing);playing=null;pb.textContent='▶ Play';pb.setAttribute('aria-pressed','false');return}
+  pb.textContent='❚❚ Pause';pb.setAttribute('aria-pressed','true');playing=setInterval(()=>{t+=3;if(t>T1){t=T1;pb.click()}sel=null;draw()},180)};
+function hash(){const h=`y=${yrOf(t)}&m=${t%12+1}${sel?'&sel='+sel:''}${base!=='roads'?'&layer='+base:''}`;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
+(function init(){const q=new URLSearchParams(location.hash.slice(1));if(q.get('y'))t=(+q.get('y'))*12+((+q.get('m')||7)-1);
+  if(q.get('layer')){base=q.get('layer');document.getElementById('base').value=base;setBase()}
+  if(q.get('sel'))show(q.get('sel'),true);else draw()})();
 </script></body></html>

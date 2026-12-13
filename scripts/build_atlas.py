@@ -51,14 +51,23 @@ for l in open('assets/manifest.jsonl'):
                   'event': r.get('event_id'), 'page': r.get('page')}
 # segments
 segments = {}
-g = json.load(open('gis/streetcar-segments.geojson'))
-for f in g['features']:
+feats = json.load(open('gis/streetcar-segments.geojson'))['features'] + json.load(open('gis/steam-segments.geojson'))['features']
+for f in feats:
     p = f['properties']; sid = 'seg:' + p['id']
-    segments[sid] = {'id': sid, 'line_name': p['line'], 'mode': 'streetcar', 'status': 'built', 'tracks': int(p['tracks']) if p.get('tracks') else None, 'scope': p.get('scope') or 'street',
+    segments[sid] = {'id': sid, 'line_name': p['line'], 'mode': p.get('mode') or 'streetcar', 'operators': (p.get('operators') or '').split(';') if p.get('operators') else [], 'status': 'built', 'tracks': int(p['tracks']) if p.get('tracks') else None, 'scope': p.get('scope') or 'street',
                      'valid_from': parse_date(p.get('valid_from')), 'valid_to': parse_date(p.get('valid_to')), 'confidence': conf(p.get('confidence')),
                      'sources_text': p.get('sources'), 'geometry_source': p.get('geometry_source'), 'notes': p.get('notes'), 'geometry': f['geometry']}
 # operators, places
 operators = {r['id']: {**r, 'valid_from': parse_date(r['valid_from']), 'valid_to': parse_date(r['valid_to'])} for r in rows('atlas/entities/operators.csv')}
+# streetcar segments carry no operator column: the city system's operator follows from the date (csm, csrt, css, csi);
+# ruxton-1 is the Manitou Electric's line
+if 'seg:ruxton-1' in segments: segments['seg:ruxton-1']['operators'] = ['op:merc']
+for sid, sg in segments.items():
+    if sg['mode'] != 'streetcar' or sg['operators']: continue
+    a = (sg['valid_from'].get('from') or sg['valid_from'].get('to') or '1887')[:10]; b = (sg['valid_to'].get('to') or '1932-04-30')[:10]
+    for oid in ('op:csm', 'op:csrt', 'op:css', 'op:csi'):
+        o = operators[oid]; oa = o['valid_from'].get('from') or '1800'; ob = o['valid_to'].get('to') or '2000'
+        if a <= ob and oa <= b: sg['operators'].append(oid)
 places = {}
 for r in rows('atlas/entities/places.csv'):
     r['lat'] = float(r['lat']) if r['lat'] else None; r['lon'] = float(r['lon']) if r['lon'] else None
@@ -86,6 +95,9 @@ for r in rows('atlas/links/event-place.csv'):
 for r in rows('atlas/links/event-scope.csv'):  # system-wide / steam-other / unresolved
     if r['event_id'] not in events: errors.append(f'bad scope {r}'); continue
     events[r['event_id']]['scope'] = r['scope']; events[r['event_id']]['scope_note'] = r['why']
+for r in rows('atlas/links/operator-place.csv'):
+    if r['operator_id'] not in operators or r['place_id'] not in places: errors.append(f'bad operator-place {r}'); continue
+    places[r['place_id']].setdefault('operators', []).append({'id': r['operator_id'], 'from': r['valid_from'], 'to': r['valid_to'], 'source': r['source'], 'note': r['note']})
 # series
 series = collections.OrderedDict()
 for r in rows('research/data/all-series.csv'):
@@ -112,7 +124,8 @@ json.dump(atlas, open('atlas/dist/atlas.json', 'w'), separators=(',', ':'))
 ev = list(events.values())
 rep = ["# Atlas build report (generated)", "",
        f"- sources: {len(sources)}", f"- media: {len(media)} ({sum(m['publishable'] for m in media.values())} publishable)",
-       f"- segments: {len(segments)}", f"- operators: {len(operators)}", f"- places: {len(places)} ({sum(1 for p in places.values() if p['lat'] is None)} without coordinates)",
+       f"- segments: {len(segments)} ({sum(1 for x in segments.values() if x['mode'] == 'streetcar')} streetcar, {sum(1 for x in segments.values() if x['mode'] != 'streetcar')} steam/cog/incline)",
+       f"- operators without a segment: {', '.join(o for o in operators if not any(o in x['operators'] for x in segments.values())) or 'none'}", f"- operators: {len(operators)}", f"- places: {len(places)} ({sum(1 for p in places.values() if p['lat'] is None)} without coordinates)",
        f"- events: {len(ev)} (high {sum(e['confidence']=='high' for e in ev)}, medium {sum(e['confidence']=='medium' for e in ev)}, low {sum(e['confidence']=='low' for e in ev)}; "
        f"page-checked {sum(e['checked']=='page' for e in ev)}, quote in OCR {sum(e['checked']=='ocr' for e in ev)})",
        f"- events linked to a segment or place: {sum(1 for e in ev if e['segments'] or e['places'])} of {len(ev)}",

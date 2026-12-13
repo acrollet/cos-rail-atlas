@@ -79,4 +79,28 @@ for r in csv.DictReader(open('gis/segments.csv')):
         feats.append({'type': 'Feature', 'properties': props, 'geometry': mapping(LineString([a, b]))})
         problems = [p for p in problems if p[0] != 'elpaso-1']
 json.dump({'type': 'FeatureCollection', 'features': feats}, open('gis/streetcar-segments.geojson', 'w'), indent=0)
+# Steam, cog and incline lines: gis/steam-segments.csv, geometry from TIGER rails ('rail:i+j'), TIGER roads on old
+# grades ('road:Name'), or gis/overrides/<id>.geojson ('ovr'); parts joined with '+'.
+RAILS = json.load(open('gis/base/tiger2024-rails-cos.geojson'))['features']
+sfeats = []
+for r in csv.DictReader(open('gis/steam-segments.csv')):
+    parts = []; spec = r['geom']
+    if spec == 'ovr':
+        parts.append(shape(json.load(open(f"gis/overrides/{r['id']}.geojson"))['geometry']))
+    else:
+        kind = None
+        for tok in spec.split('+'):
+            if ':' in tok: kind, tok = tok.split(':', 1)
+            if kind == 'rail': parts.append(shape(RAILS[int(tok)]['geometry']))
+            elif kind == 'road':
+                g = street(tok)
+                if g is None: problems.append((r['id'], 'road not found: ' + tok))
+                else: parts.append(g)
+    if not parts: problems.append((r['id'], 'no geometry')); continue
+    u = unary_union(parts); m = linemerge(u) if u.geom_type == 'MultiLineString' else u
+    props = {k: (v or None) for k, v in r.items()}
+    props['geometry_source'] = 'TIGER 2024 rails/roads on the old grade (approximate)' if spec != 'ovr' else 'hand-placed override'
+    sfeats.append({'type': 'Feature', 'properties': props, 'geometry': mapping(m)})
+json.dump({'type': 'FeatureCollection', 'features': sfeats}, open('gis/steam-segments.geojson', 'w'), indent=0)
+print(len(sfeats), 'steam/cog/incline segments')
 print(len(feats), 'segments;', 'problems:', problems)

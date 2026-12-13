@@ -82,3 +82,31 @@ Brief: [GOAL.md](GOAL.md). Started 2026-12-12 21:11 (lead: Opus 5.5, high).
 - 39 public-domain clippings in media/public/clippings, one per page-checked Gazette event (assets/candidates/130-gazette-clippings.jsonl, made by scripts/make_clippings.py).
 - Topo: the GeoPDFs cannot be read by this GDAL build, but the USGS GeoTIFFs of the same scans can. gis/topo/warp_topo.py cuts them to the study area in Web Mercator at 9 m/px. Editions: 1893, 1909 and 1942 (1:125,000) and 1951 (1:62,500).
   - Spot check: the Printers Home on the 1909 sheet falls within about 60 m of its modern position, which is within the drafting accuracy of a 1:125,000 map.
+
+### 2026-12-12 · Workstreams B and D
+- Steam, cog and incline lines: 12 segments in gis/steam-segments.csv, built into gis/steam-segments.geojson by build_segments.py. Geometry comes from TIGER 2024 rails for surviving track, from TIGER roads that sit on old grades (Midland Expressway, Lower Gold Camp Rd, Gold Camp Rd, Shooks Run Trail, Rock Island Trail), or from an override (Incline).
+  - Each was checked by eye against the georeferenced 1909 topo (gis/topo/plot_on_topo.py).
+  - The Santa Fe line along Shooks Run fits well in the north and only roughly in the middle, so it is low confidence.
+  - The D&RG Manitou branch, the Midland and the Midland Terminal share one corridor geometry.
+- Operators: every operator has a segment except the Colorado & Southern.
+  - Its route into town is not established (the ICC summary gives only "Manitou Junction to Colorado Springs, 9.12 mi").
+  - It is tied to two depots in atlas/links/operator-place.csv instead.
+- Depots: atlas/links/operator-place.csv records which railroads used which depot, with Gazette dates (for example the 1905 move of Midland trains to the D&RG depot).
+  - Located: atsf-depot-1917 (by street address, block level), cog depot (track end), Roswell, Broadmoor Casino.
+  - Still without coordinates: gulf-depot, atsf-undercrossing, ivywild-junction, adams-crossing, bijou-viaduct, austin-bluffs.
+  - Building-level positions need the remaining Sanborn sheets (B.3, not done this run).
+- App (site/atlas.template.html, build_site.py):
+  - time runs 1871–1971 in month steps, with a play button and Page Up / Page Down for years;
+  - steam lines in blue with their own legend entry;
+  - base layer switch: modern streets, USGS topo (nearest edition to the slider), Sanborn 1907;
+  - event feed filter (streetcar / steam / system-wide);
+  - evidence panel shows source rights and a public-domain page clipping when there is one, and depots list their railroads by date;
+  - Data tab with 9 charts that mark the slider year, each with a table and sources;
+  - deep links (#y=&m=&sel=&layer=).
+  - Rasters are no longer inlined: atlas.html is 0.8 MB and loads overlays from site/overlays/ and clippings from media/public/clippings/.
+- Playwright run (headless Chromium, local Leaflet): stepped 1887, 1890, 1903, 1910, 1917, 1932, 1939; opened seg:kiowa-2 and place:drg-depot; switched topo and Sanborn; opened a clipping; Data tab; deep link.
+  - The only page error, a Sanborn bringToBack call, is fixed.
+  - The only failed request was a clipping not copied into the test folder.
+  - Screenshots are in site/screenshots/ (reviewed).
+- Photo pins: wired (D.ph), but empty until photos get positions (F).
+- Audit: 0 errors, 1 warning (data values without a source URL).
