@@ -84,7 +84,10 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
         },
         layers: [
           { id: 'bg', type: 'background', paint: { 'background-color': '#ebe6da' } },
-          { id: 'roads', type: 'line', source: 'roads', paint: { 'line-color': '#c9c1b0', 'line-width': 1 } },
+          // streets appear from the year their subdivision plat was recorded (property y); pieces with no plat date
+          // (section-line roads, highways, unplatted land) are drawn in every year, fainter and dashed
+          { id: 'roads-undated', type: 'line', source: 'roads', filter: ['!', ['has', 'y']], paint: { 'line-color': '#d6cfbf', 'line-width': 1, 'line-dasharray': [3, 2] } },
+          { id: 'roads', type: 'line', source: 'roads', filter: ['has', 'y'], paint: { 'line-color': '#c9c1b0', 'line-width': 1 } },
           { id: 'footprints', type: 'fill', source: 'footprints', paint: { 'fill-color': '#b5543c', 'fill-opacity': 0.55, 'fill-outline-color': '#22201c' } },
           { id: 'seg-sel', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#22201c', 'line-width': 9 }, layout: { 'line-cap': 'round' } },
           { id: 'seg-solid', type: 'line', source: 'segs', filter: ['!', ['get', 'low']],
@@ -108,7 +111,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       return;
     }
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
-    m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Roads: US Census TIGER 2024. Overlays: USGS, Library of Congress (Sanborn).' }));
+    m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Roads: US Census TIGER 2024, shown from their subdivision plat year (City of Colorado Springs; approximate). Overlays: USGS, Library of Congress (Sanborn).' }));
     const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
     const hoverable = ['seg-solid', 'seg-low', 'places', 'photos', 'footprints'];
     for (const l of hoverable) {
@@ -134,7 +137,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     m.on('load', () => {
       for (const o of [...view.layers.topo, ...view.layers.sanborn]) {
         m.addSource('ov-' + o.id, { type: 'image', url: o.url, coordinates: corners(o.bounds) });
-        m.addLayer({ id: 'ov-' + o.id, type: 'raster', source: 'ov-' + o.id, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.88 } }, 'roads');
+        m.addLayer({ id: 'ov-' + o.id, type: 'raster', source: 'ov-' + o.id, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.88 } }, 'roads-undated');
       }
       ready.current = true;
       m.fire('atlas:ready');
@@ -154,6 +157,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       const f = inTime(t);
       m.setFilter('seg-solid', ['all', ['!', ['get', 'low']], f]);
       m.setFilter('seg-low', ['all', ['get', 'low'], f]);
+      m.setFilter('roads', ['all', ['has', 'y'], ['<=', ['get', 'y'], Math.floor(t / 12)]]);
       m.setFilter('places', f);
       m.setFilter('photos', f);
       m.setFilter('footprints', f);

@@ -88,3 +88,8 @@ The model matches the PUC mileage for 1926–30 but runs about 19% high for 1921
 - **Santa Fe depot, 1917:** the E. A. Harrison drawings of 1916 (reported at the Pikes Peak Regional Building Department).
 - **Brill convertible cars 46-50 and Laclede closed cars 51-59 (1901):** truck centres and car height (a Brill or Laclede catalogue page, or an SRJ/ERJ description).
 - **Pikes Peak cog engines:** published principal dimensions (a Baldwin specification or erecting drawing, DeGolyer Library).
+
+## Street network over time (added 2026-12-13)
+The map's modern streets now appear from the year their subdivision plat was recorded (City of Colorado Springs subdivision layer; `gis/date_streets.py`). A plat is a street on paper, replats replace older plats in that layer, and highways and unplatted roads have no date (drawn dashed in every year).
+- **Better:** mark streets present or absent from period maps: the 1893, 1909, 1942 and 1951 USGS topos, the 1895 Davis & Hennigar map, the 1900 Kohler map and the Sanborn sheets. Slow and done by hand, but each street date would then rest on a map of the period.
+- **Quick extras:** hide I-25, the Midland Expressway and other post-1950 highways before their opening dates; add the Manitou Springs subdivision layer (a separate city service) for Manitou streets.

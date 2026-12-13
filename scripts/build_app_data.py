@@ -2,7 +2,7 @@
 """Copy the data the new app needs into app/public/ (generated; git-ignored).
 
   app/public/data/atlas.json   copy of atlas/dist/atlas.json (run build_atlas first)
-  app/public/data/roads.json   simplified TIGER 2024 road centrelines (the modern-street base)
+  app/public/data/roads.json   simplified TIGER 2024 road centrelines, one feature per plat year (property y; none = undated)
   app/public/data/layers.json  topo editions and Sanborn sheets with their bounds and image paths
   app/public/overlays/...      the warped overlay images (from site/overlays/)
   app/public/media/public/...  public-domain media the app links to (clippings, located photos, models)
@@ -18,13 +18,19 @@ for d in ('data', 'overlays', 'media'):
 A = json.load(open('atlas/dist/atlas.json'))
 shutil.copyfile('atlas/dist/atlas.json', f'{OUT}/data/atlas.json')
 
-roads = []
+# streets grouped by approximate first year (gis/street-years.json, from subdivision plat dates); y absent = undated
+SY = json.load(open('gis/street-years.json'))['years'] if os.path.exists('gis/street-years.json') else {}
+byyear = {}
 for f in json.load(open('gis/base/tiger2024-roads-cos.geojson'))['features']:
-    g = shape(f['geometry']).simplify(0.00008)
-    for part in getattr(g, 'geoms', [g]):
-        roads.append([[round(x, 5), round(y, 5)] for x, y in part.coords])
+    g = shape(f['geometry'])
+    for i, part0 in enumerate(getattr(g, 'geoms', [g])):
+        y = SY.get(f"{f['properties']['linearid']}:{i}")
+        part = part0.simplify(0.00008)
+        byyear.setdefault(y, []).append([[round(x, 5), round(v, 5)] for x, v in part.coords])
+roads = [c for cs in byyear.values() for c in cs]
 json.dump({'type': 'FeatureCollection', 'features': [
-    {'type': 'Feature', 'properties': {}, 'geometry': {'type': 'MultiLineString', 'coordinates': roads}}]},
+    {'type': 'Feature', 'properties': ({'y': y} if y is not None else {}), 'geometry': {'type': 'MultiLineString', 'coordinates': cs}}
+    for y, cs in sorted(byyear.items(), key=lambda kv: (kv[0] is None, kv[0] or 0))]},
     open(f'{OUT}/data/roads.json', 'w'), separators=(',', ':'))
 
 def copy(src, rel):

@@ -83,7 +83,7 @@ export function App() {
             <option value="roads">Modern streets</option><option value="topo">USGS topo (nearest edition)</option><option value="sanborn">Sanborn 1907 sheets</option>
           </select></label>
           <span className="leg"><i />streetcar</span><span className="leg"><i className="s" />steam, cog, incline</span>
-          <span className="leg"><i className="d" />low confidence</span><span>● place</span><span style={{ color: '#b07a12' }}>● photo</span>
+          <span className="leg"><i className="d" />low confidence</span><span className="leg" title="Modern streets appear from the year their subdivision plat was recorded (City of Colorado Springs records). A plat is a street on paper, not always built yet. Dashed grey streets have no plat date and show in every year."><i className="r" />street (from plat year)</span><span>● place</span><span style={{ color: '#b07a12' }}>● photo</span>
         </div>
       </header>
       <MapView view={view} t={t} base={base} sel={sel} fitKey={fitKey} initialPos={init.at ?? null} jump={jump}

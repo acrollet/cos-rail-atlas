@@ -25,3 +25,6 @@
 - Hosting: a static site (GitHub Pages works with PMTiles); no server needed.
 
 **Prototype viewer.** `site/streetcar-map.html` is a self-contained Leaflet page (TIGER street context, year slider, segment popups). The data is embedded inline, so regenerate it after rebuilding the segments. It's published privately as a claude.ai artifact for review.
+
+## Street years (`gis/street-years.json`)
+Approximate first year for each TIGER road piece, from subdivision plat recording dates (City of Colorado Springs GIS, `https://gis.coloradosprings.gov/arcgis/rest/services/GeneralUse/LandRecords/MapServer/2`, fields RECDATE / ORIG_RECDATE). The raw layer is kept local only (`media/local/work/cos-subdiv/`, fetched 2026-12-13 for the map bounding box, 6,070 plats). Regenerate with `python3 gis/date_streets.py`; the method is in the script's docstring.

@@ -109,6 +109,14 @@ with sync_playwright() as p:
     set_slider(page, ys[0]); on = rendered(page, 'photos'); set_slider(page, 1960); off = rendered(page, 'photos')
     check('photo pins follow the slider', ph['id'] in on and ph['id'] not in off, ph['id'])
 
+    # Streets follow the slider: only streets platted by the chosen year, plus the undated ones
+    page.evaluate("() => window.__atlasMap.jumpTo({center: [-104.82, 38.84], zoom: 12})")
+    set_slider(page, 1885); y1885 = [y for y in rendered(page, 'roads', 'y') if y is not None]
+    set_slider(page, 1965); y1965 = [y for y in rendered(page, 'roads', 'y') if y is not None]
+    und = rendered(page, 'roads-undated', 'y')
+    check('streets appear from their plat year', y1885 and max(y1885) <= 1885 and max(y1965) > 1900 and len(und) > 0,
+          f'1885: {len(y1885)} years up to {max(y1885 or [0])}; 1965: up to {max(y1965 or [0])}')
+
     # F3a. Low-confidence track is dashed
     page.evaluate("() => window.__atlasMap.jumpTo({center: [-104.835, 38.825], zoom: 12})"); set_slider(page, 1895)
     dash = page.evaluate("() => window.__atlasMap.getPaintProperty('seg-low','line-dasharray')")
