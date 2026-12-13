@@ -326,3 +326,45 @@ evt:3b623e3c,seg:platte-1,mentions,Institute line reached Institute St along Pla
 evt:3b623e3c,seg:platte-2,mentions,Bridge over Shook's Run on Platte Ave built for the Institute line
 evt:3b623e3c,seg:institute-1,mentions,Institute St north from Platte (1902)
 evt:3b623e3c,seg:institute-2,mentions,Cars promised to Uintah St
+evt:bf59e83f,seg:cm-1,mentions,Colorado Midland company formed; its Colorado Springs end is this segment
+evt:12d0b33c,seg:cm-1,mentions,Colorado Midland shutdown ordered; Colorado Springs to Divide named
+evt:c4d10f11,seg:cm-1,mentions,Colorado Springs to Divide under trackage rights then lease
+evt:c4d10f11,seg:mt-1,mentions,lessee Midland Terminal over the Midland line
+evt:f9465397,seg:mt-1,mentions,Midland Terminal lease of the Midland main line to Colorado Springs
+evt:88b1efde,seg:mt-1,closes,last Midland Terminal revenue train from Colorado Springs
+evt:fc846b68,seg:cm-1,mentions,valuation map series Colorado Springs to Divide
+evt:06d54c90,seg:mt-1,mentions,valuation map series incl. Colorado Springs connection
+evt:26637a14,seg:cscc-1,opens,Short Line extension to Colorado Springs opened
+evt:267798e8,seg:cscc-1,closes,Short Line whole line ceased
+evt:267798e8,seg:cscc-2,closes,Short Line whole line ceased
+evt:0a39d9f7,seg:cscc-1,mentions,Short Line route shown on map
+evt:8778d4b1,seg:cscc-1,mentions,Short Line topographic map 1900
+evt:1308b500,seg:cscc-1,mentions,valuation map series Colorado Springs to Cripple Creek
+evt:dba95aaf,seg:drg-main-n,mentions,Roswell to Colorado Springs main track leased to the Rock Island
+evt:dba95aaf,seg:crip-1,mentions,Rock Island as lessee Roswell to Colorado Springs
+evt:d712a5ce,seg:drg-main-n,opens,D&RG narrow gauge reached Colorado Springs 1871
+evt:e776da5f,seg:drg-manitou,opens,Colorado Springs to Manitou branch
+evt:b278b5da,seg:drg-manitou,mentions,Manitou branch gauge changes
+evt:6cb1581a,seg:drg-manitou,mentions,Manitou branch passenger service ended
+evt:cf02cd07,seg:drg-main-n,mentions,valuation map series Denver to Colorado Springs
+evt:cf02cd07,seg:drg-manitou,mentions,valuation map series Manitou branch
+evt:99d25d42,seg:cs-1,opens,Manitou Junction to Colorado Springs built by the Denver & New Orleans
+evt:49234874,seg:mpp-1,opens,cog railway main track finished June 1891
+evt:72e942e6,seg:mpp-1,mentions,valuation map series Manitou to summit
+evt:f9016c41,seg:atsf-1,mentions,Santa Fe track extensions and crossing on Costilla St
+evt:a29a593e,seg:nevada-s1,proposed,under-crossing on S Nevada Ave for the Rapid Transit line; exact spot not located
+evt:a29a593e,seg:drg-main-s,mentions,under-crossing beneath the Rio Grande tracks; exact spot not located
+evt:e1bd7361,seg:institute-2,opens,Institute St cars began running 1902-12-17 (page-checked)
+evt:e1bd7361,seg:institute-1,opens,Institute St line of Dec 1902 ran north from Platte Ave
+evt:e1bd7361,seg:platte-2,opens,Institute line reached Institute St along Platte Ave
+evt:e1bd7361,seg:platte-1,opens,Institute line reached Institute St along Platte Ave
+evt:f4a1d91b,seg:fontanero-2,mentions,East Fontanero track to the golf club not yet laid on 1910-07-02
+evt:f4a1d91b,seg:fontanero-1b,mentions,East Fontanero track to the golf club postponed
+evt:91544c38,seg:fontanero-2,mentions,Track to the club on East Fontanero laid; cars expected by 1910-07-23
+evt:91544c38,seg:fontanero-1b,mentions,Track on East Fontanero laid; cars expected by 1910-07-23
+evt:f0795344,seg:fontanero-2,opens,Special cars over the new Fontanero line from the club grounds 1910-07-28
+evt:f0795344,seg:fontanero-1b,mentions,New Fontanero street line in service 1910-07-28
+evt:f0795344,seg:fontanero-1a,mentions,New Fontanero street line in service 1910-07-28
+evt:f906e8b7,seg:circle-1,mentions,Glockner Home on N Cascade Ave on the line of the electric railway (1890 directory p.20)
+evt:3fb79684,seg:ppeast-2,mentions,Nob Hill street car line near Institute Heights and Prospect Lake (1892 directory pp.13 and 20)
+evt:5a3fc9f4,seg:canon-old-1,mentions,Broadmoor Casino on the Cheyenne Canon line (1892 directory p.13)
