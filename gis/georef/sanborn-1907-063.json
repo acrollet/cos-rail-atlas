@@ -1,0 +1,140 @@
+{
+ "sheet": "Sanborn 1907 sheet 63",
+ "image": "media/public/sanborn/sanborn-colorado-springs-1907-0063.jpg",
+ "method": "affine fit to TIGER 2024 street intersections; control pixels read from a 1282-px thumbnail (about +/-2 px = 2-3 m)",
+ "gcps": [
+  {
+   "pixel": [
+    2548.0,
+    2288.0
+   ],
+   "lonlat": [
+    -104.823949,
+    38.825471
+   ],
+   "at": "S Tejon St x E Moreno Ave|W Moreno Ave"
+  },
+  {
+   "pixel": [
+    2548.0,
+    148.0
+   ],
+   "lonlat": [
+    -104.823883,
+    38.826861
+   ],
+   "at": "S Tejon St x E Cimarron St|W Cimarron St"
+  },
+  {
+   "pixel": [
+    2548.0,
+    3828.0
+   ],
+   "lonlat": [
+    -104.824004,
+    38.824481
+   ],
+   "at": "S Tejon St x E Rio Grande St|W Rio Grande St"
+  },
+  {
+   "pixel": [
+    2548.0,
+    5880.0
+   ],
+   "lonlat": [
+    -104.824085,
+    38.823094
+   ],
+   "at": "S Tejon St x E Las Animas St|W Las Animas St"
+  },
+  {
+   "pixel": [
+    4840.0,
+    2288.0
+   ],
+   "lonlat": [
+    -104.822133,
+    38.825418
+   ],
+   "at": "S Nevada Ave x E Moreno Ave"
+  },
+  {
+   "pixel": [
+    4840.0,
+    3828.0
+   ],
+   "lonlat": [
+    -104.822195,
+    38.824485
+   ],
+   "at": "S Nevada Ave x E Rio Grande St"
+  },
+  {
+   "pixel": [
+    4840.0,
+    148.0
+   ],
+   "lonlat": [
+    -104.822058,
+    38.826817
+   ],
+   "at": "S Nevada Ave x E Cimarron St"
+  }
+ ],
+ "affine_px_to_local_m": [
+  [
+   0.06877255685934092,
+   -0.0009504363991298037
+  ],
+  [
+   -0.003098239404607739,
+   -0.07213904295917928
+  ],
+  [
+   -9091009.708957683,
+   4307852.606258869
+  ]
+ ],
+ "local_origin": {
+  "lat0": 38.8255,
+  "kx": 86724.84922873971,
+  "ky": 110950
+ },
+ "rms_m": 2.8183144005045486,
+ "m_per_px": 0.06877912405897643,
+ "features": {
+  "car_sheds_1_4": {
+   "px": [
+    1868.0,
+    1572.0
+   ],
+   "latlon": [
+    38.825934,
+    -104.824467
+   ],
+   "label": "Car Shed No. 1-4, NW corner E Moreno and S Tejon"
+  },
+  "shops": {
+   "px": [
+    900.0,
+    1320.0
+   ],
+   "latlon": [
+    38.826107,
+    -104.825226
+   ],
+   "label": "Paint, woodworking, machine and blacksmith shops"
+  },
+  "old_power_house": {
+   "px": [
+    660.0,
+    1880.0
+   ],
+   "latlon": [
+    38.825745,
+    -104.825436
+   ],
+   "label": "Old Power Ho. (vacant), Moreno west of the car sheds"
+  }
+ }
+}

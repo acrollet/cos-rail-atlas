@@ -1,0 +1,14 @@
+{
+ "sheet": "Sanborn 1907 sheet 57",
+ "image": "media/public/sanborn/sanborn-colorado-springs-1907-0057.jpg",
+ "method": "single control point (N El Paso x E Kiowa) with the scale from sheet 63 and north assumed up; approximate (10-20 m)",
+ "features": {
+  "union_depot": {
+   "latlon": [
+    38.8327,
+    -104.814046
+   ],
+   "label": "Union Depot for AT&SF, C&S, Colo. Mid. and CS&CCD (Short Line), SW of E Pikes Peak Ave and the tracks"
+  }
+ }
+}

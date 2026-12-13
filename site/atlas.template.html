@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colorado Springs passenger rail atlas (prototype)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#f4f1ea;--ink:#22201c;--mut:#6b655a;--line:#d8d2c4;--acc:#a8321d;--hi:#1d6b4f;--med:#b07a12;--lo:#8a8478}
+*{box-sizing:border-box}html,body{height:100%;margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+#app{display:grid;grid-template-columns:1fr 400px;grid-template-rows:auto 1fr;height:100%}
+header{grid-column:1/3;display:flex;gap:18px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:17px;margin:0}#yr{font:700 30px/1 Georgia,serif;color:var(--acc);min-width:76px}
+#sl{flex:1;min-width:200px;accent-color:var(--acc)}
+.leg{font-size:12.5px;color:var(--mut);display:flex;gap:12px;align-items:center}.leg i{display:inline-block;width:26px;border-top:3px solid var(--acc);vertical-align:middle;margin-right:4px}.leg i.d{border-top-style:dashed}
+#map{background:#ebe6da}#side{border-left:1px solid var(--line);overflow:auto;padding:14px 16px}
+#side h2{font-size:16px;margin:0 0 4px}#side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 6px}
+.meta{color:var(--mut);font-size:13px;margin:2px 0}.ev{border-top:1px solid var(--line);padding:8px 0}.ev b{font-weight:600}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;color:#fff;margin-right:4px;vertical-align:1px}
+.high{background:var(--hi)}.medium{background:var(--med)}.low{background:var(--lo)}.page{background:#234a8a}.ocr{background:#5a6f8f}.none{background:#aaa}
+.ev p{margin:4px 0 2px;font-size:13.5px}.ev a,.meta a{color:var(--acc)}button.lnk{all:unset;cursor:pointer;color:var(--acc);text-decoration:underline}
+button.lnk:focus-visible,#sl:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:800px){#app{grid-template-columns:1fr;grid-template-rows:auto 55vh auto}header{grid-column:1}#side{border-left:0;border-top:1px solid var(--line)}}
+</style></head><body><div id="app">
+<header><h1>Colorado Springs streetcars, 1887–1932</h1><div id="yr" aria-live="polite">1907</div>
+<input id="sl" type="range" min="1887" max="1932" value="1907" aria-label="Year">
+<div class="leg"><span><i></i>high or medium confidence</span><span><i class="d"></i>low confidence</span><span>● place</span></div></header>
+<div id="map" role="application" aria-label="Map of streetcar lines"></div>
+<aside id="side" aria-live="polite"></aside></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/*DATA*/
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const map=L.map('map',{preferCanvas:true,zoomSnap:.5}).setView([38.8335,-104.822],13.5);
+L.polyline(D.roads.map(r=>r.map(c=>[c[1],c[0]])),{color:'#cfc8b8',weight:1,interactive:false}).addTo(map);
+const segL={},plL={};let year=1907,sel=null;
+const evBy={};for(const[id,e]of Object.entries(D.ev)){for(const t of[...e.g,...e.p])(evBy[t]??=[]).push(id)}
+for(const[id,s]of Object.entries(D.seg)){
+  const l=L.geoJSON(s.geo,{style:{color:'#a8321d',weight:4,dashArray:s.c==='low'?'6 7':null}});
+  l.on('click',()=>show(id));segL[id]=l}
+for(const[id,p]of Object.entries(D.pl)){if(p.lat==null)continue;
+  const m=L.circleMarker([p.lat,p.lon],{radius:6,color:'#22201c',weight:1.5,fillColor:'#fff',fillOpacity:1});
+  m.bindTooltip(p.n);m.on('click',()=>show(id));plL[id]=m}
+function draw(){document.getElementById('yr').textContent=year;
+  for(const[id,l]of Object.entries(segL)){const s=D.seg[id],on=year>=s.a&&year<=s.b;on?l.addTo(map):l.remove();
+    l.setStyle({weight:id===sel?7:4,color:id===sel?'#22201c':'#a8321d'})}
+  for(const[id,m]of Object.entries(plL)){const p=D.pl[id];(year>=p.a&&year<=p.b)?m.addTo(map):m.remove();m.setStyle({fillColor:id===sel?'#a8321d':'#fff'})}
+  if(!sel)feed()}
+function evHtml(id){const e=D.ev[id];
+  return `<div class="ev"><b>${esc(e.d||'undated')}</b> · ${esc(e.v)} <span class="tag ${e.c}">${e.c}</span><span class="tag ${e.k}">${e.k==='page'?'checked on page':e.k==='ocr'?'quote in OCR':'unchecked'}</span>
+  <div class="meta">${esc(e.l)}${e.w?' — '+esc(e.w):''}</div><p>${esc(e.t)}</p><div class="meta">Source: ${e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.s||e.u)}</a>`:esc(e.s)}</div>
+  ${[...e.g,...e.p].filter(t=>t!==sel).map(t=>`<button class="lnk" data-t="${t}">${esc((D.seg[t]||D.pl[t]).n)}</button>`).join(' · ')}</div>`}
+function feed(){const ids=Object.keys(D.ev).filter(i=>D.ev[i].y===year);
+  side.innerHTML=`<h2>${year}</h2><p class="meta">Click a line or a place to see the evidence behind it. Dashed lines are low confidence. Track follows modern street centrelines and is approximate.</p>
+  <h3>Events dated ${year} (${ids.length})</h3>${ids.map(evHtml).join('')||'<p class="meta">None recorded.</p>'}`}
+function show(id){sel=id;const s=D.seg[id],p=D.pl[id];
+  const ids=(evBy[id]||[]).sort((a,b)=>D.ev[a].y-D.ev[b].y);
+  const head=s?`<h2>${esc(s.n)}</h2><p class="meta">Track segment · in use ${esc(s.ar||'?')} to ${esc(s.br||'?')} · <span class="tag ${s.c}">${s.c}</span></p>
+    <p class="meta">Basis: ${esc(s.src)}</p>${s.note?`<p class="meta">${esc(s.note)}</p>`:''}`
+   :`<h2>${esc(p.n)}</h2><p class="meta">${esc(p.t)} · ${esc(p.loc)}</p><p class="meta">Position: ${esc(p.pc||'not located')}</p><p class="meta">Basis: ${esc(p.src)}</p>`;
+  side.innerHTML=head+`<p><button class="lnk" id="back">← Back to ${year}</button></p><h3>Linked events (${ids.length})</h3>${ids.map(evHtml).join('')||'<p class="meta">No events linked yet.</p>'}`;
+  document.getElementById('back').onclick=()=>{sel=null;draw()};draw()}
+const side=document.getElementById('side');
+side.addEventListener('click',e=>{const t=e.target.dataset?.t;if(t){const o=D.seg[t]||D.pl[t];if(year<o.a||year>o.b){year=Math.min(Math.max(o.a,1887),1932);sl.value=year}show(t)}});
+const sl=document.getElementById('sl');sl.oninput=()=>{year=+sl.value;draw()};draw();
+</script></body></html>
