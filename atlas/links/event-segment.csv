@@ -132,7 +132,7 @@ evt:b79d8b85,seg:tejon-n3,mentions,Roswell line on North Tejon
 evt:94fa427c,seg:roswell-1,closes,Roswell loop abandonment authorized
 evt:f14ca3dc,seg:roswell-1,closes,Roswell loop service ended
 evt:f14ca3dc,seg:tejon-n3,closes,Roswell loop service ended
-evt:1dc67c64,seg:roswell-1,mentions,Roswell bridge on the Rapid Transit line by 1891
+evt:1dc67c64,seg:tejon-n3,mentions,Roswell bridge on the Rapid Transit line by 1891 (before the 1894 Roswell extension)
 evt:415e3225,seg:austin-1,opens,Austin Bluffs line in service by Nov 1890
 evt:415e3225,seg:austin-3,opens,Austin Bluffs line in service by Nov 1890
 evt:2011760b,seg:broadmoor-cutoff,opens,New cañon line joining old Broadmoor line
@@ -188,3 +188,18 @@ evt:51f184a7,seg:pinegrove-1,proposed,Loop letting Broadmoor and Canon cars run 
 evt:77198f69,seg:lakecir-1,mentions,Broadmoor loop
 evt:1bd18e48,seg:lakecir-1,mentions,Broadmoor loop
 evt:eb421ead,seg:institute-2,construction,Grading for the Institute street line Dec 1902
+evt:e086cf59,seg:roswell-1,opens,Track extended from Tejon St to the town of Roswell
+evt:e086cf59,seg:roswell-2,opens,Track extended to the town of Roswell
+evt:a48dbedc,seg:roswell-2,mentions,Cars run to Roswell Park
+evt:dd201883,seg:roswell-1,mentions,Roswell car past the Glockner sanitarium
+evt:788d69be,seg:austin-3,construction,Track laid from the Austin Bluffs park to the city limits
+evt:a3dc35a5,seg:ppeast-1b,opens,Electric motor line through the Knob Hill addition completed
+evt:55f4cefe,seg:west-1,mentions,Double track electric road through Colorado City
+evt:207404aa,seg:west-1,reroutes,Manitou line rebuilt along Fountain Creek
+evt:973b47d7,seg:west-1,mentions,New Manitou roadbed wide enough for double track
+evt:eab50d6b,seg:ruxton-1,proposed,Manitou street railway via Manitou Ave and Ruxton Ave to Iron Springs
+evt:1c6fce8e,seg:ruxton-1,opens,Manitou electric line extended to the cog depot in 1895
+evt:a87da412,seg:west-h,mentions,Huerfano St viaduct cost share
+evt:7ef87010,seg:tejon-n2,mentions,Tejon St bridge over the Rock Island cut carries the tracks
+evt:f50b733e,seg:west-1,mentions,Viaduct or crossing for the motor line over the railway tracks
+evt:76729f7c,seg:west-1,mentions,Grade crossing of the railway on Huerfano St

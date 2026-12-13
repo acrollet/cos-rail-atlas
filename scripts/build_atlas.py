@@ -47,7 +47,8 @@ for l in open('assets/manifest.jsonl'):
     mid = 'media:' + r['asset_id']
     media[mid] = {'id': mid, 'source': 'src:' + r['catalog_id'] if r.get('catalog_id') else None, 'title': r.get('title'), 'area': r.get('area'),
                   'path': (r.get('derivative') or r.get('local_path')) if pub else None, 'publishable': pub, 'pd_basis': r.get('pd_basis'),
-                  'credit': r.get('credit_line'), 'date': parse_date(str(r.get('date_created') or '')), 'camera': None}
+                  'credit': r.get('credit_line'), 'date': parse_date(str(r.get('date_created') or '')), 'camera': None,
+                  'event': r.get('event_id'), 'page': r.get('page')}
 # segments
 segments = {}
 g = json.load(open('gis/streetcar-segments.geojson'))

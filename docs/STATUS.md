@@ -69,3 +69,16 @@ Brief: [GOAL.md](GOAL.md). Started 2026-12-12 21:11 (lead: Opus 5.5, high).
   - Gazette 1901-12-29: the new cañon line leaves the old line at Jenkins' pond in Ivywild and is double track throughout. This matches the tejon-cheyenne connector.
   - Gazette 1910-08-22: the college detour (Cache la Poudre, Nevada) is confirmed in 1910.
 - Not confirmed on the scan (the crop missed or the item reads differently): 1903-01-01 year review, 1911-02-27 golf-club letter, 1913-11-20, 1910-01-25, 1911-08-18.
+
+### 2026-12-12 · Workstream E.3, Gazette pass for 1891–1900; workstream C, topo layers
+- 257 street-railway passages pulled from the 690 Gazette issues of 1891–1900. Three Sonnet agents extracted 52 records, and every quote was checked against the OCR. I kept 20 that bear on the map, in research/track-events/125-gazette-1890s.csv (now merged).
+- Map changes:
+  - Roswell extension from Tejon St, Gazette 1894-10-23 p.8 (page-checked). roswell-1..5 now start 1894-10; the 1891 "Roswell bridge" item now links to tejon-n3.
+  - Manitou line rebuilt along Fountain Creek with room for double track (1892).
+  - Colorado City had double track by 1892.
+  - Manitou Electric to the cog depot in 1895.
+  - Knob Hill motor line complete Jan 1891.
+- Still unmodelled: the 1890s Cheyenne Cañon line (a "Cheyenne car line" by 1894; end of line at the cañon by 1900). Its route before the 1902 Cheyenne Blvd line is unknown, so it is listed as unresolved, not drawn. This is the likely main part of the mid-1890s shortfall (model 16.6 route miles in 1895 against the 22 miles of the CSRT ad and Ormes).
+- 39 public-domain clippings in media/public/clippings, one per page-checked Gazette event (assets/candidates/130-gazette-clippings.jsonl, made by scripts/make_clippings.py).
+- Topo: the GeoPDFs cannot be read by this GDAL build, but the USGS GeoTIFFs of the same scans can. gis/topo/warp_topo.py cuts them to the study area in Web Mercator at 9 m/px. Editions: 1893, 1909 and 1942 (1:125,000) and 1951 (1:62,500).
+  - Spot check: the Printers Home on the 1909 sheet falls within about 60 m of its modern position, which is within the drafting accuracy of a 1:125,000 map.
