@@ -155,3 +155,35 @@ evt:77198f69,seg:pinegrove-1,mentions,Broadmoor Casino / Stratton Park loop
 evt:1bd18e48,seg:pinegrove-1,mentions,Broadmoor loop to Stratton Park
 evt:135c79f0,seg:tejon-n2,mentions,North End additions horse line
 evt:59b6c107,seg:college-1,mentions,Tejon horse route (college detour)
+evt:9ec6fdf6,seg:west-1,mentions,Colorado City-Manitou car operating 1898
+evt:9ec6fdf6,seg:manitou-1,mentions,Colorado City-Manitou car operating 1898
+evt:4e3644fb,seg:pp-h,mentions,Pikes Peak Ave track 1890-98
+evt:d36c032e,seg:pp-h,mentions,Pikes Peak Ave track 1890-98
+evt:553b0e82,seg:ppeast-2,mentions,1892 east extension to Knob Hill (Pikes Peak Ave east)
+evt:bc974529,seg:ppeast-2,mentions,1892 east extension to Knob Hill (Pikes Peak Ave east)
+evt:18c1bb4c,seg:manitou-1,opens,first electric car to Manitou Oct 1890
+evt:18c1bb4c,seg:west-1,mentions,Manitou electric route via W Colorado
+evt:7ed98479,seg:west-1,mentions,planned Springs-Manitou electric road
+evt:7ed98479,seg:manitou-1,mentions,planned Springs-Manitou electric road
+evt:88889829,seg:manitou-1,mentions,Soda Springs stop in Manitou
+evt:44984a22,seg:manitou-1,mentions,Manitou casino switches
+evt:fbe74c9e,seg:manitou-1,mentions,end of old Manitou car line
+evt:37131dbb,seg:institute-2,mentions,Institute St extension 1901; earliest Institute segment
+evt:55ff1f9c,seg:wahsatch-1,mentions,transfer point named
+evt:55ff1f9c,seg:west-1,mentions,transfer point named
+evt:55ff1f9c,seg:spruce-1,mentions,transfer point named
+evt:55ff1f9c,seg:huerfano-h,mentions,transfer point named
+evt:a5204c6d,seg:lasanimas-e,mentions,Las Animas St service demanded
+evt:aa53225a,seg:loop-pp,mentions,Tejon Huerfano Pikes Peak and loop franchise
+evt:aa53225a,seg:loop-huerfano,mentions,Tejon Huerfano Pikes Peak and loop franchise
+evt:aa53225a,seg:tejon-n1,mentions,Tejon Huerfano Pikes Peak and loop franchise
+evt:aa53225a,seg:tejon-s1,mentions,Tejon Huerfano Pikes Peak and loop franchise
+evt:3faa718c,seg:ppeast-2,mentions,1890 line east to city limits and Knob Hill
+evt:3faa718c,seg:ppeast-1,mentions,1890 line east to city limits
+evt:49c17e8d,seg:loop-pp,mentions,franchise names Pikes Peak Ave loop
+evt:93621f57,seg:austin-1,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line
+evt:93621f57,seg:austin-2,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line
+evt:93621f57,seg:austin-3,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line
+evt:dfc115ef,seg:austin-1,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line
+evt:dfc115ef,seg:austin-2,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line
+evt:dfc115ef,seg:austin-3,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line

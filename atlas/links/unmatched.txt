@@ -1,35 +1,37 @@
-E Pikes Peak Ave Cascade-Nevada pre-1903 (Tejon trunk crossing) | evt:4e3644fb
-Pikes Peak Ave tracks 1890-1898 | evt:d36c032e
-Boulevard Park (Ivywild) line | evt:3fbdb74c
-Boulevard Park trolley park extension | evt:5dc9af22
-Palmer Park short line | evt:dfc115ef
-Palmer Park short line | evt:93621f57
-Myron Stratton Home extension from Broadmoor | evt:9eb8d4fb
-Dixon Park North Canon line | evt:c5685063
-Garden of the Gods / Balanced Rock / Iron Springs line | evt:79b27900
-Soda Springs trolley stop, Manitou | evt:88889829
-26th St at W Colorado Ave, Colorado City | evt:5e74b8d9
-Spruce and Walnut Sts Yampa to Huerfano | evt:17eaf40e
-South line ATSF bridge to Ivywild and Broadmoor | evt:5bc9c7d7
-Pikes Peak Ave at Prospect St | evt:3c952f0c
-Prospect St and Cache la Poudre St extension | evt:f36de100
-Prospect St and Cache la Poudre St extension | evt:4ec94b74
-North Cascade Ave North End horse line | evt:135c79f0
-South Cheyenne Canon line 1890 | evt:fb285c41
-Tejon St extension to Palmer Park | evt:9be6e770
-Balanced Rock station Manitou line | evt:58ab7ac7
-Cheyenne Mtn zoo line | evt:63ac1112
-Red Peak Scenic Incline Manitou | evt:620fda08
-Las Animas St (extent unspecified) | evt:a5204c6d
-Institute St extension north 1901 | evt:37131dbb
-Spruce St extension 1000 block to 1800 block (Cooper Ave) | 1143120d
-S Nevada Ave under-crossing at D&RG tracks | a29a593e
-N Cascade Ave Pikes Peak to Kiowa; Sierra Madre St; North/South Park Place | 64678039
-N Nevada Ave Cache la Poudre to Pampa | f8961ced
-Knob Hill / Grand View / East Colorado Springs 1890 line to city limits | 3faa718c
-Casino (Manitou) | 44984a22
-Day's addition line | 50a0d40f
-Scenic railroad Manitou along foothills to Stratton Park | 285d2173
-Colorado City double-track streets | 4b71423a
-Line extension to the mines | 6c983253
-Garden of the Gods / old county road trolley | b25b07e0
+# Event references not matched to a segment or place when first linked, with their current status.
+# Generated after the 2026-12-12 linking pass; "unresolved" names a street or line not yet modelled.
+E Pikes Peak Ave Cascade-Nevada pre-1903 (Tejon trunk crossing) | evt:4e3644fb | linked: seg:pp-h
+Pikes Peak Ave tracks 1890-1898 | evt:d36c032e | linked: seg:pp-h
+Boulevard Park (Ivywild) line | evt:3fbdb74c | unresolved: Boulevard Park Ivywild line; no street given
+Boulevard Park trolley park extension | evt:5dc9af22 | unresolved: Boulevard Park Ivywild line; no street given
+Palmer Park short line | evt:dfc115ef | linked: seg:austin-1, seg:austin-2, seg:austin-3
+Palmer Park short line | evt:93621f57 | linked: seg:austin-1, seg:austin-2, seg:austin-3
+Myron Stratton Home extension from Broadmoor | evt:9eb8d4fb | unresolved: Myron Stratton Home extension; street not in segments
+Dixon Park North Canon line | evt:c5685063 | unresolved: North Canon line to Dixon Park not in segments
+Garden of the Gods / Balanced Rock / Iron Springs line | evt:79b27900 | unresolved: Garden of the Gods / Balanced Rock line not in segments
+Soda Springs trolley stop, Manitou | evt:88889829 | linked: seg:manitou-1
+26th St at W Colorado Ave, Colorado City | evt:5e74b8d9 | linked: seg:west-1
+Spruce and Walnut Sts Yampa to Huerfano | evt:17eaf40e | linked: seg:spruce-1, seg:walnut-1
+South line ATSF bridge to Ivywild and Broadmoor | evt:5bc9c7d7 | linked: seg:tejon-s2, seg:nevada-s1
+Pikes Peak Ave at Prospect St | evt:3c952f0c | unresolved: Prospect St not in segments
+Prospect St and Cache la Poudre St extension | evt:f36de100 | unresolved: Prospect St not in segments
+Prospect St and Cache la Poudre St extension | evt:4ec94b74 | unresolved: Prospect St not in segments
+North Cascade Ave North End horse line | evt:135c79f0 | linked: seg:tejon-n2
+South Cheyenne Canon line 1890 | evt:fb285c41 | unresolved: 1890 South Cheyenne Canon right of way; pre-1902 canon route not modelled
+Tejon St extension to Palmer Park | evt:9be6e770 | unresolved: Palmer Park line not in segments
+Balanced Rock station Manitou line | evt:58ab7ac7 | unresolved: Balanced Rock station location not modelled
+Cheyenne Mtn zoo line | evt:63ac1112 | steam-other: Broadmoor Mountaineer zoo line not streetcar
+Red Peak Scenic Incline Manitou | evt:620fda08 | steam-other: incline
+Las Animas St (extent unspecified) | evt:a5204c6d | linked: seg:lasanimas-e
+Institute St extension north 1901 | evt:37131dbb | linked: seg:institute-2
+Spruce St extension 1000 block to 1800 block (Cooper Ave) | evt:1143120d | linked: seg:spruce-1
+S Nevada Ave under-crossing at D&RG tracks | evt:a29a593e | unresolved: S Nevada under-crossing at Rio Grande tracks not located
+N Cascade Ave Pikes Peak to Kiowa; Sierra Madre St; North/South Park Place | evt:64678039 | linked: place:drg-depot
+N Nevada Ave Cache la Poudre to Pampa | evt:f8961ced | linked: seg:college-1, seg:tejon-n1
+Knob Hill / Grand View / East Colorado Springs 1890 line to city limits | evt:3faa718c | linked: seg:ppeast-2, seg:ppeast-1
+Casino (Manitou) | evt:44984a22 | linked: seg:manitou-1
+Day's addition line | evt:50a0d40f | unresolved: Days addition line not in segments
+Scenic railroad Manitou along foothills to Stratton Park | evt:285d2173 | linked: place:stratton-park
+Colorado City double-track streets | evt:4b71423a | system-wide: franchise action no street
+Line extension to the mines | evt:6c983253 | system-wide: company rebuild or finance
+Garden of the Gods / old county road trolley | evt:b25b07e0 | unresolved: Garden of the Gods / Balanced Rock line not in segments

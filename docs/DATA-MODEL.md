@@ -38,6 +38,7 @@ Events and series points are already claims (they carry a source and confidence)
 ## Links
 - `atlas/links/event-segment.csv`: `event_id,segment_id,role` (opens, closes, double-tracks, reroutes, mentions).
 - `atlas/links/event-place.csv`, `atlas/links/line-segment.csv` (with `valid_from`,`valid_to`,`seq`).
+- `atlas/links/event-scope.csv`: `event_id,scope,why` for events that belong to no single segment: `system-wide`, `steam-other`, or `unresolved` (names a street not yet modelled).
 Event ids are assigned by row order in `all-track-events.csv` plus a content hash, so links survive re-sorting.
 
 ## Build

@@ -82,6 +82,9 @@ for r in rows('atlas/links/event-segment.csv'):
 for r in rows('atlas/links/event-place.csv'):
     if r['event_id'] not in events or r['place_id'] not in places: errors.append(f'bad link {r}'); continue
     events[r['event_id']]['places'].append({'id': r['place_id'], 'role': r['role']})
+for r in rows('atlas/links/event-scope.csv'):  # system-wide / steam-other / unresolved
+    if r['event_id'] not in events: errors.append(f'bad scope {r}'); continue
+    events[r['event_id']]['scope'] = r['scope']; events[r['event_id']]['scope_note'] = r['why']
 # series
 series = collections.OrderedDict()
 for r in rows('research/data/all-series.csv'):
@@ -112,6 +115,7 @@ rep = ["# Atlas build report (generated)", "",
        f"- events: {len(ev)} (high {sum(e['confidence']=='high' for e in ev)}, medium {sum(e['confidence']=='medium' for e in ev)}, low {sum(e['confidence']=='low' for e in ev)}; "
        f"page-checked {sum(e['checked']=='page' for e in ev)}, quote in OCR {sum(e['checked']=='ocr' for e in ev)})",
        f"- events linked to a segment or place: {sum(1 for e in ev if e['segments'] or e['places'])} of {len(ev)}",
+       f"- events linked or scoped (system-wide / steam-other): {sum(1 for e in ev if e['segments'] or e['places'] or e.get('scope') in ('system-wide','steam-other'))} of {len(ev)}; unresolved: {sum(1 for e in ev if e.get('scope')=='unresolved' and not (e['segments'] or e['places']))}",
        f"- events with a catalogued source: {sum(1 for e in ev if e['source'])} of {len(ev)}",
        f"- series: {len(series)} ({sum(len(s['points']) for s in series.values())} points)", f"- services: {len(services)}", f"- claims: {len(claims)}",
        f"- bundle: {os.path.getsize('atlas/dist/atlas.json')//1024} KB", "",
