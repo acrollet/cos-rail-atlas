@@ -240,3 +240,4 @@ Artifact "Colorado Springs passenger rail atlas, 1871–1971" (private to the ow
   - Model now: 21.2 route miles at the end of 1891 and 19.3 in mid-1895. The remaining gap to the 1892 text's ~28 is outside this map's area (the Cañon and Austin Bluffs lines), and the mid-1890s check stays open.
   - Local copy: media/local/maps/umn/kohler-1900-3158.jpg.
   - Next: a full-resolution tracing pass for the Spruce/Walnut and depot lines as of 1900.
+- 1900 Kohler map, second pass: the west-side line is drawn on Walnut St (Bijou to Mesa Road); walnut-1 now starts by 1900 (M). No other 1890s lines fall inside this map's area.
