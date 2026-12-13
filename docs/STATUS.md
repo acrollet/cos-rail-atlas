@@ -2,7 +2,7 @@
 
 ## Session of 2026-12-13, 11:05-12:05 (owner away): summary
 
-Published version 1797191338-5a4e (12:49; 21 of 24 places located, 13 events unresolved, rights review pass, parity 53 of 53). Before that: 1797190609-4107 (12:36; steam lines reach Manitou, parity 53 of 53, audit 9 warnings). Before that: 1797189837-2e60 (12:24; photo viewpoints). Earlier in the session: version 1797188470-e17d, parity 50 of 50, Leaflet smoke 5 of 5, model viewer 0 errors, check_model 0 failures, audit 0 errors (15 warnings).
+Published version 1797198816-90cc (14:53; adds the day-at-the-depot view, parity 60 of 60; rights spot-check kept 45 of 53 public-domain rulings). Before that: 1797191338-5a4e (12:49; 21 of 24 places located, 13 events unresolved, rights review pass, parity 53 of 53). Before that: 1797190609-4107 (12:36; steam lines reach Manitou, parity 53 of 53, audit 9 warnings). Before that: 1797189837-2e60 (12:24; photo viewpoints). Earlier in the session: version 1797188470-e17d, parity 50 of 50, Leaflet smoke 5 of 5, model viewer 0 errors, check_model 0 failures, audit 0 errors (15 warnings).
 
 - **Built:** Ride the line (`view=ride`), field mode (`view=field`; tested with simulated GPS only), accessibility pass (7 checks).
 - **Geometry:** D&RG Manitou branch west of Colorado City now follows the northern line on the 1909 topo: median 8 m, max 64 m against the 1909 trace (was 64 m and 208 m). The west part was traced from that sheet, so real accuracy is about 60 m. The A3 row and the "up to 208 m" caveat below predate this.
