@@ -1,0 +1,23 @@
+series,place,year,value,unit,source_url,source_page_or_table,notes
+streetcar_headway_peak_manitou,Colorado Springs,1907,8,minutes,,"Cafky & Haney 1983 p.34 (1907 Information Guide p.11), IMG_5659","10 min 6:04-8:04 am and after 8:04 pm; last car 11:04"
+streetcar_headway_north_tejon,Colorado Springs,1907,8,minutes,,"Cafky & Haney 1983 p.34, IMG_5659","from 5:54 am; last car 11:33"
+streetcar_headway_cheyenne_canon,Colorado Springs,1907,16,minutes,,"Cafky & Haney 1983 p.34, IMG_5659","from 6:39 am; last car 10:55"
+streetcar_headway_broadmoor,Colorado Springs,1907,16,minutes,,"Cafky & Haney 1983 p.34, IMG_5659","from 7:03 am; last car 11:25"
+streetcar_headway_spruce_st,Colorado Springs,1907,15,minutes,,"Cafky & Haney 1983 p.34, IMG_5659","from 6:18 am; last car 10:48"
+streetcar_headway_institute_st,Colorado Springs,1907,15,minutes,,"Cafky & Haney 1983 p.34, IMG_5659","leaves Huerfano & Tejon; from 6:25 am; last car 10:55"
+streetcar_headway_wahsatch,Colorado Springs,1907,15,minutes,,"Cafky & Haney 1983 p.34, IMG_5659","from 6:15 am; last car 10:45"
+streetcar_headway_knob_hill,Colorado Springs,1907,30,minutes,,"Cafky & Haney 1983 p.34, IMG_5659","from 6:47 am; last car 10:47"
+streetcar_headway_prospect_lake,Colorado Springs,1907,15,minutes,,"Cafky & Haney 1983 p.34, IMG_5659","Prospect Lake and Cemetery; from 6:45 am; last car 10:45"
+csi_car_receipts_feb,Colorado Springs,1913,23541.85,USD,,"Cafky & Haney 1983 p.41, IMG_5673",
+csi_car_receipts_aug,Colorado Springs,1913,68879.90,USD,,"Cafky & Haney 1983 p.41, IMG_5673",
+csi_car_receipts_jul_sep,Colorado Springs,1913,186350.45,USD,,"Cafky & Haney 1983 p.41, IMG_5673","about 42% of the year's total"
+csi_fare_base,Colorado Springs,1913,5,cents,,"Cafky & Haney 1983 p.41, IMG_5673","+5 cents to Manitou, Broadmoor, Cheyenne Valley-Stratton Park"
+csi_deficit,Colorado Springs,1919,1509,USD,,"Cafky & Haney 1983 p.41, IMG_5673","smallest deficit of the teens"
+csi_deficit,Colorado Springs,1929,48000,USD,,"Cafky & Haney 1983 p.43, IMG_5666","nearly $48,000"
+csi_deficit,Colorado Springs,1930,96803.30,USD,,"Cafky & Haney 1983 p.43, IMG_5666",
+automobiles_registered,Colorado Springs and suburbs,1906,92,vehicles,,"Cafky & Haney 1983 pp.42-43, IMG_5666",
+automobiles_registered,Colorado Springs and suburbs,1926,12885,vehicles,,"Cafky & Haney 1983 p.43, IMG_5666",
+csi_city_property_tax,Colorado Springs,1929,40000,USD/year,,"Cafky & Haney 1983 p.43, IMG_5666","quoted in Lloyd's purchase proposal"
+csi_purchase_offer_price,Colorado Springs,1929,500000,USD,,"Cafky & Haney 1983 p.43, IMG_5666","proposed sale to the city; not taken up"
+cs_bus_co_new_buses,Colorado Springs,1932,22,vehicles,,"Cafky & Haney 1983 p.44, IMG_5667","White buses; plus 5 ex-CS&I buses"
+csrt_track_miles,Colorado Springs,1895,22,miles,,"Lewis p.95 CSRT advertisement, IMG_5697; Ormes p.90 map","advertisement also gives 7.5-minute service"

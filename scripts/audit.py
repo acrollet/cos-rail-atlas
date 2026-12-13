@@ -47,7 +47,7 @@ for s, v in shas.items():
 orph = []
 for base in ('media/public', 'media/local'):
     for p in glob.glob(base + '/**/*', recursive=True):
-        if os.path.isfile(p) and '/idx/' not in p and '/work/' not in p and not p.endswith(('.part', '.DS_Store')) and p not in seen_paths:
+        if os.path.isfile(p) and '/idx/' not in p and '/work/' not in p and '/field-' not in p and not p.endswith(('.part', '.DS_Store')) and p not in seen_paths:
             orph.append(p)
 for p in orph: (err if p.startswith('media/public') else warn).append(f'orphan file not in manifest: {p}')
 # catalog

@@ -39,7 +39,7 @@ This draft is built from `research/track-events/all-track-events.csv`, the SRJ a
 | South: Stratton Park / Cheyenne Cañon | S. Tejon south over Fountain Creek → Cheyenne Rd → Stratton Park terminal | 1898 (Cheyenne Park) / 1902 terminal | — | 1932 | M |
 | Broadmoor / Ivywild | South from the ATSF/RI bridge to Ivywild and Broadmoor (Lake Ave to the Casino) | by 1898–1910 (photo) | — | 1932? | L/M |
 | Pikes Peak Ave east | Pikes Peak Ave east past Wahsatch toward Prospect Lake / Boulevard Park | by 1890s (photos); extension 1901 | — | 1932 | M |
-| Wahsatch / Knob Hill | Wahsatch Ave north; Corona St; San Miguel / Weber / Fontanero | Knob Hill 1892 | 1917 reroute onto Corona | 1932 | H (1917) / M |
+| Wahsatch / Knob Hill | Wahsatch Ave north; Corona St; San Miguel / Weber / Fontanero | Knob Hill 1892 | 1916–17: Corona built north from San Miguel to Fontanero; San Miguel, Weber, and Fontanero (Tejon–Corona) removed; Knob Hill rerouted through the Santa Fe underpass to the Printers Home loop (Cafky & Haney p.41) | 1932 | H |
 | Nob Hill (Kiowa) | Kiowa St, Wahsatch – El Paso | ? | — | 1917-07-18 | H (end only) |
 | El Paso St | El Paso St south of Pikes Peak; extended to Kiowa (1917) | by 1909 | 1917 extension | 1932 | M/H |
 | Platte Ave east | Platte Ave east of Wahsatch (and Institute St?) | by 1909 | — | ? | M |
@@ -48,7 +48,7 @@ This draft is built from `research/track-events/all-track-events.csv`, the SRJ a
 ## Open conflicts to resolve
 1. First electric operation to Manitou: June or October 1890.
 2. Stratton Park: "Cheyenne Park" in 1898 vs. the terminal built in 1902. Possibly two stages.
-3. Bus conversion date: 1926 / 1931 / 1932. The last electric car (30 Apr 1932) is firmer.
+3. Bus conversion date: 1926 / 1931 / 1932. **Resolved (H):** Cafky & Haney (1983) p.44 says the last cars ran on 30 Apr 1932 and Colorado Springs Bus Co. began on 1 May 1932. The 1926 date matches the MER&C closure after Labor Day 1926 and the seasonal buses. See research/120-penrose-field-visit.md.
 4. Power house: SRJ 1903 and the 1909 view put it at Rio Grande and Sierra Madre. The 1900 Sanborn (sheet 19) and the 1907 directory have a power house at Tejon and Moreno. Both may be right: the 1907 Sanborn labels the Tejon/Moreno building "Old Power Ho. Vacant", so the old plant was at Tejon/Moreno and a new one was built at Rio Grande/Sierra Madre in about 1901–02. **Resolved (H):** the 1907 Sanborn shows both. Sheet 63 labels "Old Power Ho. Vacant" beside the car sheds on E. Moreno at Tejon; sheet 61 shows the "Colorado Springs Inter Urban Ry Co. Power House" at W. Rio Grande and S. Sierra Madre. So the old plant was at Tejon/Moreno and the new one (SRJ 1903) at Rio Grande/Sierra Madre.
 5. The downtown loop block (SRJ says one 400 × 400 ft block; the 1909 drawing appears to show Pikes Peak–Cascade–Huerfano–Nevada).
 

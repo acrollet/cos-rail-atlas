@@ -47,7 +47,7 @@ To: CU Boulder Libraries map library contact (via colorado.edu/libraries "Ask a 
 Ask whether Cafky & Haney, *Pikes Peak Trolleys*, is available for reading at the library, and whether there are route maps or plates inside it. Also ask about the 1917 and 1922 Sanborn editions and any 1930s–1940s aerial photographs.
 
 ## In person (whenever convenient)
-- **PPLD or the Pioneers Museum:** read Cafky & Haney and photograph its route maps and roster pages, for reference only, not for publishing.
+- ~~**PPLD or the Pioneers Museum:** read Cafky & Haney and photograph its route maps and roster pages.~~ **Done 2026-12-12** (45 photos). Still missing: pp.1–11, 13–32, 46–61 and 64–72, which include the Roswell, Stratton Park and 1901–02 rebuilding chapters, and the rest of the bibliography.
 - **Penrose Library (Colorado Springs):** Gazette microfilm for the four key dates (1917 depot opening; April 30, 1932 last trolley; 1966/67 last Rio Grande and Rock Island trains; April 30, 1971 last Santa Fe train).
 - **Field photos:** surviving remnants (Santa Fe and D&RG depots, the Midland roundhouse, the Incline route, cog depot, Stratton Park/Cheyenne Cañon terminal site, Colorado Ave track area).
 
