@@ -1,10 +1,10 @@
 # Collection audit
 
-- assets in manifest: 995 ({'downloaded': 960, 'skipped': 35})
-- public media: 772 MB
+- assets in manifest: 998 ({'downloaded': 963, 'skipped': 35})
+- public media: 773 MB
 - catalog records: 1885
 - data values: 1500
-- errors: 0; warnings: 8; notes: 0
+- errors: 0; warnings: 15; notes: 0
 
 ## Errors
 
@@ -14,7 +14,14 @@
 - same URL in 3 assets: ['srj-1903-p648', 'srj-1903-p648a', 'srj-1903-p648b'] https://archive.org/download/streetrailwayjo221903newy/page/n667.jpg
 - same URL in 2 assets: ['srj-1903-p649', 'srj-1903-p649a'] https://archive.org/download/streetrailwayjo221903newy/page/n668.jpg
 - same URL in 2 assets: ['srj-1903-p650', 'srj-1903-p650a'] https://archive.org/download/streetrailwayjo221903newy/page/n669.jpg
+- same URL in 2 assets: ['erj-1909-p-xv-a', 'erj-1909-p-xv-b'] https://libraryarchives.metro.net/DPGTL/ERJ/erj-electric-railway-journal/1909-erj-volume-3
+- PD-eligible asset stored local without keep_local: engineering-a0013
+- PD-eligible asset stored local without keep_local: usgs-topo-1948-24000-400772-tif
+- orphan file not in manifest: media/local/directories/1892.pdf
+- orphan file not in manifest: media/local/directories/1890.pdf
 - orphan file not in manifest: media/local/directories/1906-07.pdf
+- orphan file not in manifest: media/local/directories/1890.txt
+- orphan file not in manifest: media/local/directories/1892.txt
 - orphan file not in manifest: media/local/directories/1906-07.txt
 - 35 data values without source_url
 

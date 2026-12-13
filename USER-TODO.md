@@ -138,3 +138,9 @@ Two things would unblock them:
   - The 1963-corrected sheet 77 keeps the 1907 frame and depot drawing. It adds no freeway-era or new street features in the main frame, so it gives no new control points; an inset of W Vermijo and S Chestnut is now shown on sheet 130.
   - The site's terms say the maps may not be downloaded, clipped, printed, resold, retained or used for commercial or business research purposes. Copyright is held by EDR. So these scans are for reading facts only, not for georeferencing.
   - The 1890-1900 editions are a possible source for 1890s buildings (car barns, depots); they were not searched.
+
+## From the 2026-12-13 away session
+- [ ] **Gazette for 1902-05-10 to 05-14 and 1902-06-01 to 06-08** (not in NewspaperArchive): first-car day of the new Cheyenne Cañon line, the Wahsatch line and the Broadmoor cut-off. Microfilm at PPLD or GenealogyBank.
+- [ ] **Decide:** should canon-old-1 and canon-old-2 (now ending 1902-03) end when the new Cañon line opened? No source gives their closing.
+- [ ] **Field mode on your phone:** check that the artifact viewer allows location access and that real GPS works (tested with simulated GPS only).
+- [ ] The 1890 and 1892 directory PDFs are still in ~/Downloads (copies are in media/local/directories).

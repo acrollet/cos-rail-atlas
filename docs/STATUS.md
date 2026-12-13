@@ -1,5 +1,16 @@
 # Goal run status
 
+## Session of 2026-12-13, 11:05-12:05 (owner away): summary
+
+Published version 1797188470-e17d. Tests: parity 50 of 50, Leaflet smoke 5 of 5, model viewer 0 errors, check_model 0 failures, audit 0 errors (15 warnings).
+
+- **Built:** Ride the line (`view=ride`), field mode (`view=field`; tested with simulated GPS only), accessibility pass (7 checks).
+- **Geometry:** D&RG Manitou branch west of Colorado City now follows the northern line on the 1909 topo: median 8 m, max 64 m against the 1909 trace (was 64 m and 208 m). The west part was traced from that sheet, so real accuracy is about 60 m. The A3 row and the "up to 208 m" caveat below predate this.
+- **Dates from Gazette pages:** Institute St and Platte Ave east opened 1902-12-17; Fontanero to the golf grounds 1910-07-21/28; new Cañon line and Broadmoor cut-off in use between 1902-05 and 1902-09-30 (first-car day not found).
+- **Events:** 309; 14 unresolved.
+- **Not done:** sheet 77 stays held (depot is not on the National Register; no dated lengths for the 1911 and 1919 additions); D&RG depot model not built; no new vehicle models (no widths or heights).
+- **NewspaperArchive:** 34 page views in total today.
+
 <!-- goal3-table -->
 ## Current state: GOAL-3 checks
 
