@@ -36,3 +36,21 @@ Brief: [GOAL.md](GOAL.md). Started 2026-12-12 21:11 (lead: Opus 5.5, high).
   - two links of the 1887–88 horse line to the 1890 electric segment;
   - a 1902 Costilla crossing linked to the 1906 Costilla line.
 - First 8 claims in atlas/claims.csv: west-h opening date, the Austin Bluffs closing date, Knob Hill routing after 1917 (PUC vs p.41), and the extent of the central loop (SRJ 1903 vs the 1917 map).
+
+### 2026-12-12 · Workstream A, 1920s length check against the PUC
+- Downloaded the Colorado PUC biennial reports for 1917–18 and 1918–30 to media/local/work/puc (state publications; local only).
+- Each report has a table "Miles of road operated (single track)". Figures for CS&I:
+  - 1921-12-31: 24.92 mi
+  - 1923-12-31: 25.02 mi
+  - 1926-01-01: 24.56 mi
+  - 1928-01-01: 22.46 mi
+  - 1930-01-01: 22.40 mi
+  - Added to research/data/61-csir-ridership-puc.csv.
+- New script gis/route_length.py gives modelled route miles on any date.
+- The changes in the PUC mileage line up with the map:
+  - 1923–26: −0.46 mi. The Roswell loop models at 0.52 mi, so tejon-n3 (Tejon to Harrison) stays to 1932, as the 1932 map draws it.
+  - 1926–28: −2.10 mi. The Wahsatch–Corona–Fontanero line models at 2.25 mi and is dotted on the 1932 map, so those 5 segments now end "by 1928-01-01" (L).
+- Remaining gap: the model runs about 2.8 mi above the PUC figure in every year (27.9 against 24.9 in 1921; 25.1 against 22.4 in 1930).
+  - Candidates: nevada-s1 (1.13 mi, dotted on the 1932 map), oak-1 (0.37), elpaso-2 (0.75, extent unknown), spruce-1 (0.83) and ppeast-1 (1.17, which may not have run past the Santa Fe tracks after 1909).
+  - Not changed without evidence; this is the next thing to settle with the 1932 map at higher resolution or the Sanborn sheets.
+- 1903 (SRJ: 39 track miles): the model gives 25.8 route / 29.0 track miles. That fails the 10% check. SRJ's figure counts all track (double track, sidings, barns) and the 1890s lines that the model still lacks (Austin Bluffs right of way, the Boulevard Park/Ivywild line). Listed in GAPS.
