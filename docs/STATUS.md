@@ -542,3 +542,5 @@ The 1891 and 1903 figures fall because Fontanero St (about 0.38 mi) no longer co
 - **3D.** The candidates were rescored under the reference-only rule, and a new model was built: the CS&I power house of 1902. Its sources are the SRJ 1903 plan and section, the ERJ 1909-10-02 plate XV exterior (public domain) and Sanborn sheet 61; it is drawn on the map at its wall height, 10.44 m. The D&RG depot still lacks a footprint and heights.
 - **App.** Chart y-axes, label deduplication and placement, a position-unknown note, the Leaflet page following link changes, and the 1925 schematic labels; parity 36/36.
 
+
+- Republished 2026-12-13 as version 1797182282-2a03 after the follow-up work: parity 37/37, Leaflet smoke 5/5, CSP model viewer clean, audit 0 errors.
