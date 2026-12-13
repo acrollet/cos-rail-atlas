@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
-"""Build gis/rails/drg-manitou-colorado-city.geojson: the D&RG Manitou branch through Colorado City, spliced into
-the shared Fountain Creek corridor by gis/build_segments.py ('splice:' token in gis/steam-segments.csv).
+"""Build gis/rails/drg-manitou-colorado-city.geojson: the D&RG Manitou branch from Manitou Ave (east Manitou) through
+Colorado City, spliced into the corridor by gis/build_segments.py ('splice:' token in gis/steam-segments.csv; the row's
+path_from is this file's first point, on Manitou Ave, so the corridor west of the rejoin is replaced whole).
 
 Parts, west to east:
+  0. east Manitou to about 31st St (refit 2026-12-13): drg-manitou-1909-trace.geojson, a DP trace
+     (trace_1909_125k.py) of the northern of the two railroad symbols the 1909 1:125,000 topo draws west of Colorado
+     City. The southern one is the Midland grade (US 24, Midland Expressway); the 1893 sheet draws the same pair and
+     letters the southern one "Midland Railroad". The trace is cut where it meets Manitou Ave (streetcar manitou-1;
+     west of there the sheet draws railroad, road and streetcar as one band) and where it reaches part 1. Simplified
+     at 5 m. 1:125,000 drafting: position good to about the 60 m drafting limit, no better.
   1. west of S 24th St (old S 4th St): drg-manitou-west-guide.json, points read by eye on the USGS 1948 1:24,000
      Colorado Springs quadrangle (scan 400772): a railroad symbol along the north bank of Fountain Creek from about
      26th St, then a dashed line to the Midland line near 31st St. Low confidence (the branch west of Colorado City
@@ -15,7 +22,7 @@ Parts, west to east:
      railroad labelled "Denver and Rio Grande Western" on the 1948 1:24,000 sheet (trace_1948_24k.py, checked by eye).
 The corridor east and west of the splice is unchanged."""
 import json, os, numpy as np
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
 from shapely.ops import transform
 from pyproj import Transformer
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -28,15 +35,27 @@ san = [tuple(np.array([x, y, 1]) @ A) for y, x in json.load(open('gis/rails/sanb
 west = [tuple(p) for p in json.load(open('gis/rails/drg-manitou-west-guide.json'))][:-1]   # last point = sheet's NW end
 east = [tuple(p) for p in json.load(open('gis/rails/drg-manitou-1948-trace.geojson'))['geometry']['coordinates']][1:]
 east_m = transform(fwd, LineString(east)).simplify(3.0)                  # drop the trace's pixel jitter
-pts = west + san + [inv(*c) for c in east_m.coords]
+# part 0: the 1909 trace, from where it meets Manitou Ave (snapped onto manitou-1's TIGER line) to just short of part 1
+t09 = json.load(open('gis/rails/drg-manitou-1909-trace.geojson'))['geometry']['coordinates']
+A_ = [f for f in json.load(open('gis/streetcar-segments.geojson'))['features'] if f['properties']['id'] == 'manitou-1'][0]['geometry']
+m1 = transform(fwd, LineString(A_['coordinates'] if A_['type'] == 'LineString' else A_['coordinates'][0]))
+t09m = [fwd(*c) for c in t09]
+i0 = min(range(len(t09m) // 4), key=lambda i: m1.distance(Point(t09m[i])))             # meeting point, west quarter
+w0 = fwd(*west[0])
+i1 = min(range(len(t09m)), key=lambda i: Point(t09m[i]).distance(Point(w0)))          # nearest the 1948 guide's start
+start = m1.interpolate(m1.project(Point(t09m[i0])))
+p0m = LineString([(start.x, start.y)] + t09m[i0 + 1:i1]).simplify(5.0)
+p0 = [inv(*c) for c in p0m.coords]
+pts = p0 + west + san + [inv(*c) for c in east_m.coords]
 line = transform(fwd, LineString(pts))
 out = {'type': 'Feature', 'properties': {
     'id': 'drg-manitou-colorado-city', 'segment': 'seg:drg-manitou',
-    'sources': 'Sanborn 1907 sheet 99 (Library of Congress; public domain); USGS 1:24,000 Colorado Springs 1948 (scan 400772; public domain)',
-    'parts': [{'from': 0, 'to': len(west), 'basis': '1948 1:24,000 topo, read by eye (railroad symbol, then dashed grade); low'},
-              {'from': len(west), 'to': len(west) + len(san), 'basis': 'Sanborn 1907 sheet 99 track centreline'},
-              {'from': len(west) + len(san), 'to': len(pts), 'basis': '1948 1:24,000 topo, D&RGW railroad symbol (DP trace)'}],
+    'sources': 'USGS 1:125,000 topo 1909 (scan 402962; public domain); Sanborn 1907 sheet 99 (Library of Congress; public domain); USGS 1:24,000 Colorado Springs 1948 (scan 400772; public domain)',
+    'parts': [{'from': 0, 'to': len(p0), 'basis': '1909 1:125,000 topo, northern railroad symbol west of Colorado City (DP trace, checked by eye); starts on Manitou Ave (manitou-1)'},
+              {'from': len(p0), 'to': len(p0) + len(west), 'basis': '1948 1:24,000 topo, read by eye (railroad symbol, then dashed grade); low'},
+              {'from': len(p0) + len(west), 'to': len(p0) + len(west) + len(san), 'basis': 'Sanborn 1907 sheet 99 track centreline'},
+              {'from': len(p0) + len(west) + len(san), 'to': len(pts), 'basis': '1948 1:24,000 topo, D&RGW railroad symbol (DP trace)'}],
     'length_m': round(line.length)},
     'geometry': {'type': 'LineString', 'coordinates': [[round(x, 6), round(y, 6)] for x, y in pts]}}
 json.dump(out, open('gis/rails/drg-manitou-colorado-city.geojson', 'w'), indent=0)
-print(len(pts), 'points', round(line.length), 'm')
+print(len(pts), 'points', round(line.length), 'm; part 0 from trace index', i0, 'to', i1, 'start', [round(v, 6) for v in inv(start.x, start.y)], 'gap to guide', round(Point(t09m[i1-1]).distance(Point(w0))), 'm')

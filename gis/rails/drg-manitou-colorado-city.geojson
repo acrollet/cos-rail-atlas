@@ -3,29 +3,106 @@
 "properties": {
 "id": "drg-manitou-colorado-city",
 "segment": "seg:drg-manitou",
-"sources": "Sanborn 1907 sheet 99 (Library of Congress; public domain); USGS 1:24,000 Colorado Springs 1948 (scan 400772; public domain)",
+"sources": "USGS 1:125,000 topo 1909 (scan 402962; public domain); Sanborn 1907 sheet 99 (Library of Congress; public domain); USGS 1:24,000 Colorado Springs 1948 (scan 400772; public domain)",
 "parts": [
 {
 "from": 0,
-"to": 7,
+"to": 18,
+"basis": "1909 1:125,000 topo, northern railroad symbol west of Colorado City (DP trace, checked by eye); starts on Manitou Ave (manitou-1)"
+},
+{
+"from": 18,
+"to": 25,
 "basis": "1948 1:24,000 topo, read by eye (railroad symbol, then dashed grade); low"
 },
 {
-"from": 7,
-"to": 29,
+"from": 25,
+"to": 47,
 "basis": "Sanborn 1907 sheet 99 track centreline"
 },
 {
-"from": 29,
-"to": 43,
+"from": 47,
+"to": 61,
 "basis": "1948 1:24,000 topo, D&RGW railroad symbol (DP trace)"
 }
 ],
-"length_m": 3777
+"length_m": 6564
 },
 "geometry": {
 "type": "LineString",
 "coordinates": [
+[
+-104.902982,
+38.857427
+],
+[
+-104.902521,
+38.85755
+],
+[
+-104.901301,
+38.857468
+],
+[
+-104.90041,
+38.857653
+],
+[
+-104.898442,
+38.858325
+],
+[
+-104.898345,
+38.858597
+],
+[
+-104.896574,
+38.859446
+],
+[
+-104.89461,
+38.859601
+],
+[
+-104.893497,
+38.859368
+],
+[
+-104.892678,
+38.858972
+],
+[
+-104.88893,
+38.858113
+],
+[
+-104.886625,
+38.856984
+],
+[
+-104.883627,
+38.85605
+],
+[
+-104.880342,
+38.855191
+],
+[
+-104.876803,
+38.853951
+],
+[
+-104.875752,
+38.853563
+],
+[
+-104.875181,
+38.85324
+],
+[
+-104.873688,
+38.852737
+],
 [
 -104.873602,
 38.85266
