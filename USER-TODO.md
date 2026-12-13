@@ -127,3 +127,7 @@ Two things would unblock them:
 - Events are in research/track-events/140-newspaperarchive-2026-12-13.csv (OCR snippets, not yet page-checked).
 
 - **Colorado Historic Newspapers Collection, searched 2026-12-13 (3 searches):** no Colorado Springs paper turns up for 1890-97: "Austin Bluff" + car finds only Denver and Boulder papers. For 1917-25, "car line" + abandon and "street car" tracks removed find no item on the C.S.&I. closings; the Colorado Springs items there come mostly from the Rocky Mountain News. So neither the Austin Bluffs closing nor the 1918-21 closings is answered here. The remaining route is GenealogyBank (Gazette 1883-1922, paid), or the Gazette microfilm at PPLD or Colorado College.
+- **DPL / ProQuest Digital Sanborn Maps, checked 2026-12-13 (viewed only).** Colorado Springs editions held: Nov 1883, Oct 1886, 1886-88, Aug 1890, Oct 1892, Nov 1895, Oct 1900, 1907, and 1907 corrected to Jan 1963 (2 vols; sheet 77 is in vol. 2).
+  - The 1963-corrected sheet 77 keeps the 1907 frame and depot drawing. It adds no freeway-era or new street features in the main frame, so it gives no new control points; an inset of W Vermijo and S Chestnut is now shown on sheet 130.
+  - The site's terms say the maps may not be downloaded, clipped, printed, resold, retained or used for commercial or business research purposes. Copyright is held by EDR. So these scans are for reading facts only, not for georeferencing.
+  - The 1890-1900 editions are a possible source for 1890s buildings (car barns, depots); they were not searched.
