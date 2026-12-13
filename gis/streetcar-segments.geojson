@@ -3813,11 +3813,11 @@
 "street": "E Fontanero St",
 "from_street": "N Tejon St",
 "to_street": "N Weber St",
-"valid_from": "by 1909-04-01",
+"valid_from": "by 1910-07-24",
 "valid_to": "1917",
 "confidence": "L",
-"sources": "Cafky & Haney p.41; Gazette 1909-04-01 (franchise for an extension of the Fontanero St line to the golf grounds)",
-"notes": "p.41 says Fontanero from Tejon to Corona was dismantled in 1916\u201317, but PUC Decision 121 discontinues only Weber\u2013Corona; end date for this block uncertain; Opening date unknown: shown from 1909-04-01, when the Gazette reports a franchise to extend the Fontanero St line, so the line existed by then; it may be as early as weber-1 (1902), which ends at Fontanero. (Before 2026-12-13 the app drew it from Jan 1887 by default, cut off from the network.)",
+"sources": "Cafky & Haney p.41; Gazette 1909-03-01 and 1909-03-09 (franchise requested for a street railway on Fontanero St); Gazette 1910-06-16 (\"Tejon-Fontanero car-line is now building\", runs to the new golf club); Gazette 1910-07-24 (ad: ride on the new Tejon-Fontanero car) [NewspaperArchive via PPLD (Colorado Springs Gazette, OCR snippets read 2026-12-13)]",
+"notes": "p.41 says Fontanero from Tejon to Corona was dismantled in 1916\u201317, but PUC Decision 121 discontinues only Weber\u2013Corona; end date for this block uncertain; Built as the Tejon-Fontanero line in June-July 1910: the Gazette reports the franchise request in March 1909, the line \"now building\" on 1910-06-16, and the \"new\" car by 1910-07-24 (OCR snippets). Earlier reading of \"by 1909-04-01\" superseded.",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -3878,11 +3878,11 @@
 "street": "E Fontanero St",
 "from_street": "N Weber St",
 "to_street": "N Corona St",
-"valid_from": "by 1909-04-01",
+"valid_from": "by 1910-07-24",
 "valid_to": "1917-07-19",
 "confidence": "H",
-"sources": "Cafky & Haney p.41; PUC Decision 121 (1917-07-19; report p.37, page-checked); Gazette 1909-04-01 (franchise for an extension of the Fontanero St line to the golf grounds)",
-"notes": "Service discontinued by PUC Decision 121; part of the pre-1917 Wahsatch line via Weber; Opening date unknown: shown from 1909-04-01, when the Gazette reports a franchise to extend the Fontanero St line, so the line existed by then; it may be as early as weber-1 (1902), which ends at Fontanero. (Before 2026-12-13 the app drew it from Jan 1887 by default, cut off from the network.)",
+"sources": "Cafky & Haney p.41; PUC Decision 121 (1917-07-19; report p.37, page-checked); Gazette 1909-03-01 and 1909-03-09 (franchise requested for a street railway on Fontanero St); Gazette 1910-06-16 (\"Tejon-Fontanero car-line is now building\", runs to the new golf club); Gazette 1910-07-24 (ad: ride on the new Tejon-Fontanero car) [NewspaperArchive via PPLD (Colorado Springs Gazette, OCR snippets read 2026-12-13)]",
+"notes": "Service discontinued by PUC Decision 121; part of the pre-1917 Wahsatch line via Weber; Built as the Tejon-Fontanero line in June-July 1910: the Gazette reports the franchise request in March 1909, the line \"now building\" on 1910-06-16, and the \"new\" car by 1910-07-24 (OCR snippets). Earlier reading of \"by 1909-04-01\" superseded. The Weber-Corona block may instead have been part of the 1902 Wahsatch line via Weber; not resolved.",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -4719,12 +4719,12 @@
 "line": "Institute St line (north)",
 "street": "N Institute St",
 "from_street": "E Boulder St",
-"to_street": "E Cache la Poudre St",
-"valid_from": "1902",
+"to_street": "E Uintah St",
+"valid_from": "by 1902-12-18",
 "valid_to": "1932-04-30",
 "confidence": "L",
-"sources": "1901 franchise; Gazette 1901-06-30; Cafky & Haney 1932 map",
-"notes": "North end uncertain",
+"sources": "1901 franchise; Gazette 1901-06-30; Cafky & Haney 1932 map; Gazette 1902-10-23, 1902-11-06, 1902-11-26 (letter), 1902-12-11, Weekly Gazette 1902-12-18 [\"Cars will be run on the new Institute street line today, going as far north as Uintah street\"] [NewspaperArchive via PPLD (Colorado Springs Gazette, OCR snippets read 2026-12-13)]",
+"notes": "First cars about 1902-12-17, north to Uintah St (Weekly Gazette 1902-12-18). Construction was held up for months in 1902 because the company could not get the right to cross the Santa Fe tracks (Gazette 1902-08-22, 1902-11-26), so the line reached the network across the Santa Fe; which street it used before the 1906 Nob Hill line is still not known. North end moved from Cache la Poudre to Uintah 2026-12-13.",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -4825,6 +4825,58 @@
 [
 -104.807634,
 38.846092
+],
+[
+-104.807628,
+38.846355
+],
+[
+-104.807625,
+38.846495
+],
+[
+-104.807594,
+38.847147
+],
+[
+-104.807582,
+38.847411
+],
+[
+-104.807582,
+38.847647
+],
+[
+-104.807581,
+38.847665
+],
+[
+-104.807551,
+38.848404
+],
+[
+-104.807549,
+38.848427
+],
+[
+-104.807529,
+38.848681
+],
+[
+-104.807506,
+38.848975
+],
+[
+-104.807476,
+38.849361
+],
+[
+-104.807447,
+38.84986
+],
+[
+-104.80743,
+38.850156
 ]
 ]
 }

@@ -315,3 +315,10 @@ evt:8e56fe24,seg:austin-1,opens,"Two cars running on the Austin Bluff line, 1890
 evt:8e56fe24,seg:austin-2,opens,"Two cars running on the Austin Bluff line, 1890-08-24"
 evt:8e56fe24,seg:austin-3,opens,"Two cars running on the Austin Bluff line, 1890-08-24"
 evt:8e56fe24,seg:austin-4,opens,"Two cars running on the Austin Bluff line, 1890-08-24"
+evt:a4d7c438,seg:fontanero-1a,mentions,Franchise requested for a street railway on Fontanero St (1909)
+evt:78d70e89,seg:fontanero-1a,opens,Tejon-Fontanero line under construction June 1910
+evt:78d70e89,seg:fontanero-2,opens,Tejon-Fontanero line runs to the new golf club
+evt:84595e1f,seg:fontanero-1a,opens,New Tejon-Fontanero car running by 1910-07-24
+evt:84595e1f,seg:fontanero-1b,opens,New Tejon-Fontanero car running by 1910-07-24
+evt:c7eca366,seg:institute-2,mentions,Construction held up by the Santa Fe crossing (1902)
+evt:157a33f3,seg:institute-2,opens,First cars on Institute St to Uintah St
