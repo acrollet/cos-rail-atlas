@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { loadView, type View } from './data/load';
-import { T0, T1, yearOf, hasMonthlyEvents, type Scope } from './data/derive';
+import { T0, T1, yearOf, hasMonthlyEvents, nearestSnapshot, type Scope } from './data/derive';
 import { MapView, legacyHash, type Base, type MapPos } from './map/MapView';
 import { Panel, type Tab } from './panel/Panel';
 const ModelViewer = lazy(() => import('./models/ModelViewer').then(m => ({ default: m.ModelViewer })));
@@ -15,12 +15,14 @@ export function App() {
   const [t, setT] = useState(init.t ?? 1907 * 12 + 6);
   const [base, setBase] = useState<Base>(init.base ?? 'roads');
   const [sel, setSel] = useState<string | null>(init.sel ?? null);
-  const [tab, setTab] = useState<Tab>(init.view === 'data' ? 'data' : 'events');
+  const [tab, setTab] = useState<Tab>(init.view === 'data' ? 'data' : init.view === 'routes' || init.view === 'schematic' ? 'routes' : 'events');
+  const [routeMode, setRouteMode] = useState<'map' | 'schematic'>(init.view === 'schematic' ? 'schematic' : 'map');
   const [scope, setScope] = useState<'all' | Scope>('all');
   const [fitKey, setFitKey] = useState(init.sel && !init.at ? 1 : 0);
   const [pos, setPos] = useState<MapPos | null>(init.at ?? null);
   const [model, setModel] = useState<string | null>(init.view === 'model' ? init.model ?? null : null);
   const [playing, setPlaying] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [jump, setJump] = useState<MapPos | null>(null);
   const timer = useRef<number | null>(null);
 
@@ -33,7 +35,8 @@ export function App() {
       if (h.t != null) setT(h.t);
       if (h.base) setBase(h.base);
       setSel(h.sel ?? null);
-      setTab(h.view === 'data' ? 'data' : 'events');
+      setTab(h.view === 'data' ? 'data' : h.view === 'routes' || h.view === 'schematic' ? 'routes' : 'events');
+      if (h.view === 'schematic' || h.view === 'routes') setRouteMode(h.view === 'schematic' ? 'schematic' : 'map');
       setModel(h.view === 'model' ? h.model ?? null : null);
       if (h.at) { setPos(h.at); setJump(h.at); } else if (h.sel) setFitKey(k => k + 1);
     };
@@ -42,9 +45,10 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const h = writeHash({ t, view: model ? 'model' : tab === 'data' && !sel ? 'data' : 'map', at: pos, sel, base, model });
+    const v = model ? 'model' : tab === 'data' && !sel ? 'data' : tab === 'routes' ? (routeMode === 'schematic' ? 'schematic' : 'routes') : 'map';
+    const h = writeHash({ t, view: v, at: pos, sel, base, model });
     if (location.hash !== h) history.replaceState(null, '', h);
-  }, [t, tab, pos, sel, base, model]);
+  }, [t, tab, pos, sel, base, model, routeMode]);
 
   useEffect(() => {
     if (!playing) return;
@@ -57,6 +61,7 @@ export function App() {
 
   const select = useCallback((id: string, fit = false) => {
     if (!view) return;
+    if (view.routes[id]) { setSel(id); if (fit) setFitKey(k => k + 1); return; }
     const o = view.segs[id] ?? view.places[id];
     if (!o) return;
     setSel(id);
@@ -67,6 +72,7 @@ export function App() {
   if (err) return <p className="meta" style={{ padding: 20 }}>Could not load the atlas data: {err}</p>;
   if (!view) return <p className="meta" style={{ padding: 20 }}>Loading the atlas…</p>;
 
+  function nearestSnapshotOf(m: number) { return nearestSnapshot(view as View, m)?.snapshot ?? null; }
   const y = yearOf(t);
   const label = (hasMonthlyEvents(view, y) ? MO[t % 12] + ' ' : '') + y;
   return (
@@ -88,10 +94,15 @@ export function App() {
       </header>
       <MapView view={view} t={t} base={base} sel={sel} fitKey={fitKey} initialPos={init.at ?? null} jump={jump}
         onSelect={id => select(id)} onMove={setPos} onModel={setModel}
+        routesSnap={tab === 'routes' ? (sel && view.routes[sel] ? view.routes[sel].snapshot : nearestSnapshotOf(t)) : null}
         onFail={() => { if (new URLSearchParams(location.search).get('nofallback') === null) setTimeout(() => location.replace('atlas-leaflet.html' + legacyHash()), 1200); }} />
+      <div id="sheet" className={sheetOpen ? 'open' : ''}>
+      <button id="sheet-handle" aria-expanded={sheetOpen} onClick={() => setSheetOpen(o => !o)}>{sheetOpen ? 'Show more map' : 'Show more of the panel'}</button>
       <Panel view={view} t={t} sel={sel} tab={tab} scope={scope}
         onTab={x => { setTab(x); setSel(null); }} onScope={setScope}
-        onLink={id => select(id, true)} onBack={() => setSel(null)} onModel={setModel} />
+        onLink={id => select(id, true)} onBack={() => setSel(null)} onModel={setModel}
+        routeMode={routeMode} onRouteMode={setRouteMode} />
+      </div>
       {model && <Suspense fallback={<div className="modal"><p className="meta">Loading the 3D viewer…</p></div>}><ModelViewer models={view.models} id={model} onPick={setModel} onClose={() => setModel(null)} /></Suspense>}
     </div>
   );

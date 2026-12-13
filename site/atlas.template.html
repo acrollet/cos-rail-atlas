@@ -42,7 +42,7 @@ const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec
 const T0=1871*12,T1=1971*12+11;let t=1907*12+6,sel=null,tab='events',scope='all',base='roads',playing=null;
 const yrOf=x=>Math.floor(x/12);
 const map=L.map('map',{preferCanvas:true,zoomSnap:.5}).setView([38.835,-104.835],13);
-const roadL=L.polyline(D.roads.map(r=>r.map(c=>[c[1],c[0]])),{color:'#c9c1b0',weight:1,interactive:false}).addTo(map);
+const roadG={};for(const[y,cs]of Object.entries(D.roads))roadG[y]=L.polyline(cs.map(r=>r.map(c=>[c[1],c[0]])),{color:y==='u'?'#d6cfbf':'#c9c1b0',weight:1,dashArray:y==='u'?'3 2':null,interactive:false});
 const sanL=L.layerGroup(D.ov.map(o=>L.imageOverlay(o.u,o.b,{opacity:.85,alt:'Sanborn 1907 sheet '+o.n})));
 const topoL={};for(const o of D.topo)topoL[o.id]=L.imageOverlay(o.u,o.b,{opacity:.9,alt:'USGS topographic map '+o.y});
 let curTopo=null;
@@ -61,6 +61,7 @@ const phL=L.layerGroup().addTo(map);
 function label(){const y=yrOf(t),m=t%12;return (stepMonths()?MO[m]+' ':'')+y}
 function stepMonths(){const y=yrOf(t);return Object.values(D.ev).some(e=>e.t0!=null&&yrOf(e.t0)===y&&/^\d{4}-\d{2}/.test(e.d||''))}
 function draw(){document.getElementById('yr').textContent=label();sl.value=t;
+  for(const[y,l]of Object.entries(roadG))(y==='u'||+y<=yrOf(t))?l.addTo(map):l.remove(); // streets from their plat year
   for(const[id,l]of Object.entries(segL)){const s=D.seg[id],on=t>=s.a&&t<=s.b;on?l.addTo(map):l.remove();
     l.setStyle({weight:id===sel?7:(s.m==='streetcar'?4:3.5),color:id===sel?'#22201c':col(s)})}
   for(const[id,m]of Object.entries(plL)){const p=D.pl[id];(t>=p.a&&t<=p.b)?m.addTo(map):m.remove();m.setStyle({fillColor:id===sel?'#a8321d':'#fff'})}

@@ -100,6 +100,13 @@ for label, ids, target, tol in PATHS:
     if abs(v - target) > tol * target: fail.append(f'{label}: {v:.2f} mi, target {target} ±{tol:.0%}')
     else: print(f'ok  {label}: {v:.2f} (target {target} ±{tol:.0%})')
 
+# 8: routes as operated (GOAL-3 C1): every linked segment is in service on the route's snapshot date
+for rid, rt in A.get('routes', {}).items():
+    for l in rt['segments']:
+        if not _on(SEG[l['id']], rt['snapshot']):
+            fail.append(f"route {rid}: {l['id']} is not in service on the snapshot date {rt['snapshot']}")
+print(f"ok  routes: {len(A.get('routes', {}))} routes, {sum(len(r['segments']) for r in A.get('routes', {}).values())} links checked against their snapshot dates")
+
 # 7: geometry lint
 import warnings; warnings.filterwarnings('ignore', category=DeprecationWarning)
 from geometry_lint import lint

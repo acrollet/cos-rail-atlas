@@ -5,10 +5,14 @@ import json, os, glob, re
 from shapely.geometry import shape
 os.chdir(os.path.join(os.path.dirname(__file__), '..'))
 A = json.load(open('atlas/dist/atlas.json'))
-roads = []
+# modern streets grouped by subdivision plat year (gis/street-years.json); 'u' = undated, shown in every year
+SY = json.load(open('gis/street-years.json'))['years'] if os.path.exists('gis/street-years.json') else {}
+roads = {}
 for f in json.load(open('gis/base/tiger2024-roads-cos.geojson'))['features']:
-    g = shape(f['geometry']).simplify(0.00008)
-    for part in getattr(g, 'geoms', [g]): roads.append([[round(x, 5), round(y, 5)] for x, y in part.coords])
+    g = shape(f['geometry'])
+    for i, part in enumerate(getattr(g, 'geoms', [g])):
+        y = SY.get(f"{f['properties']['linearid']}:{i}")
+        roads.setdefault(str(y) if y else 'u', []).append([[round(x, 5), round(v, 5)] for x, v in part.simplify(0.00008).coords])
 def mon(d, end=False):
     """Date dict -> month index (year*12 + month-1); None if undated."""
     if not d: return None

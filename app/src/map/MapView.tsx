@@ -19,6 +19,7 @@ interface Props {
   onMove: (p: MapPos) => void;
   onModel: (id: string) => void;
   onFail?: () => void;
+  routesSnap?: string | null; // when set, colour the map by the routes of this snapshot date
 }
 
 const RED = '#a8321d', BLUE = '#1f4e8c';
@@ -43,7 +44,7 @@ export function legacyHash(): string {
   return parts.length ? '#' + parts.join('&') : '';
 }
 
-export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onFail }: Props) {
+export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onFail, routesSnap = null }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const ready = useRef(false);
@@ -69,6 +70,18 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[...(x.footprint as [number, number][]), (x.footprint as [number, number][])[0]]] },
         properties: { id: x.id, name: '3D model: ' + x.title, a: pl?.a ?? 0, b: pl?.b ?? 99999 } };
     });
+    // routes as operated: one feature per (route, segment); routes sharing a segment are drawn side by side
+    const routeFeatures: GeoJSON.Feature[] = [];
+    for (const sn of view.snapshots) {
+      const on: Record<string, string[]> = {};
+      for (const rid of sn.routes) for (const sid of view.routes[rid].segs) (on[sid] ??= []).push(rid);
+      for (const [sid, rids] of Object.entries(on)) {
+        const g = view.segs[sid]?.geometry;
+        if (!g) continue;
+        rids.forEach((rid, i) => routeFeatures.push({ type: 'Feature', geometry: g,
+          properties: { id: rid, seg: sid, name: view.routes[rid].name, color: view.routes[rid].color, snap: sn.snapshot, off: (i - (rids.length - 1) / 2) * 4.5 } }));
+      }
+    }
     let m: MLMap;
     try {
     m = new maplibregl.Map({
@@ -81,6 +94,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           places: { type: 'geojson', data: { type: 'FeatureCollection', features: placeFeatures } },
           photos: { type: 'geojson', data: { type: 'FeatureCollection', features: photoFeatures } },
           footprints: { type: 'geojson', data: { type: 'FeatureCollection', features: footprints } },
+          routes: { type: 'geojson', data: { type: 'FeatureCollection', features: routeFeatures } },
         },
         layers: [
           { id: 'bg', type: 'background', paint: { 'background-color': '#ebe6da' } },
@@ -94,6 +108,8 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
             paint: { 'line-color': ['case', ['get', 'steam'], BLUE, RED], 'line-width': ['case', ['get', 'steam'], 3.5, 4] }, layout: { 'line-cap': 'round' } },
           { id: 'seg-low', type: 'line', source: 'segs', filter: ['get', 'low'],
             paint: { 'line-color': ['case', ['get', 'steam'], BLUE, RED], 'line-width': ['case', ['get', 'steam'], 3.5, 4], 'line-dasharray': [1.5, 1.75] } },
+          { id: 'routes', type: 'line', source: 'routes', filter: ['==', ['get', 'snap'], ''],
+            paint: { 'line-color': ['get', 'color'], 'line-width': 4, 'line-offset': ['get', 'off'] }, layout: { 'line-cap': 'round', 'line-join': 'round' } },
           { id: 'places', type: 'circle', source: 'places',
             paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 1.5 } },
           { id: 'photos', type: 'circle', source: 'photos',
@@ -113,7 +129,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
     m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Roads: US Census TIGER 2024, shown from their subdivision plat year (City of Colorado Springs; approximate). Overlays: USGS, Library of Congress (Sanborn).' }));
     const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
-    const hoverable = ['seg-solid', 'seg-low', 'places', 'photos', 'footprints'];
+    const hoverable = ['seg-solid', 'seg-low', 'routes', 'places', 'photos', 'footprints'];
     for (const l of hoverable) {
       m.on('mousemove', l, e => {
         m.getCanvas().style.cursor = 'pointer';
@@ -122,7 +138,11 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       });
       m.on('mouseleave', l, () => { m.getCanvas().style.cursor = ''; tip.remove(); });
     }
-    for (const l of ['seg-solid', 'seg-low', 'places']) m.on('click', l, e => { const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id); });
+    for (const l of ['seg-solid', 'seg-low', 'places']) m.on('click', l, e => {
+      if (e.features?.length && m.queryRenderedFeatures(e.point, { layers: ['routes'] }).length) return; // a route line on top wins
+      const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id);
+    });
+    m.on('click', 'routes', e => { const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id); });
     m.on('click', 'footprints', e => { const id = e.features?.[0]?.properties.id; if (id) cb.current.onModel(id); });
     m.on('click', 'photos', e => {
       const f = e.features?.[0];
@@ -161,14 +181,18 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       m.setFilter('places', f);
       m.setFilter('photos', f);
       m.setFilter('footprints', f);
-      m.setFilter('seg-sel', ['all', ['==', ['get', 'id'], sel ?? ''], f]);
+      const rsel = sel && view.routes[sel] ? view.routes[sel] : null;
+      m.setFilter('seg-sel', rsel ? ['in', ['get', 'id'], ['literal', rsel.segs]] : ['all', ['==', ['get', 'id'], sel ?? ''], f]);
+      // routes view: colour by route for the snapshot and fade the plain network
+      m.setFilter('routes', ['==', ['get', 'snap'], routesSnap ?? '']);
+      for (const l of ['seg-solid', 'seg-low']) m.setPaintProperty(l, 'line-opacity', routesSnap ? 0.22 : 1);
       m.setPaintProperty('places', 'circle-color', ['case', ['==', ['get', 'id'], sel ?? ''], RED, '#fff']);
       const topo = view.layers.topo.length ? nearestTopo(view, t) : null;
       for (const o of view.layers.topo) m.setLayoutProperty('ov-' + o.id, 'visibility', base === 'topo' && topo?.id === o.id ? 'visible' : 'none');
       for (const o of view.layers.sanborn) m.setLayoutProperty('ov-' + o.id, 'visibility', base === 'sanborn' ? 'visible' : 'none');
     };
     if (ready.current) apply(); else m.once('atlas:ready', apply);
-  }, [t, base, sel, view]);
+  }, [t, base, sel, view, routesSnap]);
 
   useEffect(() => {
     if (jump && map.current) map.current.jumpTo({ center: [jump.lon, jump.lat], zoom: jump.zoom });
@@ -180,11 +204,11 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
   useEffect(() => {
     const m = map.current, sel = selRef.current;
     if (!m || !sel || !fitKey) return;
-    const s = view.segs[sel], p = view.places[sel];
-    if (s) {
+    const s = view.segs[sel], p = view.places[sel], r = view.routes[sel];
+    if (s || r) {
       const b = new maplibregl.LngLatBounds();
       const walk = (c: unknown): void => { if (Array.isArray(c) && typeof c[0] === 'number') b.extend(c as [number, number]); else if (Array.isArray(c)) c.forEach(walk); };
-      walk((s.geometry as GeoJSON.LineString).coordinates);
+      for (const g of s ? [s.geometry] : r.segs.map(id => view.segs[id]?.geometry).filter(Boolean)) walk((g as GeoJSON.LineString).coordinates);
       m.fitBounds(b, { padding: 80, maxZoom: 16, duration: 0 });
     } else if (p && p.lat != null && p.lon != null) {
       m.jumpTo({ center: [p.lon, p.lat], zoom: Math.max(m.getZoom(), 15) });

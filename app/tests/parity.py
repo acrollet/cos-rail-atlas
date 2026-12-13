@@ -162,6 +162,70 @@ with sync_playwright() as p:
                 check(f"G4: roster links to the vehicle model ({mm['id']})", mm['title'][:20] in page.inner_text('.model-side h2'))
                 page.click('.model-top button:has-text("Close")')
 
+    # GOAL-3 C1. Routes as operated: nearest snapshot, coloured by route, each route listed with its source
+    routes = atlas.get('routes', {})
+    page.goto(base + '#date=1924-07-01&view=routes&at=38.83,-104.83,12.5'); page.reload(); settle(page)
+    page.wait_for_selector('#snap-label')
+    lab = page.inner_text('#snap-label')
+    r1925 = sorted(k for k, r in routes.items() if r['snapshot'] == '1925-06-06')
+    shown = set(rendered(page, 'routes'))
+    listed = page.eval_on_selector_all('[data-route]', 'els => els.map(e => e.dataset.route)')
+    srcs = page.inner_text('#side')
+    check('C1: routes tab shows the nearest snapshot, coloured by route, with sources',
+          'June 1925' in lab and set(r1925) <= shown and set(r1925) <= set(listed) and srcs.count('Electric Railway Journal') >= len(r1925),
+          f'{len(shown & set(r1925))} of {len(r1925)} routes drawn')
+    page.click('[data-route="rt:1925-4"] button'); page.wait_for_selector('#side h2:has-text("Route 4")'); settle(page)
+    hi = page.evaluate("() => JSON.stringify(window.__atlasMap.getFilter('seg-sel'))")
+    check('C1: a route opens its panel and highlights its track', all(x['id'] in hi for x in routes['rt:1925-4']['segments']))
+    page.goto(base + '#date=1902-07-01&view=routes'); page.reload(); page.wait_for_selector('#snap-label')
+    check('C1: the snapshot follows the slider', 'October 1903' in page.inner_text('#snap-label'))
+
+    # GOAL-3 C2. Generated schematic: octilinear lines; clicking a line opens the evidence panel
+    page.goto(base + '#date=1924-07-01&view=schematic'); page.reload(); page.wait_for_selector('.schem polyline')
+    pts = page.eval_on_selector_all('.schem polyline[data-route^="rt:"]', 'els => els.map(e => e.getAttribute("points"))')
+    def octi(ps):
+        c = [tuple(map(float, q.split(','))) for q in ps.split()]
+        for (x0, y0), (x1, y1) in zip(c, c[1:]):
+            dx, dy = abs(x1 - x0), abs(y1 - y0)
+            if dx > 0.5 and dy > 0.5 and abs(dx - dy) > 1.0: return False
+        return True
+    first = page.eval_on_selector('.schem polyline[data-route="rt:1925-1"]', 'e => e.getAttribute("data-route")')
+    page.dispatch_event('.schem polyline[data-route="rt:1925-1"]', 'click'); page.wait_for_selector('#back')
+    seg_title = page.inner_text('#side h2')
+    check('C2: schematic lines are octilinear and open the evidence panel', len(pts) > 5 and all(octi(x) for x in pts) and bool(first)
+          and any(seg_title == s['line_name'] for s in atlas['segments'].values()), f'{len(pts)} route lines; clicked to "{seg_title}"')
+
+    # GOAL-3 C3. Depot departure board: nearest dated timetable; none for a depot without one
+    page.goto(base + '#date=1939-07-01&view=map&sel=place:drg-depot'); page.reload(); page.wait_for_selector('.board')
+    b39 = page.inner_text('.board'); n39 = page.locator('.board tbody tr').count()
+    page.goto(base + '#date=1909-07-01&view=map&sel=place:drg-depot'); page.reload(); page.wait_for_selector('.board')
+    b09 = page.inner_text('.board')
+    page.goto(base + '#date=1900-07-01&view=map&sel=place:gulf-depot'); page.reload(); page.wait_for_selector('#side h2')
+    none = 'No timetable in the collection' in page.inner_text('#side')
+    check('C3: departure board shows the nearest timetable, and says when there is none',
+          'November 1939' in b39 and n39 >= 6 and 'December 1909' in b09 and none, f'{n39} trains in 1939')
+
+    # GOAL-3 C4. Phone layout at 390 x 844
+    ph = b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    ph.on('pageerror', lambda e: errors.append('phone: ' + str(e)))
+    ph.goto(base + '#date=1907-07-01&view=map'); ph.reload(); ph.wait_for_selector('#sheet-handle')
+    ph.wait_for_function(JS_READY, timeout=30000)
+    box = lambda sel: ph.eval_on_selector(sel, 'e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }')
+    sl, hd, mp = box('#sl'), box('#sheet-handle'), box('#map')
+    small = ph.eval_on_selector_all('button.b, select, #sheet-handle', 'els => els.filter(e => e.offsetParent && (e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44)).map(e => e.textContent || e.id)')
+    wide = ph.evaluate('() => document.documentElement.scrollWidth')
+    ph.click('#sheet-handle'); ph.wait_for_timeout(400); sheet_open = box('#sheet')
+    ph.click('[role=tab]:has-text("Data")'); ph.wait_for_selector('.roster')
+    wide_data = ph.evaluate('() => Math.max(document.documentElement.scrollWidth, document.getElementById("side").scrollWidth)')
+    ph.click('.roster button.lnk'); ph.wait_for_selector('.model-side h2', timeout=20000)
+    mb = box('.modal-body')
+    ph.screenshot(path=os.path.join(os.path.dirname(__file__), 'phone-model.png'))
+    ok = (sl[3] >= 44 and sl[2] > 300 and mp[3] > 300 and hd[1] < 844 and not small and wide <= 390 and wide_data <= 392
+          and sheet_open[3] > 600 and mb[0] >= 0 and mb[2] <= 390 and mb[3] <= 844)
+    check('C4: phone layout (390x844): slider, map, bottom sheet, 44 px targets, Data tab and model viewer fit', ok,
+          f'slider {sl[3]:.0f}px high, small targets {small[:3]}, page width {wide}, data width {wide_data}, model {mb}')
+    ph.close()
+
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'last-run.png'))
     check('no page errors or external requests', not errors, '; '.join(errors[:5]))
     b.close()

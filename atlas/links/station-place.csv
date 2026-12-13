@@ -1,0 +1,5 @@
+station,place,from,to,source
+Rio Grande depot,place:drg-depot,,,timetable station name; the D&RG depot (places.csv)
+Santa Fe depot,place:atsf-depot-old,,1916-12-31,the pre-1917 Santa Fe depot (places.csv)
+Santa Fe depot,place:atsf-depot-1917,1917-01-01,,the 1917 Santa Fe depot (places.csv)
+Manitou depot,place:cog-depot,,,the Manitou & Pike's Peak depot (places.csv)

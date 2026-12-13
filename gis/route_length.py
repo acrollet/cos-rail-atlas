@@ -13,7 +13,8 @@ def on(s, d):
     """In service on date d (ISO). An end given as 'by X' (precision 'by') means closed on or
     before X, so the segment is out of service on X itself (the PUC counts on 1 January)."""
     a = s['valid_from']; b = s['valid_to']
-    lo = a.get('from') or a.get('to') or '1887-01-01'; hi = b.get('to') or b.get('from') or '1932-04-30'
+    lo = a.get('from') or a.get('to') or '1887-01-01'
+    hi = b.get('to') or b.get('from') or ('1932-04-30' if s.get('mode', 'streetcar') == 'streetcar' else '9999-12-31')  # no end: streetcars ended 1932; other lines still run
     if b.get('precision') == 'by':
         return lo <= d < hi
     return lo <= d <= hi

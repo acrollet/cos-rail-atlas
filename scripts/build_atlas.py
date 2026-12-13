@@ -112,18 +112,45 @@ for r in rows('research/data/all-series.csv'):
     s['points'].append({'place': r['place'], 'year': r['year'], 'value': v, 'unit': r['unit'], 'source_url': r['source_url'] or None, 'cite': r['source_page_or_table'], 'note': r['notes']})
 # services (timetables)
 services = []
+TT = {r['file']: r for r in rows('atlas/entities/timetables.csv')}
 for p in sorted(glob.glob('research/timetables/*.csv')):
+    tt = TT.get(os.path.basename(p)[:-4])
+    if not tt: errors.append(f"timetable {p} has no row in atlas/entities/timetables.csv")
     for i, r in enumerate(rows(p)):
         services.append({'id': f"svc:{os.path.basename(p)[:7]}-{i:02d}", 'operator_name': r['railroad'], 'train': r['train'], 'name': r['name'], 'direction': r['direction'],
                          'station': r['cos_station'], 'arr': r['cos_arr'] or None, 'dep': r['cos_dep'] or None, 'origin': r['origin'], 'origin_time': r['origin_time'],
-                         'destination': r['destination'], 'dest_time': r['dest_time'], 'days': r['days'], 'effective': parse_date(r['table_date']), 'cite': f"{r['og_table']}, p.{r['og_page']}, {r['photo']}", 'note': r['notes']})
+                         'destination': r['destination'], 'dest_time': r['dest_time'], 'days': r['days'], 'effective': parse_date(r['table_date']), 'cite': ', '.join(x for x in (r['og_table'], 'p.' + r['og_page'] if r['og_page'] else '', r['photo']) if x), 'note': r['notes'], 'place': None,
+                         'timetable': tt['title'] if tt else os.path.basename(p), 'timetable_url': (tt or {}).get('source_url') or None})
+# the depot each service used (atlas/links/station-place.csv: timetable station name -> place, by date)
+SP = rows('atlas/links/station-place.csv')
+for sv in services:
+    d = sv['effective']['from'] or sv['effective']['to'] or ''
+    for r in SP:
+        if r['station'] == sv['station'] and (not r['from'] or r['from'] <= d) and (not r['to'] or d <= r['to']):
+            sv['place'] = r['place']
+    if sv['place'] and sv['place'] not in places: errors.append(f"station-place: unknown place {sv['place']}")
 claims = rows('atlas/claims.csv')
 for c in claims:
     if not any(c['subject'] in d for d in (segments, places, operators, events)): errors.append(f"claim subject unknown: {c['subject']}")
 
 vehicles = {r['id']: r for r in rows('atlas/entities/vehicles.csv')}
+
+# routes as operated (docs/GOAL-3.md C1): atlas/entities/routes.csv, linked to segments in atlas/links/service-segment.csv
+svc_ids = {s['id'] for s in services}
+routes = {}
+for r in rows('atlas/entities/routes.csv'):
+    rt = {k: (v or None) for k, v in r.items()}
+    rt['services'] = [x for x in (r['services'] or '').split(';') if x]
+    for x in rt['services']:
+        if x not in svc_ids: errors.append(f"route {r['id']}: unknown service {x}")
+    rt['segments'] = []
+    routes[r['id']] = rt
+for r in rows('atlas/links/service-segment.csv'):
+    if r['route_id'] not in routes: errors.append(f"service-segment: unknown route {r['route_id']}"); continue
+    if r['segment_id'] not in segments: errors.append(f"service-segment: unknown segment {r['segment_id']}"); continue
+    routes[r['route_id']]['segments'].append({'id': r['segment_id'], 'source': r['source'], 'note': r['note'] or None})
 atlas = {'schema_version': 1, 'vehicles': vehicles, 'sources': sources, 'media': media, 'segments': segments, 'operators': operators, 'places': places,
-         'events': events, 'series': series, 'services': services, 'claims': claims}
+         'events': events, 'series': series, 'services': services, 'routes': routes, 'claims': claims}
 os.makedirs('atlas/dist', exist_ok=True)
 json.dump(atlas, open('atlas/dist/atlas.json', 'w'), separators=(',', ':'))
 ev = list(events.values())
@@ -136,7 +163,7 @@ rep = ["# Atlas build report (generated)", "",
        f"- events linked to a segment or place: {sum(1 for e in ev if e['segments'] or e['places'])} of {len(ev)}",
        f"- events linked or scoped (system-wide / steam-other): {sum(1 for e in ev if e['segments'] or e['places'] or e.get('scope') in ('system-wide','steam-other'))} of {len(ev)}; unresolved: {sum(1 for e in ev if e.get('scope')=='unresolved' and not (e['segments'] or e['places']))}",
        f"- events with a catalogued source: {sum(1 for e in ev if e['source'])} of {len(ev)}",
-       f"- series: {len(series)} ({sum(len(s['points']) for s in series.values())} points)", f"- services: {len(services)}", f"- claims: {len(claims)}",
+       f"- series: {len(series)} ({sum(len(s['points']) for s in series.values())} points)", f"- services: {len(services)}", f"- routes as operated: {len(routes)} ({len({r['snapshot'] for r in routes.values()})} snapshots; {sum(len(r['segments']) for r in routes.values())} segment links)", f"- claims: {len(claims)}",
        f"- bundle: {os.path.getsize('atlas/dist/atlas.json')//1024} KB", "",
        "## Events by decade"] + [f"- {k}s: {v}" for k, v in sorted(collections.Counter((e['date']['from'] or e['date']['to'] or '????')[:3] + '0' for e in ev).items())] + \
       ["", "## Unparsed dates"] + [f"- {a}: {b!r}" for a, b in unparsed] + ["", "## Errors"] + [f"- {e}" for e in errors] + ["", "## Notes"] + [f"- {n}" for n in notes]

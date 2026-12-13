@@ -1,9 +1,9 @@
-// Deep links: #date=1907-07-01&view=map|data|model&at=lat,lon,zoom&sel=<entity id>&layer=roads|topo|sanborn&model=<id>
+// Deep links: #date=1907-07-01&view=map|data|model|routes|schematic&at=lat,lon,zoom&sel=<entity id>&layer=roads|topo|sanborn&model=<id>
 // The prototype's form (#y=1907&m=7&sel=...&layer=...) is still read.
 import { T0, T1 } from './data/derive';
 import type { Base, MapPos } from './map/MapView';
 
-export interface UrlState { t: number; view: 'map' | 'data' | 'model'; at: MapPos | null; sel: string | null; base: Base; model: string | null }
+export interface UrlState { t: number; view: 'map' | 'data' | 'model' | 'routes' | 'schematic'; at: MapPos | null; sel: string | null; base: Base; model: string | null }
 
 const clamp = (t: number) => Math.max(T0, Math.min(T1, t));
 
@@ -18,7 +18,7 @@ export function readHash(h: string): Partial<UrlState> {
     out.t = clamp(Number(q.get('y')) * 12 + ((Number(q.get('m')) || 7) - 1));
   }
   const v = q.get('view');
-  if (v === 'map' || v === 'data' || v === 'model') out.view = v;
+  if (v === 'map' || v === 'data' || v === 'model' || v === 'routes' || v === 'schematic') out.view = v;
   const at = q.get('at');
   if (at) {
     const [lat, lon, zoom] = at.split(',').map(Number);

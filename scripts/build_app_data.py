@@ -17,6 +17,7 @@ for d in ('data', 'overlays', 'media'):
     os.makedirs(f'{OUT}/{d}', exist_ok=True)
 A = json.load(open('atlas/dist/atlas.json'))
 shutil.copyfile('atlas/dist/atlas.json', f'{OUT}/data/atlas.json')
+if os.path.exists('atlas/dist/schematic.json'): shutil.copyfile('atlas/dist/schematic.json', f'{OUT}/data/schematic.json')  # GOAL-3 C2
 
 # streets grouped by approximate first year (gis/street-years.json, from subdivision plat dates); y absent = undated
 SY = json.load(open('gis/street-years.json'))['years'] if os.path.exists('gis/street-years.json') else {}
@@ -56,6 +57,10 @@ json.dump(layers, open(f'{OUT}/data/layers.json', 'w'), indent=1)
 # the Leaflet prototype, as a fallback for browsers without WebGL (the app links to it and switches to it)
 if os.path.exists('site/atlas.html'):
     html = open('site/atlas.html').read().replace('../media/public/', 'media/public/')
+    note = ('<div id="simpler" role="note" style="flex:1 1 100%;padding:6px 10px;background:#fff6dc;border:1px solid #d8d2c4;border-radius:6px;font:13px system-ui">'
+            'This is the <b>simpler map</b> (Leaflet), for browsers without WebGL. It has the same track, streets and evidence, '
+            'but not the routes view, schematic, departure boards or 3D models. <a href="index.html">Open the full atlas</a>.</div>')
+    html = html.replace('<header>', '<header>' + note, 1)
     open(f'{OUT}/atlas-leaflet.html', 'w').write(html)   # its clippings and photos are the media copied below
 
 n = 0

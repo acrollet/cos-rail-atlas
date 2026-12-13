@@ -10,6 +10,7 @@ python3 scripts/data_dictionary.py           # research/data/DICTIONARY.md
 python3 scripts/inventory.py                 # catalog/INVENTORY.md
 python3 gis/build_segments.py                # gis/streetcar-segments.geojson (needs shapely)
 python3 scripts/build_atlas.py >/dev/null    # atlas/dist/atlas.json + report.md (docs/DATA-MODEL.md)
+python3 scripts/build_schematic.py >/dev/null  # atlas/dist/schematic.json (GOAL-3 C2)
 python3 gis/test_geometry_lint.py >/dev/null || { echo "geometry lint self-test failed"; exit 1; }
 python3 scripts/check_model.py               # model guard (GOAL-2 E1, GOAL-3 A1); non-zero exit on failure
 python3 scripts/build_site.py >/dev/null     # site/atlas.html (time map + evidence panel)

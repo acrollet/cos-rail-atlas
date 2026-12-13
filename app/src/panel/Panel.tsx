@@ -1,7 +1,67 @@
 import type { View } from '../data/load';
-import { yearOf, type EventView, type ChartView, type Scope } from '../data/derive';
+import { yearOf, nearestSnapshot, serviceT, type EventView, type ChartView, type Scope } from '../data/derive';
+import type { Schematic, Service } from '../data/types';
 
-export type Tab = 'events' | 'data';
+export type Tab = 'events' | 'data' | 'routes';
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monthLabel = (m: number) => `${MO[m % 12]} ${Math.floor(m / 12)}`;
+
+/** Minutes after midnight of a timetable clock time ("10:40 AM", "9:05 PM"), for sorting. */
+function clock(s: string | null): number {
+  const m = /(\d{1,2}):(\d{2})\s*([AP])/i.exec(s || '');
+  if (!m) return 9999;
+  return ((Number(m[1]) % 12) + (m[3].toUpperCase() === 'P' ? 12 : 0)) * 60 + Number(m[2]);
+}
+
+/** Trains at a depot from the timetable nearest to month t. No interpolation between timetables. */
+export function DepartureBoard({ services, t }: { services: Service[]; t: number }) {
+  const tables = new Map<string, Service[]>();
+  for (const sv of services) (tables.get(sv.timetable) ?? tables.set(sv.timetable, []).get(sv.timetable)!).push(sv);
+  const tt = (g: Service[]) => Math.min(...g.map(serviceT));
+  const list = [...tables.values()].sort((a, b) => tt(a) - tt(b));
+  const near = list.reduce((a, b) => (Math.abs(tt(b) - t) < Math.abs(tt(a) - t) ? b : a));
+  const rows = near.filter(sv => sv.arr || sv.dep).sort((a, b) => clock(a.dep || a.arr) - clock(b.dep || b.arr));
+  const other = near.filter(sv => !sv.arr && !sv.dep);
+  const gap = Math.round(Math.abs(tt(near) - t) / 12);
+  return (
+    <div className="board" data-board={near[0].timetable}>
+      <h3>Trains at this depot</h3>
+      <p className="meta">From the timetable nearest to {monthLabel(t)}: <b>{near[0].timetable_url ? <a href={near[0].timetable_url} target="_blank" rel="noopener">{near[0].timetable}</a> : near[0].timetable}</b>{gap ? `, ${gap} year${gap > 1 ? 's' : ''} from the slider date` : ''}. Times are as printed; nothing is filled in between timetables.</p>
+      <table className="board-t">
+        <thead><tr><th>Time</th><th>Train</th><th style={{ textAlign: 'left' }}>Railroad, direction</th></tr></thead>
+        <tbody>{rows.map(sv => (
+          <tr key={sv.id}><td>{sv.dep ? `dep ${sv.dep}` : `arr ${sv.arr}`}</td><td>{sv.train}{sv.name ? ` ${sv.name}` : ''}</td>
+            <td style={{ textAlign: 'left' }}>{sv.operator_name}: {sv.direction}{sv.days ? ` · ${sv.days}` : ''}</td></tr>
+        ))}</tbody>
+      </table>
+      {other.map(sv => <p className="meta" key={sv.id}>{sv.operator_name} {sv.train}: {sv.direction}. {sv.note}</p>)}
+      <p className="meta">Source tables: {[...new Set(near.map(sv => sv.cite))].join('; ')}.</p>
+      {list.length > 1 && <p className="meta">Other timetables for this depot: {list.filter(x => x !== near).map(x => x[0].timetable).join('; ')}. Move the slider nearer their dates to see them.</p>}
+    </div>
+  );
+}
+
+export function SchematicView({ d, onLink }: { d: Schematic; onLink: (id: string) => void }) {
+  const pad = 30;
+  return (
+    <div className="schem">
+      <svg viewBox={`${-pad} ${-pad} ${d.width + 2 * pad + 160} ${d.height + 2 * pad}`} role="img" aria-label={`Schematic of the routes as operated, ${d.label}`}>
+        {d.lines.map((l, i) => (
+          <polyline key={i} points={l.points.map(p => p.join(',')).join(' ')} fill="none" stroke={l.color} strokeWidth={4}
+            strokeLinejoin="round" strokeLinecap="round" data-route={l.route ?? 'shared'} style={{ cursor: 'pointer' }}
+            onClick={() => onLink(l.segments[0])}><title>{(l.route ? d.routes.find(r => r.id === l.route)?.name : 'Central loop, used by every route') + ' — click for the evidence'}</title></polyline>
+        ))}
+        {d.stops.map((st, i) => (
+          <g key={i}>
+            <circle cx={st.x} cy={st.y} r={st.terminal || st.junction ? 5 : 3} fill="#fff" stroke="#22201c" strokeWidth={1.6} />
+            {st.label && <text x={st.x + 8} y={st.y - 6} fontSize={11} fill="#22201c">{st.label}</text>}
+          </g>
+        ))}
+      </svg>
+      <p className="meta">Generated from the track model by scripts/build_schematic.py (parameters in gis/schematic-params.json); not drawn by hand. Lines are at 0, 45 or 90 degrees; distances near the centre are stretched. Grey is the central loop, which every route used.</p>
+    </div>
+  );
+}
 const CHECK: Record<string, string> = { page: 'checked on page', ocr: 'quote in OCR', none: 'unchecked' };
 
 function EventCard({ e, view, sel, onLink }: { e: EventView; view: View; sel: string | null; onLink: (id: string) => void }) {
@@ -65,10 +125,30 @@ interface Props {
   view: View; t: number; sel: string | null; tab: Tab; scope: 'all' | Scope;
   onTab: (t: Tab) => void; onScope: (s: 'all' | Scope) => void; onLink: (id: string) => void; onBack: () => void;
   onModel: (id: string) => void;
+  routeMode?: 'map' | 'schematic'; onRouteMode?: (m: 'map' | 'schematic') => void;
 }
 
-export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack, onModel }: Props) {
+export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack, onModel, routeMode = 'map', onRouteMode }: Props) {
   const y = yearOf(t);
+  if (sel && view.routes[sel]) {
+    const r = view.routes[sel];
+    return (
+      <aside id="side" aria-live="polite">
+        <h2><span className="swatch" style={{ background: r.color }} /> {r.name}</h2>
+        <p className="meta">Route as operated · {r.label}</p>
+        <p className="meta">Headway: {r.headway || 'not given'}</p>
+        <p className="meta">Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${r.page}` : ''}</p>
+        {r.notes && <p className="meta">{r.notes}</p>}
+        <p><button className="lnk" id="back" onClick={onBack}>← Back to the routes</button></p>
+        <h3>Track it used ({r.segs.length} segments)</h3>
+        {r.segs.map((x, i) => <span key={x}>{i ? ' · ' : ''}<button className="lnk" onClick={() => onLink(x)}>{view.segs[x]?.name ?? x}</button></span>)}
+        {r.services.length > 0 && (<>
+          <h3>Trains ({r.services.length})</h3>
+          <table className="board-t"><tbody>{r.services.map(sv => <tr key={sv.id}><td>{sv.train}</td><td style={{ textAlign: 'left' }}>{sv.direction}</td><td>{sv.dep ? `dep ${sv.dep}` : sv.arr ? `arr ${sv.arr}` : ''}</td></tr>)}</tbody></table>
+        </>)}
+      </aside>
+    );
+  }
   if (sel && (view.segs[sel] || view.places[sel])) {
     const s = view.segs[sel], p = view.places[sel];
     const ids = view.eventsBy[sel] ?? [];
@@ -99,6 +179,9 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
             )}
           </>
         )}
+        {p && (view.servicesByPlace[p.id]?.length
+          ? <DepartureBoard services={view.servicesByPlace[p.id]} t={t} />
+          : p.type.toLowerCase().includes('depot') && <p className="meta">No timetable in the collection for this depot.</p>)}
         {modelId && <p><button className="b" onClick={() => onModel(modelId)}>View 3D reconstruction</button></p>}
         <p><button className="lnk" id="back" onClick={onBack}>← Back to {y}</button></p>
         <h3>Linked events ({ids.length})</h3>
@@ -110,9 +193,35 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
     <div className="tabs" role="tablist">
       <button className="b" role="tab" aria-selected={tab === 'events'} onClick={() => onTab('events')}>Events</button>
       <button className="b" role="tab" aria-selected={tab === 'data'} onClick={() => onTab('data')}>Data</button>
+      {view.snapshots.length > 0 && <button className="b" role="tab" aria-selected={tab === 'routes'} onClick={() => onTab('routes')}>Routes</button>}
       {view.models.length > 0 && <button className="b" onClick={() => onModel(view.models[0].id)}>3D models</button>}
     </div>
   );
+  if (tab === 'routes') {
+    const sn = nearestSnapshot(view, t);
+    if (!sn) return <aside id="side"><h2>{y}</h2>{tabs}<p className="meta">No routes recorded.</p></aside>;
+    const d = view.schematics.find(x => x.snapshot === sn.snapshot);
+    return (
+      <aside id="side" aria-live="polite">
+        <h2>{y}</h2>{tabs}
+        <p className="meta" id="snap-label">Showing routes as operated in <b>{sn.label}</b>, the dated source nearest to {y}. Routes are known only on the dates of their sources: {view.snapshots.map(x => x.snapshot.slice(0, 4)).join(', ')}.</p>
+        <div className="tabs">
+          <button className="b" aria-pressed={routeMode === 'map'} onClick={() => onRouteMode?.('map')}>On the map</button>
+          <button className="b" aria-pressed={routeMode === 'schematic'} onClick={() => onRouteMode?.('schematic')} disabled={!d}>Schematic</button>
+        </div>
+        {routeMode === 'schematic' && d && <SchematicView d={d} onLink={onLink} />}
+        <h3>Routes ({sn.routes.length})</h3>
+        {sn.routes.map(id => { const r = view.routes[id]; return (
+          <div className="ev" key={id} data-route={id}>
+            <button className="lnk" onClick={() => onLink(id)}><span className="swatch" style={{ background: r.color }} /> <b>{r.name}</b></button>
+            <div className="meta">Headway: {r.headway || 'not given'} · {r.segs.length} segments{r.services.length ? ` · ${r.services.length} trains listed` : ''}</div>
+            <div className="meta">Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${r.page}` : ''}</div>
+            {r.notes && <div className="meta">{r.notes}</div>}
+          </div>
+        ); })}
+      </aside>
+    );
+  }
   if (tab === 'data') {
     return (
       <aside id="side" aria-live="polite">

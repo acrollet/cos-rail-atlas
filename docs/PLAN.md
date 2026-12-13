@@ -3,36 +3,41 @@
 Goal: a web app for exploring passenger rail in Colorado Springs, Colorado City and Manitou, 1871–1971. Desktop first; a phone "field mode" later. Every view reads one evidence-backed dataset (see [DATA-MODEL.md](DATA-MODEL.md)), so new sources are added as data, not code.
 
 ## Views
-| View | What it does | Phase |
+Status as of 2026-12-13 (GOAL-3). "Built" means in `app/` with a test in `app/tests/parity.py`.
+
+| View | What it does | Status |
 |---|---|---|
-| Time map | 2D map with one time slider; base layers USGS historical topo, NAIP aerial, Sanborn sheets, 1909 bird's-eye; low-confidence track dashed | 2 |
-| Evidence panel | Click anything: the claims behind it, sources, confidence, page crop | 1 |
-| Event feed and linked charts | Dated events and data series (receipts, fares, car registrations) that follow the slider | 2 |
-| A day in 1907 | Cars and trains move by the real timetables (1907 headways, 1939 Official Guide) | 3 |
-| Depot departure board | Trains at each depot on a chosen date | 3 |
-| Schematic (subway-style) map | Generated from the line graph; hand-tuned layouts for 1890, 1903, 1910, 1917, 1932 | 3 |
-| Ride the line | Follow one car end to end with photos and clippings | 4 |
-| Photo viewpoints | Fly to the photographer's position; then/now slider; depth parallax. No generative animation | 4 |
-| Field mode (phone) | GPS: what ran where you stand, including buried track | 4 |
-| 3D | Town massing from Sanborn footprints; hand models for the Santa Fe depot, 1890 car barn, Stratton Park, one car | 5 |
+| Time map | MapLibre map with one time slider (month steps, play); base layers modern streets (shown from their plat year), USGS topo by nearest edition (1893, 1909, 1942, 1951), Sanborn 1907 sheets; low-confidence track dashed; photo pins | Built |
+| Evidence panel | Click a line or place: sources, rights, confidence, check status, page clipping | Built |
+| Event feed and linked charts | Events of the slider year with a scope filter; nine charts with tables and sources | Built |
+| Routes as operated | Map coloured by route for the dated source nearest the slider (SRJ 1903, ERJ June 1925, Official Guide 1939); headway and source per route | Built |
+| Schematic (subway-style) map | Generated octilinear diagram per route snapshot (`scripts/build_schematic.py`, parameters in `gis/schematic-params.json`); click a line for its evidence | Built (generated; not hand-tuned) |
+| Depot departure board | Trains at a depot from the nearest dated timetable (D&RG Dec 1909, Official Guide Nov 1939); no interpolation | Built |
+| Phone layout | Full-screen map with a bottom-sheet panel, 44 px targets (tested at 390 × 844) | Built |
+| 3D models | three.js viewer for models built by script from sourced parameters (1902 car house, Birney car); provenance beside it, assumed parts grey | Built |
+| Fallback | `atlas-leaflet.html`, the Leaflet prototype, for browsers without WebGL | Built |
+| A day in 1907 | Cars and trains move by the real timetables | Not started: no streetcar headways or schedules have been found (research/82) |
+| Ride the line | Follow one car end to end with photos and clippings | Not started |
+| Photo viewpoints | Fly to the photographer's position; then/now slider | Partly: photo pins at stated camera positions |
+| Field mode (phone, GPS) | What ran where you stand | Not started |
 
 Deferred: ghost lines (proposals never built) and guided stories. The data model already carries them (`status: proposed`, `story` entities) so they can be switched on later.
 
 ## Stack
-- Static site: React + TypeScript + Vite. MapLibre GL with PMTiles (vectors) and COGs (rasters); three.js for hero 3D.
-- Data: `scripts/build_atlas.py` compiles repo files to `atlas/dist/atlas.json` (later split by entity and tiled).
-- Hosting: static host for the app; tiles and rasters in object storage, not in git.
-- Deep links: `#date=1907-07-01&view=map&at=lat,lon,zoom&sel=<entity id>`.
+- Static site: React + TypeScript + Vite, MapLibre GL, three.js (lazy-loaded). All libraries are bundled; the built app loads nothing from other hosts.
+- Data: `scripts/build_atlas.py` compiles repo files to `atlas/dist/atlas.json`; `scripts/build_app_data.py` copies it, the dated street base, overlays, public media, models (as `.gltf.json`) and the schematic into `app/public/`. The data is small enough that PMTiles and COGs are not needed yet.
+- Hosting: the built app is published as a private claude.ai artifact; any static host works.
+- Deep links: `#date=1907-07-01&view=map|data|routes|schematic|model&at=lat,lon,zoom&sel=<entity id>&layer=roads|topo|sanborn&model=<id>`.
 
 ## Phases
-1. **Spine**: data model, build and validation, evidence panel on the existing prototype.
-2. **Time map**: layers, photo pins, event feed, charts.
-3. **Timetable simulation**, departure board, schematic map.
+1. **Spine**: data model, build and validation, evidence panel on the existing prototype. *Done.*
+2. **Time map**: layers, photo pins, event feed, charts. *Done (GOAL-2), streets over time added (GOAL-3).*
+3. **Timetable simulation**, departure board, schematic map. *Departure board and schematic done (GOAL-3); the simulation waits on streetcar schedules.*
 4. **Photo viewpoints**, ride the line, field mode.
-5. **Hero 3D**.
+5. **Hero 3D**. *Started: two evidence-built models (GOAL-2).*
 
 ## Data work the app depends on
-Status after the 2026-12-12 goal run (see docs/STATUS.md):
+Status after the 2026-12-12 goal run, with GOAL-2 and GOAL-3 changes noted (see docs/STATUS.md):
 1. Tie the track events to segments. **Largely done:**
    - 81 segments: 69 streetcar, 12 steam, cog and incline.
    - 168 of 280 events linked; 259 linked or scoped as system-wide or steam.
@@ -45,7 +50,8 @@ Status after the 2026-12-12 goal run (see docs/STATUS.md):
 4. Camera positions for the publishable photos. **Started:** 5 positioned (assets/camera-positions.csv); see docs/VIEWPOINTS.md.
 5. Fill 1916–1932 from microfilm. **Open.** The PUC reports (1917–30) now give route mileage and decisions.
 6. Rights review of the ~300 unknown-rights sources. **Open.**
-7. The 1890s Cheyenne Cañon and Broadmoor routes before the 1902 cut-off. **Open:** the network is disconnected there in 1890–1901.
+7. The 1890s Cheyenne Cañon and Broadmoor routes before the 1902 cut-off. **Partly done (GOAL-2):** connected via Fountain St and S Nevada Ave from 1890; the line beyond the Broadmoor lake is still inferred.
+8. Routes as operated. **Started (GOAL-3):** 1903 (two lines), June 1925 (five routes), 1939 (train services). Streetcar headways by route are not in any source found.
 
 ## Risks
 - Geometry is approximate (TIGER centrelines) until Sanborn tracing is done.

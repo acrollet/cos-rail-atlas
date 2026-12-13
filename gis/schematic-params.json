@@ -1,0 +1,38 @@
+{
+ "centre": [
+  -104.8235,
+  38.83381
+ ],
+ "merge_m": 40,
+ "r_ref": 1500,
+ "exponent": 0.6,
+ "unit": 170,
+ "grid": 20,
+ "line_gap": 5,
+ "label_m": 120,
+ "palette": [
+  "#a8321d",
+  "#1f4e8c",
+  "#2e7d32",
+  "#b07a12",
+  "#6a3d9a",
+  "#00838f",
+  "#c2185b"
+ ],
+ "note": "Parameters for scripts/build_schematic.py. centre: Tejon and Pikes Peak (lon, lat). merge_m: segment ends closer than this are one node. r_ref and exponent: radial compression about the centre (exponent < 1 opens the centre). unit: metres per grid unit after compression. grid: pixels per grid unit. line_gap: pixels between parallel routes. label_m: a stop takes the name of a place within this distance. shared: per snapshot, segments every route uses but no source assigns to one route (the central loop), drawn in shared_color.",
+ "shared_color": "#8a8070",
+ "shared": {
+  "1925-06-06": [
+   "seg:loop-pp",
+   "seg:loop-cascade",
+   "seg:loop-huerfano",
+   "seg:loop-nevada"
+  ],
+  "1903-10-01": [
+   "seg:loop-pp",
+   "seg:loop-cascade",
+   "seg:loop-huerfano",
+   "seg:loop-nevada"
+  ]
+ }
+}

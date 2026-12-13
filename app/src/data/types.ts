@@ -125,6 +125,23 @@ export interface Vehicle {
   motors: string; builder: string; built: string; source: string; note: string;
 }
 
+/** One train or car as listed in a timetable (research/timetables/*.csv). */
+export interface Service {
+  id: string; operator_name: string; train: string; name: string; direction: string; station: string;
+  arr: string | null; dep: string | null; origin: string; origin_time: string; destination: string; dest_time: string;
+  days: string; effective: AtlasDate; cite: string; note: string; place: string | null;
+  timetable: string; timetable_url: string | null;
+}
+
+export interface RouteLink { id: string; source: string; note: string | null }
+
+/** A route as operated on a dated source (atlas/entities/routes.csv, atlas/links/service-segment.csv). */
+export interface Route {
+  id: string; name: string; mode: string; operator: string; snapshot: string; snapshot_label: string;
+  headway: string | null; source: string; source_url: string | null; page: string | null; notes: string | null;
+  services: string[]; segments: RouteLink[];
+}
+
 export interface Atlas {
   schema_version: string | number;
   sources: Record<string, Source>;
@@ -134,7 +151,8 @@ export interface Atlas {
   places: Record<string, Place>;
   events: Record<string, AtlasEvent>;
   series: Record<string, Series>;
-  services: unknown;
+  services: Service[];
+  routes: Record<string, Route>;
   claims: Claim[];
   vehicles: Record<string, Vehicle>;
 }
@@ -142,4 +160,13 @@ export interface Atlas {
 export interface Layers {
   topo: { id: string; year: number; scale: number; bounds: [[number, number], [number, number]]; url: string }[];
   sanborn: { id: string; bounds: [[number, number], [number, number]]; url: string }[];
+}
+
+/** A generated schematic diagram (scripts/build_schematic.py -> data/schematic.json). */
+export interface Schematic {
+  snapshot: string; label: string; width: number; height: number;
+  routes: { id: string; name: string; color: string }[];
+  lines: { route: string | null; color: string; segments: string[]; points: [number, number][] }[];
+  stops: { x: number; y: number; terminal: boolean; junction: boolean; label: string | null }[];
+  params: Record<string, unknown>;
 }

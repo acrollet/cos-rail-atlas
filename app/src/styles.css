@@ -25,6 +25,27 @@ details summary{cursor:pointer;color:var(--mut);font-size:12.5px}table{font-size
 .model-top{display:flex;gap:8px;justify-content:space-between}
 table.prov td{text-align:left;vertical-align:top}
 .swatch{display:inline-block;width:12px;height:12px;border:1px solid var(--ink);vertical-align:-1px;margin:0 3px 0 8px}.ev-sw{background:#b5543c}.as-sw{background:#b8b8b8}
-@media(max-width:860px){#app{grid-template-columns:1fr;grid-template-rows:auto 55vh auto}header{grid-column:1}#side{border-left:0;border-top:1px solid var(--line)}
- .modal-body{grid-template-columns:1fr;grid-template-rows:55% 45%}}
+#sheet{display:contents}#sheet-handle{display:none}
+/* phone and narrow windows (GOAL-3 C4): map fills the screen, the panel is a bottom sheet */
+@media(max-width:860px){
+ #app{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:100dvh}
+ header{grid-column:1;gap:6px 10px;padding:6px 10px}
+ h1{font-size:13px;max-width:none;flex:1 1 60%}#yr{font-size:24px;min-width:0}
+ #sl{flex:1 1 100%;order:5;height:44px;min-width:0}
+ .ctl{order:6;flex:1 1 100%}.ctl .leg,.ctl>span{display:none}
+ button.b,select{min-height:44px;min-width:44px;font-size:14px}
+ #map{min-height:0}
+ #sheet{display:block;position:fixed;left:0;right:0;bottom:0;height:38dvh;background:var(--bg);border-top:1px solid var(--line);
+  border-radius:12px 12px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.12);z-index:5;transition:height .2s;display:flex;flex-direction:column}
+ #sheet.open{height:86dvh}
+ #sheet-handle{display:block;all:unset;box-sizing:border-box;width:100%;min-height:44px;text-align:center;cursor:pointer;color:var(--mut);font-size:13px}
+ #sheet-handle::before{content:'';display:block;width:44px;height:5px;border-radius:3px;background:#bbb3a3;margin:8px auto 4px}
+ #side{border-left:0;flex:1;min-height:0;padding:4px 14px 20px}
+ .roster,.board-t,table.prov{font-size:12px}.roster td,.roster th{padding:1px 3px}
+ .modal-body{width:100vw;height:100dvh;border-radius:0;grid-template-columns:1fr;grid-template-rows:45% 55%}
+ .model-side{border-left:0;border-top:1px solid var(--line)}
+}
 .nomap{padding:40px;max-width:520px}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:2px}
+.board-t{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0}.board-t td,.board-t th{border-bottom:1px solid var(--line);padding:3px 4px;text-align:center;vertical-align:top}
+.schem svg{width:100%;height:auto;background:#f6f2ea;border:1px solid var(--line);border-radius:4px}.schem polyline:hover{stroke-width:7}

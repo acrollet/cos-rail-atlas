@@ -122,4 +122,24 @@ The tiers are a working heuristic, not legal advice. Unpublished photos and nega
 - Rights vary. Many PPLD and DPL items are marked for educational use only (`InC-EDU`). Library of Congress and Detroit Publishing items are mostly unrestricted. Check each item before republishing it.
 
 ## Interactive atlas
-Plan: [docs/PLAN.md](docs/PLAN.md). Data model: [docs/DATA-MODEL.md](docs/DATA-MODEL.md). Build the bundle with `python3 scripts/build_atlas.py` (output in `atlas/dist/`, not committed).
+Plan and what exists: [docs/PLAN.md](docs/PLAN.md). Data model: [docs/DATA-MODEL.md](docs/DATA-MODEL.md).
+
+The app is in `app/` (Vite, TypeScript, React, MapLibre GL, three.js). `sh scripts/rebuild.sh` builds the data bundle (`atlas/dist/`), copies it into `app/public/` and, when Node is installed, builds `app/dist/`.
+
+**Run it locally**
+```sh
+sh scripts/rebuild.sh              # data + app/dist
+cd app && npm run preview          # serves app/dist at http://localhost:4173
+cd app && npm run dev              # or: live-reloading development server (reads app/public/)
+```
+The map and the 3D viewer need WebGL. Without it the app switches to `atlas-leaflet.html`, the simpler Leaflet map built from the same data.
+
+**Tests** (Python with Playwright and Chromium: `pip install playwright && playwright install chromium`)
+```sh
+python3 app/tests/check_types.py app/public/data/atlas.json        # bundle matches app/src/data/types.ts (run by rebuild.sh)
+python3 app/tests/parity.py app/dist                               # the app: time map, layers, evidence, charts, routes,
+                                                                   # schematic, departure boards, phone layout, 3D viewer
+python3 app/tests/prototype_smoke.py app/dist atlas-leaflet.html   # the Leaflet fallback, five sample years
+python3 gis/test_geometry_lint.py                                  # the geometry lint catches seeded faults (run by rebuild.sh)
+```
+`scripts/check_model.py` (run by every rebuild) guards the model: links, dates, islands, length checks, routes against their dates, and the geometry lint.

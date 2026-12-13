@@ -1,5 +1,5 @@
 // Everything the views need, derived from the atlas bundle (port of scripts/build_site.py).
-import type { Atlas, AtlasDate, Layers } from './types';
+import type { Atlas, AtlasDate, Layers, Schematic, Service } from './types';
 
 /** Months are counted as year*12 + (month-1). */
 export const T0 = 1871 * 12;
@@ -42,6 +42,15 @@ export interface ModelInfo { id: string; title: string; subjects: string[]; foot
 export interface VehicleView { id: string; numbers: string; count: string; type: string; seating: string; length: string; builder: string; built: string; source: string }
 export interface PhotoView { id: string; name: string; lat: number; lon: number; a: number; b: number; url: string; confidence: string }
 
+export interface RouteView {
+  id: string; name: string; mode: string; snap: number; snapshot: string; label: string; headway: string | null;
+  source: string; url: string | null; page: string | null; notes: string | null; segs: string[]; color: string;
+  services: Service[];
+}
+export interface Snapshot { snapshot: string; t: number; label: string; routes: string[] }
+
+const ROUTE_COLORS = ['#a8321d', '#1f4e8c', '#2e7d32', '#b07a12', '#6a3d9a', '#00838f', '#c2185b'];
+
 export interface View {
   segs: Record<string, SegView>;
   places: Record<string, PlaceView>;
@@ -53,6 +62,10 @@ export interface View {
   roads: GeoJSON.FeatureCollection;
   models: ModelInfo[];
   vehicles: VehicleView[];
+  routes: Record<string, RouteView>;
+  snapshots: Snapshot[];
+  schematics: Schematic[];
+  servicesByPlace: Record<string, Service[]>;
 }
 
 const CHARTS: [string, string, string][] = [
@@ -67,7 +80,7 @@ const CHARTS: [string, string, string][] = [
   ['ser:daily_passenger_trains_each_way', '', 'Daily passenger trains (listed, one direction)'],
 ];
 
-export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollection, models: ModelInfo[]): View {
+export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollection, models: ModelInfo[], schematics: Schematic[] = []): View {
   const opName = (id: string) => A.operators[id]?.name ?? id;
   const rights = (id: string | null) => (id ? A.sources[id]?.rights ?? null : null);
   const clip: Record<string, string> = {};
@@ -130,10 +143,35 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
   const vehicles: VehicleView[] = Object.values(A.vehicles || {}).map(v => ({
     id: v.id, numbers: v.serial_numbers, count: v.count, type: v.type, seating: v.seating, length: v.length, builder: v.builder, built: v.built, source: v.source,
   }));
-  return { segs, places, events, eventsBy, charts, photos, layers, roads, models, vehicles };
+  // routes as operated, grouped by the date of their source (a snapshot)
+  const svcById: Record<string, Service> = {};
+  for (const sv of A.services || []) svcById[sv.id] = sv;
+  const routes: Record<string, RouteView> = {};
+  const snaps: Record<string, Snapshot> = {};
+  for (const r of Object.values(A.routes || {}).sort((a, b) => a.id.localeCompare(b.id))) {
+    const sn = (snaps[r.snapshot] ??= { snapshot: r.snapshot, t: mon({ from: r.snapshot, to: r.snapshot, precision: 'day', raw: r.snapshot }) ?? 0, label: r.snapshot_label, routes: [] });
+    routes[r.id] = {
+      id: r.id, name: r.name, mode: r.mode, snap: sn.t, snapshot: r.snapshot, label: r.snapshot_label, headway: r.headway,
+      source: r.source, url: r.source_url, page: r.page, notes: r.notes, segs: r.segments.map(l => l.id),
+      color: ROUTE_COLORS[sn.routes.length % ROUTE_COLORS.length], services: r.services.map(id => svcById[id]).filter(Boolean),
+    };
+    sn.routes.push(r.id);
+  }
+  const snapshots = Object.values(snaps).sort((a, b) => a.t - b.t);
+  const servicesByPlace: Record<string, Service[]> = {};
+  for (const sv of A.services || []) if (sv.place) (servicesByPlace[sv.place] ??= []).push(sv);
+  return { segs, places, events, eventsBy, charts, photos, layers, roads, models, vehicles, routes, snapshots, schematics, servicesByPlace };
 }
 
 /** Whether any event dated in year y carries a month, so the label shows the month. */
 export function hasMonthlyEvents(v: View, y: number): boolean {
   return Object.values(v.events).some(e => e.t0 != null && yearOf(e.t0) === y && /^\d{4}-\d{2}/.test(e.dateRaw || ''));
 }
+
+/** The route snapshot nearest to month t (routes are known only on the dates of their sources). */
+export function nearestSnapshot(v: View, t: number): Snapshot | null {
+  return v.snapshots.reduce<Snapshot | null>((a, b) => (!a || Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a), null);
+}
+
+/** Month index of a service's timetable date. */
+export const serviceT = (sv: Service) => mon(sv.effective) ?? 0;

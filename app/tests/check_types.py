@@ -24,7 +24,7 @@ def fields(name):
         (opt if m.group(2) else req).add(m.group(1))
     return req, opt
 
-KINDS = {'sources': 'Source', 'media': 'Media', 'segments': 'Segment', 'operators': 'Operator', 'places': 'Place', 'events': 'AtlasEvent', 'series': 'Series', 'vehicles': 'Vehicle'}
+KINDS = {'sources': 'Source', 'media': 'Media', 'segments': 'Segment', 'operators': 'Operator', 'places': 'Place', 'events': 'AtlasEvent', 'series': 'Series', 'vehicles': 'Vehicle', 'routes': 'Route'}
 bad = []
 top_req, _ = fields('Atlas')
 if set(A) != top_req:
@@ -36,6 +36,10 @@ for kind, iface in KINDS.items():
         if keys - req - opt or req - keys:
             bad.append(f'{kind} {k}: extra {sorted(keys - req - opt)}, missing {sorted(req - keys)}')
             break
+req, opt = fields('Service')
+for c in A['services']:
+    if set(c) - req - opt or req - set(c):
+        bad.append(f'services: extra {sorted(set(c) - req - opt)}, missing {sorted(req - set(c))}'); break
 req, opt = fields('Claim')
 for c in A['claims'][:50]:
     if set(c) - req - opt or req - set(c):
