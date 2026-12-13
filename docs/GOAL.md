@@ -82,6 +82,7 @@ Accept when: every segment has at least one linked, page-checked event or an exp
 2. List the ten best candidates for viewpoint matching (public domain, known location, building still stands or site is certain).
 
 ## Using subagents
+- **Models.** The lead runs on Opus at high effort. Subagents that extract facts from text or link events to entities run on Sonnet at default effort. Anything that needs images (georeferencing, reading maps, page checks, screenshots) stays with the lead; do not delegate it. Raise the lead's effort for workstream A only if the first snapshot year comes back with errors.
 - Split by independence: one agent per snapshot year in A.1; one per railroad in B.1; one per sheet in B.3; batches of 60–80 issues for Gazette mining.
 - Give each agent the exact input files, the output file and schema, and the rule "only what the source states; quote the exact OCR phrase". Have agents write files, not long replies.
 - Do not trust agent output blind: run the quote-in-OCR check, validate ids against the bundle, and page-check anything that changes the map.
