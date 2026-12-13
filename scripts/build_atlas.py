@@ -53,7 +53,7 @@ segments = {}
 g = json.load(open('gis/streetcar-segments.geojson'))
 for f in g['features']:
     p = f['properties']; sid = 'seg:' + p['id']
-    segments[sid] = {'id': sid, 'line_name': p['line'], 'mode': 'streetcar', 'status': 'built', 'tracks': None,
+    segments[sid] = {'id': sid, 'line_name': p['line'], 'mode': 'streetcar', 'status': 'built', 'tracks': int(p['tracks']) if p.get('tracks') else None, 'scope': p.get('scope') or 'street',
                      'valid_from': parse_date(p.get('valid_from')), 'valid_to': parse_date(p.get('valid_to')), 'confidence': conf(p.get('confidence')),
                      'sources_text': p.get('sources'), 'geometry_source': p.get('geometry_source'), 'notes': p.get('notes'), 'geometry': f['geometry']}
 # operators, places

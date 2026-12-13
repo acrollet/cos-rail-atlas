@@ -1,0 +1,20 @@
+{
+ "type": "Feature",
+ "properties": {
+  "id": "broadmoor-old",
+  "geometry_source": "Straight placeholder between Oak/Pine and S Nevada at Ivywild; the real line curved"
+ },
+ "geometry": {
+  "type": "LineString",
+  "coordinates": [
+   [
+    -104.8298,
+    38.801
+   ],
+   [
+    -104.8223,
+    38.8067
+   ]
+  ]
+ }
+}

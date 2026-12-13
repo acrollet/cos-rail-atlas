@@ -13,7 +13,9 @@
 "valid_to": "1932-04-30",
 "confidence": "H",
 "sources": "SRJ 1903 p.647; 1909 bird's-eye",
-"notes": "Loop side on Pikes Peak Ave",
+"notes": "Loop side on Pikes Peak Ave; SRJ 1903: central loop about 2,500 ft of 75-lb double track",
+"tracks": "2",
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -66,7 +68,9 @@
 "valid_to": "1932-04-30",
 "confidence": "H",
 "sources": "SRJ 1903; 1909 bird's-eye",
-"notes": null,
+"notes": "SRJ 1903: central loop about 2,500 ft of 75-lb double track",
+"tracks": "2",
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -107,7 +111,9 @@
 "valid_to": "1932-04-30",
 "confidence": "H",
 "sources": "SRJ 1903; 1909 bird's-eye",
-"notes": "Huerfano St is today's Colorado Ave downtown",
+"notes": "Huerfano St is today's Colorado Ave downtown; SRJ 1903: central loop about 2,500 ft of 75-lb double track",
+"tracks": "2",
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -176,7 +182,9 @@
 "valid_to": "1932-04-30",
 "confidence": "M",
 "sources": "1909 bird's-eye",
-"notes": null,
+"notes": "SRJ 1903: central loop about 2,500 ft of 75-lb double track",
+"tracks": "2",
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -206,6 +214,8 @@
 "confidence": "H",
 "sources": "horse 1887 (CSPM); 1909 bird's-eye",
 "notes": "Horse cars 1887-1890; electric 1890",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -365,205 +375,19 @@
 "line": "Tejon trunk",
 "street": "S Tejon St",
 "from_street": "E Pikes Peak Ave",
-"to_street": "E Brookside St",
+"to_street": "E Moreno Ave",
 "valid_from": "1887-11",
 "valid_to": "1932-04-30",
 "confidence": "M",
-"sources": "1909 bird's-eye",
-"notes": "South end toward Fountain Creek bridge; extent of horse line uncertain; south end placed at Brookside (past Mill St and Fountain Creek) from the 1909 view, approximate",
+"sources": "1909 bird's-eye; Cafky & Haney 1889 horse-car map (IMG_5633, reference)",
+"notes": "South end toward Fountain Creek bridge; extent of horse line uncertain; south end placed at Brookside (past Mill St and Fountain Creek) from the 1909 view, approximate; Horse line ended near Moreno on the Dec 1889 map; south of Moreno is tejon-s2",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
 "type": "LineString",
 "coordinates": [
-[
--104.824712,
-38.812497
-],
-[
--104.82466,
-38.812602
-],
-[
--104.824632,
-38.812773
-],
-[
--104.824624,
-38.81283
-],
-[
--104.824607,
-38.813423
-],
-[
--104.824597,
-38.813643
-],
-[
--104.824584,
-38.813934
-],
-[
--104.824573,
-38.814153
-],
-[
--104.824555,
-38.814552
-],
-[
--104.824541,
-38.814703
-],
-[
--104.824532,
-38.814796
-],
-[
--104.824516,
-38.814989
-],
-[
--104.824503,
-38.815142
-],
-[
--104.824476,
-38.815449
-],
-[
--104.824469,
-38.815553
-],
-[
--104.824448,
-38.815865
-],
-[
--104.824442,
-38.81597
-],
-[
--104.824439,
-38.815999
-],
-[
--104.824434,
-38.816089
-],
-[
--104.824432,
-38.81612
-],
-[
--104.824428,
-38.816175
-],
-[
--104.824417,
-38.816343
-],
-[
--104.824414,
-38.816399
-],
-[
--104.824413,
-38.816421
-],
-[
--104.824394,
-38.816809
-],
-[
--104.824361,
-38.817524
-],
-[
--104.824344,
-38.81804
-],
-[
--104.824332,
-38.818451
-],
-[
--104.824316,
-38.81873
-],
-[
--104.82427,
-38.819569
-],
-[
--104.824255,
-38.819849
-],
-[
--104.824244,
-38.820043
-],
-[
--104.824233,
-38.820245
-],
-[
--104.824218,
-38.820627
-],
-[
--104.824211,
-38.820822
-],
-[
--104.824203,
-38.821003
-],
-[
--104.824195,
-38.821237
-],
-[
--104.824182,
-38.821549
-],
-[
--104.824182,
-38.82157
-],
-[
--104.824171,
-38.821731
-],
-[
--104.824152,
-38.822003
-],
-[
--104.824125,
-38.8224
-],
-[
--104.8241,
-38.822821
-],
-[
--104.824085,
-38.823094
-],
-[
--104.824068,
-38.823371
-],
-[
--104.82402,
-38.824203
-],
-[
--104.824004,
-38.824481
-],
 [
 -104.823949,
 38.825471
@@ -651,11 +475,13 @@
 "street": "E Cache la Poudre St",
 "from_street": "N Tejon St",
 "to_street": "N Nevada Ave",
-"valid_from": "1909",
+"valid_from": "1889",
 "valid_to": "1932-04-30",
 "confidence": "M",
-"sources": "1909 bird's-eye; track-events undated secondary",
-"notes": null,
+"sources": "1909 bird's-eye; track-events undated secondary; Cafky & Haney 1889 horse-car map (IMG_5633, reference); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Detour around Colorado College already drawn on the Dec 1889 horse-car map",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -700,11 +526,13 @@
 "street": "N Nevada Ave",
 "from_street": "E Cache la Poudre St",
 "to_street": "E Uintah St",
-"valid_from": "1909",
+"valid_from": "1889",
 "valid_to": "1932-04-30",
 "confidence": "M",
-"sources": "1909 bird's-eye; track-events",
-"notes": null,
+"sources": "1909 bird's-eye; track-events; Cafky & Haney 1889 horse-car map (IMG_5633, reference); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Detour around Colorado College already drawn on the Dec 1889 horse-car map",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -765,11 +593,13 @@
 "street": "E Uintah St",
 "from_street": "N Nevada Ave",
 "to_street": "N Tejon St",
-"valid_from": "1909",
+"valid_from": "1889",
 "valid_to": "1932-04-30",
 "confidence": "M",
-"sources": "1909 bird's-eye; track-events",
-"notes": null,
+"sources": "1909 bird's-eye; track-events; Cafky & Haney 1889 horse-car map (IMG_5633, reference); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Detour around Colorado College already drawn on the Dec 1889 horse-car map",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -815,6 +645,8 @@
 "confidence": "M",
 "sources": "Cobweb Corners 1890; SRJ 1903; 1909 bird's-eye",
 "notes": "Electric 1890; horse to 28th St 1888. Private right of way west of Colorado City not modelled yet",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -1836,6 +1668,8 @@
 "confidence": "M",
 "sources": "SRJ 1903",
 "notes": "Through Manitou main street",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -2477,6 +2311,8 @@
 "confidence": "M",
 "sources": "PUC 1930; SRJ 1903",
 "notes": "Half-mile line to the cog depot; end point is the far end of Ruxton Ave in TIGER (overshoots)",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -2781,11 +2617,13 @@
 "street": "E Pikes Peak Ave",
 "from_street": "N Nevada Ave|S Nevada Ave",
 "to_street": "N Institute St|S Institute St",
-"valid_from": "1890",
+"valid_from": "1889",
 "valid_to": "1932-04-30",
 "confidence": "M",
-"sources": "1890s photos; 1909 bird's-eye",
-"notes": "East end beyond Institute not yet fixed",
+"sources": "1890s photos; 1909 bird's-eye; Cafky & Haney 1889 horse-car map (IMG_5633, reference)",
+"notes": "East end beyond Institute not yet fixed; Horse cars reached the Santa Fe depot near El Paso St by Dec 1889; electric east of there from 1890",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3081,12 +2919,14 @@
 "line": "Wahsatch / Knob Hill",
 "street": "N Wahsatch Ave",
 "from_street": "E Pikes Peak Ave",
-"to_street": "E Uintah St",
+"to_street": "E Dale St",
 "valid_from": "1892",
 "valid_to": "1932-04-30",
 "confidence": "M",
-"sources": "1909 bird's-eye; PUC 1917",
-"notes": "Northern end and pre-1917 routing uncertain",
+"sources": "1909 bird's-eye; PUC 1917; 1901 franchise (1914 Code)",
+"notes": "Northern end and pre-1917 routing uncertain; North end taken to Dale, where the 1901 franchise turns east (Willamette or Dale); was drawn to Uintah",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3199,58 +3039,6 @@
 [
 -104.817546,
 38.844965
-],
-[
--104.817531,
-38.845234
-],
-[
--104.817488,
-38.846043
-],
-[
--104.817474,
-38.846313
-],
-[
--104.817457,
-38.846591
-],
-[
--104.817408,
-38.847427
-],
-[
--104.817392,
-38.847706
-],
-[
--104.817374,
-38.847981
-],
-[
--104.81733,
-38.848677
-],
-[
--104.817323,
-38.848808
-],
-[
--104.817311,
-38.849084
-],
-[
--104.817298,
-38.849357
-],
-[
--104.817258,
-38.850179
-],
-[
--104.817246,
-38.850453
 ]
 ]
 }
@@ -3268,6 +3056,8 @@
 "confidence": "M",
 "sources": "1909 bird's-eye",
 "notes": "Dates are only 'shown 1909'",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3465,6 +3255,8 @@
 "confidence": "H",
 "sources": "PUC 1917 decision",
 "notes": "Discontinued Kiowa St Wahsatch-El Paso",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3550,6 +3342,8 @@
 "confidence": "L",
 "sources": "1909 bird's-eye",
 "notes": "Southern extent uncertain; starts at Colorado Ave (Huerfano), where S El Paso begins in TIGER",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3726,11 +3520,13 @@
 "street": "N Tejon St",
 "from_street": "E Uintah St",
 "to_street": "E Fontanero St",
-"valid_from": "1890",
+"valid_from": "1889",
 "valid_to": "1932-04-30",
 "confidence": "M",
-"sources": "Gazette 1890-06-08 (checked); Cafky & Haney 1932 map",
+"sources": "Gazette 1890-06-08 (checked); Cafky & Haney 1932 map; Cafky & Haney 1889 horse-car map (IMG_5633, reference)",
 "notes": null,
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3835,11 +3631,13 @@
 "street": "N Tejon St",
 "from_street": "E Fontanero St",
 "to_street": "E Harrison St|W Harrison St",
-"valid_from": "1890",
-"valid_to": "1932-04-30",
-"confidence": "L",
-"sources": "Gazette 1902-01-01 (to the Rock Island tracks); Cafky & Haney 1932 map",
-"notes": "North end and Roswell branch not yet resolved",
+"valid_from": "1889",
+"valid_to": "1925-01-15",
+"confidence": "M",
+"sources": "Gazette 1902-01-01 (to the Rock Island tracks); Cafky & Haney 1932 map; Cafky & Haney 1889 horse-car map (IMG_5633, reference); PUC Application 314, Decisions 797/801 (1925)",
+"notes": "North end and Roswell branch not yet resolved; Horse track already ran north toward Roswell on the Dec 1889 map; after 1917 this stretch served only the Roswell loop, abandoned 1925-01-15",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -3961,6 +3759,8 @@
 "confidence": "M",
 "sources": "Cafky & Haney p.41",
 "notes": "Dismantled 1916\u201317; opening date unknown",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4070,6 +3870,8 @@
 "confidence": "M",
 "sources": "Gazette 1909-04-01 (checked); 1910-06-07",
 "notes": "East end at the Town and Gown (Patty Jewett) golf club; end point approximate",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4163,6 +3965,8 @@
 "confidence": "M",
 "sources": "Cafky & Haney p.41",
 "notes": "Built 1916\u201317 to merge the Wahsatch and Fontanero lines",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4264,6 +4068,8 @@
 "confidence": "L",
 "sources": "1901 franchise; Cafky & Haney p.41",
 "notes": "Dismantled 1916\u201317",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4325,6 +4131,8 @@
 "confidence": "L",
 "sources": "1901 franchise; Cafky & Haney p.41",
 "notes": "Dismantled 1916\u201317; exact extent uncertain",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4382,6 +4190,8 @@
 "confidence": "H",
 "sources": "Gazette 1910-03-12 (checked); 1910-04-15 (checked)",
 "notes": null,
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4431,6 +4241,8 @@
 "confidence": "H",
 "sources": "Gazette 1910-03-12 (checked)",
 "notes": "Wahsatch east to Institute; the Wahsatch\u2013El Paso part is kiowa-1",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4476,6 +4288,8 @@
 "confidence": "M",
 "sources": "Gazette 1906-05-13 (checked); 1906-06-16 franchise",
 "notes": null,
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4521,6 +4335,8 @@
 "confidence": "M",
 "sources": "Gazette 1906-05-13 (checked); Cafky & Haney p.41",
 "notes": "To the east city limits",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4698,6 +4514,8 @@
 "confidence": "M",
 "sources": "Gazette 1906-05-13 (checked); 1906-08-06 loop",
 "notes": "Ends in a loop at the Printers Home gate",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4799,6 +4617,8 @@
 "confidence": "L",
 "sources": "1901 franchise; Gazette 1901-06-30; Cafky & Haney 1932 map",
 "notes": "North end uncertain",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -4910,8 +4730,10 @@
 "valid_from": "1890",
 "valid_to": "1909-09-25",
 "confidence": "M",
-"sources": "Gazette 1909-09-23 (checked); 1913-01-29 (checked)",
+"sources": "Gazette 1909-09-23 (checked); 1913-01-29 (checked); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
 "notes": "Torn up Sept 1909 for the Santa Fe undercrossing; ran past St. Francis Hospital",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -5077,6 +4899,8 @@
 "confidence": "M",
 "sources": "1905 franchise (1914 Code); Gazette 1905-11-30",
 "notes": "Welded rail joints",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -5202,10 +5026,12 @@
 "from_street": "S El Paso St",
 "to_street": "S Hancock Ave",
 "valid_from": "1906",
-"valid_to": "1932-04-30",
+"valid_to": "by 1917-11",
 "confidence": "L",
-"sources": "1905 franchise (1914 Code)",
-"notes": null,
+"sources": "1905 franchise (1914 Code); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Drawn as abandoned (dotted) on the Nov 1917 map; abandonment date not found",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -5299,10 +5125,12 @@
 "from_street": "E Pikes Peak Ave",
 "to_street": "E Fountain Blvd",
 "valid_from": "1902",
-"valid_to": "1932-04-30",
+"valid_to": "by 1917-11",
 "confidence": "M",
-"sources": "Gazette 1902-03-03; 1902-09-30 (checked)",
-"notes": "Transfer point with Knob Hill cars at Hancock and Pikes Peak; south end toward Evergreen Cemetery",
+"sources": "Gazette 1902-03-03; 1902-09-30 (checked); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Transfer point with Knob Hill cars at Hancock and Pikes Peak; south end toward Evergreen Cemetery; Drawn as abandoned (dotted) on the Nov 1917 map; abandonment date not found",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -5460,6 +5288,8 @@
 "confidence": "M",
 "sources": "Gazette 1901-12-29 (checked); 1902-03-16 (checked)",
 "notes": "Double track; to Stratton Park; geometry starts at S Cascade Ave (link from S Tejon not drawn)",
+"tracks": "2",
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -5925,6 +5755,8 @@
 "confidence": "L",
 "sources": "1901 Stratton franchise (Gazette 1901-03-07)",
 "notes": null,
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -5966,6 +5798,8 @@
 "confidence": "L",
 "sources": "1901 Stratton franchise; Cafky & Haney 1932 map",
 "notes": "Shown as abandoned on the 1932 map; dates need work",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -6072,161 +5906,187 @@
 "id": "lake-1",
 "line": "Broadmoor line (Lake Ave)",
 "street": "Lake Ave",
-"from_street": "S Nevada Ave",
-"to_street": null,
+"from_street": "7th St",
+"to_street": "Lake Cir",
 "valid_from": "1890",
 "valid_to": "1932-04-30",
 "confidence": "L",
-"sources": "Gazette 1890-06-08; Cafky & Haney 1932 map",
-"notes": "To the Broadmoor Casino",
+"sources": "Gazette 1890-06-08; Cafky & Haney 1932 map; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "To the Broadmoor Casino; Lake Ave from Seventh St west to the lake (Broadmoor Casino); was a stub from Nevada",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
 "type": "LineString",
 "coordinates": [
 [
--104.822103,
-38.797181
+-104.848666,
+38.791345
 ],
 [
--104.821364,
-38.797343
+-104.847227,
+38.791682
 ],
 [
--104.820778,
-38.797469
+-104.847119,
+38.791768
 ],
 [
--104.820536,
-38.797516
+-104.847119,
+38.791768
 ],
 [
--104.819896,
-38.797643
+-104.845625,
+38.792094
 ],
 [
--104.819077,
-38.797748
+-104.845444,
+38.792134
 ],
 [
--104.818265,
-38.797812
+-104.84374,
+38.792506
 ],
 [
--104.817758,
-38.797811
+-104.843155,
+38.792637
 ],
 [
--104.817403,
-38.797801
+-104.842382,
+38.79281
 ],
 [
--104.816895,
-38.79777
+-104.842017,
+38.792886
 ],
 [
--104.816137,
-38.797685
+-104.841948,
+38.792901
 ],
 [
--104.815324,
-38.797555
+-104.840744,
+38.79318
 ],
 [
--104.81416,
-38.797265
+-104.840489,
+38.793234
 ],
 [
--104.813363,
-38.797039
+-104.839802,
+38.793383
 ],
 [
--104.813058,
-38.796953
+-104.839726,
+38.793394
 ],
 [
--104.811133,
-38.796414
+-104.839686,
+38.7934
 ],
 [
--104.81003,
-38.796072
+-104.839623,
+38.793417
 ],
 [
--104.80902,
-38.795797
+-104.839623,
+38.793417
 ],
 [
--104.80816,
-38.79563
+-104.839627,
+38.793485
 ],
 [
--104.807418,
-38.795586
+-104.839553,
+38.793507
 ],
 [
--104.806913,
-38.795575
+-104.839524,
+38.793515
 ],
 [
--104.80652,
-38.795587
+-104.839453,
+38.793518
 ],
 [
--104.805333,
-38.795576
+-104.839423,
+38.793461
 ],
 [
--104.804312,
-38.795605
+-104.839623,
+38.793417
 ],
 [
--104.804023,
-38.795596
+-104.839579,
+38.793357
 ],
 [
--104.803499,
-38.795581
+-104.8395,
+38.793369
 ],
 [
--104.802991,
-38.795591
+-104.839432,
+38.793399
 ],
 [
--104.801526,
-38.795629
+-104.839423,
+38.793461
 ],
 [
--104.801437,
-38.795632
+-104.839423,
+38.793461
 ],
 [
--104.801327,
-38.795631
+-104.839334,
+38.793489
 ],
 [
--104.800328,
-38.795625
+-104.839297,
+38.793497
 ],
 [
--104.799601,
-38.795622
+-104.839171,
+38.793529
 ],
 [
--104.799001,
-38.795609
+-104.83851,
+38.793654
 ],
 [
--104.798874,
-38.795619
+-104.838248,
+38.793704
 ],
 [
--104.798016,
-38.795685
+-104.837908,
+38.793785
 ],
 [
--104.79738,
-38.795782
+-104.837591,
+38.793862
+],
+[
+-104.836887,
+38.794014
+],
+[
+-104.836546,
+38.794088
+],
+[
+-104.83633,
+38.794134
+],
+[
+-104.835958,
+38.794215
+],
+[
+-104.835683,
+38.794277
+],
+[
+-104.835468,
+38.794326
 ]
 ]
 }
@@ -6244,6 +6104,8 @@
 "confidence": "L",
 "sources": "Gazette 1902-09-30 (checked); 1911-01-25",
 "notes": "North end near the 1000 block until 1911; drawn Pikes Peak to Mesa Rd",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -6437,6 +6299,8 @@
 "confidence": "L",
 "sources": "Gazette 1905-03-08; Cafky & Haney 1932 map",
 "notes": "drawn from Cascade (Tejon\u2013Cascade block missing)",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -6494,6 +6358,8 @@
 "confidence": "L",
 "sources": "Gazette 1909-04-01 (checked); 1913-01-29 (checked)",
 "notes": "Huerfano St is today's Colorado Ave; line ended at the Santa Fe depot; exact east end and depot loop not drawn",
+"tracks": null,
+"scope": "street",
 "geometry_source": "TIGER 2024 centreline (approximate)"
 },
 "geometry": {
@@ -6669,6 +6535,2614 @@
 {
 "type": "Feature",
 "properties": {
+"id": "pp-h",
+"line": "Pikes Peak Ave (horse)",
+"street": "E Pikes Peak Ave",
+"from_street": "N Tejon St|S Tejon St",
+"to_street": "N Nevada Ave|S Nevada Ave",
+"valid_from": "1889",
+"valid_to": "1903",
+"confidence": "M",
+"sources": "Cafky & Haney 1889 horse-car map (IMG_5633, reference)",
+"notes": "Horse line from Tejon east to the Santa Fe depot; this block became part of the downtown loop (loop-pp) in 1903",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.823498,
+38.833812
+],
+[
+-104.822446,
+38.833791
+],
+[
+-104.821785,
+38.833759
+],
+[
+-104.821674,
+38.833754
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "huerfano-h",
+"line": "Colorado City line (Huerfano)",
+"street": "E Colorado Ave",
+"from_street": "S Tejon St",
+"to_street": "S Cascade Ave",
+"valid_from": "1888",
+"valid_to": "1903",
+"confidence": "M",
+"sources": "Cafky & Haney 1889 horse-car map (IMG_5633, reference)",
+"notes": "Huerfano St (today Colorado Ave) from Tejon to Cascade before the 1903 loop",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.825284,
+38.832518
+],
+[
+-104.825009,
+38.832501
+],
+[
+-104.824943,
+38.832498
+],
+[
+-104.824474,
+38.832478
+],
+[
+-104.823919,
+38.832465
+],
+[
+-104.823748,
+38.832461
+],
+[
+-104.823579,
+38.832449
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "west-h",
+"line": "Colorado City horse line",
+"street": "W Colorado Ave",
+"from_street": "S Cascade Ave",
+"to_street": "S 28th St",
+"valid_from": "1888",
+"valid_to": "1890-06-18",
+"confidence": "M",
+"sources": "Cafky & Haney 1889 horse-car map (IMG_5633, reference); Cobweb Corners 1890",
+"notes": "Horse cars to 28th St in Colorado City; electrified and extended to Manitou 1890 (west-1)",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.86715,
+38.849919
+],
+[
+-104.866847,
+38.849731
+],
+[
+-104.866665,
+38.849619
+],
+[
+-104.865936,
+38.849177
+],
+[
+-104.865632,
+38.848993
+],
+[
+-104.865342,
+38.848816
+],
+[
+-104.864562,
+38.84834
+],
+[
+-104.864471,
+38.848286
+],
+[
+-104.864179,
+38.848115
+],
+[
+-104.864086,
+38.848061
+],
+[
+-104.863875,
+38.847926
+],
+[
+-104.863795,
+38.847875
+],
+[
+-104.862959,
+38.847372
+],
+[
+-104.862653,
+38.847189
+],
+[
+-104.862503,
+38.847096
+],
+[
+-104.862063,
+38.846825
+],
+[
+-104.862054,
+38.846819
+],
+[
+-104.861907,
+38.846723
+],
+[
+-104.861367,
+38.846372
+],
+[
+-104.861174,
+38.846252
+],
+[
+-104.860527,
+38.845855
+],
+[
+-104.860267,
+38.845699
+],
+[
+-104.859814,
+38.845436
+],
+[
+-104.859711,
+38.845375
+],
+[
+-104.859022,
+38.844961
+],
+[
+-104.858559,
+38.844699
+],
+[
+-104.858175,
+38.844449
+],
+[
+-104.857986,
+38.844323
+],
+[
+-104.85752,
+38.844049
+],
+[
+-104.857216,
+38.843859
+],
+[
+-104.856879,
+38.843667
+],
+[
+-104.856683,
+38.843545
+],
+[
+-104.856385,
+38.84336
+],
+[
+-104.855491,
+38.842808
+],
+[
+-104.855194,
+38.842624
+],
+[
+-104.854965,
+38.842483
+],
+[
+-104.854498,
+38.842195
+],
+[
+-104.854276,
+38.842069
+],
+[
+-104.854043,
+38.841938
+],
+[
+-104.853976,
+38.841901
+],
+[
+-104.853775,
+38.841793
+],
+[
+-104.853709,
+38.841757
+],
+[
+-104.853572,
+38.841683
+],
+[
+-104.85355,
+38.841671
+],
+[
+-104.853171,
+38.841447
+],
+[
+-104.85313,
+38.841423
+],
+[
+-104.853036,
+38.841371
+],
+[
+-104.852935,
+38.841315
+],
+[
+-104.852707,
+38.841189
+],
+[
+-104.852636,
+38.841144
+],
+[
+-104.85254,
+38.841083
+],
+[
+-104.852401,
+38.840995
+],
+[
+-104.85233,
+38.840957
+],
+[
+-104.852232,
+38.840906
+],
+[
+-104.851883,
+38.840706
+],
+[
+-104.851689,
+38.840604
+],
+[
+-104.851536,
+38.840523
+],
+[
+-104.851475,
+38.840488
+],
+[
+-104.85141,
+38.84045
+],
+[
+-104.851215,
+38.840338
+],
+[
+-104.851151,
+38.840301
+],
+[
+-104.85088,
+38.840148
+],
+[
+-104.850067,
+38.839692
+],
+[
+-104.849796,
+38.83954
+],
+[
+-104.849757,
+38.839517
+],
+[
+-104.84964,
+38.839448
+],
+[
+-104.849602,
+38.839425
+],
+[
+-104.849437,
+38.839325
+],
+[
+-104.848851,
+38.838991
+],
+[
+-104.84841,
+38.838748
+],
+[
+-104.848214,
+38.838652
+],
+[
+-104.847637,
+38.838343
+],
+[
+-104.847432,
+38.838223
+],
+[
+-104.847156,
+38.838074
+],
+[
+-104.847074,
+38.838024
+],
+[
+-104.847016,
+38.837988
+],
+[
+-104.846935,
+38.837939
+],
+[
+-104.845744,
+38.837277
+],
+[
+-104.845656,
+38.837228
+],
+[
+-104.845259,
+38.837003
+],
+[
+-104.844303,
+38.83648
+],
+[
+-104.843616,
+38.836104
+],
+[
+-104.84315,
+38.835856
+],
+[
+-104.842902,
+38.835719
+],
+[
+-104.842764,
+38.835642
+],
+[
+-104.842631,
+38.835558
+],
+[
+-104.842139,
+38.835247
+],
+[
+-104.841841,
+38.835068
+],
+[
+-104.84183,
+38.835062
+],
+[
+-104.841556,
+38.834909
+],
+[
+-104.841381,
+38.83481
+],
+[
+-104.841176,
+38.834694
+],
+[
+-104.840853,
+38.834523
+],
+[
+-104.840676,
+38.83443
+],
+[
+-104.840579,
+38.834376
+],
+[
+-104.840291,
+38.834214
+],
+[
+-104.840195,
+38.834161
+],
+[
+-104.839988,
+38.834043
+],
+[
+-104.839745,
+38.833905
+],
+[
+-104.839365,
+38.833695
+],
+[
+-104.839157,
+38.83358
+],
+[
+-104.83909,
+38.833542
+],
+[
+-104.838891,
+38.833431
+],
+[
+-104.838825,
+38.833394
+],
+[
+-104.838689,
+38.833314
+],
+[
+-104.838455,
+38.833176
+],
+[
+-104.838276,
+38.833088
+],
+[
+-104.838136,
+38.833019
+],
+[
+-104.838022,
+38.832968
+],
+[
+-104.837958,
+38.83294
+],
+[
+-104.837786,
+38.832872
+],
+[
+-104.837671,
+38.832842
+],
+[
+-104.837551,
+38.832812
+],
+[
+-104.837491,
+38.832798
+],
+[
+-104.837437,
+38.832785
+],
+[
+-104.837311,
+38.832779
+],
+[
+-104.837251,
+38.832777
+],
+[
+-104.837003,
+38.832772
+],
+[
+-104.836611,
+38.832765
+],
+[
+-104.836261,
+38.832764
+],
+[
+-104.836014,
+38.832764
+],
+[
+-104.835678,
+38.832758
+],
+[
+-104.835353,
+38.832754
+],
+[
+-104.834672,
+38.832747
+],
+[
+-104.834337,
+38.832744
+],
+[
+-104.834086,
+38.832739
+],
+[
+-104.833335,
+38.832725
+],
+[
+-104.83319,
+38.832723
+],
+[
+-104.833085,
+38.832721
+],
+[
+-104.832838,
+38.832715
+],
+[
+-104.832774,
+38.832715
+],
+[
+-104.83258,
+38.832712
+],
+[
+-104.832481,
+38.83271
+],
+[
+-104.83233,
+38.832709
+],
+[
+-104.832273,
+38.832708
+],
+[
+-104.832101,
+38.832705
+],
+[
+-104.832045,
+38.832705
+],
+[
+-104.83187,
+38.832702
+],
+[
+-104.831689,
+38.8327
+],
+[
+-104.831347,
+38.832698
+],
+[
+-104.831173,
+38.832697
+],
+[
+-104.830847,
+38.832687
+],
+[
+-104.830424,
+38.832675
+],
+[
+-104.830318,
+38.832674
+],
+[
+-104.829869,
+38.832653
+],
+[
+-104.829544,
+38.832639
+],
+[
+-104.829442,
+38.832634
+],
+[
+-104.8294,
+38.832632
+],
+[
+-104.828968,
+38.832621
+],
+[
+-104.828824,
+38.832618
+],
+[
+-104.828504,
+38.832613
+],
+[
+-104.828299,
+38.832611
+],
+[
+-104.827546,
+38.832592
+],
+[
+-104.827227,
+38.832584
+],
+[
+-104.826838,
+38.832571
+],
+[
+-104.826682,
+38.832566
+],
+[
+-104.825782,
+38.832543
+],
+[
+-104.825672,
+38.832536
+],
+[
+-104.825489,
+38.832526
+],
+[
+-104.82531,
+38.832516
+],
+[
+-104.825284,
+38.832518
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "tejon-s2",
+"line": "South Tejon",
+"street": "S Tejon St",
+"from_street": "E Moreno Ave",
+"to_street": "E Brookside St",
+"valid_from": "1890",
+"valid_to": "1932-04-30",
+"confidence": "M",
+"sources": "1909 bird's-eye; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Toward the Fountain Creek bridge and Ivywild",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.824712,
+38.812497
+],
+[
+-104.82466,
+38.812602
+],
+[
+-104.824632,
+38.812773
+],
+[
+-104.824624,
+38.81283
+],
+[
+-104.824607,
+38.813423
+],
+[
+-104.824597,
+38.813643
+],
+[
+-104.824584,
+38.813934
+],
+[
+-104.824573,
+38.814153
+],
+[
+-104.824555,
+38.814552
+],
+[
+-104.824541,
+38.814703
+],
+[
+-104.824532,
+38.814796
+],
+[
+-104.824516,
+38.814989
+],
+[
+-104.824503,
+38.815142
+],
+[
+-104.824476,
+38.815449
+],
+[
+-104.824469,
+38.815553
+],
+[
+-104.824448,
+38.815865
+],
+[
+-104.824442,
+38.81597
+],
+[
+-104.824439,
+38.815999
+],
+[
+-104.824434,
+38.816089
+],
+[
+-104.824432,
+38.81612
+],
+[
+-104.824428,
+38.816175
+],
+[
+-104.824417,
+38.816343
+],
+[
+-104.824414,
+38.816399
+],
+[
+-104.824413,
+38.816421
+],
+[
+-104.824394,
+38.816809
+],
+[
+-104.824361,
+38.817524
+],
+[
+-104.824344,
+38.81804
+],
+[
+-104.824332,
+38.818451
+],
+[
+-104.824316,
+38.81873
+],
+[
+-104.82427,
+38.819569
+],
+[
+-104.824255,
+38.819849
+],
+[
+-104.824244,
+38.820043
+],
+[
+-104.824233,
+38.820245
+],
+[
+-104.824218,
+38.820627
+],
+[
+-104.824211,
+38.820822
+],
+[
+-104.824203,
+38.821003
+],
+[
+-104.824195,
+38.821237
+],
+[
+-104.824182,
+38.821549
+],
+[
+-104.824182,
+38.82157
+],
+[
+-104.824171,
+38.821731
+],
+[
+-104.824152,
+38.822003
+],
+[
+-104.824125,
+38.8224
+],
+[
+-104.8241,
+38.822821
+],
+[
+-104.824085,
+38.823094
+],
+[
+-104.824068,
+38.823371
+],
+[
+-104.82402,
+38.824203
+],
+[
+-104.824004,
+38.824481
+],
+[
+-104.823949,
+38.825471
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "tejon-cheyenne",
+"line": "Ca\u00f1on line connector",
+"street": null,
+"from_street": null,
+"to_street": null,
+"valid_from": "1902-03",
+"valid_to": "1932-04-30",
+"confidence": "L",
+"sources": "Gazette 1902-03-16 (connecting cut-off and double track); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Override geometry: straight line from S Tejon x Brookside to the east end of Cheyenne Blvd, after Cafky & Haney map, reference",
+"tracks": "2",
+"scope": "private-row",
+"geometry_source": "Hand-placed after Cafky & Haney Nov 1917 map (reference); approximate"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.82471,
+38.8125
+],
+[
+-104.8255,
+38.8105
+],
+[
+-104.82658,
+38.80923
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "broadmoor-cutoff",
+"line": "Broadmoor line (cut-off)",
+"street": null,
+"from_street": null,
+"to_street": null,
+"valid_from": "1902-03",
+"valid_to": "1932-04-30",
+"confidence": "L",
+"sources": "Gazette 1901-12-29 (checked); 1902-03-16; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Override geometry: from Cheyenne Blvd near 8th St (Fox Ave) south, then east to Seventh St at Oak Ave; after Cafky & Haney map, reference",
+"tracks": null,
+"scope": "private-row",
+"geometry_source": "Hand-placed after Cafky & Haney Nov 1917 map (reference); approximate"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.8402,
+38.8035
+],
+[
+-104.8402,
+38.7992
+],
+[
+-104.8353,
+38.7988
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "seventh-1",
+"line": "Broadmoor line (Seventh St)",
+"street": "7th St",
+"from_street": "Oak Ave",
+"to_street": "Lake Ave",
+"valid_from": "1890",
+"valid_to": "1932-04-30",
+"confidence": "L",
+"sources": "Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Seventh St south to Lake Ave",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.835267,
+38.798814
+],
+[
+-104.835343,
+38.798683
+],
+[
+-104.835372,
+38.798617
+],
+[
+-104.835403,
+38.798549
+],
+[
+-104.835452,
+38.798402
+],
+[
+-104.835436,
+38.797963
+],
+[
+-104.835428,
+38.797741
+],
+[
+-104.835432,
+38.7975
+],
+[
+-104.835447,
+38.796801
+],
+[
+-104.835447,
+38.796777
+],
+[
+-104.835448,
+38.796536
+],
+[
+-104.835448,
+38.796343
+],
+[
+-104.835448,
+38.795767
+],
+[
+-104.835448,
+38.795575
+],
+[
+-104.835452,
+38.795325
+],
+[
+-104.835463,
+38.794575
+],
+[
+-104.835468,
+38.794326
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "oak-1",
+"line": "Broadmoor line (Oak Ave)",
+"street": "Oak Ave",
+"from_street": "7th St",
+"to_street": "Pine Ave",
+"valid_from": "1890",
+"valid_to": "1932-04-30",
+"confidence": "L",
+"sources": "Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Drawn as live track in Nov 1917, though its eastern connection is dotted",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.835267,
+38.798814
+],
+[
+-104.835064,
+38.798821
+],
+[
+-104.834834,
+38.798841
+],
+[
+-104.831972,
+38.79958
+],
+[
+-104.831592,
+38.799626
+],
+[
+-104.831135,
+38.799742
+],
+[
+-104.830755,
+38.799795
+],
+[
+-104.830543,
+38.799813
+],
+[
+-104.830169,
+38.799872
+],
+[
+-104.83006,
+38.799968
+],
+[
+-104.829986,
+38.800109
+],
+[
+-104.82989,
+38.800269
+],
+[
+-104.829844,
+38.800423
+],
+[
+-104.829821,
+38.80059
+],
+[
+-104.829741,
+38.800846
+],
+[
+-104.829713,
+38.801035
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "broadmoor-old",
+"line": "Old Broadmoor line (Ivywild)",
+"street": null,
+"from_street": null,
+"to_street": null,
+"valid_from": "1890",
+"valid_to": "1902-03",
+"confidence": "L",
+"sources": "Gazette 1890-06-08; Gazette 1901-12-29 (cut-off saves about a mile); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Override geometry: straight placeholder from Pine Ave x Oak Ave to S Nevada at Ivywild; the 1917 map draws a dotted (abandoned) curve",
+"tracks": null,
+"scope": "private-row",
+"geometry_source": "Straight placeholder between Oak/Pine and S Nevada at Ivywild; the real line curved"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.8298,
+38.801
+],
+[
+-104.8223,
+38.8067
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "lakecir-1",
+"line": "Broadmoor line (Lake Circle)",
+"street": "Lake Cir",
+"from_street": "Lake Ave",
+"to_street": "Mesa Ave",
+"valid_from": "1890",
+"valid_to": "1932-04-30",
+"confidence": "L",
+"sources": "Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Around Cheyenne Lake by the Broadmoor Casino",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.852392,
+38.793243
+],
+[
+-104.852337,
+38.793203
+],
+[
+-104.852283,
+38.79317
+],
+[
+-104.852222,
+38.793165
+],
+[
+-104.852171,
+38.793165
+],
+[
+-104.852144,
+38.79317
+],
+[
+-104.852107,
+38.79315
+],
+[
+-104.851663,
+38.792906
+],
+[
+-104.851363,
+38.792802
+],
+[
+-104.851254,
+38.792773
+],
+[
+-104.850952,
+38.792693
+],
+[
+-104.85071,
+38.792636
+],
+[
+-104.850642,
+38.79262
+],
+[
+-104.850012,
+38.792373
+],
+[
+-104.849974,
+38.792358
+],
+[
+-104.849781,
+38.792283
+],
+[
+-104.849637,
+38.792184
+],
+[
+-104.849581,
+38.792145
+],
+[
+-104.849234,
+38.791853
+],
+[
+-104.849101,
+38.791742
+],
+[
+-104.848869,
+38.791367
+],
+[
+-104.848837,
+38.791319
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "mesa-1",
+"line": "Stratton Park line (Mesa Ave)",
+"street": "Mesa Ave",
+"from_street": "Lake Cir",
+"to_street": "Pine Grove Ave",
+"valid_from": "1908",
+"valid_to": "1932-04-30",
+"confidence": "L",
+"sources": "Gazette 1908-07-01; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Link from Lake Circle to Pine Grove",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.852392,
+38.793243
+],
+[
+-104.852546,
+38.793201
+],
+[
+-104.852719,
+38.793148
+],
+[
+-104.852759,
+38.793129
+],
+[
+-104.852953,
+38.793038
+],
+[
+-104.853268,
+38.792843
+],
+[
+-104.853608,
+38.792547
+],
+[
+-104.853669,
+38.792453
+],
+[
+-104.853795,
+38.792262
+],
+[
+-104.853863,
+38.792123
+],
+[
+-104.854024,
+38.792156
+],
+[
+-104.854169,
+38.792158
+],
+[
+-104.854284,
+38.79216
+],
+[
+-104.854422,
+38.792136
+],
+[
+-104.85469,
+38.792014
+],
+[
+-104.854778,
+38.79196
+],
+[
+-104.854953,
+38.791853
+],
+[
+-104.855007,
+38.791805
+],
+[
+-104.85519,
+38.791645
+],
+[
+-104.855234,
+38.791595
+],
+[
+-104.855294,
+38.791525
+],
+[
+-104.85533,
+38.791486
+],
+[
+-104.855477,
+38.791318
+],
+[
+-104.855538,
+38.79125
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "pinegrove-1",
+"line": "Stratton Park line (Pine Grove)",
+"street": "Pine Grove Ave",
+"from_street": "Mesa Ave",
+"to_street": "Evans Ave",
+"valid_from": "1908",
+"valid_to": "1932-04-30",
+"confidence": "L",
+"sources": "Gazette 1908-07-01; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Broadmoor to the Stratton Park loop; opening date approximate",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.855538,
+38.79125
+],
+[
+-104.8557,
+38.791225
+],
+[
+-104.855952,
+38.791133
+],
+[
+-104.856332,
+38.790942
+],
+[
+-104.856813,
+38.790782
+],
+[
+-104.857768,
+38.790549
+],
+[
+-104.85806,
+38.790487
+],
+[
+-104.861676,
+38.789782
+],
+[
+-104.86192,
+38.789695
+],
+[
+-104.86207,
+38.789671
+],
+[
+-104.862315,
+38.789671
+],
+[
+-104.862544,
+38.78969
+],
+[
+-104.862836,
+38.789635
+],
+[
+-104.863625,
+38.789469
+],
+[
+-104.863989,
+38.789449
+],
+[
+-104.86407,
+38.789454
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "roswell-1",
+"line": "Roswell loop",
+"street": "E Tyler St",
+"from_street": "N Tejon St",
+"to_street": "N Cascade Ave",
+"valid_from": "1891",
+"valid_to": "1925-01-15",
+"confidence": "L",
+"sources": "Gazette 1911-08-18 (twenty years ago: Roswell bridge 1891); PUC Decisions 797/801; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Opening date is only \"by 1891\"",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.823062,
+38.870734
+],
+[
+-104.822767,
+38.870719
+],
+[
+-104.821883,
+38.870676
+],
+[
+-104.821589,
+38.870662
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "roswell-2",
+"line": "Roswell loop",
+"street": "W Tyler St",
+"from_street": "N Cascade Ave",
+"to_street": "Beacon St",
+"valid_from": "1891",
+"valid_to": "1925-01-15",
+"confidence": "L",
+"sources": "Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": null,
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.823004,
+38.871214
+],
+[
+-104.823258,
+38.871208
+],
+[
+-104.823662,
+38.8712
+],
+[
+-104.824022,
+38.871204
+],
+[
+-104.824277,
+38.871208
+],
+[
+-104.824545,
+38.871208
+],
+[
+-104.824924,
+38.871208
+],
+[
+-104.82535,
+38.871208
+],
+[
+-104.825619,
+38.871208
+],
+[
+-104.825879,
+38.871214
+],
+[
+-104.826253,
+38.871225
+],
+[
+-104.826661,
+38.871225
+],
+[
+-104.826922,
+38.871225
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "roswell-3",
+"line": "Roswell loop",
+"street": "Beacon St",
+"from_street": "W Tyler St",
+"to_street": "W Polk St",
+"valid_from": "1891",
+"valid_to": "1925-01-15",
+"confidence": "L",
+"sources": "Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Loop block placed between Beacon and Wood, Tyler and Polk",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.826922,
+38.871225
+],
+[
+-104.826921,
+38.87145
+],
+[
+-104.826921,
+38.872125
+],
+[
+-104.826921,
+38.872351
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "roswell-4",
+"line": "Roswell loop",
+"street": "W Polk St",
+"from_street": "Beacon St",
+"to_street": "Wood Ave",
+"valid_from": "1891",
+"valid_to": "1925-01-15",
+"confidence": "L",
+"sources": "Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": null,
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.825603,
+38.872339
+],
+[
+-104.825866,
+38.872341
+],
+[
+-104.826264,
+38.872345
+],
+[
+-104.826657,
+38.872348
+],
+[
+-104.826921,
+38.872351
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "roswell-5",
+"line": "Roswell loop",
+"street": "Wood Ave",
+"from_street": "W Polk St",
+"to_street": "W Tyler St",
+"valid_from": "1891",
+"valid_to": "1925-01-15",
+"confidence": "L",
+"sources": "Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": null,
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.825619,
+38.871208
+],
+[
+-104.82561,
+38.871434
+],
+[
+-104.82561,
+38.871448
+],
+[
+-104.825604,
+38.872112
+],
+[
+-104.825603,
+38.872339
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "elpaso-3",
+"line": "Knob Hill line (El Paso, post-1917)",
+"street": "N El Paso St",
+"from_street": "E Kiowa St",
+"to_street": "E Platte Ave",
+"valid_from": "1917",
+"valid_to": "1932-04-30",
+"confidence": "L",
+"sources": "Cafky & Haney p.41 (IMG_5673)",
+"notes": "Knob Hill cars turned north on El Paso to Platte after the Santa Fe underpass (p.41); the PUC 1917 decision routes via Kiowa, so the date is uncertain",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.812983,
+38.834974
+],
+[
+-104.812978,
+38.835116
+],
+[
+-104.812965,
+38.835545
+],
+[
+-104.812962,
+38.835688
+],
+[
+-104.812955,
+38.835819
+],
+[
+-104.812937,
+38.836212
+],
+[
+-104.812935,
+38.836262
+],
+[
+-104.812931,
+38.836343
+],
+[
+-104.812921,
+38.836576
+],
+[
+-104.812905,
+38.83698
+],
+[
+-104.812897,
+38.837277
+],
+[
+-104.812892,
+38.837511
+],
+[
+-104.81289,
+38.837565
+],
+[
+-104.812886,
+38.837729
+],
+[
+-104.812885,
+38.837784
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "dale-1",
+"line": "Wahsatch line (Dale)",
+"street": "E Dale St",
+"from_street": "N Wahsatch Ave",
+"to_street": "N Corona St",
+"valid_from": "1902",
+"valid_to": "1932-04-30",
+"confidence": "L",
+"sources": "1901 franchise (1914 Code); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Franchise reads Willamette or Dale",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.817546,
+38.844965
+],
+[
+-104.817319,
+38.84496
+],
+[
+-104.81719,
+38.844955
+],
+[
+-104.816487,
+38.84493
+],
+[
+-104.816123,
+38.844912
+],
+[
+-104.815768,
+38.844895
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "corona-0",
+"line": "Wahsatch line (Corona)",
+"street": "N Corona St",
+"from_street": "E Dale St",
+"to_street": "E San Miguel St",
+"valid_from": "1902",
+"valid_to": "1932-04-30",
+"confidence": "L",
+"sources": "1901 franchise (1914 Code); Cafky & Haney p.41 (IMG_5673)",
+"notes": null,
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.815768,
+38.844895
+],
+[
+-104.815758,
+38.845114
+],
+[
+-104.815749,
+38.845168
+],
+[
+-104.81574,
+38.84523
+],
+[
+-104.815704,
+38.845989
+],
+[
+-104.815692,
+38.846263
+],
+[
+-104.815678,
+38.84654
+],
+[
+-104.815635,
+38.847373
+],
+[
+-104.815622,
+38.847651
+],
+[
+-104.815607,
+38.847924
+],
+[
+-104.815564,
+38.848744
+],
+[
+-104.815551,
+38.849018
+],
+[
+-104.815535,
+38.849292
+],
+[
+-104.815487,
+38.850114
+],
+[
+-104.815472,
+38.850389
+],
+[
+-104.815454,
+38.850664
+],
+[
+-104.815403,
+38.85149
+],
+[
+-104.815387,
+38.851766
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "austin-1",
+"line": "Austin Bluffs line (Meade)",
+"street": "N Meade Ave",
+"from_street": "E Pikes Peak Ave",
+"to_street": "E Willamette Ave",
+"valid_from": "by 1890-11-01",
+"valid_to": "by 1917-11",
+"confidence": "L",
+"sources": "Gazette 1890-11-01 (timetable); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Drawn as abandoned (dotted) on the Nov 1917 map; abandonment date not found",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.796235,
+38.83299
+],
+[
+-104.79623,
+38.833219
+],
+[
+-104.796225,
+38.83328
+],
+[
+-104.796215,
+38.833431
+],
+[
+-104.796221,
+38.833543
+],
+[
+-104.796186,
+38.834152
+],
+[
+-104.79617,
+38.834443
+],
+[
+-104.796156,
+38.834716
+],
+[
+-104.796149,
+38.834867
+],
+[
+-104.796148,
+38.834887
+],
+[
+-104.796142,
+38.835019
+],
+[
+-104.796108,
+38.835538
+],
+[
+-104.796091,
+38.835812
+],
+[
+-104.796072,
+38.836091
+],
+[
+-104.796055,
+38.836368
+],
+[
+-104.796024,
+38.836931
+],
+[
+-104.79601,
+38.837212
+],
+[
+-104.795991,
+38.837508
+],
+[
+-104.795968,
+38.837889
+],
+[
+-104.79595,
+38.8384
+],
+[
+-104.795941,
+38.838698
+],
+[
+-104.795944,
+38.838875
+],
+[
+-104.795948,
+38.839039
+],
+[
+-104.795954,
+38.839409
+],
+[
+-104.795958,
+38.839588
+],
+[
+-104.795952,
+38.839684
+],
+[
+-104.795946,
+38.839804
+],
+[
+-104.79588,
+38.839866
+],
+[
+-104.795927,
+38.83993
+],
+[
+-104.79594,
+38.839948
+],
+[
+-104.795934,
+38.840023
+],
+[
+-104.795911,
+38.840313
+],
+[
+-104.795901,
+38.840441
+],
+[
+-104.795943,
+38.840944
+],
+[
+-104.795862,
+38.841034
+],
+[
+-104.795853,
+38.841155
+],
+[
+-104.795834,
+38.841446
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "austin-2",
+"line": "Austin Bluffs line (Willamette)",
+"street": "E Willamette Ave",
+"from_street": "N Meade Ave",
+"to_street": "Iowa Ave",
+"valid_from": "by 1890-11-01",
+"valid_to": "by 1917-11",
+"confidence": "L",
+"sources": "Gazette 1890-11-01; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": null,
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.795834,
+38.841446
+],
+[
+-104.795624,
+38.841439
+],
+[
+-104.794995,
+38.84142
+],
+[
+-104.794786,
+38.841414
+],
+[
+-104.794285,
+38.840949
+],
+[
+-104.793999,
+38.84095
+],
+[
+-104.793542,
+38.840952
+],
+[
+-104.793143,
+38.840955
+],
+[
+-104.792858,
+38.840958
+],
+[
+-104.792577,
+38.840956
+],
+[
+-104.792154,
+38.840955
+],
+[
+-104.791736,
+38.840953
+],
+[
+-104.791456,
+38.840952
+],
+[
+-104.791179,
+38.840949
+],
+[
+-104.790769,
+38.840945
+],
+[
+-104.790557,
+38.840942
+],
+[
+-104.790348,
+38.840942
+],
+[
+-104.790071,
+38.840944
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "austin-3",
+"line": "Austin Bluffs line (Iowa)",
+"street": "Iowa Ave",
+"from_street": "E Willamette Ave",
+"to_street": "E Yampa St",
+"valid_from": "by 1890-11-01",
+"valid_to": "by 1917-11",
+"confidence": "L",
+"sources": "Gazette 1890-11-01; Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Beyond Yampa the line ran north-east on its own right of way to Austin Bluffs (not drawn yet)",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.790071,
+38.840944
+],
+[
+-104.790065,
+38.841213
+],
+[
+-104.790049,
+38.842022
+],
+[
+-104.790045,
+38.842292
+],
+[
+-104.790042,
+38.842472
+],
+[
+-104.790043,
+38.842555
+],
+[
+-104.790054,
+38.843347
+],
+[
+-104.790058,
+38.843612
+],
+[
+-104.790059,
+38.843872
+],
+[
+-104.790061,
+38.844178
+],
+[
+-104.790059,
+38.844655
+],
+[
+-104.790058,
+38.844917
+],
+[
+-104.790052,
+38.845186
+],
+[
+-104.790038,
+38.845904
+],
+[
+-104.790038,
+38.845993
+],
+[
+-104.790039,
+38.846263
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "walnut-1",
+"line": "Spruce / Walnut branch (Walnut)",
+"street": "N Walnut St|S Walnut St",
+"from_street": "W Colorado Ave",
+"to_street": "W Yampa St",
+"valid_from": "1902",
+"valid_to": "by 1917-11",
+"confidence": "L",
+"sources": "Wikipedia (undated); Cafky & Haney Nov 1917 map (IMG_5634, reference)",
+"notes": "Drawn dotted (abandoned) in Nov 1917; dates uncertain",
+"tracks": null,
+"scope": "street",
+"geometry_source": "TIGER 2024 centreline (approximate)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.834337,
+38.832744
+],
+[
+-104.834326,
+38.833031
+],
+[
+-104.834313,
+38.833377
+],
+[
+-104.834307,
+38.833895
+],
+[
+-104.834304,
+38.834184
+],
+[
+-104.834294,
+38.834464
+],
+[
+-104.834287,
+38.834687
+],
+[
+-104.834287,
+38.834916
+],
+[
+-104.834286,
+38.835306
+],
+[
+-104.834286,
+38.835587
+],
+[
+-104.834285,
+38.835648
+],
+[
+-104.83428,
+38.835864
+],
+[
+-104.834273,
+38.836198
+],
+[
+-104.834268,
+38.836698
+],
+[
+-104.834266,
+38.836977
+],
+[
+-104.834261,
+38.837262
+],
+[
+-104.834255,
+38.837663
+],
+[
+-104.834246,
+38.838118
+],
+[
+-104.834246,
+38.838129
+],
+[
+-104.834246,
+38.838404
+],
+[
+-104.834244,
+38.838806
+],
+[
+-104.834236,
+38.839024
+],
+[
+-104.834238,
+38.839088
+],
+[
+-104.833678,
+38.839084
+],
+[
+-104.833671,
+38.839314
+],
+[
+-104.833636,
+38.840007
+],
+[
+-104.833613,
+38.840765
+],
+[
+-104.833598,
+38.841001
+],
+[
+-104.833596,
+38.841128
+],
+[
+-104.833585,
+38.842061
+],
+[
+-104.833585,
+38.842221
+],
+[
+-104.833586,
+38.842586
+],
+[
+-104.833586,
+38.842745
+],
+[
+-104.833587,
+38.843225
+],
+[
+-104.833588,
+38.843385
+],
+[
+-104.833577,
+38.843585
+],
+[
+-104.833544,
+38.844184
+],
+[
+-104.833534,
+38.844385
+],
+[
+-104.833541,
+38.844735
+],
+[
+-104.833551,
+38.845151
+],
+[
+-104.83355,
+38.845516
+],
+[
+-104.83355,
+38.845785
+],
+[
+-104.83355,
+38.846136
+],
+[
+-104.83355,
+38.846297
+],
+[
+-104.833552,
+38.84678
+],
+[
+-104.833553,
+38.846941
+],
+[
+-104.83355,
+38.84716
+],
+[
+-104.833549,
+38.847343
+],
+[
+-104.833529,
+38.847819
+],
+[
+-104.833521,
+38.848039
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
 "id": "elpaso-1",
 "line": "El Paso St",
 "street": "N El Paso St|El Paso St",
@@ -6679,6 +9153,8 @@
 "confidence": "H",
 "sources": "PUC 1917 decision",
 "notes": "Extension authorized 1917",
+"tracks": null,
+"scope": "street",
 "geometry_source": "Manual: straight line from N El Paso St x E Kiowa St due to E Pikes Peak Ave; El Paso St no longer runs through this block"
 },
 "geometry": {

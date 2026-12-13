@@ -122,3 +122,36 @@ evt:827a6f14,seg:ruxton-1,mentions,derailment Ruxton Ave below switch
 evt:fe8f72f4,seg:weber-1,mentions,Weber St / Fontanero feeders to N Tejon line
 evt:392423a4,seg:ehuerfano-1,mentions,East Huerfano St east of Nevada to Santa Fe depot
 evt:7bb6b33e,seg:ehuerfano-1,mentions,East Huerfano St east of Nevada to Santa Fe depot
+evt:14a8bae1,seg:west-h,mentions,Horse line west along Colorado Ave to 28th St
+evt:14a8bae1,seg:huerfano-h,mentions,Horse line on Huerfano (Colorado Ave) downtown
+evt:14a8bae1,seg:pp-h,mentions,Horse line from the Santa Fe depot on Pikes Peak Ave
+evt:1d06cc9e,seg:west-h,mentions,Horse line to 28th St
+evt:1d06cc9e,seg:pp-h,mentions,Santa Fe depot on Pikes Peak Ave
+evt:a10b05f7,seg:tejon-n3,mentions,Extended toward Roswell
+evt:a10b05f7,seg:broadmoor-old,mentions,Extended to Broadmoor
+evt:78bf0b40,seg:roswell-1,mentions,Roswell loop
+evt:b79d8b85,seg:roswell-1,mentions,Roswell line
+evt:b79d8b85,seg:tejon-n3,mentions,Roswell line on North Tejon
+evt:94fa427c,seg:roswell-1,closes,Roswell loop abandonment authorized
+evt:f14ca3dc,seg:roswell-1,closes,Roswell loop service ended
+evt:f14ca3dc,seg:tejon-n3,closes,Roswell loop service ended
+evt:1dc67c64,seg:roswell-1,mentions,Roswell bridge on the Rapid Transit line by 1891
+evt:415e3225,seg:austin-1,opens,Austin Bluffs line in service by Nov 1890
+evt:415e3225,seg:austin-3,opens,Austin Bluffs line in service by Nov 1890
+evt:2011760b,seg:broadmoor-cutoff,opens,New cañon line joining old Broadmoor line
+evt:2011760b,seg:broadmoor-old,closes,Cut-off replaces about a mile of old track
+evt:62b97e54,seg:tejon-cheyenne,opens,Connecting cut-off and double track
+evt:62b97e54,seg:lake-1,mentions,Lake Ave
+evt:7bbf4040,seg:cheyenne-1,double-tracks,Broadmoor hill double track
+evt:5bc9c7d7,seg:tejon-s2,mentions,South line to Ivywild
+evt:5bc9c7d7,seg:nevada-s1,mentions,South line to Ivywild and Broadmoor
+evt:17eaf40e,seg:spruce-1,mentions,Spruce St
+evt:17eaf40e,seg:walnut-1,mentions,Walnut St
+evt:ea73ee00,seg:walnut-1,mentions,Huerfano & Walnut transfer point
+evt:ea73ee00,seg:hancock-1,mentions,Hancock & Pikes Peak transfer
+evt:2b5e18ee,seg:pinegrove-1,mentions,Stratton Park loop / Broadmoor Casino car
+evt:2b5e18ee,seg:lakecir-1,mentions,Broadmoor Casino car
+evt:77198f69,seg:pinegrove-1,mentions,Broadmoor Casino / Stratton Park loop
+evt:1bd18e48,seg:pinegrove-1,mentions,Broadmoor loop to Stratton Park
+evt:135c79f0,seg:tejon-n2,mentions,North End additions horse line
+evt:59b6c107,seg:college-1,mentions,Tejon horse route (college detour)

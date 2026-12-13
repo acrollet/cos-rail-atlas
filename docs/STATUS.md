@@ -1,0 +1,29 @@
+# Goal run status
+
+Brief: [GOAL.md](GOAL.md). Started 2026-12-12 21:11 (lead: Opus 5.5, high).
+
+## Plan for this run
+1. A — network geometry by snapshot year (1889, 1890–91, 1903, 1910, 1917, 1932), using franchises, SRJ 1903, Gazette events, 1909 bird's-eye, and the Cafky & Haney maps (reference only).
+2. B — steam lines and depots; E — page checks; C — topo layers (in parallel once A has a first pass).
+3. D — app upgrades and the browser check.
+
+## Starting scoreboard (build report)
+42 segments, 22 places (12 located), 260 events (131 linked, 12 page-checked), 0 claims.
+
+## Log
+
+### 2026-12-12 · Workstream A, pass 1 (1889 and 1917 maps)
+- Read the Cafky & Haney Dec 1889 horse-car map (IMG_5633) and Nov 1917 map (IMG_5634) in zoomed tiles, with the p.41 text (IMG_5673). References only; nothing copied.
+- gis/segments.csv: 42 → 66 segments. New columns `tracks` (2 where a source says double track) and `scope` (street / private-row).
+  - 1889 horse lines: pp-h, huerfano-h, west-h; tejon-n2/n3 and the college detour now start 1889 (the detour is already on the 1889 map).
+  - Roswell loop (roswell-1..5, by 1891 to 1925-01-15, PUC); tejon-n3 now ends 1925-01-15.
+  - Wahsatch line: wahsatch-1 now ends at Dale; dale-1, corona-0 (1901 franchise).
+  - Austin Bluffs line (austin-1..3: Meade, Willamette, Iowa), dotted on the 1917 map. The NE run beyond Yampa is not drawn yet.
+  - Broadmoor: lake-1 fixed (7th St → Lake Cir); seventh-1, oak-1, lakecir-1, mesa-1, pinegrove-1; 1902 cut-off and Tejon–Cheyenne connector; old Ivywild line placeholder (1890–1902).
+  - Prospect Lake line (hancock-1, cimarron-1) and walnut-1 end "by 1917-11" (dotted on the 1917 map).
+  - elpaso-3 (Knob Hill post-1917 via El Paso and Platte; conflicts with the PUC 1917 Kiowa routing, so L).
+- gis/overrides/<id>.geojson now replaces computed geometry (3 hand-placed lines, all L).
+- SRJ 1903 check: Manitou line from the loop = 33,755 ft (SRJ 34,000); Cañon line from the loop = 21,605 ft (SRJ 22,000). Both within 2%.
+- System length in 1903: 27.7 route miles, 30.8 track miles, against SRJ's 39 track miles (21% short). Likely missing: double track on Tejon and Manitou, sidings, barn tracks and the Austin Bluffs right of way. Not forced.
+- SRJ describes the central loop as one 400 × 400 ft block; our loop (Cascade to Nevada) follows the 1917 map. Open question.
+- 33 new event links (136 of 260 events linked).

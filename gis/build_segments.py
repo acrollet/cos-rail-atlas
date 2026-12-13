@@ -3,7 +3,8 @@
 (gis/base/tiger2024-roads-cos.geojson, US Census, public domain). Each row names a street and two
 cross streets ('|' separates alternative names); the segment is cut between the intersections.
 An empty to_street runs to the far end of the street. Geometry is the modern centreline, an
-approximation of the historic track until traced from georeferenced historic maps."""
+approximation of the historic track until traced from georeferenced historic maps.
+A file gis/overrides/<id>.geojson (one Feature) replaces the computed geometry for that row."""
 import csv, json
 from shapely.geometry import shape, mapping, Point
 from shapely.ops import linemerge, substring, unary_union
@@ -21,7 +22,13 @@ def cross_pt(line, names):
     pts = [g for g in getattr(x, 'geoms', [x]) if g.geom_type == 'Point'] or [x.centroid]
     return pts[0]
 feats, problems = [], []
+import os
 for r in csv.DictReader(open('gis/segments.csv')):
+    ovp = f"gis/overrides/{r['id']}.geojson"
+    if os.path.exists(ovp):
+        o = json.load(open(ovp)); props = {k: (v or None) for k, v in r.items()}
+        props['geometry_source'] = o['properties'].get('geometry_source', 'override')
+        feats.append({'type': 'Feature', 'properties': props, 'geometry': o['geometry']}); continue
     s = street(r['street'])
     if s is None: problems.append((r['id'], 'street not found')); continue
     parts = list(getattr(s, 'geoms', [s]))

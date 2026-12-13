@@ -1,0 +1,24 @@
+{
+ "type": "Feature",
+ "properties": {
+  "id": "broadmoor-cutoff",
+  "geometry_source": "Hand-placed after Cafky & Haney Nov 1917 map (reference); approximate"
+ },
+ "geometry": {
+  "type": "LineString",
+  "coordinates": [
+   [
+    -104.8402,
+    38.8035
+   ],
+   [
+    -104.8402,
+    38.7992
+   ],
+   [
+    -104.8353,
+    38.7988
+   ]
+  ]
+ }
+}
