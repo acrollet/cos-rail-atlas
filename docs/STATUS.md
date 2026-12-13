@@ -223,3 +223,13 @@ Artifact "Colorado Springs passenger rail atlas, 1871–1971" (private to the ow
 - **B:** every operator has a segment; every depot has coordinates or a stated reason; steam lines have their own colour and legend entry. **Met.**
 - **C, D, E: met** (see above).
 - **F: met.** Positions given where the image makes them clear (5); 10 candidates in docs/VIEWPOINTS.md. The brief gives F no numeric threshold.
+
+### Blocker needing the owner (per the GOAL rule "Stop and report if a step needs the user")
+- **A, mid-1890s length.** The model has every 1890s line that a located source supports.
+  - The page-checked Gazette of 1892-01-01 (p.15) implies about 28 route miles at the end of 1891; the model has 20.9.
+  - The ~7 missing miles are lines the sources name but do not place: the Spruce line north to the Rock Island addition, the Tejon line "a mile beyond the city limits", and the true alignments of the Cañon and Austin Bluffs lines.
+  - Drawing them would break the no-guessing rule. Closing the check needs a CSRT system map of about 1890–95 (Pioneers Museum or PPLD; USER-TODO.md).
+  - The check stays open until that material is in hand.
+- **F.** The workstream has no "Accept when" line. Its two tasks, as written, are done:
+  - "add approximate camera position and bearing where the caption or view makes it clear; leave blank otherwise": 5 positioned, the rest blank.
+  - "List the ten best candidates": docs/VIEWPOINTS.md.
