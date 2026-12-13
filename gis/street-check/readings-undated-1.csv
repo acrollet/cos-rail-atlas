@@ -1,0 +1,173 @@
+item,edition,drawn,note
+U001,1893,no,open ground
+U001,1909,unclear,railroad grade
+U001,1942,unclear,railroad grade
+U001,1951,yes,Gold Camp Rd labelled
+U002,1893,unclear,railroad/town
+U002,1895,unclear,"small, town edge"
+U002,1909,unclear,cannot tell
+U002,1942,unclear,built-up tint
+U002,1951,yes,highway drawn
+U003,1893,no,open ground
+U003,1909,unclear,cannot tell
+U003,1942,no,open ground
+U003,1951,no,open ground
+U004,1893,unclear,cannot tell
+U004,1909,unclear,cannot tell
+U004,1942,unclear,cannot tell
+U004,1951,unclear,cannot tell
+U005,1893,no,open ground
+U005,1909,yes,road drawn along line
+U005,1942,yes,road drawn along line
+U005,1951,unclear,cannot tell
+U006,1893,unclear,creek only
+U006,1909,yes,road drawn along line
+U006,1942,yes,road drawn along line
+U006,1951,yes,road drawn along line
+U007,1893,no,open ground
+U007,1909,yes,road drawn along line
+U007,1942,unclear,built-up tint
+U007,1951,yes,road drawn along line
+U008,1893,no,railroad only
+U008,1909,unclear,beside railroad
+U008,1942,unclear,beside railroad
+U008,1951,unclear,beside railroad
+U009,1893,no,open ground
+U009,1909,yes,road drawn along line
+U009,1942,yes,road drawn along line
+U009,1951,yes,road drawn along line
+U010,1893,no,open ground
+U010,1909,yes,road drawn along line
+U010,1942,yes,road drawn along line
+U010,1951,yes,highway
+U011,1893,no,open ground
+U011,1895,no,open ground
+U011,1909,unclear,cannot tell
+U011,1942,unclear,built-up tint
+U011,1951,unclear,cannot tell
+U012,1893,unclear,railroad
+U012,1895,unclear,cannot tell
+U012,1909,unclear,cannot tell
+U012,1942,unclear,built-up tint
+U012,1951,unclear,cannot tell
+U013,1893,no,open ground
+U013,1909,yes,road drawn along line
+U013,1942,yes,road drawn along line
+U013,1951,yes,road drawn along line
+U014,1893,no,open ground
+U014,1909,yes,road drawn along line
+U014,1942,yes,road drawn along line
+U014,1951,unclear,cannot tell
+U015,1893,no,open ground
+U015,1909,yes,road drawn along line
+U015,1942,yes,road drawn along line
+U015,1951,yes,road drawn along line
+U016,1893,no,open ground
+U016,1909,unclear,cannot tell
+U016,1942,unclear,cannot tell
+U016,1951,unclear,cannot tell
+U017,1893,no,creek only
+U017,1909,yes,road drawn along line
+U017,1942,no,open ground
+U017,1951,yes,road drawn along line
+U018,1893,no,open ground
+U018,1909,yes,dashed road upper part
+U018,1942,no,open ground
+U018,1951,no,open ground
+U019,1893,no,open ground
+U019,1909,no,ramps; E-W road nearby
+U019,1942,no,ramps; E-W road nearby
+U019,1951,no,ramps; E-W road nearby
+U020,1893,no,open ground
+U020,1909,yes,road drawn along line
+U020,1942,yes,road drawn along line
+U020,1951,yes,road drawn along line
+U021,1893,no,open ground
+U021,1895,unclear,index page
+U021,1909,unclear,cannot tell
+U021,1942,unclear,cannot tell
+U021,1951,no,open ground
+U022,1893,no,open ground
+U022,1909,no,ramps; E-W road nearby
+U022,1942,no,ramps; E-W road nearby
+U022,1951,no,ramps; E-W road nearby
+U023,1893,no,open ground
+U023,1895,unclear,cannot tell
+U023,1909,unclear,cannot tell
+U023,1942,unclear,built-up tint
+U023,1951,unclear,cannot tell
+U024,1893,no,open ground
+U024,1909,yes,road drawn along line
+U024,1942,unclear,built-up tint
+U024,1951,yes,road drawn along line
+U025,1893,no,open ground
+U025,1895,unclear,index page
+U025,1909,no,open ground
+U025,1942,no,open ground
+U025,1951,no,open ground
+U026,1893,no,open ground
+U026,1909,yes,road drawn along line
+U026,1942,yes,road drawn along line
+U026,1951,yes,road drawn along line
+U027,1893,no,open ground
+U027,1909,yes,road drawn along line
+U027,1942,yes,road drawn along line
+U027,1951,yes,road drawn along line
+U028,1893,no,open ground
+U028,1895,unclear,cannot tell
+U028,1909,unclear,cannot tell
+U028,1942,unclear,built-up tint
+U028,1951,unclear,cannot tell
+U029,1893,no,open ground
+U029,1909,unclear,cannot tell
+U029,1942,no,open ground
+U029,1951,yes,road drawn along line
+U030,1893,no,open ground
+U030,1909,yes,road drawn along line
+U030,1942,yes,road drawn along line
+U030,1951,yes,road drawn along line
+U031,1893,no,open ground
+U031,1895,unclear,cannot tell
+U031,1909,unclear,cannot tell
+U031,1942,unclear,built-up tint
+U031,1951,unclear,cannot tell
+U032,1893,no,open ground
+U032,1895,no,open ground
+U032,1909,no,open ground
+U032,1942,no,open ground
+U032,1951,no,open ground
+U033,1893,no,open ground
+U033,1909,no,open ground
+U033,1942,no,open ground
+U033,1951,no,open ground
+U034,1893,no,open ground
+U034,1909,no,open ground
+U034,1942,no,open ground
+U034,1951,no,open ground
+U035,1893,no,open ground
+U035,1909,no,open ground
+U035,1942,no,open ground
+U035,1951,no,open ground
+U036,1893,no,open ground
+U036,1895,unclear,index page
+U036,1909,no,open ground
+U036,1942,no,open ground
+U036,1951,no,open ground
+U037,1893,no,open ground
+U037,1909,no,open ground
+U037,1942,no,open ground
+U037,1951,no,open ground
+U038,1893,no,"crosses road, none along"
+U038,1909,no,open ground
+U038,1942,no,open ground
+U038,1951,no,open ground
+U039,1893,no,open ground
+U039,1895,unclear,cannot tell
+U039,1909,unclear,cannot tell
+U039,1942,unclear,built-up tint
+U039,1951,unclear,cannot tell
+U040,1893,no,open ground
+U040,1895,no,open ground
+U040,1909,no,open ground
+U040,1942,no,open ground
+U040,1951,no,open ground

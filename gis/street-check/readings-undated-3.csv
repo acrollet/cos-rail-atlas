@@ -1,0 +1,61 @@
+item,edition,drawn,note
+V001,1893,no,open ground
+V001,1909,yes,road at Templeton Gap
+V001,1942,yes,dashed road along line
+V001,1951,unclear,faint
+V002,1893,no,open ground
+V002,1909,unclear,only grid lines
+V002,1942,unclear,only grid lines
+V002,1951,no,open ground
+V003,1893,no,open ground
+V003,1909,yes,road drawn
+V003,1942,yes,heavy road
+V003,1951,yes,road drawn
+V004,1893,no,contours only
+V004,1909,no,contours only
+V004,1942,unclear,roads nearby not clearly on line
+V004,1951,no,no road in canyon
+V005,1893,no,open ground
+V005,1909,yes,road drawn
+V005,1942,yes,heavy road
+V005,1951,yes,red road
+V006,1893,no,open ground
+V006,1909,unclear,faint lines
+V006,1942,unclear,faint lines
+V006,1951,unclear,faint lines
+V007,1893,no,open ground
+V007,1909,yes,roads drawn
+V007,1942,yes,road drawn
+V007,1951,unclear,faint
+V008,1893,no,open ground
+V008,1909,no,open ground
+V008,1942,no,open ground
+V008,1951,no,open ground
+V009,1893,no,contours only
+V009,1909,unclear,lettering covers
+V009,1942,yes,double line road
+V009,1951,unclear,partial
+V010,1893,no,open ground
+V010,1909,yes,road drawn
+V010,1942,yes,dashed road
+V010,1951,unclear,faint
+V011,1893,unclear,only partly covered
+V011,1909,unclear,partial
+V011,1942,unclear,partial
+V011,1951,unclear,partial
+V012,1893,unclear,only partly covered
+V012,1909,unclear,partial
+V012,1942,unclear,partial
+V012,1951,unclear,partial
+V013,1893,no,open ground
+V013,1909,yes,roads drawn
+V013,1942,yes,dashed road
+V013,1951,unclear,faint
+V014,1893,no,nothing drawn
+V014,1909,yes,road drawn
+V014,1942,yes,road drawn
+V014,1951,yes,road labelled
+V015,1893,no,railroad only
+V015,1909,yes,road drawn
+V015,1942,unclear,railroad and roads mixed
+V015,1951,yes,red road

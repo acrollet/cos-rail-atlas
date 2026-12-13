@@ -1,0 +1,262 @@
+item,edition,drawn,note
+S061,1893,no,"open ground, rail only"
+S061,1895,no,"neighbouring grid, not here"
+S061,1909,no,open ground
+S061,1942,no,open ground
+S061,1951,unclear,"scattered dots, no clear street"
+S062,1893,no,"open ground, lettering nearby"
+S062,1895,no,open ground
+S062,1909,no,open ground
+S062,1942,no,open ground
+S062,1951,unclear,near highway curve
+S063,1893,no,contours only
+S063,1895,unclear,lettering
+S063,1909,unclear,"roads nearby, unsure"
+S063,1942,unclear,"dashed roads nearby, unsure"
+S063,1951,unclear,unsure
+S064,1893,unclear,"road loop nearby, unsure"
+S064,1909,unclear,unsure
+S064,1942,unclear,unsure
+S064,1951,unclear,unsure
+S065,1893,unclear,lettering
+S065,1909,no,open ground
+S065,1942,no,open ground
+S065,1951,no,open ground
+S066,1893,no,open ground
+S066,1909,no,open ground
+S066,1942,no,open ground
+S066,1951,no,open ground
+S067,1893,unclear,lettering
+S067,1895,no,"neighbouring grid, not here"
+S067,1909,unclear,lettering/section line
+S067,1942,unclear,dashed roads/lettering
+S067,1951,no,open ground
+S068,1893,no,open ground
+S068,1909,no,open ground
+S068,1942,no,open ground
+S068,1951,no,open ground
+S069,1893,no,contours only
+S069,1895,no,"blank, plat elsewhere"
+S069,1909,unclear,"roads nearby, unsure"
+S069,1942,unclear,near thick road/creek
+S069,1951,unclear,lettering
+S070,1893,no,open ground
+S070,1909,unclear,road tangle
+S070,1942,unclear,lettering
+S070,1951,unclear,lettering/roads
+S071,1893,no,contours only
+S071,1895,unclear,lettering
+S071,1909,no,open ground
+S071,1942,no,open ground
+S071,1951,no,open ground
+S072,1893,no,contours only
+S072,1895,unclear,lettering
+S072,1909,no,open ground
+S072,1942,no,open ground
+S072,1951,no,open ground
+S073,1893,no,open ground
+S073,1909,no,open ground
+S073,1942,no,open ground
+S073,1951,no,open ground
+S074,1893,no,open ground
+S074,1909,no,open ground
+S074,1942,no,open ground
+S074,1951,no,open ground
+S075,1893,no,open ground
+S075,1895,unclear,lettering
+S075,1909,unclear,"roads nearby, unsure"
+S075,1942,unclear,dashed road adjacent
+S075,1951,unclear,unsure
+S076,1893,no,open ground
+S076,1909,no,open ground
+S076,1942,no,open ground
+S076,1951,no,open ground
+S077,1893,no,contours only
+S077,1895,unclear,title lettering
+S077,1909,no,open ground
+S077,1942,no,open ground
+S077,1951,no,open ground
+S078,1893,no,open ground
+S078,1909,no,open ground
+S078,1942,no,open ground
+S078,1951,no,open ground
+S079,1893,no,contours only
+S079,1909,no,open ground
+S079,1942,no,open ground
+S079,1951,no,open ground
+S080,1893,no,open ground
+S080,1909,no,open ground
+S080,1942,unclear,built-up hatch
+S080,1951,unclear,"buildings nearby, unsure"
+S081,1893,no,contours only
+S081,1895,unclear,lettering
+S081,1909,unclear,"road close, unsure"
+S081,1942,yes,dashed road along line
+S081,1951,yes,road along line
+S082,1893,no,open ground
+S082,1909,no,open ground
+S082,1942,no,open ground
+S082,1951,no,open ground
+S083,1893,no,open ground
+S083,1909,no,open ground
+S083,1942,no,open ground
+S083,1951,no,open ground
+S084,1893,no,open ground
+S084,1909,no,only stream
+S084,1942,no,only stream
+S084,1951,no,open ground
+S085,1893,no,open ground
+S085,1895,unclear,title lettering
+S085,1909,no,open ground
+S085,1942,unclear,route circle
+S085,1951,no,open ground
+S086,1893,no,contours only
+S086,1909,unclear,lettering
+S086,1942,no,open ground
+S086,1951,no,open ground
+S087,1893,no,open ground
+S087,1909,yes,road along line
+S087,1942,unclear,built-up hatch
+S087,1951,yes,road along line
+S088,1893,no,open ground
+S088,1909,unclear,railroad adjacent
+S088,1942,unclear,dashed roads/rail adjacent
+S088,1951,unclear,rail/road adjacent
+S089,1893,no,open ground
+S089,1909,no,open ground
+S089,1942,no,open ground
+S089,1951,no,open ground
+S090,1893,no,open ground
+S090,1909,no,open ground
+S090,1942,no,open ground
+S090,1951,no,open ground
+S091,1893,no,open ground
+S091,1909,unclear,road loop nearby
+S091,1942,no,open ground
+S091,1951,no,open ground
+S092,1893,no,open ground
+S092,1909,no,open ground
+S092,1942,no,open ground
+S092,1951,no,open ground
+S093,1893,no,open ground
+S093,1909,no,open ground
+S093,1942,no,"neighbouring roads, not here"
+S093,1951,no,open ground
+S094,1893,unclear,"road adjacent, unsure"
+S094,1895,unclear,lettering
+S094,1909,unclear,road tangle
+S094,1942,unclear,unsure
+S094,1951,unclear,unsure
+S095,1893,no,open ground
+S095,1909,no,open ground
+S095,1942,unclear,dashed roads adjacent
+S095,1951,no,open ground
+S096,1893,no,open ground
+S096,1909,no,open ground
+S096,1942,no,open ground
+S096,1951,no,open ground
+S097,1893,no,open ground
+S097,1909,no,open ground
+S097,1942,no,open ground
+S097,1951,no,open ground
+S098,1893,no,open ground
+S098,1895,unclear,"lettering, plat edge"
+S098,1909,unclear,lettering
+S098,1942,unclear,dashed road adjacent
+S098,1951,unclear,unsure
+S099,1893,no,contours only
+S099,1909,no,open ground
+S099,1942,no,open ground
+S099,1951,no,open ground
+S100,1893,no,open ground
+S100,1895,unclear,lettering
+S100,1909,unclear,road tangle
+S100,1942,no,open ground
+S100,1951,unclear,"roads nearby, unsure"
+S101,1893,no,contours only
+S101,1909,no,open ground
+S101,1942,no,open ground
+S101,1951,no,open ground
+S102,1893,no,open ground
+S102,1909,unclear,dashed road close
+S102,1942,no,open ground
+S102,1951,no,open ground
+S103,1893,no,open ground
+S103,1909,unclear,dashed road adjacent
+S103,1942,unclear,dashed road adjacent
+S103,1951,no,trails only
+S104,1893,no,open ground
+S104,1909,yes,road along line
+S104,1942,unclear,built-up hatch
+S104,1951,yes,road along line
+S105,1893,no,open ground
+S105,1909,yes,dashed road along line
+S105,1942,no,open ground
+S105,1951,no,open ground
+S106,1893,yes,road along line
+S106,1909,unclear,railroad adjacent
+S106,1942,unclear,dark roads/rail adjacent
+S106,1951,unclear,unsure
+S107,1893,no,open ground
+S107,1895,unclear,lettering
+S107,1909,unclear,lettering
+S107,1942,no,open ground
+S107,1951,no,open ground
+S108,1893,no,open ground
+S108,1909,no,open ground between roads
+S108,1942,no,open ground
+S108,1951,no,open ground
+S109,1893,no,open ground
+S109,1895,unclear,"blank, near lettering"
+S109,1909,unclear,lettering
+S109,1942,no,open ground
+S109,1951,unclear,lettering
+S110,1893,no,open ground
+S110,1909,no,open ground
+S110,1942,no,open ground
+S110,1951,no,open ground
+S111,1893,no,open ground
+S111,1895,unclear,lettering
+S111,1909,unclear,road tangle
+S111,1942,no,open ground
+S111,1951,unclear,unsure
+S112,1893,unclear,thick line adjacent
+S112,1895,unclear,lettering
+S112,1909,unclear,road adjacent
+S112,1942,unclear,thick road adjacent
+S112,1951,unclear,road adjacent
+S113,1893,no,open ground
+S113,1909,no,open ground
+S113,1942,unclear,rail yard adjacent
+S113,1951,no,open ground
+S114,1893,no,open ground
+S114,1909,no,open ground
+S114,1942,no,open ground
+S114,1951,no,open ground
+S115,1893,no,open ground
+S115,1895,unclear,"plat edge, unsure"
+S115,1909,unclear,road tangle
+S115,1942,no,open ground
+S115,1951,unclear,"buildings, unsure"
+S116,1893,no,open ground
+S116,1909,no,open ground
+S116,1942,no,open ground
+S116,1951,no,open ground
+S117,1893,no,open ground
+S117,1909,no,open ground
+S117,1942,no,open ground
+S117,1951,no,open ground
+S118,1893,no,open ground
+S118,1895,unclear,road line adjacent
+S118,1909,unclear,dashed road adjacent
+S118,1942,unclear,hatch band adjacent
+S118,1951,unclear,lettering
+S119,1893,no,open ground
+S119,1895,unclear,"plat edge, unsure"
+S119,1909,unclear,road tangle
+S119,1942,unclear,hatch band adjacent
+S119,1951,unclear,unsure
+S120,1893,no,open ground
+S120,1909,unclear,"town streets, unsure"
+S120,1942,unclear,built-up hatch
+S120,1951,unclear,"built-up, unsure"

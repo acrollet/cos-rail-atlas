@@ -1,0 +1,95 @@
+item,name,pieces,length_m,result,year,precision,basis
+U001,Gold Camp Rd,1102670754116:0,9709,dated,1951,by,first drawn on the 1951 USGS topo
+U002,Cimarron St,1104257907584:0;1104257907491:0,7358,dated,1951,by,first drawn on the 1951 USGS topo
+U003,S Circle Dr,1104428320198:0;1106047708156:0;1106047708159:0,6861,dated,1952,after,not drawn on the 1951 USGS topo
+U004,Lake Ave,1104470823539:0;1104470884544:0;1104470884546:0;1104448454802:0;1104470884547:0;1104470884545:0;1104470823536:0,6376,unresolvable,,,no map draws it clearly: 1893 unclear; 1909 unclear; 1942 unclear; 1951 unclear
+U005,High Dr,1104259291707:0,5326,dated,1909,by,first drawn on the 1909 USGS topo
+U006,N Cheyenne Canyon Rd,110766299376:0;110766299378:0;110766299377:0;110766299375:0,5311,dated,1909,by,first drawn on the 1909 USGS topo
+U007,S Nevada Ave,1104470940791:0;1104470940786:0,4981,dated,1909,by,first drawn on the 1909 USGS topo
+U008,E Las Vegas St,1108476057568:0,3700,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U009,Garden Dr,110766277471:0;110766277473:0;1106073058711:0;110766277474:0,3495,dated,1909,by,first drawn on the 1909 USGS topo
+U010,Venetucci Blvd,1104470824097:0;1104464160603:0;1104464160606:0;1104464160609:0,3124,dated,1909,by,first drawn on the 1909 USGS topo
+U011,Monument Trl,110766281313:0,2842,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U012,W Cimarron St,1104257692202:0;1102227926962:0,2803,unresolvable,,,no map draws it clearly: 1893 unclear; 1909 unclear; 1942 unclear; 1951 unclear
+U013,Juniper Way,110766279340:0,2425,dated,1909,by,first drawn on the 1909 USGS topo
+U014,Ridge Rd,1102227648766:0,2189,dated,1909,by,first drawn on the 1909 USGS topo
+U015,Black Canyon Rd,1103942488522:0;110766298242:0;110766298243:0,2177,dated,1909,by,first drawn on the 1909 USGS topo
+U016,Frontage Rd,1104463523735:0;1104464156278:0;110766280920:0;110766280916:0,1735,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U017,S Cheyenne Canyon Rd,1105641578212:0,1719,dated,1909,by,first drawn on the 1909 USGS topo
+U018,S Union Blvd,1102201997376:0;1104464157330:0,1707,dated,1909,by,first drawn on the 1909 USGS topo
+U019,Milton E Proby Parkway on,1105636026301:0;1105636029818:0,1663,dated,1952,after,not drawn on the 1951 USGS topo
+U020,Bear Creek Rd,1105647207423:0,1641,dated,1909,by,first drawn on the 1909 USGS topo
+U021,Cresta Rd,1106087829048:0,1539,dated,1952,after,not drawn on the 1951 USGS topo
+U022,Milton E Proby Parkway Off,1105636407523:0,1421,dated,1952,after,not drawn on the 1951 USGS topo
+U023,Recreation Way,11012028338654:0,1258,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U024,Farragut Ave,110766280707:0,1230,dated,1909,by,first drawn on the 1909 USGS topo
+U025,Creek Crossing St,110766299178:0;110766299179:0;110766299180:0,754,dated,1952,after,not drawn on the 1951 USGS topo
+U026,Bearcreek Rd,110766281973:0,737,dated,1909,by,first drawn on the 1909 USGS topo
+U027,Gateway Rd,110766279157:0,722,dated,1909,by,first drawn on the 1909 USGS topo
+U028,Naegele Rd,1105647198546:0,639,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U029,Cragmor Village Rd,110766299391:0,620,dated,1951,by,first drawn on the 1951 USGS topo
+U030,Garden Ln,1102818876545:0;1102818876559:0,598,dated,1909,by,first drawn on the 1909 USGS topo
+U031,Mesa Rd,1106073058718:0,574,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U032,Garner St,110766277480:0;110766277482:0,564,dated,1952,after,not drawn on the 1951 USGS topo
+U033,Commercial Blvd,110766294054:0,563,dated,1952,after,not drawn on the 1951 USGS topo
+U034,Echo Bend Hts,1107080806412:0,553,dated,1952,after,not drawn on the 1951 USGS topo
+U035,Hartsock Ln,110766281010:0,537,dated,1952,after,not drawn on the 1951 USGS topo
+U036,Argus Blvd,110766273753:0,486,dated,1952,after,not drawn on the 1951 USGS topo
+U037,Vista Grande Dr,110766298702:0,471,dated,1952,after,not drawn on the 1951 USGS topo
+U038,E Fillmore St,11031808726716:0,417,dated,1952,after,not drawn on the 1951 USGS topo
+U039,US Hwy 24 Business Rte,1104448250700:0;1104448530486:0,401,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U040,Commons Rd,110766278882:0,395,dated,1952,after,not drawn on the 1951 USGS topo
+U041,Austin Bluffs Parkway Off Rmp,1105633035073:0,387,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 no; 1951 unclear
+U042,Cliff Rd,110766273921:0,370,unresolvable,,,no map draws it clearly: 1893 unclear; 1909 unclear; 1942 unclear; 1951 unclear
+U043,Pikes Peak Way,1102227876179:0,352,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U044,Shangra Ln,110766279799:0,343,dated,1952,after,not drawn on the 1951 USGS topo
+U045,N Union Blvd Off Rmp,1105633034991:0,307,unresolvable,,,no map draws it clearly: 1893 no; 1909 no; 1942 no; 1951 unclear
+U046,Bear Creek Pl,110766288785:0,265,dated,1909,by,first drawn on the 1909 USGS topo
+U047,Regent Cir,1106087202297:0;1106087202298:0;1106087191573:0,246,dated,1909,by,first drawn on the 1909 USGS topo
+U048,Queens Canyon Trl,1103945163088:0,234,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U049,Evans Ave,110766274073:0,231,dated,1909,by,first drawn on the 1909 USGS topo
+U050,Oxford Ln,110766277926:0,222,unresolvable,,,no map draws it clearly: 1893 no; 1909 no; 1942 unclear; 1951 unclear
+U051,E Platte Pl,110766278023:0;110766278022:0,214,unresolvable,,,no map draws it clearly: 1893 no; 1909 no; 1942 unclear; 1951 unclear
+U052,Electric Transformer Station Access Rd,110766299707:0,206,dated,1909,by,first drawn on the 1909 USGS topo
+U053,S 31st St,1104448810652:0;1102671106144:0,204,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U054,N Tejon St,110766276777:0,204,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U055,N Union Blvd on Rmp,1105633035042:0,182,unresolvable,,,no map draws it clearly: 1893 no; 1909 no; 1942 no; 1951 unclear
+U056,31st St,1104448454961:0,181,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U057,Education Way,1103639583110:0,179,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U058,Serpentine Dr,110766297256:0,176,dated,1951,by,first drawn on the 1951 USGS topo
+U059,La Mesa St,110766279379:0,175,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U060,Spruce Trl,110766278288:0,154,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U061,Arnold Dr,110766276987:0,152,dated,1952,after,not drawn on the 1951 USGS topo
+U062,Wolfe Ave,1102818711937:0,145,dated,1909,by,first drawn on the 1909 USGS topo
+U063,Green Star Dr,1105647194885:0,142,dated,1952,after,not drawn on the 1951 USGS topo
+U064,Banks Pl,110766273786:0,139,dated,1952,after,not drawn on the 1951 USGS topo
+U065,Garden of Gods,110766299218:0;110766299217:0;110766299219:0,132,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U066,Canonwood Rd,110766282080:0,108,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U067,San Juan Rd,110766281556:0,99,dated,1951,by,first drawn on the 1951 USGS topo
+U068,Naegle Rd,110766277868:0,88,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U069,Lazy Ln,110766271478:0,81,dated,1909,by,first drawn on the 1909 USGS topo
+U070,Janitell Rd,1103073711414:0,67,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U071,E Kiowa St,1104259614961:0,67,unresolvable,,,no map draws it clearly: 1893 unclear; 1909 unclear; 1942 unclear; 1951 unclear
+U072,Wolfe Ln,1103661681587:0,67,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U073,El Paso St,110766279026:0,61,dated,1952,after,not drawn on the 1951 USGS topo
+U074,Thomas Ln,110766278354:0,57,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U075,Gray Rock Dr,1103942488782:0,52,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U076,Kissing Camels Trl,1103942488656:0,51,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U077,Templeton Gap Trl,11031808726117:0,50,dated,1909,by,first drawn on the 1909 USGS topo
+U078,White Rock Dr,1103942489692:0,47,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+U079,Leader Way,110766277697:0,4,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+V001,Austin Bluffs Pkwy,11031808729728:0;1106073061505:0,11339,dated,1909,by,first drawn on the 1909 USGS topo
+V002,S Academy Blvd,1108476058548:0;1104474838083:0,10838,dated,1952,after,not drawn on the 1951 USGS topo
+V003,State Hwy 115,1104312475028:0;1104312475349:0,8115,dated,1909,by,first drawn on the 1909 USGS topo
+V004,Rampart Range Rd,110766298976:0,7577,dated,1952,after,not drawn on the 1951 USGS topo
+V005,E Platte Ave,1104448454490:0;1104448454910:0,6256,dated,1909,by,first drawn on the 1909 USGS topo
+V006,N Academy Blvd,11012028400223:0,6083,unresolvable,,,no map draws it clearly: 1893 no; 1909 unclear; 1942 unclear; 1951 unclear
+V007,N Union Blvd,11031808729578:0;11012812000197:0,5720,dated,1909,by,first drawn on the 1909 USGS topo
+V008,Centennial Blvd,11031808730085:0;11031808730086:0,3931,dated,1952,after,not drawn on the 1951 USGS topo
+V009,Gold Camp Rd,110766282421:0,3876,dated,1942,by,first drawn on the 1942 USGS topo
+V010,Sinton Rd,110766278239:0,3094,dated,1909,by,first drawn on the 1909 USGS topo
+V011,Old Stage Rd,11012815117573:0,2958,unresolvable,,,no map draws it clearly: 1893 unclear; 1909 unclear; 1942 unclear; 1951 unclear
+V012,F S 368,11012811998965:0,2958,unresolvable,,,no map draws it clearly: 1893 unclear; 1909 unclear; 1942 unclear; 1951 unclear
+V013,Mark Dabling Blvd,110766298492:0,2109,dated,1909,by,first drawn on the 1909 USGS topo
+V014,Milton E Proby Pkwy,1105632998278:0;1105632998290:0,1326,dated,1909,by,first drawn on the 1909 USGS topo
+V015,N Nevada Ave,1104470884472:0,694,dated,1909,by,first drawn on the 1909 USGS topo

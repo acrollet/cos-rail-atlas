@@ -1,0 +1,272 @@
+item,edition,drawn,note
+S001,1893,yes,grid drawn
+S001,1895,yes,grid drawn
+S001,1909,yes,grid drawn
+S001,1942,unclear,built-up tint and lettering
+S001,1951,yes,grid drawn
+S002,1893,unclear,edge of grid and railroad
+S002,1895,yes,street grid drawn
+S002,1909,yes,street grid drawn
+S002,1942,unclear,built-up tint
+S002,1951,yes,road drawn
+S003,1893,unclear,dense grid cannot tell
+S003,1895,unclear,diagonal not clear
+S003,1909,unclear,dense grid cannot tell
+S003,1942,unclear,built-up tint
+S003,1951,yes,diagonal street drawn
+S004,1893,unclear,mixed open ground and railroads
+S004,1895,yes,streets drawn
+S004,1909,yes,streets drawn
+S004,1942,unclear,built-up tint
+S004,1951,yes,streets drawn
+S005,1893,unclear,edge of town dense
+S005,1895,yes,grid drawn
+S005,1909,yes,grid drawn
+S005,1942,unclear,built-up tint
+S005,1951,yes,grid drawn
+S006,1893,no,open ground and railroad
+S006,1895,unclear,mostly open west part
+S006,1909,yes,street drawn in east part
+S006,1942,unclear,built-up tint
+S006,1951,yes,road drawn
+S007,1893,yes,grid drawn
+S007,1895,yes,grid drawn
+S007,1909,yes,grid drawn
+S007,1942,unclear,built-up tint
+S007,1951,yes,grid drawn
+S008,1893,unclear,north part sparse
+S008,1895,unclear,too faint at this scale
+S008,1909,yes,street drawn along line
+S008,1942,unclear,built-up tint
+S008,1951,yes,road drawn along line
+S009,1893,no,open ground beside grid
+S009,1895,yes,streets drawn
+S009,1909,yes,streets drawn
+S009,1942,unclear,built-up tint
+S009,1951,yes,streets drawn
+S010,1893,no,open ground
+S010,1895,unclear,small area
+S010,1909,unclear,cannot tell
+S010,1942,unclear,built-up tint
+S010,1951,unclear,cannot tell
+S011,1893,no,open ground
+S011,1895,yes,streets drawn
+S011,1909,yes,streets drawn
+S011,1942,unclear,built-up tint
+S011,1951,yes,streets drawn
+S012,1893,yes,road along valley
+S012,1909,yes,road drawn
+S012,1942,yes,highway drawn
+S012,1951,yes,road drawn
+S013,1893,no,open ground
+S013,1895,unclear,edge of platted area
+S013,1909,unclear,tangle of roads
+S013,1942,unclear,edge of tint
+S013,1951,unclear,cannot tell
+S014,1893,yes,grid drawn
+S014,1895,yes,grid drawn
+S014,1909,yes,grid drawn
+S014,1942,unclear,built-up tint and lettering
+S014,1951,yes,grid drawn
+S015,1893,unclear,partly grid partly open
+S015,1895,yes,plats drawn
+S015,1909,unclear,partly grid partly open
+S015,1942,unclear,built-up tint
+S015,1951,unclear,partly grid partly open
+S016,1893,no,open ground west of grid
+S016,1895,yes,plats drawn
+S016,1909,yes,grid drawn
+S016,1942,unclear,built-up tint
+S016,1951,yes,grid drawn
+S017,1893,no,open ground between grids
+S017,1895,yes,plats drawn
+S017,1909,yes,streets drawn
+S017,1942,unclear,built-up tint
+S017,1951,yes,streets drawn
+S018,1893,yes,grid drawn
+S018,1895,yes,plats drawn
+S018,1909,yes,grid drawn upper part
+S018,1942,unclear,built-up tint
+S018,1951,unclear,partly open
+S019,1893,no,open ground south of grid
+S019,1895,unclear,edge of plats and railroad
+S019,1909,unclear,cannot tell
+S019,1942,unclear,built-up tint
+S019,1951,unclear,cannot tell
+S020,1893,no,open ground
+S020,1909,yes,streets drawn
+S020,1942,unclear,only sparse buildings
+S020,1951,yes,streets drawn
+S021,1893,no,open ground
+S021,1909,unclear,near railroad lines
+S021,1942,no,open ground
+S021,1951,unclear,edge of buildings
+S022,1893,no,open ground
+S022,1909,unclear,faint roads cannot tell
+S022,1942,unclear,cannot tell
+S022,1951,unclear,partly built partly open
+S023,1893,no,open ground
+S023,1895,unclear,cannot tell
+S023,1909,unclear,cannot tell
+S023,1942,unclear,built-up tint
+S023,1951,yes,curved road drawn
+S024,1893,unclear,edge of grid
+S024,1895,no,open ground
+S024,1909,unclear,partly grid partly open
+S024,1942,unclear,built-up tint
+S024,1951,unclear,partly grid partly open
+S025,1893,no,open ground
+S025,1909,unclear,cannot tell
+S025,1942,unclear,built-up tint
+S025,1951,unclear,cannot tell
+S026,1893,no,open ground
+S026,1909,unclear,diagonal roads cross cannot tell
+S026,1942,unclear,built-up tint
+S026,1951,yes,grid drawn
+S027,1893,unclear,cannot tell
+S027,1909,yes,town streets drawn
+S027,1942,unclear,cannot tell
+S027,1951,yes,streets drawn
+S028,1893,no,open ground
+S028,1909,unclear,cannot tell
+S028,1942,no,open ground
+S028,1951,unclear,cannot tell
+S029,1893,yes,grid drawn
+S029,1895,yes,plats drawn
+S029,1909,yes,grid drawn
+S029,1942,unclear,built-up tint
+S029,1951,yes,grid drawn
+S030,1893,no,open ground
+S030,1895,no,open ground
+S030,1909,unclear,near buildings
+S030,1942,no,open ground
+S030,1951,unclear,near buildings
+S031,1893,no,open ground
+S031,1895,no,open ground
+S031,1909,unclear,cannot tell
+S031,1942,yes,dashed road along line
+S031,1951,unclear,faint
+S032,1893,unclear,railroad and open ground
+S032,1895,unclear,mostly blank
+S032,1909,unclear,railroad nearby
+S032,1942,unclear,built-up tint and railroad
+S032,1951,unclear,cannot tell
+S033,1893,no,open ground
+S033,1909,no,open ground
+S033,1942,yes,heavy road drawn
+S033,1951,unclear,road drawn slightly offset
+S034,1893,no,open ground east of grid
+S034,1895,no,open ground
+S034,1909,no,open ground east of grid
+S034,1942,unclear,edge of tint
+S034,1951,yes,grid drawn
+S035,1893,no,open ground
+S035,1909,no,open ground
+S035,1942,unclear,lettering
+S035,1951,unclear,cannot tell
+S036,1893,unclear,near road and railroad
+S036,1909,unclear,edge of town
+S036,1942,unclear,cannot tell
+S036,1951,unclear,edge of town
+S037,1893,no,open ground
+S037,1909,unclear,lettering
+S037,1942,no,open ground
+S037,1951,unclear,cannot tell
+S038,1893,no,open ground
+S038,1909,yes,road around lake
+S038,1942,unclear,built-up tint
+S038,1951,yes,road around lake
+S039,1893,no,edge of grid
+S039,1895,no,open ground
+S039,1909,unclear,lettering
+S039,1942,unclear,built-up tint
+S039,1951,yes,grid drawn
+S040,1893,no,open ground
+S040,1895,no,open ground west of plats
+S040,1909,unclear,edge of grid
+S040,1942,unclear,built-up tint
+S040,1951,unclear,edge of grid
+S041,1893,no,open ground
+S041,1895,no,open ground
+S041,1909,no,open ground
+S041,1942,unclear,edge of tint
+S041,1951,unclear,edge of built area
+S042,1893,no,open hillside
+S042,1909,yes,road drawn
+S042,1942,unclear,near heavy highway
+S042,1951,yes,road drawn
+S043,1893,no,open hillside
+S043,1909,yes,road drawn
+S043,1942,unclear,near heavy highway
+S043,1951,yes,road drawn
+S044,1893,no,open hillside
+S044,1909,no,open ground
+S044,1942,yes,heavy road along line
+S044,1951,yes,road drawn
+S045,1893,no,open hillside
+S045,1909,unclear,edge of town
+S045,1942,unclear,cannot tell
+S045,1951,yes,streets drawn
+S046,1893,no,open hillside
+S046,1909,yes,town roads drawn
+S046,1942,unclear,cannot tell
+S046,1951,yes,streets drawn
+S047,1893,unclear,near railroad
+S047,1909,unclear,cannot tell
+S047,1942,unclear,lettering
+S047,1951,unclear,cannot tell
+S048,1893,no,open ground
+S048,1895,no,open ground
+S048,1909,unclear,partly grid partly open
+S048,1942,unclear,built-up tint
+S048,1951,yes,grid drawn
+S049,1893,no,open ground
+S049,1909,no,open ground
+S049,1942,unclear,dashed roads nearby
+S049,1951,yes,road drawn
+S050,1893,no,open ground
+S050,1909,no,open ground
+S050,1942,unclear,cannot tell
+S050,1951,yes,street drawn
+S051,1893,no,open ground
+S051,1895,unclear,edge of plats
+S051,1909,unclear,edge of grid
+S051,1942,unclear,built-up tint
+S051,1951,no,open ground
+S052,1893,unclear,road nearby slightly offset
+S052,1909,no,open ground
+S052,1942,yes,heavy road drawn
+S052,1951,yes,street row drawn
+S053,1893,no,open hillside
+S053,1909,unclear,roads nearby
+S053,1942,unclear,dashed roads nearby
+S053,1951,yes,loop road drawn
+S054,1893,no,open ground
+S054,1909,no,open ground
+S054,1942,yes,heavy road drawn
+S054,1951,yes,road drawn
+S055,1893,no,open ground
+S055,1909,no,open ground
+S055,1942,yes,heavy road drawn
+S055,1951,yes,street row drawn
+S056,1893,no,open hillside
+S056,1909,unclear,roads nearby
+S056,1942,no,open ground
+S056,1951,yes,road drawn
+S057,1893,no,open ground
+S057,1895,no,open ground
+S057,1909,unclear,dashed line only
+S057,1942,no,open ground
+S057,1951,no,only section line
+S058,1893,no,open ground
+S058,1909,unclear,roads crossing
+S058,1942,no,open ground
+S058,1951,unclear,edge of grid
+S059,1893,no,open hillside
+S059,1909,no,open ground
+S059,1942,unclear,dashed roads nearby
+S059,1951,yes,road drawn
+S060,1893,no,open hillside
+S060,1909,yes,dashed road along line
+S060,1942,unclear,dashed roads nearby
+S060,1951,yes,road drawn
