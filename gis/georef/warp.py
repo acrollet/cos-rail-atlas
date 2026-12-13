@@ -63,7 +63,12 @@ for name, S in SHEETS.items():
     reproject(arr, out, src_transform=src_t, src_crs=crs, dst_transform=dst_t, dst_crs=crs, resampling=Resampling.bilinear)
     with rasterio.open(f'media/local/georef/{name}.tif', 'w', driver='GTiff', width=dw, height=dh, count=3, dtype='uint8', crs=crs, transform=dst_t, compress='jpeg', tiled=True, photometric='ycbcr') as d: d.write(out)
     west, north = dst_t.c, dst_t.f; east = west + dst_t.a * dw; south = north + dst_t.e * dh
-    ov = Image.fromarray(out.transpose(1, 2, 0)); ov.thumbnail((1400, 1400)); ov.save(f'site/overlays/{name}.jpg', quality=72)
-    meta['overlay'] = {'file': f'site/overlays/{name}.jpg', 'bounds': [[round(south, 6), round(west, 6)], [round(north, 6), round(east, 6)]]}
+    # the area outside the sheet is transparent (WebP with alpha), not black
+    alpha = np.zeros((1, dh, dw), dtype='uint8')
+    reproject(np.full((1, h, w), 255, dtype='uint8'), alpha, src_transform=src_t, src_crs=crs, dst_transform=dst_t, dst_crs=crs, resampling=Resampling.nearest)
+    ov = Image.fromarray(np.concatenate([out, alpha]).transpose(1, 2, 0), 'RGBA'); ov.thumbnail((1400, 1400))
+    ov.save(f'site/overlays/{name}.webp', quality=78)
+    if os.path.exists(f'site/overlays/{name}.jpg'): os.replace(f'site/overlays/{name}.jpg', f'media/local/georef/{name}-overlay-old.jpg')
+    meta['overlay'] = {'file': f'site/overlays/{name}.webp', 'bounds': [[round(south, 6), round(west, 6)], [round(north, 6), round(east, 6)]]}
     json.dump(meta, open(f'gis/georef/{name}.json', 'w'), indent=1)
     print(name, method, 'gcps', len(pts), 'm/px', round(mpp, 4), 'rms', round(meta['rms_m'], 1), meta['features'])

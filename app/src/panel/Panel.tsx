@@ -41,24 +41,50 @@ export function DepartureBoard({ services, t }: { services: Service[]; t: number
   );
 }
 
+/** Stop labels placed right, left, above or below their stop, whichever first clears the other labels and stops
+ *  and stays inside the drawing; a label that fits nowhere is left out (its name stays on the stop's tooltip). */
+function placeLabels(d: Schematic, k: number, right: number) {
+  const fs = 11 * k, w = (t: string) => t.length * fs * 0.56, h = fs;
+  const boxes: [number, number, number, number][] = d.stops.map(s => [s.x - 4 * k, s.y - 4 * k, s.x + 4 * k, s.y + 4 * k]);
+  const hit = (b: [number, number, number, number]) => b[0] < -20 || b[2] > right || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const out: { x: number; y: number; text: string; anchor: 'start' | 'end' | 'middle' }[] = [];
+  for (const s of d.stops) {
+    if (!s.label) continue;
+    const W = w(s.label), g = 7 * k;
+    const tries: [number, number, 'start' | 'end' | 'middle', [number, number, number, number]][] = [
+      [s.x + g, s.y - g / 2, 'start', [s.x + g, s.y - g / 2 - h, s.x + g + W, s.y - g / 2 + 2]],
+      [s.x - g, s.y - g / 2, 'end', [s.x - g - W, s.y - g / 2 - h, s.x - g, s.y - g / 2 + 2]],
+      [s.x, s.y - g - 2, 'middle', [s.x - W / 2, s.y - g - 2 - h, s.x + W / 2, s.y - g]],
+      [s.x, s.y + g + h, 'middle', [s.x - W / 2, s.y + g, s.x + W / 2, s.y + g + h + 2]],
+    ];
+    const t = tries.find(x => !hit(x[3]));
+    if (t) { out.push({ x: t[0], y: t[1], text: s.label, anchor: t[2] }); boxes.push(t[3]); }
+  }
+  return out;
+}
+
 export function SchematicView({ d, onLink }: { d: Schematic; onLink: (id: string) => void }) {
   const pad = 30;
+  const vw = d.width + 2 * pad + 160;
+  const k = Math.max(1, vw / 380);            // drawing units per screen pixel at the panel's width
   return (
     <div className="schem">
-      <svg viewBox={`${-pad} ${-pad} ${d.width + 2 * pad + 160} ${d.height + 2 * pad}`} role="img" aria-label={`Schematic of the routes as operated, ${d.label}`}>
+      <svg viewBox={`${-pad} ${-pad} ${vw} ${d.height + 2 * pad}`} role="img" aria-label={`Schematic of the routes as operated, ${d.label}`}>
         {d.lines.map((l, i) => (
-          <polyline key={i} points={l.points.map(p => p.join(',')).join(' ')} fill="none" stroke={l.color} strokeWidth={4}
+          <polyline key={i} points={l.points.map(p => p.join(',')).join(' ')} fill="none" stroke={l.color} strokeWidth={2.4 * k}
             strokeLinejoin="round" strokeLinecap="round" data-route={l.route ?? 'shared'} style={{ cursor: 'pointer' }}
             onClick={() => onLink(l.segments[0])}><title>{(l.route ? d.routes.find(r => r.id === l.route)?.name : 'Central loop, used by every route') + ' — click for the evidence'}</title></polyline>
         ))}
         {d.stops.map((st, i) => (
-          <g key={i}>
-            <circle cx={st.x} cy={st.y} r={st.terminal || st.junction ? 5 : 3} fill="#fff" stroke="#22201c" strokeWidth={1.6} />
-            {st.label && <text x={st.x + 8} y={st.y - 6} fontSize={11} fill="#22201c">{st.label}</text>}
-          </g>
+          <circle key={i} cx={st.x} cy={st.y} r={(st.terminal || st.junction ? 4 : 2.5) * k} fill="#fff" stroke="#22201c" strokeWidth={1.3 * k}>
+            {st.label && <title>{st.label}</title>}
+          </circle>
+        ))}
+        {placeLabels(d, k, vw - pad).map((l, i) => (
+          <text key={i} x={l.x} y={l.y} fontSize={11 * k} textAnchor={l.anchor} fill="#22201c" stroke="#f4f1ea" strokeWidth={3 * k} paintOrder="stroke">{l.text}</text>
         ))}
       </svg>
-      <p className="meta">Generated from the track model by scripts/build_schematic.py (parameters in gis/schematic-params.json); not drawn by hand. Lines are at 0, 45 or 90 degrees; distances near the centre are stretched. Grey is the central loop, which every route used.</p>
+      <p className="meta">Generated from the track model by scripts/build_schematic.py (parameters in gis/schematic-params.json); not drawn by hand. Lines are at 0, 45 or 90 degrees; distances near the centre are stretched.{d.lines.some(l => !l.route) ? ' Grey is the central loop, which every route used.' : ''}</p>
     </div>
   );
 }
@@ -200,7 +226,12 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
   );
   if (tab === 'routes') {
     const sn = nearestSnapshot(view, t);
-    if (!sn) return <aside id="side"><h2>{y}</h2>{tabs}<p className="meta">No routes recorded.</p></aside>;
+    if (!sn) return (
+      <aside id="side" aria-live="polite"><h2>{y}</h2>{tabs}
+        <p className="meta" id="snap-label">No dated source for the routes as operated lies within ten years of {y}, so no routes are drawn. Routes are known only on the dates of their sources:</p>
+        <ul>{view.snapshots.map(x => <li key={x.snapshot}><button className="lnk" onClick={() => onLink(x.routes[0])}>{x.label}</button> ({x.routes.length} routes)</li>)}</ul>
+      </aside>
+    );
     const d = view.schematics.find(x => x.snapshot === sn.snapshot);
     return (
       <aside id="side" aria-live="polite">

@@ -2478,11 +2478,15 @@
 "tracks_from": null,
 "scope": "street",
 "basis": null,
-"geometry_source": "TIGER 2024 centreline, shortest path along the street (approximate)"
+"geometry_source": "TIGER 2024 centreline, shortest path along the street (approximate); end joined to loop-pp at the shared cross street (8 m)"
 },
 "geometry": {
 "type": "LineString",
 "coordinates": [
+[
+-104.821674,
+38.833754
+],
 [
 -104.821669,
 38.833829
@@ -3809,11 +3813,11 @@
 "street": "E Fontanero St",
 "from_street": "N Tejon St",
 "to_street": "N Weber St",
-"valid_from": null,
+"valid_from": "by 1909-04-01",
 "valid_to": "1917",
 "confidence": "L",
-"sources": "Cafky & Haney p.41",
-"notes": "p.41 says Fontanero from Tejon to Corona was dismantled in 1916\u201317, but PUC Decision 121 discontinues only Weber\u2013Corona; end date for this block uncertain",
+"sources": "Cafky & Haney p.41; Gazette 1909-04-01 (franchise for an extension of the Fontanero St line to the golf grounds)",
+"notes": "p.41 says Fontanero from Tejon to Corona was dismantled in 1916\u201317, but PUC Decision 121 discontinues only Weber\u2013Corona; end date for this block uncertain; Opening date unknown: shown from 1909-04-01, when the Gazette reports a franchise to extend the Fontanero St line, so the line existed by then; it may be as early as weber-1 (1902), which ends at Fontanero. (Before 2026-12-13 the app drew it from Jan 1887 by default, cut off from the network.)",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -3874,11 +3878,11 @@
 "street": "E Fontanero St",
 "from_street": "N Weber St",
 "to_street": "N Corona St",
-"valid_from": null,
+"valid_from": "by 1909-04-01",
 "valid_to": "1917-07-19",
 "confidence": "H",
-"sources": "Cafky & Haney p.41; PUC Decision 121 (1917-07-19; report p.37, page-checked)",
-"notes": "Service discontinued by PUC Decision 121; part of the pre-1917 Wahsatch line via Weber",
+"sources": "Cafky & Haney p.41; PUC Decision 121 (1917-07-19; report p.37, page-checked); Gazette 1909-04-01 (franchise for an extension of the Fontanero St line to the golf grounds)",
+"notes": "Service discontinued by PUC Decision 121; part of the pre-1917 Wahsatch line via Weber; Opening date unknown: shown from 1909-04-01, when the Gazette reports a franchise to extend the Fontanero St line, so the line existed by then; it may be as early as weber-1 (1902), which ends at Fontanero. (Before 2026-12-13 the app drew it from Jan 1887 by default, cut off from the network.)",
 "tracks": null,
 "tracks_from": null,
 "scope": "street",
@@ -6772,11 +6776,15 @@
 "tracks_from": null,
 "scope": "street",
 "basis": null,
-"geometry_source": "TIGER W Las Animas St from Cascade to Sierra Madre, plus the Tejon\u2013Cascade block drawn straight along the historic street (absent from TIGER; W Las Animas St is continuous on the Davis & Hennigar map, Nov 1895). The Gazette of 1905-08-02 places the franchise on Las Animas west of Tejon."
+"geometry_source": "TIGER W Las Animas St from Cascade to Sierra Madre, plus the Tejon\u2013Cascade block drawn straight along the historic street (absent from TIGER; W Las Animas St is continuous on the Davis & Hennigar map, Nov 1895). The Gazette of 1905-08-02 places the franchise on Las Animas west of Tejon.; end joined to lasanimas-e at the shared cross street (5 m)"
 },
 "geometry": {
 "type": "LineString",
 "coordinates": [
+[
+-104.824085,
+38.823094
+],
 [
 -104.824088,
 38.823045
@@ -8817,11 +8825,15 @@
 "tracks_from": null,
 "scope": "street",
 "basis": null,
-"geometry_source": "TIGER 2024 centreline (approximate)"
+"geometry_source": "TIGER 2024 centreline (approximate); end joined to roswell-1 at the shared cross street (54 m)"
 },
 "geometry": {
 "type": "LineString",
 "coordinates": [
+[
+-104.823062,
+38.870734
+],
 [
 -104.823004,
 38.871214

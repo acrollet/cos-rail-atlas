@@ -99,3 +99,10 @@ The map's modern streets now appear from the year their subdivision plat was rec
 
 ### GOAL-3 A4 (blocked): Sanborn 1907 sheets in the creek corridor
 Sheets 37, 77 and 78 (the D&RG station, the Antlers park, the gas works) cannot be georeferenced from today's streets: I-25 removed the streets between Sierra Madre and Monument Creek, leaving 3-4 usable intersections per sheet (5 needed). Any of these would unblock them: a georeferenceable street map of the area from before 1955 (city engineer's map, 1950s 1:24,000 topo); or a ruling that railroad crossings and bridge abutments may serve as control points. Sheet 112 (Manitou) needs a larger crop reading of the plaza round the fountain; sheet 107 (Ruxton Ave) is all insets.
+
+## Visual review (2026-12-13): open items (details in docs/VISUAL-REVIEW.md)
+- **Institute St line, 1902-06:** how did it reach the network before the Nob Hill line (Aug 1906)? A dated map or Gazette item would settle it.
+- **Fontanero St line:** opening date. It is shown from 1909-04-01; it may be as early as 1902 (the Weber St line ends at Fontanero).
+- **Colorado City corridor:** retrace the D&RG Manitou branch and Midland past the depot from Sanborn sheet 99 (the track is drawn there). Today the line lies 200-300 m south of the depot.
+- **1893 topo:** check its georeferencing against control points; the D&RG main line sits west of the sheet's railroad north of town.
+

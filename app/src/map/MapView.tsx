@@ -6,6 +6,8 @@ import { yearOf, labelName } from '../data/derive';
 
 export type Base = 'roads' | 'topo' | 'sanborn';
 export interface MapPos { lat: number; lon: number; zoom: number }
+/** The opening view: Manitou to the east side, Roswell to Broadmoor and the Cheyenne Cañon terminal. */
+export const HOME_BOUNDS: [[number, number], [number, number]] = [[-104.925, 38.778], [-104.765, 38.875]];
 
 interface Props {
   view: View;
@@ -88,6 +90,8 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       footprints.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [p.footprint.coordinates] },
         properties: { id: p.id, place: true, name: `${p.name} (${p.footprint.source})`, a: p.a, b: p.b } });
     }
+    const endFeatures: GeoJSON.Feature[] = view.ends.map(e => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [e.lon, e.lat] },
+      properties: { id: e.seg, name: 'Line not drawn beyond here: ' + e.reason, a: view.segs[e.seg].a, b: view.segs[e.seg].b } }));
     let m: MLMap;
     try {
     m = new maplibregl.Map({
@@ -101,6 +105,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           photos: { type: 'geojson', data: { type: 'FeatureCollection', features: photoFeatures } },
           footprints: { type: 'geojson', data: { type: 'FeatureCollection', features: footprints } },
           routes: { type: 'geojson', data: { type: 'FeatureCollection', features: routeFeatures } },
+          ends: { type: 'geojson', data: { type: 'FeatureCollection', features: endFeatures } },
         },
         layers: [
           { id: 'bg', type: 'background', paint: { 'background-color': '#ebe6da' } },
@@ -108,12 +113,12 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           // (section-line roads, highways, unplatted land) are drawn in every year, fainter and dashed
           { id: 'roads-undated', type: 'line', source: 'roads', filter: ['!', ['has', 'y']], paint: { 'line-color': '#d6cfbf', 'line-width': 1, 'line-dasharray': [3, 2] } },
           { id: 'roads', type: 'line', source: 'roads', filter: ['has', 'y'], paint: { 'line-color': '#c9c1b0', 'line-width': 1 } },
-          { id: 'footprints', type: 'fill', source: 'footprints', paint: { 'fill-color': ['case', ['get', 'place'], '#8a7c64', '#b5543c'], 'fill-opacity': 0.55, 'fill-outline-color': '#22201c' } },
+          { id: 'footprints', type: 'fill', source: 'footprints', paint: { 'fill-color': ['case', ['to-boolean', ['get', 'place']], '#8a7c64', '#b5543c'], 'fill-opacity': 0.55, 'fill-outline-color': '#22201c' } },
           // modelled buildings stand up when the map is tilted (right-drag or the compass button): brown where the
           // height comes from a cited source, grey where it is assumed
           { id: 'footprints-3d', type: 'fill-extrusion', source: 'footprints', filter: ['>', ['coalesce', ['get', 'h'], 0], 0],
             layout: { visibility: 'none' },
-            paint: { 'fill-extrusion-color': ['case', ['get', 'hs'], '#b5543c', '#b8b8b8'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.9 } },
+            paint: { 'fill-extrusion-color': ['case', ['to-boolean', ['get', 'hs']], '#b5543c', '#b8b8b8'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.9 } },
           { id: 'seg-sel', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#22201c', 'line-width': 9 }, layout: { 'line-cap': 'round' } },
           { id: 'seg-solid', type: 'line', source: 'segs', filter: ['!', ['get', 'low']],
             paint: { 'line-color': ['case', ['get', 'steam'], BLUE, RED], 'line-width': ['case', ['get', 'steam'], 3.5, 4] }, layout: { 'line-cap': 'round' } },
@@ -121,14 +126,16 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
             paint: { 'line-color': ['case', ['get', 'steam'], BLUE, RED], 'line-width': ['case', ['get', 'steam'], 3.5, 4], 'line-dasharray': [1.5, 1.75] } },
           { id: 'routes', type: 'line', source: 'routes', filter: ['==', ['get', 'snap'], ''],
             paint: { 'line-color': ['get', 'color'], 'line-width': 4, 'line-offset': ['get', 'off'] }, layout: { 'line-cap': 'round', 'line-join': 'round' } },
+          { id: 'ends', type: 'circle', source: 'ends',
+            paint: { 'circle-radius': 4, 'circle-color': '#ebe6da', 'circle-stroke-color': BLUE, 'circle-stroke-width': 2 } },
           { id: 'places', type: 'circle', source: 'places',
             paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 1.5 } },
           { id: 'photos', type: 'circle', source: 'photos',
             paint: { 'circle-radius': 7, 'circle-color': '#e8b04a', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 2 } },
         ],
       },
-      center: initialPos ? [initialPos.lon, initialPos.lat] : [-104.835, 38.835],
-      zoom: initialPos ? initialPos.zoom : 12.5,
+      ...(initialPos ? { center: [initialPos.lon, initialPos.lat] as [number, number], zoom: initialPos.zoom }
+        : { bounds: HOME_BOUNDS, fitBoundsOptions: { padding: 20 } }),
       attributionControl: false,
     });
     } catch (e) {
@@ -142,7 +149,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     m.on('pitchend', tilt); m.on('load', tilt);
     m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Roads: US Census TIGER 2024, shown from their subdivision plat year (City of Colorado Springs; approximate). Overlays: USGS, Library of Congress (Sanborn).' }));
     const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
-    const hoverable = ['seg-solid', 'seg-low', 'routes', 'places', 'photos', 'footprints'];
+    const hoverable = ['seg-solid', 'seg-low', 'routes', 'places', 'photos', 'footprints', 'ends'];
     for (const l of hoverable) {
       m.on('mousemove', l, e => {
         m.getCanvas().style.cursor = 'pointer';
@@ -151,7 +158,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       });
       m.on('mouseleave', l, () => { m.getCanvas().style.cursor = ''; tip.remove(); });
     }
-    for (const l of ['seg-solid', 'seg-low', 'places']) m.on('click', l, e => {
+    for (const l of ['seg-solid', 'seg-low', 'places', 'ends']) m.on('click', l, e => {
       if (e.features?.length && m.queryRenderedFeatures(e.point, { layers: ['routes'] }).length) return; // a route line on top wins
       const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id);
     });
@@ -171,6 +178,14 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     });
     m.on('moveend', () => { const c = m.getCenter(); cb.current.onMove({ lat: c.lat, lon: c.lng, zoom: m.getZoom() }); });
     m.on('load', () => {
+      // fit again once the layout has settled (on a phone the map's height is known only after the panel sheet is laid out)
+      if (!initialPos) {
+        m.resize();
+        // on a phone the panel is a sheet over the lower part of the map: keep the network above it
+        const mr = m.getContainer().getBoundingClientRect(), sr = document.getElementById('sheet')?.getBoundingClientRect();
+        const under = sr && sr.top < mr.bottom && sr.top > mr.top ? mr.bottom - sr.top : 0;
+        m.fitBounds(HOME_BOUNDS, { padding: { top: 20, left: 20, right: 20, bottom: 20 + under }, duration: 0 });
+      }
       for (const o of [...view.layers.topo, ...view.layers.sanborn]) {
         m.addSource('ov-' + o.id, { type: 'image', url: o.url, coordinates: corners(o.bounds) });
         m.addLayer({ id: 'ov-' + o.id, type: 'raster', source: 'ov-' + o.id, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.88 } }, 'roads-undated');
@@ -195,6 +210,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       m.setFilter('seg-low', ['all', ['get', 'low'], f]);
       m.setFilter('roads', ['all', ['has', 'y'], ['<=', ['get', 'y'], Math.floor(t / 12)]]);
       m.setFilter('places', f);
+      m.setFilter('ends', f);
       m.setFilter('photos', f);
       m.setFilter('footprints', f);
       m.setFilter('footprints-3d', ['all', f, ['>', ['coalesce', ['get', 'h'], 0], 0]]);
@@ -207,6 +223,8 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       const topo = view.layers.topo.length ? nearestTopo(view, t) : null;
       for (const o of view.layers.topo) m.setLayoutProperty('ov-' + o.id, 'visibility', base === 'topo' && topo?.id === o.id ? 'visible' : 'none');
       for (const o of view.layers.sanborn) m.setLayoutProperty('ov-' + o.id, 'visibility', base === 'sanborn' ? 'visible' : 'none');
+      m.setPaintProperty('roads', 'line-opacity', base === 'topo' ? 0.3 : 1);   // modern streets fade over the old topo
+      m.setPaintProperty('roads-undated', 'line-opacity', base === 'topo' ? 0.3 : 1);
     };
     if (ready.current) apply(); else m.once('atlas:ready', apply);
   }, [t, base, sel, view, routesSnap]);
@@ -278,8 +296,11 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
   }, [fitKey, view]);
 
   // fit to the Sanborn sheets when that base is chosen
+  const firstBase = useRef(true);
   useEffect(() => {
     const m = map.current;
+    const first = firstBase.current; firstBase.current = false;
+    if (first && initialPos) return;      // a deep link's position wins on load
     if (!m || base !== 'sanborn' || !view.layers.sanborn.length) return;
     const b = new maplibregl.LngLatBounds();
     for (const o of view.layers.sanborn) for (const c of corners(o.bounds)) b.extend(c);

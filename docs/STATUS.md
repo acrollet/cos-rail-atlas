@@ -49,16 +49,17 @@ Brief: [GOAL-3.md](GOAL-3.md). 21 met, 1 blocked, 0 open.
 
 Length and geometry checks (scripts/check_model.py, run by every rebuild):
 
-- GOAL A: end of 1891, route miles (Gazette 1890-09-06, 1892-01-01): 20.44 (target 22.0 ±10%)
-- GOAL A: end of 1891, track miles (Gazette 1892-01-01 p.15): 25.75 (target 28.0 ±10%)
-- GOAL A: 1903 track miles (SRJ 1903): 37.03 (target 39.0 ±10%)
-- GOAL-2 A1: PUC road operated 1926-01-01: 23.82 (target 24.56 ±5%)
-- GOAL-2 A1: PUC road operated 1928-01-01: 21.58 (target 22.46 ±5%)
-- GOAL-2 A1: PUC road operated 1930-01-01: 21.58 (target 22.4 ±5%)
+- GOAL A: end of 1891, route miles (Gazette 1890-09-06, 1892-01-01): 20.06 (target 22.0 ±10%)
+- GOAL A: end of 1891, track miles (Gazette 1892-01-01 p.15): 25.37 (target 28.0 ±10%)
+- GOAL A: 1903 track miles (SRJ 1903): 36.68 (target 39.0 ±10%)
+- GOAL-2 A1: PUC road operated 1926-01-01: 23.83 (target 24.56 ±5%)
+- GOAL-2 A1: PUC road operated 1928-01-01: 21.59 (target 22.46 ±5%)
+- GOAL-2 A1: PUC road operated 1930-01-01: 21.59 (target 22.4 ±5%)
 - GOAL-2 B3: Cañon line, 1891: 5.06 (target 5.0 ±15%)
-- GOAL-2 B3: Austin Bluffs line, 1891: 4.68 (target 5.0 ±15%)
+- GOAL-2 B3: Austin Bluffs line, 1891: 4.69 (target 5.0 ±15%)
 - routes: 13 routes, 53 links checked against their snapshot dates
-- geometry lint: 0 fault(s); 5 listed exception(s)
+- geometry lint: 0 fault(s); 6 listed exception(s)
+- network islands: none unlisted (1871-1971, 1 listed)
 
 ### Open caveats
 
@@ -506,4 +507,26 @@ Causes found:
 **A4 (Sanborn 1907, blocked) and A5 (footprints, met).** Sheet 99 (Colorado City, the D&RG depot) is georeferenced from five intersections of W Colorado and W Cucharras with S 22nd-24th (RMS 3.7 m), so the Sanborn layer now has three sheets. Sheets 37, 77, 78, 107 and 112 do not have five usable intersections (USER-TODO). Footprints traced from the georeferenced sheets: car sheds 1-4 and the old power house (sheet 63), the 1902 power house (61) and the D&RG Colorado City depot (99, a new place). Place positions now come from the footprint centroids.
 
 **D1-D4 (photos and models).** The eleven photographs on SRJ 1903 pp.646-650 are cropped as assets; ten are positioned (park, building, street or stretch of line), and two plates whose titles name the viewpoint and the peak were added (Garden of the Gods 1892, Briarhurst 1898), giving 12 pinned photos inside the map area. Bearings only where a caption names the peaks in view. Up to three searches for each 3D near-miss found no subject that now qualifies; the leads are in USER-TODO and `models/candidates.csv`. The car house is drawn extruded to its sourced height (8.53 m) when the map is pitched.
+
+### 2026-12-13 · Visual review of every app page, 1871-1971
+Every view was captured and looked at: the map for every year, and the routes, schematic, topo, data, phone and fallback views at 5- or 10-year steps (`app/tests/shoot.py`). The findings, the fixes and what is left open are in [VISUAL-REVIEW.md](VISUAL-REVIEW.md).
+
+Thirteen fixes. Among them:
+- Fontanero St was drawn alone from 1887 by the default for an unknown opening; it is now shown from 1909-04-01 (Gazette).
+- A 54 m gap in the Roswell loop at Cascade Ave is closed.
+- Routes are drawn only within ten years of a dated source.
+- The 1903 schematic is joined at the loop.
+- The Sanborn sheets are transparent.
+- Open line ends are marked with their reason.
+- The opening view shows the whole network.
+
+check_model gains a network-island check, which a seeded fault confirms.
+
+**Lengths after the review** (all checks still pass):
+- End of 1891: 20.06 route mi (was 20.44) and 25.37 track mi (was 25.75).
+- 1903: 36.68 track mi (was 37.03).
+- PUC 1926/1928/1930: 23.83, 21.59 and 21.59.
+- Cañon line 5.06 mi; Austin Bluffs line 4.69 mi.
+
+The 1891 and 1903 figures fall because Fontanero St (about 0.38 mi) no longer counts before 1909. The PUC and loop figures rise by up to 0.01 mi from the junction joins.
 

@@ -243,6 +243,32 @@ with sync_playwright() as p:
           f'slider {sl[3]:.0f}px high, small targets {small[:3]}, page width {wide}, data width {wide_data}, model {mb}')
     ph.close()
 
+    # visual review 2026-12-13: regressions for the bugs found and fixed
+    warns = []
+    def fresh(h):   # a new page per link: the app rewrites the hash with the map position as it moves
+        p_ = b.new_page(viewport={'width': 1400, 'height': 900})
+        p_.on('console', lambda m: m.type in ('error', 'warning') and 'GL Driver' not in m.text and warns.append(m.text[:120]))
+        p_.goto(base + h); settle(p_); return p_
+    vr = fresh('#date=1875-07-01&view=routes')
+    none75 = vr.evaluate("() => window.__atlasMap.queryRenderedFeatures({layers: ['routes']}).length") == 0 and 'within ten years' in vr.inner_text('#snap-label')
+    vr.close(); vr = fresh('#date=1903-07-01&view=routes')
+    some03 = vr.evaluate("() => window.__atlasMap.queryRenderedFeatures({layers: ['routes']}).length") > 0
+    check('VR: routes only within ten years of a dated source', none75 and some03, f'1875 none: {none75}, 1903 drawn: {some03}')
+    vr.close(); vr = fresh('#date=1907-07-01&view=map&layer=sanborn&at=38.84442,-104.86062,16.30')
+    c = vr.evaluate("() => { const c = window.__atlasMap.getCenter(); return [c.lat, c.lng, window.__atlasMap.getZoom()]; }")
+    check('VR: a Sanborn deep link keeps its position', abs(c[0] - 38.84442) < 0.0005 and abs(c[1] + 104.86062) < 0.0005 and abs(c[2] - 16.3) < 0.05, f'{c}')
+    vr.close(); vr = fresh('#date=1930-07-01&view=map')
+    ends = rendered(vr, 'ends')
+    b0 = vr.evaluate("() => { const b = window.__atlasMap.getBounds(); return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]; }")
+    check('VR: open line ends are marked; the opening view shows Manitou to Broadmoor', len(ends) > 0 and b0[0] <= -104.92 and b0[1] <= 38.78,
+          f'{len(ends)} end markers; view {[round(x, 3) for x in b0]}')
+    vr.close(); vr = fresh('#date=1907-07-01&view=map&sel=seg:mt-1')
+    check('VR: a deep link to a line not in service moves the date into its life', '1919' in vr.inner_text('#yr') and len(rendered(vr, 'seg-sel')) > 0, vr.inner_text('#yr'))
+    vr.close(); vr = fresh('#date=1903-07-01&view=schematic')
+    fs = vr.evaluate("() => { const t = document.querySelector('.schem text'); return t ? t.getBoundingClientRect().height : 0; }")
+    check('VR: schematic labels readable; no style warnings in the console', fs >= 9 and not warns, f'label height {fs:.1f}px; warnings {warns[:2]}')
+    vr.close()
+
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'last-run.png'))
     check('no page errors or external requests', not errors, '; '.join(errors[:5]))
     b.close()

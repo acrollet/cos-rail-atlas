@@ -64,6 +64,26 @@ for f in json.load(open('gis/base/tiger2024-roads-cos.geojson'))['features']:
             labels.append(lab)
 json.dump(labels, open(f'{OUT}/data/labels.json', 'w'), separators=(',', ':'))
 
+# open ends (visual review 2026-12-13): a steam line that stops short of the network for a stated reason (listed in
+# gis/geometry-exceptions.csv) gets an end marker, so the map does not read as broken track; the reason shows on hover
+import sys as _sys; _sys.path.insert(0, 'gis')
+from geometry_lint import lint as _lint
+_EXC = {}
+for r in _csv.DictReader(open('gis/geometry-exceptions.csv')):
+    if r['fault'] == 'loose-end': _EXC.setdefault('seg:' + r['segment_id'], []).append(r['reason'])
+_ends = []
+for msg in _lint(A['segments'], frozenset(), A['places']):
+    m_ = re.match(r'(seg:[^:]+): loose-end: end at ([-0-9.]+),([-0-9.]+)', msg)
+    if not m_ or m_[1] not in _EXC: continue
+    sid, lon, lat = m_[1], float(m_[2]), float(m_[3])
+    g = shape(A['segments'][sid]['geometry']); c = [p for part in getattr(g, 'geoms', [g]) for p in part.coords]
+    far = max(c, key=lambda q: _math.dist(q, (lon, lat)))          # the line's other end, to name this end's side
+    dx, dy = lon - far[0], lat - far[1]
+    side = ('east' if dx > 0 else 'west') if abs(dx) * 0.78 > abs(dy) else ('north' if dy > 0 else 'south')
+    rs = [x for x in _EXC[sid] if x.lower().startswith(side)] or [x for x in _EXC[sid] if not re.match(r'(east|west|north|south) end', x.lower())] or _EXC[sid]
+    _ends.append({'seg': sid, 'lon': round(lon, 6), 'lat': round(lat, 6), 'reason': rs[0]})
+json.dump(_ends, open(f'{OUT}/data/ends.json', 'w'), indent=0)
+
 def copy(src, rel):
     dst = f'{OUT}/{rel}'
     os.makedirs(os.path.dirname(dst), exist_ok=True)

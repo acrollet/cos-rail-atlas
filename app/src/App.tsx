@@ -28,6 +28,14 @@ export function App() {
 
   useEffect(() => { loadView().then(setView).catch(e => setErr(String(e))); }, []);
 
+  // a deep link that selects a line or place not in service at its date moves the date into its life, as a click on
+  // a link does; otherwise the panel would describe something the map does not draw
+  useEffect(() => {
+    if (!view || !init.sel) return;
+    const o = view.segs[init.sel] ?? view.places[init.sel];
+    if (o) setT(x => (x < o.a || x > o.b ? Math.min(Math.max(o.a, T0), T1) : x));
+  }, [view, init.sel]);
+
   // a link followed inside the page (hashchange) re-applies the state it names
   useEffect(() => {
     const on = () => {
@@ -89,7 +97,7 @@ export function App() {
             <option value="roads">Modern streets</option><option value="topo">USGS topo (nearest edition)</option><option value="sanborn">Sanborn 1907 sheets</option>
           </select></label>
           <span className="leg"><i />streetcar</span><span className="leg"><i className="s" />steam, cog, incline</span>
-          <span className="leg"><i className="d" />low confidence</span><span className="leg" title="Modern streets appear from the year their subdivision plat was recorded (City of Colorado Springs records). A plat is a street on paper, not always built yet. Dashed grey streets have no plat date and show in every year."><i className="r" />street (from plat year)</span><span>● place</span><span style={{ color: '#b07a12' }}>● photo</span>
+          <span className="leg"><i className="d" />low confidence</span><span className="leg" title="Modern streets appear from the year their subdivision plat was recorded (City of Colorado Springs records). A plat is a street on paper, not always built yet. Dashed grey streets have no plat date and show in every year."><i className="r" />street (from plat year)</span><span className="leg" title="The line continues, but its route here is not known or not drawn; hover the marker for the reason"><i className="o" />line not drawn beyond</span><span>● place</span><span style={{ color: '#b07a12' }}>● photo</span>
         </div>
       </header>
       <MapView view={view} t={t} base={base} sel={sel} fitKey={fitKey} initialPos={init.at ?? null} jump={jump}

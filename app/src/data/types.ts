@@ -173,6 +173,9 @@ export interface Schematic {
 }
 
 /** A street label point (scripts/build_app_data.py -> data/labels.json). `alt` are names in use at other dates. */
+/** An end of a line that stops short of the network for a stated reason (gis/geometry-exceptions.csv). */
+export interface OpenEnd { seg: string; lon: number; lat: number; reason: string }
+
 export interface StreetLabel {
   n: string; x: number; y: number; a: number; since?: number;
   alt?: { name: string; from: number | null; to: number | null; source: string; url: string | null; note: string }[];

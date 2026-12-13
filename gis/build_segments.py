@@ -134,6 +134,28 @@ for r in csv.DictReader(open('gis/segments.csv')):
         props['geometry_source'] = 'Manual: straight line from N El Paso St x E Kiowa St due to E Pikes Peak Ave; El Paso St no longer runs through this block'
         feats.append({'type': 'Feature', 'properties': props, 'geometry': mapping(LineString([a, b]))})
         problems = [p for p in problems if p[0] != 'elpaso-1']
+# Junction snap: where two segments both end at the same named cross street but their ends lie apart (the street
+# is offset or changes name there, e.g. E and W Tyler St at N Cascade Ave), the second segment is extended straight
+# to the first one's end, at most 80 m, so the line is continuous. Each snapped end is recorded in the geometry source.
+def _m(p, q): return math.hypot((p[0]-q[0]) * 111000 * 0.779, (p[1]-q[1]) * 111000)
+def _ends(f):
+    c = f['geometry']['coordinates']
+    return (c[0], c[-1]) if f['geometry']['type'] == 'LineString' else (c[0][0], c[-1][-1])
+def _names(f): return {(f['properties'].get(k) or '').strip().lower() for k in ('from_street', 'to_street')} - {''}
+for i, f in enumerate(feats):
+    for g in feats[i+1:]:
+        if f['geometry']['type'] != 'LineString' or g['geometry']['type'] != 'LineString': continue
+        if not (_names(f) & _names(g)): continue
+        fe, ge = _ends(f), _ends(g)
+        if min(_m(p, q) for p in fe for q in ge) < 1: continue
+        d, pi, qi = min((_m(p, q), pi, qi) for pi, p in enumerate(fe) for qi, q in enumerate(ge))
+        if d >= 80: continue
+        cs = g['geometry']['coordinates'] = [list(c) for c in g['geometry']['coordinates']]
+        new = [list(fe[pi])] + cs if qi == 0 else cs + [list(fe[pi])]
+        if _reversals(LineString(new)): continue          # joining would double the line back on itself
+        cs[:] = new
+        g['properties']['geometry_source'] += f"; end joined to {f['properties']['id']} at the shared cross street ({d:.0f} m)"
+        print('junction snap:', g['properties']['id'], '->', f['properties']['id'], f'{d:.0f} m')
 json.dump({'type': 'FeatureCollection', 'features': feats}, open('gis/streetcar-segments.geojson', 'w'), indent=0)
 
 def piece_path(geom, a_txt, b_txt, bridge_m):

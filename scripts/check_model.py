@@ -116,6 +116,36 @@ gl = lint(SEG, EXC, PL)
 fail += ['geometry: ' + f for f in gl]
 print(f'ok  geometry lint: {len(gl)} fault(s); {len(EXC)} listed exception(s)' if not gl else f'geometry lint: {len(gl)} fault(s)')
 
+# 9: streetcar network islands (visual review 2026-12-13): at the end of July of every year, the streetcar segments in
+# service form one connected network, apart from islands listed with a reason in gis/geometry-exceptions.csv
+# (fault 'island'). Catches a segment drawn from a default or wrong date, cut off from the lines it joins.
+from shapely.geometry import shape as _shape
+from shapely.ops import transform as _tf
+from pyproj import Transformer as _T
+_tm = _T.from_crs('EPSG:4326', 'EPSG:32613', always_xy=True).transform
+_G = {k: _tf(_tm, _shape(s['geometry'])) for k, s in SEG.items() if s.get('mode') == 'streetcar'}
+_ISL = {('seg:' + r['segment_id']) for r in csv.DictReader(open('gis/geometry-exceptions.csv')) if r['fault'] == 'island'}
+_touch = {k: {j for j in _G if j != k and _G[k].distance(_G[j]) < 30} for k in _G}
+_bad = {}
+for _y in range(1871, 1972):
+    act = {k for k in _G if _on(SEG[k], f'{_y}-07-31')}   # the app works in months: test the end of July
+    if not act: continue
+    comps, seen = [], set()
+    for k in sorted(act):
+        if k in seen: continue
+        stack, c = [k], set()
+        while stack:
+            x = stack.pop()
+            if x in c: continue
+            c.add(x); stack += [j for j in _touch[x] if j in act and j not in c]
+        seen |= c; comps.append(c)
+    comps.sort(key=len, reverse=True)
+    for c in comps[1:]:
+        if not c <= _ISL: _bad.setdefault(tuple(sorted(c)), []).append(_y)
+for c, ys in _bad.items():
+    fail.append(f"network island {', '.join(c)} in {ys[0]}-{ys[-1]}: touches no other line in service")
+print(f'ok  network islands: none unlisted (1871-1971, {len(_ISL)} listed)' if not _bad else f'network islands: {len(_bad)}')
+
 for f in fail:
     print('FAIL', f)
 print(f'check_model: {len(fail)} failure(s)')

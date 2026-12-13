@@ -17,13 +17,15 @@ Method (no hand placement; every output is regenerated from the model):
 Generated, not tidied by hand: if a diagram reads badly, change the parameters and regenerate."""
 import json, math, os, sys
 from pyproj import Transformer
-from shapely.geometry import shape
+from shapely.geometry import shape, Point
+from shapely.ops import transform as _tr
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); os.chdir(R)
 A = json.load(open('atlas/dist/atlas.json'))
 P = json.load(open('gis/schematic-params.json'))
 to_m = Transformer.from_crs('EPSG:4326', 'EPSG:32613', always_xy=True).transform
 PALETTE = P['palette']
+transform_m = lambda g: _tr(lambda x, y, z=None: to_m(x, y), g)
 
 def ends(seg):
     g = shape(seg['geometry']); ls = list(getattr(g, 'geoms', [g]))
@@ -46,10 +48,23 @@ def build(snapshot, routes):
     # segments every route of the snapshot shares but no source assigns to one route (the central loop): drawn grey
     for sid in P.get('shared', {}).get(snapshot, []):
         segroutes.setdefault(sid, ['shared'])
+    geoms = {}
     for sid in segroutes:
         a, b = ends(A['segments'][sid])
+        node(a), node(b)
+        g = shape(A['segments'][sid]['geometry'])
+        geoms[sid] = transform_m(g)
+    # an edge is split where another segment's end (a node) lies on it, e.g. where a route leaves the central loop
+    # part-way along one side; otherwise the route would not touch the loop in the diagram
+    for sid, g in geoms.items():
+        a, b = ends(A['segments'][sid])
         u, v = node(a), node(b)
-        if u != v: edges.append((u, v, sid))
+        on = sorted((g.project(Point(q)), i) for i, q in enumerate(nodes)
+                    if i not in (u, v) and g.distance(Point(q)) <= P['merge_m'])
+        da = g.project(Point(nodes[u]))
+        seq = [u] + [i for _, i in (on if da <= g.length / 2 else on[::-1])] + [v]
+        for x, y in zip(seq, seq[1:]):
+            if x != y: edges.append((x, y, sid))
     # collapse degree-2 chains whose edges carry the same set of routes
     adj = {}
     for i, (u, v, s) in enumerate(edges):
@@ -71,6 +86,13 @@ def build(snapshot, routes):
                 if ei not in used: chains.append(walk(n, ei))
     for ei in range(len(edges)):
         if ei not in used: chains.append(walk(edges[ei][0], ei))
+    # a chain that closes on itself (a loop with one way in) would collapse to a point: keep each of its nodes
+    split = []
+    for path, segs in chains:
+        if path[0] == path[-1] and len(path) > 2:
+            split += [([x, y], [sg]) for x, y, sg in zip(path, path[1:], segs)]
+        else: split.append((path, segs))
+    chains = split
     keep = sorted({c[0][0] for c in chains} | {c[0][-1] for c in chains})
     # positions: radial compression and grid snapping
     pos = {}

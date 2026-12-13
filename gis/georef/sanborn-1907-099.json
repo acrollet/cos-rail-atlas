@@ -1,7 +1,7 @@
 {
  "sheet": "sanborn-1907-099",
  "image": "media/public/sanborn/sanborn-colorado-springs-1907-0099.jpg",
- "method": "affine; control pixels read on full-size crops (block corners, about 1 m); street names of 1907 matched to today's via the 1917 renaming (Westside Pioneer 2012-01-05)",
+ "method": "affine; control pixels read from a 1282-px thumbnail (about 2-3 m)",
  "m_per_px": 0.06436529564680225,
  "rms_m": 3.7062357944946274,
  "max_m": 6.681709600169883,
@@ -64,7 +64,7 @@
  ],
  "features": {},
  "overlay": {
-  "file": "site/overlays/sanborn-1907-099.jpg",
+  "file": "site/overlays/sanborn-1907-099.webp",
   "bounds": [
    [
     38.84217,

@@ -8,18 +8,18 @@
  "exponent": 0.6,
  "unit": 170,
  "grid": 20,
- "line_gap": 5,
+ "line_gap": 9,
  "label_m": 120,
  "palette": [
   "#a8321d",
-  "#1f4e8c",
   "#2e7d32",
   "#b07a12",
   "#6a3d9a",
   "#00838f",
-  "#c2185b"
+  "#c2185b",
+  "#5d4037"
  ],
- "note": "Parameters for scripts/build_schematic.py. centre: Tejon and Pikes Peak (lon, lat). merge_m: segment ends closer than this are one node. r_ref and exponent: radial compression about the centre (exponent < 1 opens the centre). unit: metres per grid unit after compression. grid: pixels per grid unit. line_gap: pixels between parallel routes. label_m: a stop takes the name of a place within this distance. shared: per snapshot, segments every route uses but no source assigns to one route (the central loop), drawn in shared_color.",
+ "note": "Parameters for scripts/build_schematic.py. centre: Tejon and Pikes Peak (lon, lat). merge_m: segment ends closer than this are one node. r_ref and exponent: radial compression about the centre (exponent < 1 opens the centre). unit: metres per grid unit after compression. grid: pixels per grid unit. line_gap: pixels between parallel routes. label_m: a stop takes the name of a place within this distance. shared: per snapshot, segments every route uses but no source assigns to one route (the central loop), drawn in shared_color. The palette leaves out the steam-line blue (#1f4e8c), so a streetcar route is not read as a steam line.",
  "shared_color": "#8a8070",
  "shared": {
   "1925-06-06": [

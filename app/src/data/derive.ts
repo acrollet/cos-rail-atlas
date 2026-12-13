@@ -1,5 +1,5 @@
 // Everything the views need, derived from the atlas bundle (port of scripts/build_site.py).
-import type { Atlas, AtlasDate, Layers, Schematic, Service, StreetLabel } from './types';
+import type { Atlas, AtlasDate, Layers, OpenEnd, Schematic, Service, StreetLabel } from './types';
 
 /** Months are counted as year*12 + (month-1). */
 export const T0 = 1871 * 12;
@@ -53,7 +53,8 @@ export interface RouteView {
 }
 export interface Snapshot { snapshot: string; t: number; label: string; routes: string[] }
 
-const ROUTE_COLORS = ['#a8321d', '#1f4e8c', '#2e7d32', '#b07a12', '#6a3d9a', '#00838f', '#c2185b'];
+// same palette as gis/schematic-params.json; it leaves out the steam-line blue so a streetcar route is not read as steam
+const ROUTE_COLORS = ['#a8321d', '#2e7d32', '#b07a12', '#6a3d9a', '#00838f', '#c2185b', '#5d4037'];
 
 export interface View {
   segs: Record<string, SegView>;
@@ -71,6 +72,7 @@ export interface View {
   schematics: Schematic[];
   servicesByPlace: Record<string, Service[]>;
   labels: StreetLabel[];
+  ends: OpenEnd[];
 }
 
 const CHARTS: [string, string, string][] = [
@@ -85,7 +87,7 @@ const CHARTS: [string, string, string][] = [
   ['ser:daily_passenger_trains_each_way', '', 'Daily passenger trains (listed, one direction)'],
 ];
 
-export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollection, models: ModelInfo[], schematics: Schematic[] = [], labels: StreetLabel[] = []): View {
+export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollection, models: ModelInfo[], schematics: Schematic[] = [], labels: StreetLabel[] = [], ends: OpenEnd[] = []): View {
   const opName = (id: string) => A.operators[id]?.name ?? id;
   const rights = (id: string | null) => (id ? A.sources[id]?.rights ?? null : null);
   const clip: Record<string, string> = {};
@@ -166,7 +168,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
   const snapshots = Object.values(snaps).sort((a, b) => a.t - b.t);
   const servicesByPlace: Record<string, Service[]> = {};
   for (const sv of A.services || []) if (sv.place) (servicesByPlace[sv.place] ??= []).push(sv);
-  return { segs, places, events, eventsBy, charts, photos, layers, roads, models, vehicles, routes, snapshots, schematics, servicesByPlace, labels };
+  return { segs, places, events, eventsBy, charts, photos, layers, roads, models, vehicles, routes, snapshots, schematics, servicesByPlace, labels, ends: ends.filter(e => segs[e.seg]) };
 }
 
 /** Whether any event dated in year y carries a month, so the label shows the month. */
@@ -175,8 +177,12 @@ export function hasMonthlyEvents(v: View, y: number): boolean {
 }
 
 /** The route snapshot nearest to month t (routes are known only on the dates of their sources). */
+/** Routes are shown for the dated source nearest to t, but only within this many months of it: a 1903 route
+ *  drawn on an 1875 or a 1960 map would show service that did not run then. */
+export const SNAPSHOT_WINDOW = 10 * 12;
 export function nearestSnapshot(v: View, t: number): Snapshot | null {
-  return v.snapshots.reduce<Snapshot | null>((a, b) => (!a || Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a), null);
+  const n = v.snapshots.reduce<Snapshot | null>((a, b) => (!a || Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a), null);
+  return n && Math.abs(n.t - t) <= SNAPSHOT_WINDOW ? n : null;
 }
 
 /** Month index of a service's timetable date. */
