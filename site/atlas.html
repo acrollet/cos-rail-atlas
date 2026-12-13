@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Colorado Springs passenger rail atlas, 1871–1971</title>
+<meta name="claude:search" content="An interactive time map of streetcar and railroad lines in Colorado Springs, Colorado City and Manitou from 1871 to 1971. Drag or play the timeline to see lines appear and disappear, switch historical topo and Sanborn map layers, and open any line, depot or event to read its sources, confidence and newspaper clippings. Includes small charts of ridership, revenue and population.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{--bg:#f4f1ea;--ink:#22201c;--mut:#6b655a;--line:#d8d2c4;--acc:#a8321d;--steam:#1f4e8c;--hi:#1d6b4f;--med:#9a6a0f;--lo:#7a7468}
@@ -30,7 +31,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:12.5px}table{font-size
 <div id="yr" aria-live="polite">1907</div>
 <input id="sl" type="range" step="1" aria-label="Date (month steps; Page Up and Page Down move a year)">
 <div class="ctl"><label>Base <select id="base" aria-label="Base layer"><option value="roads">Modern streets</option><option value="topo">USGS topo (nearest edition)</option><option value="sanborn">Sanborn 1907 sheets</option></select></label>
-<span class="leg"><i></i>streetcar</span><span class="leg"><i class="s"></i>steam, cog, incline</span><span class="leg"><i class="d"></i>low confidence</span><span>● place</span></div></header>
+<span class="leg"><i></i>streetcar</span><span class="leg"><i class="s"></i>steam, cog, incline</span><span class="leg"><i class="d"></i>low confidence</span><span>● place</span><span style="color:#b07a12">● photo</span></div></header>
 <div id="map" role="application" aria-label="Map of rail lines for the chosen date"></div>
 <aside id="side" aria-live="polite"></aside></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -63,7 +64,7 @@ function draw(){document.getElementById('yr').textContent=label();sl.value=t;
   for(const[id,l]of Object.entries(segL)){const s=D.seg[id],on=t>=s.a&&t<=s.b;on?l.addTo(map):l.remove();
     l.setStyle({weight:id===sel?7:(s.m==='streetcar'?4:3.5),color:id===sel?'#22201c':col(s)})}
   for(const[id,m]of Object.entries(plL)){const p=D.pl[id];(t>=p.a&&t<=p.b)?m.addTo(map):m.remove();m.setStyle({fillColor:id===sel?'#a8321d':'#fff'})}
-  phL.clearLayers();for(const p of D.ph)if(yrOf(t)>=p.a&&yrOf(t)<=p.b)L.marker([p.lat,p.lon],{alt:p.n}).bindPopup(`<b>${esc(p.n)}</b><br><img src="${esc(p.u)}" alt="${esc(p.n)}" style="max-width:220px">`).addTo(phL);
+  phL.clearLayers();for(const p of D.ph)if(yrOf(t)>=p.a&&yrOf(t)<=p.b)L.circleMarker([p.lat,p.lon],{radius:7,color:'#22201c',weight:2,fillColor:'#e8b04a',fillOpacity:1}).bindTooltip('Photo: '+p.n).bindPopup(`<b>${esc(p.n)}</b><br><img src="${esc(p.u)}" alt="${esc(p.n)}" style="max-width:220px">`).addTo(phL);
   if(base==='topo')setBase();
   if(!sel)panel();hash()}
 function evHtml(id){const e=D.ev[id];
