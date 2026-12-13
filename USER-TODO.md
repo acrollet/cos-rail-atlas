@@ -118,4 +118,5 @@ Two things would unblock them:
 - **New public-domain sources found 2026-12-13, not yet added:**
   - the USGS 1948 1:24,000 Colorado Springs topo, a candidate base layer and street-dating edition;
   - ERJ 1909-10-02 plate XV, photos of the power house, the central car house and the shops.
+- **Sanborn sheet 77, placed but not shipped (2026-12-13).** A 3-point fit works but puts the 1887 depot 16-25 m off. A 4-point fit (adding Sierra Madre at Pikes Peak) is worse, which suggests Sierra Madre has been realigned. The modern building (city footprint 410 x 72 ft) is longer than the 1907 drawing, so its corners cannot serve as control points. To ship: accept about 20 m, or find which walls of the 1887 stone station survive (an NRHP/HABS plan or the city preservation file for 10 S Sierra Madre). `warp.py` carries the sheet marked `hold`; the work files are in `media/local/work/w1/`.
 
