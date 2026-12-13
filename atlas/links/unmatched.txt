@@ -13,7 +13,7 @@ Soda Springs trolley stop, Manitou | evt:88889829 | linked: seg:manitou-1
 26th St at W Colorado Ave, Colorado City | evt:5e74b8d9 | linked: seg:west-1
 Spruce and Walnut Sts Yampa to Huerfano | evt:17eaf40e | linked: seg:spruce-1, seg:walnut-1
 South line ATSF bridge to Ivywild and Broadmoor | evt:5bc9c7d7 | linked: seg:tejon-s2, seg:nevada-s1
-Pikes Peak Ave at Prospect St | evt:3c952f0c | unresolved: Prospect St not in segments
+Pikes Peak Ave at Prospect St | evt:3c952f0c | linked: seg:ppeast-1b
 Prospect St and Cache la Poudre St extension | evt:f36de100 | unresolved: Prospect St not in segments
 Prospect St and Cache la Poudre St extension | evt:4ec94b74 | unresolved: Prospect St not in segments
 North Cascade Ave North End horse line | evt:135c79f0 | linked: seg:tejon-n2

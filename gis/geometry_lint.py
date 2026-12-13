@@ -9,7 +9,9 @@ Faults:
   overlap       two segments in service at the same time lie on top of each other (within 4 m) for more than
                 100 m, unless both rows say they share (notes or sources text containing "shares" and the other id,
                 or the word "corridor" in both)
-gis/geometry-exceptions.csv (segment_id, fault, reason, source) excuses one (segment, fault) pair.
+gis/geometry-exceptions.csv (segment_id, fault, reason, source, other) excuses one (segment, fault) pair. For a pair fault
+(overlap) a row with `other` set (the second segment id) excuses only the overlap with that segment: such rows are passed
+as (segment, fault, other) triples, rows without it as (segment, fault) pairs that excuse every overlap of the segment.
 """
 import math
 from pyproj import Transformer
@@ -97,7 +99,9 @@ def lint(SEG, exceptions=frozenset(), PLACES=None):
             ok = (says(s1, 'shares', k2.replace('seg:', '')) or says(s2, 'shares', k1.replace('seg:', ''))) \
                  or (says(s1, 'corridor') and says(s2, 'corridor'))
             if not ok:
-                if (k1.replace('seg:', ''), 'overlap') in exceptions or (k2.replace('seg:', ''), 'overlap') in exceptions: continue
+                a, b = k1.replace('seg:', ''), k2.replace('seg:', '')
+                if (a, 'overlap') in exceptions or (b, 'overlap') in exceptions \
+                   or (a, 'overlap', b) in exceptions or (b, 'overlap', a) in exceptions: continue
                 fault.append(f'{k1} / {k2}: overlap: {shared:.0f} m on top of each other while both in service')
     return fault
 

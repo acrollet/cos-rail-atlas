@@ -30,4 +30,12 @@ print('\n'.join(F))
 assert not missing, f'lint missed: {missing}'
 assert not extra, f'lint flagged successors: {extra}'
 assert not lint(SEG, exceptions={('back', 'doubles-back'), ('gap', 'disjoint'), ('ring', 'loop'), ('ring', 'doubles-back'), ('o1', 'overlap'), ('steam', 'loose-end')}), 'exceptions not honoured'
+# an overlap exception with `other` set (gis/geometry-exceptions.csv, drg-manitou / manitou-1) excuses only that pair:
+# a different overlap on drg-manitou must still be caught
+P = {'seg:drg-manitou': seg([[x0, y0 + 0.06], [x0 + d, y0 + 0.06]], mode='steam', a='1890', b='1930'),
+     'seg:manitou-1': seg([[x0 + 0.0005, y0 + 0.06], [x0 + d, y0 + 0.06]], a='1902', b='1924'),
+     'seg:newline': seg([[x0 + 0.001, y0 + 0.06], [x0 + d, y0 + 0.06]], a='1905', b='1910')}
+F3 = [f for f in lint(P, exceptions={('drg-manitou', 'overlap', 'manitou-1')}) if 'overlap' in f]
+assert not [f for f in F3 if 'seg:drg-manitou / seg:manitou-1:' in f], 'pair exception not honoured'
+assert [f for f in F3 if 'seg:drg-manitou / seg:newline:' in f], 'pair exception hid another overlap on drg-manitou'
 print('geometry lint: seeded faults caught, successors and exceptions pass')

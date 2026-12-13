@@ -110,7 +110,9 @@ print(f"ok  routes: {len(A.get('routes', {}))} routes, {sum(len(r['segments']) f
 # 7: geometry lint
 import warnings; warnings.filterwarnings('ignore', category=DeprecationWarning)
 from geometry_lint import lint
-EXC = {(r['segment_id'], r['fault']) for r in csv.DictReader(open('gis/geometry-exceptions.csv'))} \
+# a row with `other` set excuses a pair fault only with that segment: (segment, fault, other)
+EXC = {(r['segment_id'], r['fault']) + ((r['other'].strip(),) if (r.get('other') or '').strip() else ())
+       for r in csv.DictReader(open('gis/geometry-exceptions.csv'))} \
     if os.path.exists('gis/geometry-exceptions.csv') else set()
 gl = lint(SEG, EXC, PL)
 fail += ['geometry: ' + f for f in gl]

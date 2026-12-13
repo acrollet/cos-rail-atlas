@@ -37,19 +37,19 @@ Deferred: ghost lines (proposals never built) and guided stories. The data model
 5. **Hero 3D**. *Started: two evidence-built models (GOAL-2).*
 
 ## Data work the app depends on
-Status after the 2026-12-12 goal run, with GOAL-2 and GOAL-3 changes noted (see docs/STATUS.md):
+Status after the 2026-12-12 goal run, with GOAL-2 and GOAL-3 changes noted (see docs/STATUS.md); counts from atlas/dist/report.md, 2026-12-13:
 1. Tie the track events to segments. **Largely done:**
-   - 81 segments: 69 streetcar, 12 steam, cog and incline.
-   - 168 of 280 events linked; 259 linked or scoped as system-wide or steam.
-   - 21 events are unresolved; each has a stated reason (atlas/links/event-scope.csv, unmatched.txt).
+   - 99 segments: 86 streetcar, 13 steam, cog and incline.
+   - 224 of 309 events linked; 296 linked or scoped as system-wide or steam.
+   - 13 events are unresolved; each has a stated reason (atlas/links/event-scope.csv, unmatched.txt). Only the Stratton Home line has two independent sources; it is a candidate segment in USER-TODO.md.
 2. Georeference the Sanborn sheets and the reference maps. **Partly done:**
    - two Sanborn sheets and four USGS topo editions (1893, 1909, 1942, 1951) are warped;
    - Sanborn sheets 57, 77, 78, 99, 107, 112 and 37 remain.
    - The Cafky & Haney maps are read as references only.
-3. Locate places to the lot. **Partly done:** 16 of 22 placed, 3 at building level.
+3. Locate places to the lot. **Partly done:** 21 of 24 placed, 7 at building level. The Santa Fe undercrossing and the Bijou St viaduct were placed 2026-12-13 from the modern grid (about 30 m and 150 m); Ivywild junction, Adams Crossing wye and the Austin Bluffs terminus have no map or address that fixes them (USER-TODO.md).
 4. Camera positions for the publishable photos. **Started:** 5 positioned (assets/camera-positions.csv); see docs/VIEWPOINTS.md.
 5. Fill 1916–1932 from microfilm. **Open.** The PUC reports (1917–30) now give route mileage and decisions.
-6. Rights review of the ~300 unknown-rights sources. **Open.**
+6. Rights review of the unknown-rights sources. **Partly done (2026-12-13):** of 566 catalog records with unknown rights, 49 set public domain by stated publication before 1931, 4 as U.S. federal works, 58 marked not publishable (published after 1977, in copyright); 455 stay unknown (70 of them PPLD-held, reference only by project rule). 23 downloaded assets got a pd_basis from their own metadata and stay local (keep_local) until promoted.
 7. The 1890s Cheyenne Cañon and Broadmoor routes before the 1902 cut-off. **Partly done (GOAL-2):** connected via Fountain St and S Nevada Ave from 1890; the line beyond the Broadmoor lake is still inferred.
 8. Routes as operated. **Started (GOAL-3):** 1903 (two lines), June 1925 (five routes), 1939 (train services). Streetcar headways by route are not in any source found.
 
