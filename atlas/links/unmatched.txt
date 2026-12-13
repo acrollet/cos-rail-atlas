@@ -35,3 +35,8 @@ Scenic railroad Manitou along foothills to Stratton Park | evt:285d2173 | linked
 Colorado City double-track streets | evt:4b71423a | system-wide: franchise action no street
 Line extension to the mines | evt:6c983253 | system-wide: company rebuild or finance
 Garden of the Gods / old county road trolley | evt:b25b07e0 | unresolved: Garden of the Gods / Balanced Rock line not in segments
+Tejon street extension beside the electric railway, old county road (1890) | evt:e227a93d | linked: seg:ivywild-1890 (2026-12-13)
+South Cheyenne Canon right of way debate (1890) | evt:610335e5 | linked: seg:canon-old-2 (2026-12-13)
+South Cheyenne Canon line 1890 (right of way) | evt:fb285c41 | linked: seg:canon-old-2 (2026-12-13; supersedes the unresolved line above)
+Santa Fe track on Costilla St (1902) | evt:f9016c41 | steam-other: railroad track, not street railway (2026-12-13)
+La Vergne car line (1896 real-estate ad) | evt:303fedb1 | unresolved: the ad names La Vergne but not the car line or street; La Vergne's location is not established in the sources read

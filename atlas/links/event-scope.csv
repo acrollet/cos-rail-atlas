@@ -101,10 +101,7 @@ evt:4ec94b74,unresolved,Prospect St not in segments
 evt:303fedb1,unresolved,La Vergne car line unidentified
 evt:50a0d40f,unresolved,Days addition line not in segments
 evt:a29a593e,unresolved,S Nevada under-crossing at Rio Grande tracks not located
-evt:e227a93d,unresolved,Tejon extension on old county road; not track
-evt:fb285c41,unresolved,1890 South Cheyenne Canon right of way; pre-1902 canon route not modelled
-evt:610335e5,unresolved,1890 South Cheyenne Canon right of way; pre-1902 canon route not modelled
-evt:f9016c41,unresolved,Costilla St crossing in 1902 predates the 1906 Costilla line; crossing not identified
+evt:f9016c41,steam-other,Santa Fe railroad track extensions and crossing on Costilla St; not street railway
 evt:29fea5c3,system-wide,1891 review: no new extensions
 evt:203f03fe,system-wide,1900 booster article on four directions of service
 evt:da670cff,steam-other,Garden and Glen Electric road proposal (separate company; not built as far as known)
