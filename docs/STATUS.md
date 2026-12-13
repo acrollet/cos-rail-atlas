@@ -382,3 +382,30 @@ Taken together, these mean the system was about 22 miles of line from late 1890,
 - **D&RG main line gap downtown.** drg-main-s now includes TIGER rail 7, the joint line between the Manitou junction and Las Animas St, so the main line is continuous through town.
 - **Lengths after the fix** (all checks still pass): end of 1891 20.44 route mi and 25.75 track mi (22 and 28 ±10%); 1903 37.03 track mi (39 ±10%); PUC 1926, 1928, 1930 within 4%; Cañon line 5.06 mi and Austin Bluffs 4.68 mi (5 ±15%). The 1921 and 1923 excess falls to +14.9% and +13.4% (A1 still blocked). The earlier "Manitou line within 2% of SRJ 1903" and "within 2.3% of the PUC" figures were measured with the doubled-back geometry and are superseded.
 - **3D viewer.** The artifact host's content policy blocked GLTFLoader from fetching the embedded `data:` buffer; the viewer now decodes it and parses an in-memory GLB.
+
+### 2026-12-13 · GOAL-3 run
+**A1, A2 (geometry guards).** `gis/geometry_lint.py` runs in every rebuild through `check_model.py`; its first run found 18 faults (3 doubled-back streetcar lines already fixed that morning, the drg-main-n loop, 10 disjoint steam lines, 4 overlaps). Steam lines are now built as one path between stated ends; successor segments on the same ground are treated as handovers; elpaso-5 now starts when elpaso-2 ends, so the Costilla–Cimarron block is not counted twice in 1918–25 (1921 and 1923 lengths fall by 0.1 mi). Six loose ends carry reasons in `gis/geometry-exceptions.csv`.
+
+**C (app views).** Routes as operated for 1903 (SRJ), June 1925 (ERJ route map) and November 1939 (Official Guide); a generated schematic; depot departure boards; phone layout. Measured along the model, the 1925 Manitou route is 5.7 mi against the ERJ's "about 6" and SRJ 1903's 6.5 mi (34,000 ft); the 1903 Cañon line is 21,600 ft against SRJ's 22,000. The earlier "Manitou line within 2% of SRJ" (2026-12-12) was measured on the doubled-back geometry and no longer holds; the private right of way west of Colorado City is not modelled.
+
+**A3 (steam lines against the 1909 topo).** The railroad symbol on the georeferenced 1909 sheet was traced near each steam line by `gis/topo/trace_topo.py` (black-ink profiles across the line every 40 m, smooth path by dynamic programming with no pull toward the model; output `gis/topo/rails-1909.geojson`). Each trace was looked at on the sheet. Distances from the model to the trace, sampled every 250 m inside the sheet; profiles where the sheet shows no black ink near the line (open country drawn faintly, or the line off the sheet) are not counted:
+
+| Segment | Median (m) | Max (m) | Samples every 250 m | Profiles with no railroad ink | Result |
+|---|---|---|---|---|---|
+| atsf-1 | 40 | 104 | 13 | 52% | pass |
+| cm-1 | 16 | 208 | 24 | 22% | pass |
+| cm-2 | 240 | 240 | 4 | 19% | fail: retraced from the topo |
+| crip-1 | 28 | 56 | 14 | 68% | pass |
+| cs-1 | 8 | 24 | 4 | 88% | pass |
+| cscc-1 | 24 | 24 | 5 | 67% | pass |
+| cscc-2 | 40 | 144 | 27 | 54% | pass |
+| drg-main-n | 32 | 184 | 24 | 27% | pass |
+| drg-main-s | 24 | 64 | 21 | 44% | pass |
+| drg-manitou | 16 | 208 | 24 | 22% | pass |
+| mpp-1 | 56 | 56 | 1 | 33% | pass |
+| mt-1 | 16 | 208 | 24 | 22% | pass |
+
+- incline-1 is not compared: it runs off the west edge of the sheet.
+- **cm-2 failed** (the Midland Ave alignment in Manitou is about 240 m south of the line the trace found) and is **listed, not retraced**: a retrace was built and rejected. In Manitou the trace ran on top of the Manitou Ave streetcar for 225 m and zig-zagged; at 1:125,000 the sheet draws the railroad and Manitou Ave as one band through the town, so the trace cannot say which is the railroad. The stretch east of Manitou (the end of the Midland Expressway to about Ruxton Ave), where the sheet labels the line "R R", traced cleanly and is kept in `gis/topo/rails-1909.geojson` for a retrace from a larger-scale map (the Manitou Sanborn sheets or a 1:62,500 edition).
+- The shared corridor (drg-manitou, cm-1, mt-1) passes on the median but its west 1.5 km lies up to 208 m south of the sheet's railroad; not retraced in this check (passes), noted for later work.
+- In the downtown grid the trace may follow a street beside the railroad; the drg-main-n and atsf-1 traces were checked by eye and follow the railroad yard and the Shooks Run line.
