@@ -98,11 +98,21 @@ The map's modern streets now appear from the year their subdivision plat was rec
 - **Street dates, causes found in the GOAL-3 B3 sample:** about 11% of plat-dated pieces appear on maps older than their plat (country and estate roads later platted; replats of the original town). The sampled pieces are corrected; correcting the rest means reading every dated piece outside the 1871 town site against the 1893 and 1909 topos (the contact-sheet tool in `gis/street-check/` does the drawing; about 3,600 pieces). A larger-scale period map (the 1:62,500 topos, or a georeferenced Sanborn set) would make the in-town reading reliable.
 
 ### GOAL-3 A4 (blocked): Sanborn 1907 sheets in the creek corridor
-Sheets 37, 77 and 78 (the D&RG station, the Antlers park, the gas works) cannot be georeferenced from today's streets: I-25 removed the streets between Sierra Madre and Monument Creek, leaving 3-4 usable intersections per sheet (5 needed). Any of these would unblock them: a georeferenceable street map of the area from before 1955 (city engineer's map, 1950s 1:24,000 topo); or a ruling that railroad crossings and bridge abutments may serve as control points. Sheet 112 (Manitou) needs a larger crop reading of the plaza round the fountain; sheet 107 (Ruxton Ave) is all insets.
+Sheets 37, 77 and 78 (37: Boulder Crescent, Bijou and Kiowa west of Cascade; 77: the D&RG and Rock Island passenger depot, Huerfano viaduct and gas works; 78: the D&RG and Rock Island yards and freight depot) cannot be georeferenced from today's streets: I-25 removed the streets between Sierra Madre and Monument Creek, leaving 3-4 usable intersections per sheet (5 needed). Any of these would unblock them: a georeferenceable street map of the area from before 1955 (city engineer's map, 1950s 1:24,000 topo); or a ruling that railroad crossings and bridge abutments may serve as control points. Sheet 112 (Manitou) needs a larger crop reading of the plaza round the fountain; sheet 107 (Ruxton Ave) is all insets.
 
 ## Visual review (2026-12-13): open items (details in docs/VISUAL-REVIEW.md)
 - **Institute St line, 1902-06:** how did it reach the network before the Nob Hill line (Aug 1906)? A dated map or Gazette item would settle it.
 - **Fontanero St line:** opening date. It is shown from 1909-04-01; it may be as early as 1902 (the Weber St line ends at Fontanero).
 - **Colorado City corridor:** retrace the D&RG Manitou branch and Midland past the depot from Sanborn sheet 99 (the track is drawn there). Today the line lies 200-300 m south of the depot.
 - **1893 topo:** check its georeferencing against control points; the D&RG main line sits west of the sheet's railroad north of town.
+
+### Sanborn sheets 37, 77, 78 under the railroad-control-point ruling (2026-12-13)
+Tried; none ships. Since I-25 and the yards, only W Colorado Ave still crosses the railroad in this corridor, and TIGER does not mark bridge ends.
+- **37:** 2 good points (Boulder Crescent); Sierra Madre has been realigned and W Bijou and W Kiowa have been rebuilt. A test fit is 14-47 m off.
+- **77** (has the D&RG passenger depot): 3 points, all on Huerfano/Colorado Ave, so they lie on one line; a test fit is 6-14 m off.
+- **78:** 0 usable points.
+
+Two things would unblock them:
+- the DPL/ProQuest Sanborn of about 1950, which still has the pre-freeway grid;
+- **your call:** accept a fit on one line of points for sheet 77 at "about 10-15 m". Sheet 61 was placed this way from 3 points. That would give a depot footprint good to 5-10 m.
 
