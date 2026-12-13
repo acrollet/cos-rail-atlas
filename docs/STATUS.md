@@ -530,3 +530,15 @@ check_model gains a network-island check, which a seeded fault confirms.
 
 The 1891 and 1903 figures fall because Fontanero St (about 0.38 mi) no longer counts before 1909. The PUC and loop figures rise by up to 0.01 mi from the junction joins.
 
+### 2026-12-13 · Follow-up to the visual review (owner rulings of 09:50)
+- **Sanborn 37, 77, 78:** none could be placed, even with railroad crossings allowed (USER-TODO). Sheet 37 does not show the D&RG depot; sheet 77 does.
+- **Colorado City corridor (drg-manitou).** Retraced over 3.8 km:
+  - 24th-22nd St from the track drawn on Sanborn sheet 99;
+  - east of 22nd St from the USGS 1948 1:24,000 topo, which draws the D&RG on the north bank and the Midland about 300 m south;
+  - west of 24th St by eye from the 1948 sheet, low confidence.
+
+  The line now passes 10 m from the depot (was 301 m). cm-1 and mt-1 stay on the US 24 corridor, which was built on the Midland grade. Built with a new `splice:` token in build_segments.py.
+- **A3 listing.** Against the 1909 1:125,000 trace, drg-manitou is now median 64 m, max 208 m (was 16 and 208), so it fails the 60 m test. This is listed, not adjusted. At that scale the sheet draws one railroad through Colorado City, and the Sanborn sheet and the 1948 1:24,000 topo separate the two lines. Report: gis/topo/rails-1909-colorado-city-report.json.
+- **3D.** The candidates were rescored under the reference-only rule, and a new model was built: the CS&I power house of 1902. Its sources are the SRJ 1903 plan and section, the ERJ 1909-10-02 plate XV exterior (public domain) and Sanborn sheet 61; it is drawn on the map at its wall height, 10.44 m. The D&RG depot still lacks a footprint and heights.
+- **App.** Chart y-axes, label deduplication and placement, a position-unknown note, the Leaflet page following link changes, and the 1925 schematic labels; parity 36/36.
+

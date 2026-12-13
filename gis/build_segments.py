@@ -206,14 +206,26 @@ def piece_path(geom, a_txt, b_txt, bridge_m):
 # ('lon lat') the line is the single path between them through those parts (see piece_path).
 RAILS = json.load(open('gis/base/tiger2024-rails-cos.geojson'))['features']
 sfeats = []
+def splice_in(line, piece):
+    """Replace the stretch of `line` between the points nearest the two ends of `piece` with `piece` (a traced
+    alignment that leaves and rejoins the corridor). The piece is oriented along the line; its ends are joined to the
+    line exactly at the projected points."""
+    from shapely.geometry import LineString, Point
+    pc = list(piece.coords)
+    da, db = line.project(Point(pc[0])), line.project(Point(pc[-1]))
+    if da > db: pc.reverse(); da, db = db, da
+    head = list(substring(line, 0, da).coords) if da > 0 else [line.coords[0]]
+    tail = list(substring(line, db, line.length).coords) if db < line.length else [line.coords[-1]]
+    return LineString(head + pc + tail)
 for r in csv.DictReader(open('gis/steam-segments.csv')):
-    parts = []; spec = r['geom']
+    parts = []; spec = r['geom']; splices = []
     if spec == 'ovr':
         parts.append(shape(json.load(open(f"gis/overrides/{r['id']}.geojson"))['geometry']))
     else:
         kind = None
         for tok in spec.split('+'):
             if ':' in tok: kind, tok = tok.split(':', 1)
+            if kind == 'splice': splices.append(tok); continue
             if kind == 'rail': parts.append(shape(RAILS[int(tok)]['geometry']))
             elif kind == 'road':
                 g = street(tok)
@@ -227,8 +239,13 @@ for r in csv.DictReader(open('gis/steam-segments.csv')):
         pth = piece_path(m, r['path_from'], r['path_to'], float(r.get('bridge_m') or 120))
         if pth is None: problems.append((r['id'], 'no path between path_from and path_to'))
         else: m = pth
+    # 'splice:<file>' (gis/steam-segments.csv geom): a traced stretch that replaces part of the corridor
+    for sp in splices:
+        if m.geom_type != 'LineString': problems.append((r['id'], 'splice needs a single line')); continue
+        m = splice_in(m, shape(json.load(open(sp))['geometry']))
     props = {k: (v or None) for k, v in r.items()}
     props['geometry_source'] = 'TIGER 2024 rails/roads on the old grade (approximate)' if spec != 'ovr' else 'hand-placed override'
+    if splices: props['geometry_source'] += '; spliced: ' + ', '.join(json.load(open(sp))['properties'].get('sources', sp) for sp in splices)
     sfeats.append({'type': 'Feature', 'properties': props, 'geometry': mapping(m)})
 json.dump({'type': 'FeatureCollection', 'features': sfeats}, open('gis/steam-segments.geojson', 'w'), indent=0)
 print(len(sfeats), 'steam/cog/incline segments')

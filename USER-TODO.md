@@ -115,4 +115,7 @@ Tried; none ships. Since I-25 and the yards, only W Colorado Ave still crosses t
 Two things would unblock them:
 - the DPL/ProQuest Sanborn of about 1950, which still has the pre-freeway grid;
 - **your call:** accept a fit on one line of points for sheet 77 at "about 10-15 m". Sheet 61 was placed this way from 3 points. That would give a depot footprint good to 5-10 m.
+- **New public-domain sources found 2026-12-13, not yet added:**
+  - the USGS 1948 1:24,000 Colorado Springs topo, a candidate base layer and street-dating edition;
+  - ERJ 1909-10-02 plate XV, photos of the power house, the central car house and the shops.
 
