@@ -19,8 +19,8 @@ Brief: [GOAL-3.md](GOAL-3.md). 21 met, 1 blocked, 0 open.
 | Check | State | Evidence or reason | Unblock with |
 |---|---|---|---|
 | A1 geometry lint | met | gis/geometry_lint.py, run by scripts/check_model.py in every rebuild: doubled-back lines, disjoint parts, unexplained closed loops, overlaps over 100 m between segments in service together, loose steam-line ends; gis/test_geometry_lint.py seeds one of each fault and is run by rebuild.sh. First run found 18 faults: 3 doubled-back streetcar lines (fixed 2026-12-13 by the shortest-path rule), the drg-main-n loop, 10 disjoint steam lines, 4 overlaps (3 were successor segments on the same ground, now treated as handovers; elpaso-5 now starts when elpaso-2 ends). 0 faults now; 6 loose ends listed with reasons in gis/geometry-exceptions.csv |  |
-| A2 steam lines join up | met | Steam lines with stated ends (path_from/path_to in gis/steam-segments.csv) are built as one path through their TIGER pieces: the Manitou branch stub past the main line, the D&RG north-line loop, the doubled Midland Expressway carriageways and the unconnected Santa Fe spur are gone; drg-main-n and drg-main-s meet the Manitou branch at one junction. Ends touch another segment or place, run off the map, or have a reason in gis/geometry-exceptions.csv. The Midland and D&RG Manitou branch stay one shared corridor (stated in both rows): the 1909 topo scan does not resolve them |  |
-| A3 steam lines against the 1909 topo | met | gis/topo/trace_topo.py traces the railroad symbol on the 1909 sheet near each steam line (gis/topo/rails-1909.geojson, each trace looked at on the sheet); per-segment median and maximum distance in docs/STATUS.md (GOAL-3 run). 11 of 12 compared segments pass (medians 8–56 m). cm-2 fails (240 m) and is listed with a reason: a retrace was tried and rejected because the sheet draws the railroad and Manitou Ave as one band in the town. incline-1 runs off the sheet |  |
+| A2 steam lines join up | met | Steam lines with stated ends (path_from/path_to in gis/steam-segments.csv) are built as one path through their TIGER pieces: the Manitou branch stub past the main line, the D&RG north-line loop, the doubled Midland Expressway carriageways and the unconnected Santa Fe spur are gone; drg-main-n and drg-main-s meet the Manitou branch at one junction. Ends touch another segment or place, run off the map, or have a reason in gis/geometry-exceptions.csv. The Midland and the D&RG Manitou branch share one corridor (Midland Expressway) only east of about 21st St. West of there the D&RG has its own line: through Colorado City from Sanborn 1907 sheet 99 and the 1948 1:24,000 topo, and west of about 31st St from the northern of the two railroad symbols on the 1909 1:125,000 topo (refit 2026-12-13, gis/rails/trace_1909_125k.py; the 1893 sheet letters the southern one Midland). The D&RG line stops at Manitou Ave in east Manitou, where the sheet draws railroad, road and streetcar as one band; reason in the drg-manitou row |  |
+| A3 steam lines against the 1909 topo | met | gis/topo/trace_topo.py traces the railroad symbol on the 1909 sheet near each steam line (gis/topo/rails-1909.geojson, each trace looked at on the sheet); per-segment median and maximum distance in docs/STATUS.md (GOAL-3 run). 11 of 12 compared segments pass (medians 8–56 m). drg-manitou, refit 2026-12-13 onto the northern railroad symbol west of Colorado City, is median 8 m, max 64 m (was 64 and 208; gis/topo/rails-1909-colorado-city-report.json). cm-1 and mt-1 keep a 208 m maximum in their west 1.5 km because the trace there locks onto that northern symbol, now the D&RG line; a narrow trace along cm-1 finds the southern (Midland) symbol within about 32 m. cm-2 fails (240 m) and is listed with a reason: a retrace was tried and rejected because the sheet draws the railroad and Manitou Ave as one band in the town. incline-1 runs off the sheet |  |
 | A4 Sanborn sheets | blocked | Sheet 99 (Colorado City) is georeferenced with 5 control points, RMS 3.7 m (gis/georef/sanborn-1907-099.json; 1907 street names matched to today's through the 1917 renaming, Westside Pioneer 2012-01-05), and shows on the Sanborn base layer. Tried for the others: (1) street intersections read on full-size crops and matched to TIGER 2024; (2) an inventory of every 1907 intersection on each sheet that still exists in TIGER. Sheets 37 (4 usable intersections; Bijou and Kiowa now curve round a block), 77 (3) and 78 (4) lie in the Monument Creek and I-25 corridor, where the freeway removed the streets between Sierra Madre and the creek; 107 is a set of insets along Ruxton Ave with one usable street; 112 has 5 intersections, but four of them meet in the Manitou plaza round the fountain, so their centres cannot be read to the street. Only 1 of the 6 listed sheets reaches 5 control points; the check needs 4 | A pre-freeway street map of the creek corridor that can be georeferenced (a 1950s city street map, or the 1:24,000 1950s topo), or the owner's ruling that railroad crossings and bridge abutments may serve as control points, which would give sheets 37, 77 and 78 their fifth point |
 | A5 depots and loops at building level | met | atlas/entities/place-footprints.geojson: four buildings traced on the georeferenced sheets and shown on the map (click opens the place): the CS&I car sheds 1-4 and the old power house (sheet 63, about 3 m), the 1902 CS&I power house (sheet 61, about 10 m; drawn 9% longer than SRJ 1903 gives), and a new place, the D&RG Colorado City freight and passenger depot (sheet 99, about 4 m; Westside Pioneer for its dates, low). Place coordinates now come from the footprint centroids. No sheet draws street-railway track (doors are drawn at the car sheds, not track), so no track was traced. The Santa Fe 'Union Depot' on sheet 57 is left at a point: that sheet has one control point and no rotation (about 15 m) |  |
 | B1 highways | met | gis/street-years-manual.csv gives opening years for every limited-access road in the TIGER base, applied over the plat dates by gis/date_streets.py (32 pieces): I-25 / US 85 / US 87 1960 (CDOT I-25 history: Monument Valley Freeway opened 1960-07-01); Midland Expressway and its US 24 duplicate 1964 (CDOT US 24 West fact sheet); MLK Bypass (US 24 east), its Fountain Blvd interchange and the Hancock Expressway are not drawn on the 1951 topo (checked on the sheet) and no opening date was found, so they show from 1952 (precision 'after'). Pieces running beyond the map area are not split (stated in the file) |  |
@@ -43,41 +43,41 @@ Brief: [GOAL-3.md](GOAL-3.md). 21 met, 1 blocked, 0 open.
 
 ### Headline numbers
 
-- media: 960 (282 publishable)
+- media: 963 (284 publishable)
 - segments: 99 (86 streetcar, 13 steam/cog/incline)
 - segments with a page-checked event or a basis note: 99 of 99
 - places: 23 (5 without coordinates)
-- events: 290 (high 64, medium 155, low 71; page-checked 85, quote in OCR 84)
-- events linked to a segment or place: 182 of 290
-- events linked or scoped (system-wide / steam-other): 275 of 290; unresolved: 15
+- events: 309 (high 72, medium 166, low 71; page-checked 101, quote in OCR 84)
+- events linked to a segment or place: 223 of 309
+- events linked or scoped (system-wide / steam-other): 295 of 309; unresolved: 14
 - services: 34
 - routes as operated: 13 (3 snapshots; 53 segment links)
 - claims: 16
 - positioned public-domain photos inside the map area: 12
 - street labels: 3742 (66 with a historic name)
-- 3D models: 2
+- 3D models: 3
 - georeferenced Sanborn 1907 sheets: 3
 
 Length and geometry checks (scripts/check_model.py, run by every rebuild):
 
 - GOAL A: end of 1891, route miles (Gazette 1890-09-06, 1892-01-01): 20.06 (target 22.0 ±10%)
 - GOAL A: end of 1891, track miles (Gazette 1892-01-01 p.15): 25.37 (target 28.0 ±10%)
-- GOAL A: 1903 track miles (SRJ 1903): 36.68 (target 39.0 ±10%)
-- GOAL-2 A1: PUC road operated 1926-01-01: 23.83 (target 24.56 ±5%)
-- GOAL-2 A1: PUC road operated 1928-01-01: 21.59 (target 22.46 ±5%)
-- GOAL-2 A1: PUC road operated 1930-01-01: 21.59 (target 22.4 ±5%)
+- GOAL A: 1903 track miles (SRJ 1903): 37.57 (target 39.0 ±10%)
+- GOAL-2 A1: PUC road operated 1926-01-01: 24.11 (target 24.56 ±5%)
+- GOAL-2 A1: PUC road operated 1928-01-01: 21.87 (target 22.46 ±5%)
+- GOAL-2 A1: PUC road operated 1930-01-01: 21.87 (target 22.4 ±5%)
 - GOAL-2 B3: Cañon line, 1891: 5.06 (target 5.0 ±15%)
 - GOAL-2 B3: Austin Bluffs line, 1891: 4.69 (target 5.0 ±15%)
 - routes: 13 routes, 53 links checked against their snapshot dates
-- geometry lint: 0 fault(s); 6 listed exception(s)
-- network islands: none unlisted (1871-1971, 1 listed)
+- geometry lint: 0 fault(s); 5 listed exception(s)
+- network islands: none unlisted (1871-1971, 0 listed)
 
 ### Open caveats
 
 - **Sanborn 1907 (A4, blocked).** Three sheets are georeferenced (61, 63 and 99). Sheets 37, 77 and 78 (37: Boulder Crescent, Bijou and Kiowa west of Cascade; 77: the D&RG and Rock Island passenger depot, Huerfano viaduct and gas works; 78: the D&RG and Rock Island yards and freight depot) lack five usable control points, even with railroad crossings allowed (owner ruling 2026-12-13) because I-25 removed the grid between Sierra Madre and Monument Creek; 107 (Ruxton Ave) is all insets; 112 (Manitou plaza) needs a closer reading. See USER-TODO.
 - **Street dates are plat dates.** A plat is a street on paper. In the B3 sample, 83% of dated pieces agree with the period topos, 11% are drawn on a map older than their plat (country and estate roads later platted, replats of the original town) and 6% are absent more than ten years after it. Only the sampled pieces were corrected. 538 pieces have no date and are drawn dashed in every year; 21% of the undated length inside the 1909 sheet cannot be resolved at 1:125,000.
 - **Historic street names** (23 rows, 66 labels) rest on one secondary source, the Westside Pioneer "Cobweb Corners" column of 2012-01-05, plus the Huerfano St name east of the Colorado Ave split. A period map or directory would be a better source for each.
-- **Steam lines against the 1909 topo (A3).** 11 of 12 pass. cm-2 (Colorado Midland in Manitou) lies about 240 m from the traced railroad and was not retraced: at 1:125,000 the railroad and Manitou Ave are one band. The west 1.5 km of the shared Manitou corridor lies up to 208 m south of the sheet's railroad.
+- **Steam lines against the 1909 topo (A3).** 11 of 12 pass. cm-2 (Colorado Midland in Manitou) lies about 240 m from the traced railroad and was not retraced: at 1:125,000 the railroad and Manitou Ave are one band. The Midland (cm-1, mt-1) and the D&RG Manitou branch are drawn apart west of about 21st St since the 2026-12-13 refit; the D&RG line follows the sheet's northern railroad symbol (median 8 m, max 64 m) and stops at Manitou Ave, short of the Manitou depot. cm-1 and mt-1 show a 208 m maximum in their west 1.5 km only because the automatic trace there follows the northern (D&RG) symbol; the southern symbol, which the 1893 sheet letters Midland, lies within about 32 m of cm-1 on a narrow trace. Through Colorado City the D&RG line lies up to 64 m from the 1909 trace, where the sheet draws one railroad and the Sanborn and 1948 sheets separate two.
 - **Routes as operated** come from three sources only (SRJ 1903, the ERJ route map of June 1925, the Official Guide of November 1939). The private right of way west of Colorado City is not modelled, so the 1925 Manitou route measures 5.7 mi against the ERJ's "about 6" and SRJ's 6.5.
 - **Photo positions** are at the level the caption supports: a park, a building, a street or a stretch of line. Bearings are given only where a caption names the peaks in view. The power-house interiors are pinned at the building.
 - **Carried over from GOAL-2:** 1921 and 1923 network length +14.9% and +13.4% against the PUC (eight candidate segments in GAPS.md); the Austin Bluffs closing date (1892) is unverified; the Cañon line beyond the Broadmoor lake (Mesa Ave, Pine Grove, canon-old-1) and circle-1 are inferred.

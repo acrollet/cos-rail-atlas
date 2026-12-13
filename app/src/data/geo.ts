@@ -57,6 +57,12 @@ export function boundsOf(gs: (GeoJSON.Geometry | null | undefined)[]): [LonLat, 
 }
 
 /** A polygon approximating a circle of radius r metres round c (for the field view's search ring). */
+/** The point d metres from c along a compass bearing (degrees from north). */
+export function along(c: LonLat, bearing: number, d: number): LonLat {
+  const a = rad(bearing);
+  return [c[0] + (d * Math.sin(a)) / (R * Math.cos(rad(c[1]))) * (180 / Math.PI), c[1] + (d * Math.cos(a)) / R * (180 / Math.PI)];
+}
+
 export function circle(c: LonLat, r: number, n = 48): LonLat[] {
   const out: LonLat[] = [];
   for (let i = 0; i <= n; i++) {

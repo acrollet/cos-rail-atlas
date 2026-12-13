@@ -7,6 +7,7 @@ const ModelViewer = lazy(() => import('./models/ModelViewer').then(m => ({ defau
 import { readHash, writeHash, type ViewName } from './hash';
 import { rideSteps } from './data/geo';
 import type { Here } from './panel/RideField';
+import { ViewpointCard, ViewpointList } from './map/Viewpoint';
 
 /** The user's motion preference, read when used (it can change while the page is open). */
 export const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,6 +37,8 @@ export function App() {
   const [playing, setPlaying] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [jump, setJump] = useState<MapPos | null>(null);
+  const [vp, setVp] = useState<string | null>(null);   // photo viewpoint: the photo whose camera position the map stands at
+  const vpOpener = useRef<HTMLElement | null>(null);
   const timer = useRef<number | null>(null);
 
   useEffect(() => { loadView().then(setView).catch(e => setErr(String(e))); }, []);
@@ -116,6 +119,21 @@ export function App() {
   // a ride deep link draws the route on its source date unless the link names another date
   useEffect(() => { if (view && rideInit && init.t == null && view.routes[rideInit]) setT(view.routes[rideInit].snap); }, [view, rideInit, init.t]);
 
+  const openVp = useCallback((id: string) => {
+    const p = view?.photos.find(x => x.id === id);
+    if (!p) return;
+    vpOpener.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    setPlaying(false);
+    // move the date into the photograph's years so its pin is drawn
+    setT(x => (x < p.a * 12 || x > p.b * 12 + 11 ? Math.min(Math.max((p.a + 5) * 12 + 6, T0), T1) : x));
+    setVp(id);
+  }, [view]);
+  const closeVp = useCallback(() => {
+    setVp(null);
+    const o = vpOpener.current; vpOpener.current = null;
+    if (o && document.contains(o) && o.offsetParent) o.focus(); else (document.querySelector('#vp-list summary') as HTMLElement | null)?.focus();
+  }, []);
+
   if (err) return <p className="meta" style={{ padding: 20 }}>Could not load the atlas data: {err}</p>;
   if (!view) return <p className="meta" style={{ padding: 20 }}>Loading the atlas…</p>;
 
@@ -146,7 +164,11 @@ export function App() {
         rideRoute={tab === 'ride' && !sel ? rideRoute : null} focusSeg={rideSeg}
         here={tab === 'field' && here ? [here.lon, here.lat] : null} picking={tab === 'field' && picking}
         onPick={(lat, lon) => { setHere({ lat, lon, source: 'map' }); setPicking(false); }}
-        onFail={() => { if (new URLSearchParams(location.search).get('nofallback') === null) setTimeout(() => location.replace('atlas-leaflet.html' + legacyHash()), 1200); }} />
+        onFail={() => { if (new URLSearchParams(location.search).get('nofallback') === null) setTimeout(() => location.replace('atlas-leaflet.html' + legacyHash()), 1200); }}
+        viewpoint={vp ? view.photos.find(p => p.id === vp) ?? null : null} onViewpoint={openVp}>
+        <ViewpointList photos={view.photos} onPick={openVp} />
+        {vp && view.photos.find(p => p.id === vp) && <ViewpointCard photo={view.photos.find(p => p.id === vp)!} onClose={closeVp} />}
+      </MapView>
       <div id="sheet" className={sheetOpen ? 'open' : ''}>
       <button id="sheet-handle" aria-expanded={sheetOpen} aria-controls="side" onClick={() => setSheetOpen(o => !o)}>{sheetOpen ? 'Show more map' : 'Show more of the panel'}</button>
       <Panel view={view} t={t} sel={sel} tab={tab} scope={scope}

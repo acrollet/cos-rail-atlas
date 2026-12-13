@@ -1,17 +1,18 @@
 {
- "note": "Visual review 2026-12-13: drg-manitou retraced through Colorado City (gis/rails/build_colorado_city.py). Distances from the model to the 1909 topo trace (gis/topo/trace_topo.py, rerun), sampled every 250 m: [median_m, max_m, samples, share of profiles with no ink].",
+ "note": "Refit 2026-12-13 (commit a9026f6): drg-manitou west of about 31st St follows the northern of the two railroad symbols on the 1909 1:125,000 topo (gis/rails/trace_1909_125k.py); through Colorado City it keeps the Sanborn 1907 / 1948 1:24,000 line. cm-1 and mt-1 stay on the Midland grade (US 24). The cm-1 and mt-1 maximum of 208 m is the west 1.5 km, where the trace (240 m search band) locks onto the northern symbol, now the D&RG line; a narrow trace (gis/rails/trace_1909_125k.py, 80 m half width) along cm-1 there finds the southern symbol about 0-32 m from cm-1 in 6 of 7 samples (checked by eye on a crop).",
+ "method": "gis/topo/colorado_city_report.py: gis/topo/trace_topo.py rerun on atlas/dist/atlas.json; [median_m, max_m, samples every 250 m, share of profiles with no ink]",
  "seg:drg-manitou": {
   "before": [
-   16.0,
-   208.0,
-   24,
-   0.218
-  ],
-  "after": [
    64.0,
    208.0,
    22,
    0.26
+  ],
+  "after": [
+   8.0,
+   64.0,
+   20,
+   0.259
   ]
  },
  "seg:cm-1": {
@@ -56,23 +57,34 @@
    0.19
   ]
  },
- "spliced_stretch_every_250m": [
-  22,
+ "own_line_stretch_every_250m": [
+  16,
+  24,
+  8,
+  0,
+  0,
+  8,
+  16,
+  8,
+  8,
+  8,
+  8,
+  0,
+  0,
+  8,
+  32,
+  48,
   64,
-  88,
-  80,
-  79,
   64,
   64,
   16,
+  8,
+  8,
+  8,
+  8,
+  8,
   16,
-  8,
-  8,
-  8,
-  8,
   16,
-  16,
-  12
- ],
- "reading": "The 1909 sheet (1:125,000, 9 m/px) draws one railroad through Colorado City; on the Sanborn stretch the trace lies 64-88 m from the new line, east of 22nd St 8-16 m. The 1948 1:24,000 sheet draws the D&RGW and the Midland Terminal apart here, and the new line follows the former."
+  24
+ ]
 }

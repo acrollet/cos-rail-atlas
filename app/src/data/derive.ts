@@ -44,7 +44,9 @@ export interface ModelInfo {
   height_m?: number | null; height_sourced?: boolean; height_basis?: string;
 }
 export interface VehicleView { id: string; numbers: string; count: string; type: string; seating: string; length: string; builder: string; built: string; source: string }
-export interface PhotoView { id: string; name: string; lat: number; lon: number; a: number; b: number; url: string; confidence: string }
+/** A photograph at its stated camera position; bearing is the stated or evidenced direction of view (degrees from
+ *  north), null where it is not known (assets/camera-positions.csv). */
+export interface PhotoView { id: string; name: string; lat: number; lon: number; a: number; b: number; url: string; confidence: string; bearing: number | null; basis: string }
 
 export interface RouteView {
   id: string; name: string; mode: string; snap: number; snapshot: string; label: string; headway: string | null;
@@ -146,7 +148,8 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
   for (const m of Object.values(A.media)) {
     if (!m.camera || !m.path || !/\.(jpe?g|png)$/i.test(m.path)) continue;
     const ys = (String(m.date?.raw ?? '').match(/1[89]\d\d/g) || ['1871']).map(Number);
-    photos.push({ id: m.id, name: m.title, lat: m.camera.lat, lon: m.camera.lon, a: Math.min(...ys) - 5, b: Math.max(...ys) + 5, url: m.path, confidence: m.camera.confidence });
+    photos.push({ id: m.id, name: m.title, lat: m.camera.lat, lon: m.camera.lon, a: Math.min(...ys) - 5, b: Math.max(...ys) + 5, url: m.path, confidence: m.camera.confidence,
+      bearing: m.camera.bearing ?? null, basis: m.camera.basis });
   }
   const vehicles: VehicleView[] = Object.values(A.vehicles || {}).map(v => ({
     id: v.id, numbers: v.serial_numbers, count: v.count, type: v.type, seating: v.seating, length: v.length, builder: v.builder, built: v.built, source: v.source,

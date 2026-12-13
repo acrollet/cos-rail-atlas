@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import maplibregl, { type Map as MLMap, type ExpressionSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { View } from '../data/load';
 import { yearOf, labelName } from '../data/derive';
-import { boundsOf, circle, type LonLat } from '../data/geo';
+import { boundsOf, circle, along, type LonLat } from '../data/geo';
+import type { PhotoView } from '../data/derive';
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Height of the phone's panel sheet over the map's lower edge, so a fit keeps its subject above the sheet. */
@@ -37,7 +38,12 @@ interface Props {
   here?: LonLat | null;       // field mode: the point and its search ring
   picking?: boolean;          // field mode: the next click on the map picks the point
   onPick?: (lat: number, lon: number) => void;
+  viewpoint?: PhotoView | null; // photo viewpoint: fly to the camera position (and, where stated, turn to its bearing)
+  onViewpoint?: (id: string) => void;
+  children?: ReactNode;   // overlays drawn over the map (viewpoint card)
 }
+/** How far the drawn line of sight runs from the camera (a guide to the direction, not the extent of the view). */
+export const SIGHT_M = 2500;
 export const HERE_R = 150;
 
 const RED = '#a8321d', BLUE = '#1f4e8c';
@@ -62,13 +68,13 @@ export function legacyHash(): string {
   return parts.length ? '#' + parts.join('&') : '';
 }
 
-export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onFail, routesSnap = null, rideRoute = null, focusSeg = null, here = null, picking = false, onPick }: Props) {
+export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onFail, routesSnap = null, rideRoute = null, focusSeg = null, here = null, picking = false, onPick, viewpoint = null, onViewpoint, children }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const ready = useRef(false);
   const [failed, setFailed] = useState<string | null>(null);
-  const cb = useRef({ onSelect, onMove, onModel, onPick, picking });
-  cb.current = { onSelect, onMove, onModel, onPick, picking };
+  const cb = useRef({ onSelect, onMove, onModel, onPick, picking, onViewpoint });
+  cb.current = { onSelect, onMove, onModel, onPick, picking, onViewpoint };
 
   useEffect(() => {
     const segFeatures: GeoJSON.Feature[] = Object.values(view.segs).map(s => ({
@@ -81,7 +87,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     }));
     const photoFeatures: GeoJSON.Feature[] = view.photos.map(p => ({
       type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
-      properties: { id: p.id, name: p.name, url: p.url, a: p.a * 12, b: p.b * 12 + 11 },
+      properties: { id: p.id, name: p.name, url: p.url, a: p.a * 12, b: p.b * 12 + 11, brg: p.bearing ?? -1 },
     }));
     const footprints: GeoJSON.Feature[] = view.models.filter(x => x.footprint).map(x => {
       const pl = x.subjects.map(id => view.places[id]).find(Boolean);
@@ -123,6 +129,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           routes: { type: 'geojson', data: { type: 'FeatureCollection', features: routeFeatures } },
           ends: { type: 'geojson', data: { type: 'FeatureCollection', features: endFeatures } },
           here: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          sight: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
         },
         layers: [
           { id: 'bg', type: 'background', paint: { 'background-color': '#ebe6da' } },
@@ -153,6 +160,11 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
             paint: { 'circle-radius': 4, 'circle-color': '#ebe6da', 'circle-stroke-color': BLUE, 'circle-stroke-width': 2 } },
           { id: 'places', type: 'circle', source: 'places',
             paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 1.5 } },
+          // photo viewpoint: the line of sight along the stated bearing, and the camera position
+          { id: 'sight-line', type: 'line', source: 'sight', filter: ['==', ['geometry-type'], 'LineString'],
+            paint: { 'line-color': '#22201c', 'line-width': 2.5, 'line-dasharray': [3, 2] } },
+          { id: 'sight-cam', type: 'circle', source: 'sight', filter: ['==', ['geometry-type'], 'Point'],
+            paint: { 'circle-radius': 10, 'circle-color': '#e8b04a', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 3 } },
           { id: 'photos', type: 'circle', source: 'photos',
             paint: { 'circle-radius': 7, 'circle-color': '#e8b04a', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 2 } },
           { id: 'here-ring', type: 'line', source: 'here', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': '#22201c', 'line-width': 2, 'line-dasharray': [2, 1.5] } },
@@ -205,7 +217,15 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       const b = document.createElement('b'); b.textContent = f.properties.name; el.appendChild(b);
       const img = document.createElement('img'); img.src = f.properties.url; img.alt = f.properties.name; img.style.maxWidth = '220px'; img.style.display = 'block';
       el.appendChild(img);
-      new maplibregl.Popup({ maxWidth: '260px' }).setLngLat(e.lngLat).setDOMContent(el).addTo(m);
+      const known = Number(f.properties.brg) >= 0;
+      const go = document.createElement('button');
+      go.className = 'b vp-go'; go.type = 'button'; go.dataset.photo = f.properties.id;
+      go.textContent = known ? 'View from here' : 'Go to the camera position';
+      go.title = known ? 'Fly to where the photographer stood and turn to the direction of view' : 'Fly to where the photographer stood; the direction of view is not known';
+      const pop = new maplibregl.Popup({ maxWidth: '260px' }).setLngLat(e.lngLat).setDOMContent(el).addTo(m);
+      go.addEventListener('click', () => { pop.remove(); cb.current.onViewpoint?.(f.properties.id); });
+      el.appendChild(go);
+      if (!known) { const q = document.createElement('p'); q.className = 'meta'; q.textContent = 'Direction of view not known.'; el.appendChild(q); }
     });
     m.on('moveend', () => { const c = m.getCenter(); cb.current.onMove({ lat: c.lat, lon: c.lng, zoom: m.getZoom() }); });
     m.on('load', () => {
@@ -299,6 +319,36 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     const c = map.current?.getCanvas();
     if (c) c.style.cursor = picking ? 'crosshair' : '';
   }, [picking]);
+
+  // photo viewpoint: fly to the camera position; where a bearing is stated, turn to it and tilt so the view runs
+  // ahead of the camera (the camera point sits low in the frame). No bearing: position only, north up, no tilt.
+  // Leaving the view levels the map again. Reduced motion: jump instead of flying.
+  const vpWas = useRef(false);
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const go = () => {
+      const src = m.getSource('sight') as maplibregl.GeoJSONSource | undefined;
+      const v = viewpoint;
+      if (!v) {
+        src?.setData({ type: 'FeatureCollection', features: [] });
+        if (vpWas.current) m.easeTo({ pitch: 0, bearing: 0, duration: reduced() ? 0 : 600 });
+        vpWas.current = false;
+        return;
+      }
+      vpWas.current = true;
+      const cam: LonLat = [v.lon, v.lat];
+      const fs: GeoJSON.Feature[] = [{ type: 'Feature', geometry: { type: 'Point', coordinates: cam }, properties: {} }];
+      if (v.bearing != null) fs.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: [cam, along(cam, v.bearing, SIGHT_M)] }, properties: {} });
+      src?.setData({ type: 'FeatureCollection', features: fs });
+      const h = m.getContainer().clientHeight, under = sheetCover(m);
+      const opts = v.bearing != null
+        ? { center: cam, zoom: 15.2, bearing: v.bearing, pitch: 60, offset: [0, Math.round((h - under) * 0.3) - under / 2] as [number, number] }
+        : { center: cam, zoom: 15.2, bearing: 0, pitch: 0, offset: [0, -under / 2] as [number, number] };
+      if (reduced()) m.easeTo({ ...opts, duration: 0 }); else m.flyTo({ ...opts, duration: 2200 });
+    };
+    if (ready.current) go(); else m.once('atlas:ready', go);
+  }, [viewpoint, view]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // street labels (HTML, so no glyph server is needed): name in use at the slider date, only streets that exist then
   const labelMarks = useRef<maplibregl.Marker[]>([]);
@@ -403,6 +453,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
 
   return (
     <div ref={div} id="map" role="region" aria-label="Map of rail lines for the chosen date. When the map has focus, arrow keys pan and plus and minus zoom; lines and places are also listed in the panel.">
+      {children}
       {failed && (
         <div className="nomap" role="status">
           <p><b>The map cannot draw here.</b> This browser did not start WebGL, which the map needs.</p>

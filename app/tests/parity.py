@@ -384,6 +384,44 @@ with sync_playwright() as p:
     check('Ride: phone layout (390x844): 44 px controls, no sideways scroll', small == 0 and wide <= 392, f'small {small}, width {wide}')
     ph.close()
 
+    # Photo viewpoints (docs/PLAN.md): a pin with a stated bearing flies to the camera, turns and tilts, with the photo
+    # beside the map; a pin with no bearing goes to the position only and says the direction is not known
+    cams = {m['id']: m['camera'] for m in atlas['media'].values() if m.get('camera') and (m.get('path') or '').lower().endswith(('.jpg', '.jpeg', '.png'))}
+    wb = sorted(k for k, c in cams.items() if c['bearing'] is not None); nb = sorted(k for k, c in cams.items() if c['bearing'] is None)
+    vpp = b.new_page(viewport={'width': 1400, 'height': 900}); vpp.on('pageerror', lambda e: errors.append('viewpoint: ' + str(e)))
+    vpp.goto(base + '#date=1903-10-01&view=map'); settle(vpp)
+    k0 = [k for k in wb if 'srj-1903' in k][0]; c0 = cams[k0]   # an SRJ 1903 view: its pin is drawn on the 1903 date
+    vpp.evaluate(f"() => window.__atlasMap.jumpTo({{center: [{c0['lon']}, {c0['lat']}], zoom: 15}})"); settle(vpp)
+    pt = vpp.evaluate(f"() => {{ const p = window.__atlasMap.project([{c0['lon']}, {c0['lat']}]); const r = document.getElementById('map').getBoundingClientRect(); return [r.x + p.x, r.y + p.y]; }}")
+    vpp.mouse.click(pt[0], pt[1]); vpp.wait_for_selector('.vp-go', timeout=5000)
+    btn = vpp.inner_text('.vp-go'); vpp.click('.vp-go')
+    vpp.wait_for_function("() => !window.__atlasMap.isMoving()", timeout=15000); vpp.wait_for_timeout(300)
+    st = vpp.evaluate("() => { const m = window.__atlasMap; return [m.getBearing(), m.getPitch(), m.querySourceFeatures('sight').length]; }")
+    want = c0['bearing'] if c0['bearing'] <= 180 else c0['bearing'] - 360
+    card = vpp.inner_text('#vp') if vpp.locator('#vp').count() else ''
+    focus = vpp.evaluate("() => document.activeElement && document.activeElement.id")
+    check('Viewpoints: a pin with a stated bearing has "View from here"; it flies to the camera, turns to the bearing and tilts, the photo beside the map, focus on its close button',
+          btn == 'View from here' and abs(st[0] - want) < 1 and st[1] > 45 and st[2] >= 1 and vpp.locator('#vp img').count() == 1
+          and f"{round(c0['bearing'])}°" in card and focus == 'vp-close', f"{k0}: bearing {st[0]:.0f}, pitch {st[1]:.0f}")
+    vpp.keyboard.press('Escape'); vpp.wait_for_function("() => !window.__atlasMap.isMoving()", timeout=10000); vpp.wait_for_timeout(200)
+    lv = vpp.evaluate("() => [window.__atlasMap.getBearing(), window.__atlasMap.getPitch(), window.__atlasMap.querySourceFeatures('sight').length]")
+    # keyboard only: the list reaches a photo with no bearing
+    vpp.focus('#vp-list summary'); vpp.keyboard.press('Enter')
+    vpp.focus(f'#vp-list button[data-photo="{nb[0]}"]'); vpp.keyboard.press('Enter')
+    vpp.wait_for_function("() => !window.__atlasMap.isMoving()", timeout=15000); vpp.wait_for_timeout(300)
+    c1 = cams[nb[0]]; ctr = vpp.evaluate("() => { const c = window.__atlasMap.getCenter(); return [c.lng, c.lat, window.__atlasMap.getBearing(), window.__atlasMap.getPitch()]; }")
+    card = vpp.inner_text('#vp') if vpp.locator('#vp').count() else ''
+    check('Viewpoints: Esc leaves the view (level, north up); by keyboard, a photo with no bearing goes to its camera position only and says the direction is not known',
+          abs(lv[0]) < 1 and lv[1] < 1 and lv[2] == 0 and abs(ctr[0] - c1['lon']) < 0.002 and abs(ctr[1] - c1['lat']) < 0.002 and abs(ctr[2]) < 1 and ctr[3] < 1
+          and 'direction of view not known' in card.lower(), f"{nb[0]}")
+    vpp.close()
+    rv = b.new_context(viewport={'width': 1400, 'height': 900}, reduced_motion='reduce').new_page()
+    rv.goto(base + '#date=1903-10-01&view=map'); settle(rv)
+    rv.click('#vp-list summary'); rv.click(f'#vp-list button[data-photo="{wb[-1]}"]'); rv.wait_for_timeout(60)
+    mv = rv.evaluate("() => [window.__atlasMap.isMoving() || window.__atlasMap.isEasing(), window.__atlasMap.getPitch()]")
+    check('Viewpoints: reduced motion goes to the viewpoint without flying', not mv[0] and mv[1] > 45, str(mv))
+    rv.context.close()
+
     # Field mode (view=field): mocked geolocation only; real GPS and the artifact viewer's permission policy are untested
     seg = atlas['segments']['seg:west-1']['geometry']; cs = seg['coordinates'] if seg['type'] == 'LineString' else seg['coordinates'][0]
     lon, lat = cs[len(cs) // 2]
