@@ -56,9 +56,11 @@ models = []
 for f in sorted(glob.glob('models/dist/*.glb')):
     sid = os.path.basename(f)[:-4]
     prov = f'models/src/{sid}.provenance.json'
-    copy(f, f'media/models/{sid}.glb')
-    if os.path.exists(prov):
-        copy(prov, f'media/models/{sid}.provenance.json')
-    models.append(sid)
+    if not os.path.exists(prov):
+        continue                                   # a model without provenance is not published
+    copy(f, f'media/models/{sid}.glb'); copy(prov, f'media/models/{sid}.provenance.json')
+    P = json.load(open(prov)); src = json.load(open(f'models/src/{sid}.json'))
+    fp = (src.get('footprint_lonlat') or {}).get('value')
+    models.append({'id': sid, 'title': P['title'], 'subjects': P.get('subject_ids', []), 'footprint': fp})
 json.dump({'models': models}, open(f'{OUT}/data/models.json', 'w'), indent=1)
 print(f'app/public: atlas.json, roads ({len(roads)} lines), {len(layers["topo"])} topo, {len(layers["sanborn"])} sanborn, {n} media files, {len(models)} models')

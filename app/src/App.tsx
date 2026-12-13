@@ -87,11 +87,11 @@ export function App() {
         </div>
       </header>
       <MapView view={view} t={t} base={base} sel={sel} fitKey={fitKey} initialPos={init.at ?? null} jump={jump}
-        onSelect={id => select(id)} onMove={setPos} />
+        onSelect={id => select(id)} onMove={setPos} onModel={setModel} />
       <Panel view={view} t={t} sel={sel} tab={tab} scope={scope}
         onTab={x => { setTab(x); setSel(null); }} onScope={setScope}
         onLink={id => select(id, true)} onBack={() => setSel(null)} onModel={setModel} />
-      {model && <Suspense fallback={<div className="modal"><p className="meta">Loading the 3D viewer…</p></div>}><ModelViewer ids={view.models} id={model} onPick={setModel} onClose={() => setModel(null)} /></Suspense>}
+      {model && <Suspense fallback={<div className="modal"><p className="meta">Loading the 3D viewer…</p></div>}><ModelViewer models={view.models} id={model} onPick={setModel} onClose={() => setModel(null)} /></Suspense>}
     </div>
   );
 }

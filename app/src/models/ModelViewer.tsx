@@ -10,7 +10,7 @@ interface Provenance {
   parameters: Param[]; assumed: { feature: string; why: string }[]; sources: { id: string; title: string; rights: string; url?: string }[];
 }
 
-export function ModelViewer({ ids, id, onPick, onClose }: { ids: string[]; id: string; onPick: (id: string) => void; onClose: () => void }) {
+export function ModelViewer({ models, id, onPick, onClose }: { models: { id: string; title: string }[]; id: string; onPick: (id: string) => void; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [prov, setProv] = useState<Provenance | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -26,7 +26,7 @@ export function ModelViewer({ ids, id, onPick, onClose }: { ids: string[]; id: s
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#ebe6da');
     scene.add(new THREE.HemisphereLight('#ffffff', '#8a8070', 1.6));
-    const sun = new THREE.DirectionalLight('#ffffff', 1.4); sun.position.set(40, 80, 30); scene.add(sun);
+    const sun = new THREE.DirectionalLight('#ffffff', 1.4); sun.position.set(-50, 70, 40); scene.add(sun);
     const camera = new THREE.PerspectiveCamera(40, el.clientWidth / el.clientHeight, 0.1, 5000);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -36,9 +36,9 @@ export function ModelViewer({ ids, id, onPick, onClose }: { ids: string[]; id: s
       scene.add(g.scene);
       const b = new THREE.Box3().setFromObject(g.scene), size = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
       const r = Math.max(size.x, size.y, size.z);
-      camera.position.set(c.x + r * 0.9, c.y + r * 0.55, c.z + r * 1.1);
+      camera.position.set(c.x - r * 1.05, c.y + r * 0.45, c.z + r * 0.95); // from the -x end: the street front of a building
       controls.target.copy(c); controls.update();
-      const grid = new THREE.GridHelper(Math.ceil(r * 1.4), Math.ceil(r * 1.4), '#b9b0a0', '#d8d2c4'); grid.position.y = b.min.y; scene.add(grid);
+      const grid = new THREE.GridHelper(Math.ceil(r * 1.4), Math.ceil(r * 1.4), '#b9b0a0', '#d8d2c4'); grid.position.set(c.x, b.min.y, c.z); scene.add(grid);
     }, undefined, e => setErr(String(e)));
     const tick = () => { controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(tick); };
     tick();
@@ -54,7 +54,7 @@ export function ModelViewer({ ids, id, onPick, onClose }: { ids: string[]; id: s
         <div className="model-side">
           <div className="model-top">
             <select aria-label="Model" value={id} onChange={e => onPick(e.target.value)}>
-              {ids.map(m => <option key={m} value={m}>{m}</option>)}
+              {models.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}
             </select>
             <button className="b" onClick={onClose}>Close</button>
           </div>

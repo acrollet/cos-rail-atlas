@@ -17,6 +17,7 @@ interface Props {
   jump: MapPos | null; // move the map here when it changes
   onSelect: (id: string) => void;
   onMove: (p: MapPos) => void;
+  onModel: (id: string) => void;
 }
 
 const RED = '#a8321d', BLUE = '#1f4e8c';
@@ -31,12 +32,12 @@ function nearestTopo(view: View, t: number) {
   return view.layers.topo.reduce((a, b) => (Math.abs(b.year - y) < Math.abs(a.year - y) ? b : a), view.layers.topo[0]);
 }
 
-export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove }: Props) {
+export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const ready = useRef(false);
-  const cb = useRef({ onSelect, onMove });
-  cb.current = { onSelect, onMove };
+  const cb = useRef({ onSelect, onMove, onModel });
+  cb.current = { onSelect, onMove, onModel };
 
   useEffect(() => {
     const segFeatures: GeoJSON.Feature[] = Object.values(view.segs).map(s => ({
@@ -51,6 +52,11 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
       properties: { id: p.id, name: p.name, url: p.url, a: p.a * 12, b: p.b * 12 + 11 },
     }));
+    const footprints: GeoJSON.Feature[] = view.models.filter(x => x.footprint).map(x => {
+      const pl = x.subjects.map(id => view.places[id]).find(Boolean);
+      return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[...(x.footprint as [number, number][]), (x.footprint as [number, number][])[0]]] },
+        properties: { id: x.id, name: '3D model: ' + x.title, a: pl?.a ?? 0, b: pl?.b ?? 99999 } };
+    });
     const m = new maplibregl.Map({
       container: div.current as HTMLDivElement,
       style: {
@@ -60,10 +66,12 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           segs: { type: 'geojson', data: { type: 'FeatureCollection', features: segFeatures } },
           places: { type: 'geojson', data: { type: 'FeatureCollection', features: placeFeatures } },
           photos: { type: 'geojson', data: { type: 'FeatureCollection', features: photoFeatures } },
+          footprints: { type: 'geojson', data: { type: 'FeatureCollection', features: footprints } },
         },
         layers: [
           { id: 'bg', type: 'background', paint: { 'background-color': '#ebe6da' } },
           { id: 'roads', type: 'line', source: 'roads', paint: { 'line-color': '#c9c1b0', 'line-width': 1 } },
+          { id: 'footprints', type: 'fill', source: 'footprints', paint: { 'fill-color': '#b5543c', 'fill-opacity': 0.55, 'fill-outline-color': '#22201c' } },
           { id: 'seg-sel', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#22201c', 'line-width': 9 }, layout: { 'line-cap': 'round' } },
           { id: 'seg-solid', type: 'line', source: 'segs', filter: ['!', ['get', 'low']],
             paint: { 'line-color': ['case', ['get', 'steam'], BLUE, RED], 'line-width': ['case', ['get', 'steam'], 3.5, 4] }, layout: { 'line-cap': 'round' } },
@@ -82,7 +90,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
     m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Roads: US Census TIGER 2024. Overlays: USGS, Library of Congress (Sanborn).' }));
     const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
-    const hoverable = ['seg-solid', 'seg-low', 'places', 'photos'];
+    const hoverable = ['seg-solid', 'seg-low', 'places', 'photos', 'footprints'];
     for (const l of hoverable) {
       m.on('mousemove', l, e => {
         m.getCanvas().style.cursor = 'pointer';
@@ -92,6 +100,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       m.on('mouseleave', l, () => { m.getCanvas().style.cursor = ''; tip.remove(); });
     }
     for (const l of ['seg-solid', 'seg-low', 'places']) m.on('click', l, e => { const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id); });
+    m.on('click', 'footprints', e => { const id = e.features?.[0]?.properties.id; if (id) cb.current.onModel(id); });
     m.on('click', 'photos', e => {
       const f = e.features?.[0];
       if (!f) return;
@@ -127,6 +136,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       m.setFilter('seg-low', ['all', ['get', 'low'], f]);
       m.setFilter('places', f);
       m.setFilter('photos', f);
+      m.setFilter('footprints', f);
       m.setFilter('seg-sel', ['all', ['==', ['get', 'id'], sel ?? ''], f]);
       m.setPaintProperty('places', 'circle-color', ['case', ['==', ['get', 'id'], sel ?? ''], RED, '#fff']);
       const topo = view.layers.topo.length ? nearestTopo(view, t) : null;

@@ -81,3 +81,10 @@ The model matches the PUC mileage for 1926–30 but runs about 19% high for 1921
 - **Austin Bluffs line closing (B1).** It ran by 24 Aug 1890; the closing ("1892", CSPM) is unconfirmed. Look for Gazette or Evening Telegraph 1891–95 on PPLD microfilm (search "Austin Bluff", "Palmer Park line", "motor line").
 - **Cañon line, Broadmoor lake to the cañon mouth, 1890–1902 (B2).** Now evidenced as far as Lake Circle (1891 Broadmoor plat). Needed: an 1890s plat or map west of the Broadmoor lake (PPLD Special Collections; El Paso County plat books, Cheyenne Cañon / Stratton Park area).
 - **Circle route streets, 1890 (C2).** The franchise allows alternative streets. A sharper scan of the 1895 Davis & Hennigar map (CU Boulder "Large" export, behind the viewer's reCAPTCHA) might show the track near the Rio Grande depot.
+
+### GOAL-2 G: what would qualify more 3D models (one missing item each)
+- **CS&I power house, 1902 (Sierra Madre and Rio Grande):** a second exterior view (only one side is pictured, in Cafky & Haney p.73). SRJ 1903 already gives the section and wall height; Sanborn 1907 sheet 61 the footprint.
+- **Denver & Rio Grande depot, 1887:** two public-domain views (a DPL or LOC photo of the track side and the street side).
+- **Santa Fe depot, 1917:** the E. A. Harrison drawings of 1916 (reported at the Pikes Peak Regional Building Department).
+- **Brill convertible cars 46-50 and Laclede closed cars 51-59 (1901):** truck centres and car height (a Brill or Laclede catalogue page, or an SRJ/ERJ description).
+- **Pikes Peak cog engines:** published principal dimensions (a Baldwin specification or erecting drawing, DeGolyer Library).

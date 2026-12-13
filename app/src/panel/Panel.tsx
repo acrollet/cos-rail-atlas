@@ -72,7 +72,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
   if (sel && (view.segs[sel] || view.places[sel])) {
     const s = view.segs[sel], p = view.places[sel];
     const ids = view.eventsBy[sel] ?? [];
-    const modelId = view.models.find(m => m === sel.replace(/^place:/, '').replace(/^veh:/, ''));
+    const modelId = view.models.find(m => m.subjects.includes(sel))?.id;
     return (
       <aside id="side" aria-live="polite">
         {s ? (
@@ -110,7 +110,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
     <div className="tabs" role="tablist">
       <button className="b" role="tab" aria-selected={tab === 'events'} onClick={() => onTab('events')}>Events</button>
       <button className="b" role="tab" aria-selected={tab === 'data'} onClick={() => onTab('data')}>Data</button>
-      {view.models.length > 0 && <button className="b" onClick={() => onModel(view.models[0])}>3D models</button>}
+      {view.models.length > 0 && <button className="b" onClick={() => onModel(view.models[0].id)}>3D models</button>}
     </div>
   );
   if (tab === 'data') {
@@ -119,6 +119,16 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
         <h2>{y}</h2>{tabs}
         <p className="meta">The red line marks {y}. Each chart has a table with its sources.</p>
         {view.charts.map(c => <Chart key={c.id} c={c} y={y} />)}
+        <h3>Rolling stock (roster)</h3>
+        <p className="meta">Car groups from the Cafky &amp; Haney equipment roster (p.75; facts only). A 3D reconstruction is offered only where the sources give its dimensions and views.</p>
+        <table className="roster">
+          <thead><tr><th>Nos.</th><th style={{ textAlign: 'left' }}>Type</th><th>Built</th><th style={{ textAlign: 'left' }}>Builder</th><th>Length</th><th /></tr></thead>
+          <tbody>{view.vehicles.map(v => {
+            const m = view.models.find(x => x.subjects.includes(v.id));
+            return <tr key={v.id} data-vehicle={v.id}><td>{v.numbers || '—'} ({v.count})</td><td style={{ textAlign: 'left' }}>{v.type}</td><td>{v.built}</td><td style={{ textAlign: 'left' }}>{v.builder}</td><td>{v.length}</td>
+              <td>{m && <button className="lnk" onClick={() => onModel(m.id)}>3D</button>}</td></tr>;
+          })}</tbody>
+        </table>
       </aside>
     );
   }

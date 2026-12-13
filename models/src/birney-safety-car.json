@@ -1,0 +1,40 @@
+{
+ "subject": "birney-safety-car",
+ "subject_ids": ["veh:csi-100-110", "veh:csi-111-134"],
+ "title": "Standard double-end Birney safety car (CS&I Nos. 100-134, 1917-19)",
+ "origin": "Origin at the car's centre on the rail head, between the rails.",
+ "orientation": "Model x runs along the car, y across it, z up (glTF: x, -z, y). The door shown is on the side facing +y at the +x end; the other end has its door on the opposite side.",
+ "parameters": {
+  "length_over_bumpers": {"value": 27.79, "unit": "ft", "source": "NRHP nomination, Fort Collins Municipal Railway No. 22 (CS&IR 135 paint)", "page": "section 7 p.3 (27'-9 1/2\")", "confidence": "high"},
+  "length_over_corner_posts": {"value": 17.79, "unit": "ft", "source": "J. G. Brill Co. 1920 export catalog (standard Birney); NRHP 'length over body' 17'-9 1/2\"", "page": "p.275 fig. 4 (17 ft 9 1/2 in); NRHP s.7 p.3", "confidence": "high"},
+  "platform_length": {"value": 4.5, "unit": "ft", "source": "J. G. Brill Co. 1920 export catalog", "page": "p.275 fig. 4 (4 ft 6 in)", "confidence": "high"},
+  "width_over_side_sheets": {"value": 7.667, "unit": "ft", "source": "NRHP nomination, Fort Collins No. 22", "page": "s.7 p.3 (7'-8\")", "confidence": "high"},
+  "extreme_width": {"value": 8.0, "unit": "ft", "source": "J. G. Brill Co. 1920 export catalog", "page": "p.275 fig. 4 (8 ft 0 in)", "confidence": "high"},
+  "height_rail_to_roof": {"value": 9.802, "unit": "ft", "source": "NRHP nomination, Fort Collins No. 22 (9'-9 5/8\"); Brill 1920 gives 9 ft 9 3/4 in", "page": "s.7 p.3; p.275", "confidence": "high"},
+  "wheelbase": {"value": 8.0, "unit": "ft", "source": "J. G. Brill Co. 1920 export catalog: the standard safety-car truck has a wheel base of 8 ft", "page": "p.275", "confidence": "high"},
+  "wheel_diameter": {"value": 24, "unit": "in", "source": "NRHP nomination: Brill 78M1F truck with 24 in wheels", "page": "s.7 p.3", "confidence": "high"},
+  "gauge": {"value": 56.5, "unit": "in", "source": "NRHP nomination: standard gauge 4'-8 1/2\"", "page": "s.7 p.3", "confidence": "high"},
+  "side_windows": {"value": 8, "source": "J. G. Brill Co. 1920 export catalog, fig. 2 (eight windows between the corner posts)", "page": "p.275", "confidence": "high"},
+  "roof_ventilators": {"value": 3, "source": "J. G. Brill Co. 1920 export catalog, fig. 2 (three ventilators on the roof)", "page": "p.275", "confidence": "medium"},
+  "seats": {"value": 12, "source": "NRHP nomination: six seats each side of the aisle, 24 passengers (Fort Collins car); the CS&I roster gives 28 seats", "page": "s.7 p.3; Cafky & Haney p.75", "confidence": "medium"}
+ },
+ "assumed": {
+  "floor height above rail": "Not given; drawn at 2 ft 9 in, which suits 24 in wheels.",
+  "window size": "Window openings drawn as an even band between the belt rail and the letter board; sizes not given.",
+  "platform end shape": "The plan (fig. 4) shows rounded ends; drawn as a narrowed block, in grey.",
+  "roof profile": "The roof is drawn as a flat-topped block with a raised centre; the real arched profile is not dimensioned.",
+  "truck frame": "Drawn as a plain frame between the wheels, in grey.",
+  "trolley pole": "Left out.",
+  "paint scheme": "Not modelled; the CS&I colours are not documented in the sources read."
+ },
+ "sources": [
+  {"id": "drawings-cars-a0002", "title": "National Register nomination: Fort Collins Municipal Railway No. 22 (later lettered CS&IR 135), NPGallery", "rights": "facts only (nomination text)", "url": "https://npgallery.nps.gov/GetAsset/ec2d4bef-6536-4410-bed0-59e2717ef9da"},
+  {"id": "brill-1920-export", "title": "The J. G. Brill Company: 1920 Export Catalog, p.275 (figs. 2-4, standard double-end Birney safety car)", "rights": "public domain (Public Domain Mark; published 1920)", "url": "https://archive.org/details/jgbrillco1920"},
+  {"id": "cafky-haney-1983-p75", "title": "Cafky & Haney, Pikes Peak Trolleys (1983) p.75 roster: Nos. 100-110 American Car Co. 1917, 111-134 Cincinnati Car Co. 1919, 27 ft 9 in, 28 seats", "rights": "reference only (facts read)"}
+ ],
+ "checks": [
+  {"name": "length over bumpers (x)", "axis": 0, "target_m": 8.471, "source": "NRHP 27'-9 1/2\""},
+  {"name": "extreme width (y)", "axis": 1, "target_m": 2.438, "source": "Brill 8 ft 0 in"},
+  {"name": "height rail to roof (z)", "axis": 2, "target_m": 2.988, "source": "NRHP 9'-9 5/8\""}
+ ]
+}

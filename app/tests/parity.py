@@ -126,15 +126,33 @@ with sync_playwright() as p:
     page.evaluate("() => window.__atlasMap.jumpTo({center: [-104.83, 38.83], zoom: 13})"); page.wait_for_timeout(500)
     check('F3: the hash follows the view', 'at=38.83000,-104.83000,13.00' in page.evaluate('() => location.hash'))
 
-    # G4. Model viewer (only when models exist)
+    # G4. Model viewer (only when models exist): orbit view, provenance, assumed parts, links from panels and map
     if models:
-        m = models[0]
-        page.goto(base + f'#date=1907-07-01&view=model&model={m}'); page.wait_for_selector('.model-side h2', timeout=20000)
-        page.wait_for_timeout(1500)
+        m = models[0]['id']
+        page.goto(base + f'#date=1907-07-01&view=model&model={m}'); page.reload(); page.wait_for_selector('.model-side h2', timeout=20000)
+        page.wait_for_timeout(2500)
         px = page.evaluate("""() => { const c = document.querySelector('.model-canvas canvas'); const g = c.getContext('webgl2') || c.getContext('webgl');
             const d = new Uint8Array(4); g.readPixels(c.width/2|0, c.height/2|0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, d); return [...d]; }""")
         side = page.inner_text('.model-side')
-        check('G4: model viewer shows the model with provenance and assumed parts', 'Parameters' in side and 'Assumed' in side and px != [235, 230, 218, 255], f'{m}, centre pixel {px}')
+        check('G4: model viewer shows the model with provenance and assumed parts', 'PARAMETERS' in side.upper() and 'ASSUMED' in side.upper() and px[:3] != [235, 230, 218], f'{m}, centre pixel {px}')
+        page.screenshot(path=os.path.join(os.path.dirname(__file__), 'model-' + m + '.png'))
+        page.click('.model-top button:has-text("Close")')
+        for mm in models:
+            subj = mm['subjects'][0]
+            if subj.startswith('place:'):
+                page.goto(base + f'#date=1910-07-01&view=map&sel={subj}'); settle(page)
+                page.wait_for_selector('#side button:has-text("View 3D reconstruction")', timeout=10000)
+                page.click('#side button:has-text("View 3D reconstruction")'); page.wait_for_selector('.model-side h2', timeout=20000)
+                ok = mm['title'][:20] in page.inner_text('.model-side h2'); page.click('.model-top button:has-text("Close")')
+                fp = page.evaluate(f"() => {{ const m = window.__atlasMap; m.jumpTo({{center: [{mm['footprint'][0][0]}, {mm['footprint'][0][1]}], zoom: 17}}); return true; }}") if mm.get('footprint') else False
+                settle(page)
+                on_map = mm['id'] in rendered(page, 'footprints') if mm.get('footprint') else True
+                check(f"G4: place panel links to the model and its footprint is on the map ({mm['id']})", ok and on_map)
+            elif subj.startswith('veh:'):
+                page.goto(base + '#date=1920-07-01&view=data'); page.reload(); page.wait_for_selector('.roster')
+                page.click(f'tr[data-vehicle="{subj}"] button'); page.wait_for_selector('.model-side h2', timeout=20000)
+                check(f"G4: roster links to the vehicle model ({mm['id']})", mm['title'][:20] in page.inner_text('.model-side h2'))
+                page.click('.model-top button:has-text("Close")')
 
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'last-run.png'))
     check('no page errors or external requests', not errors, '; '.join(errors[:5]))

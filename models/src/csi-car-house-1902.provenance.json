@@ -1,0 +1,214 @@
+{
+ "subject": "csi-car-house-1902",
+ "subject_ids": [
+  "place:csrt-car-house-1890"
+ ],
+ "title": "Colorado Springs & Interurban new car house (Car Shed No. 1), 1902-03, S. Tejon St",
+ "units": "metres (parameters keep the unit of their source)",
+ "origin": "Origin at the south-east corner of the building at the S. Tejon St front, at floor level.",
+ "orientation": "Model x runs west from the Tejon St front, y runs north, z up (glTF: x, -z, y).",
+ "parameters": [
+  {
+   "name": "length",
+   "value": 190.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) floor plan of car house",
+   "page": "p.650 ('190'-0\" Long')",
+   "confidence": "high"
+  },
+  {
+   "name": "width",
+   "value": 76.42,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) floor plan of car house",
+   "page": "p.650 (76'-5\")",
+   "confidence": "high"
+  },
+  {
+   "name": "bay",
+   "value": 15.833,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) floor plan and section",
+   "page": "p.650 (15'-10\" bays)",
+   "confidence": "high"
+  },
+  {
+   "name": "bays",
+   "value": 12,
+   "source": "Street Railway Journal 22 (1903) floor plan",
+   "page": "p.650 (12 bays of 15'-10\" = 190'-0\")",
+   "confidence": "high"
+  },
+  {
+   "name": "clear_height_ends",
+   "value": 17.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) section of car house",
+   "page": "p.650 (17'-0\" at both ends)",
+   "confidence": "high"
+  },
+  {
+   "name": "clear_height_middle",
+   "value": 19.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) section of car house",
+   "page": "p.650 (19'-0\" at the middle column)",
+   "confidence": "high"
+  },
+  {
+   "name": "truss_depth",
+   "value": 4.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) section of car house",
+   "page": "p.650 (4'-0\" at the front end)",
+   "confidence": "medium"
+  },
+  {
+   "name": "front_parapet",
+   "value": 7.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) section of car house",
+   "page": "p.650 (7'-0\" above the truss at the front wall; small print)",
+   "confidence": "medium"
+  },
+  {
+   "name": "column_row_from_south",
+   "value": 35.33,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) floor plan; p.803 text: a centre row of latticed steel columns",
+   "page": "p.650 (35'-4\"); p.803",
+   "confidence": "medium"
+  },
+  {
+   "name": "monitors",
+   "value": 4,
+   "source": "Street Railway Journal 22 (1903) section of car house (four gabled skylights on the roof)",
+   "page": "p.650",
+   "confidence": "high"
+  },
+  {
+   "name": "monitor_positions",
+   "value": [
+    0.2,
+    0.37,
+    0.54,
+    0.71
+   ],
+   "unit": "fraction of length from the front",
+   "source": "Street Railway Journal 22 (1903) section, measured on the drawing",
+   "page": "p.650",
+   "confidence": "medium"
+  },
+  {
+   "name": "tracks",
+   "value": 6,
+   "source": "Street Railway Journal 22 (1903) text: the new house has six tracks, three with open pits; 80 ft wide, 180 ft deep",
+   "page": "p.651, p.803",
+   "confidence": "high"
+  },
+  {
+   "name": "doors",
+   "value": 6,
+   "source": "Street Railway Journal 22 (1903) text: steel rolling doors (Kinnear), 26 sets for all houses; photo of the Tejon front shows a full-height door in each track bay",
+   "page": "p.651, p.650 photo",
+   "confidence": "medium"
+  },
+  {
+   "name": "door_height",
+   "value": 17.0,
+   "unit": "ft",
+   "source": "taken as the clear height at the front (section p.650); the photo shows doors running nearly to the girder",
+   "page": "p.650",
+   "confidence": "low"
+  }
+ ],
+ "assumed": [
+  {
+   "feature": "wall thickness",
+   "why": "Not legible on the plan; drawn 13 in (a two-brick wall)."
+  },
+  {
+   "feature": "monitor size",
+   "why": "The section shows four gabled monitors but gives no dimensions; drawn one bay long, 10 ft wide and 4 ft high, in grey."
+  },
+  {
+   "feature": "door width",
+   "why": "One opening per track, each 10 ft wide, spaced evenly; the exact door layout is not drawn."
+  },
+  {
+   "feature": "column size",
+   "why": "Latticed steel columns drawn as 1 ft square posts, in grey."
+  },
+  {
+   "feature": "roof slope across the width",
+   "why": "The section is lengthwise; the roof is drawn flat across the width."
+  },
+  {
+   "feature": "cornice and pilasters",
+   "why": "Left out (the photos show a corbelled brick cornice and pilasters, not measured)."
+  }
+ ],
+ "sources": [
+  {
+   "id": "srj-1903-p650",
+   "title": "Street Railway Journal 22, no. 14 (3 Oct 1903) p.650: floor plan and section of car house; photo of the new car houses",
+   "rights": "public domain (published 1903)",
+   "url": "media/public/streetcars/srj-1903-p650.jpg"
+  },
+  {
+   "id": "srj-1903-p651",
+   "title": "Street Railway Journal 22 (1903) p.651: car houses text; plan of shops",
+   "rights": "public domain (published 1903)",
+   "url": "media/public/streetcars/srj-1903-p651.jpg"
+  },
+  {
+   "id": "srj-1903-p803",
+   "title": "Street Railway Journal 22 (31 Oct 1903) p.803: special track work in front of the car houses (photo and text)",
+   "rights": "public domain (published 1903)",
+   "url": "media/public/streetcars/srj-1903-p803.jpg"
+  },
+  {
+   "id": "sanborn-1907-063",
+   "title": "Sanborn Fire Insurance Map, Colorado Springs, 1907, sheet 63 (Car Shed No. 1)",
+   "rights": "public domain (Library of Congress, no known restrictions)",
+   "url": "https://www.loc.gov/item/sanborn00976_005/"
+  },
+  {
+   "id": "cafky-haney-1983-p74",
+   "title": "Cafky & Haney, Pikes Peak Trolleys (1983) p.74: car barn, 500 block S. Tejon, seen from the north-east",
+   "rights": "reference only (facts read; nothing copied or traced)"
+  }
+ ],
+ "checks": [
+  {
+   "name": "overall length (x)",
+   "axis": 0,
+   "target_m": 57.912,
+   "source": "plan 190'-0\""
+  },
+  {
+   "name": "overall width (y)",
+   "axis": 1,
+   "target_m": 23.292,
+   "source": "plan 76'-5\""
+  },
+  {
+   "name": "front wall height (z)",
+   "axis": 2,
+   "target_m": 8.534,
+   "source": "section 17'-0\" + 4'-0\" + 7'-0\""
+  }
+ ],
+ "bounds_m": [
+  [
+   0.0,
+   0.0,
+   -0.15
+  ],
+  [
+   57.912,
+   23.293,
+   8.534
+  ]
+ ]
+}

@@ -38,6 +38,8 @@ export interface EventView {
   text: string; segments: string[]; places: string[]; scope: Scope; clip: string | null;
 }
 export interface ChartView { id: string; title: string; unit: string; points: [number, number, string][] }
+export interface ModelInfo { id: string; title: string; subjects: string[]; footprint: [number, number][] | null }
+export interface VehicleView { id: string; numbers: string; count: string; type: string; seating: string; length: string; builder: string; built: string; source: string }
 export interface PhotoView { id: string; name: string; lat: number; lon: number; a: number; b: number; url: string; confidence: string }
 
 export interface View {
@@ -49,7 +51,8 @@ export interface View {
   photos: PhotoView[];
   layers: Layers;
   roads: GeoJSON.FeatureCollection;
-  models: string[];
+  models: ModelInfo[];
+  vehicles: VehicleView[];
 }
 
 const CHARTS: [string, string, string][] = [
@@ -64,7 +67,7 @@ const CHARTS: [string, string, string][] = [
   ['ser:daily_passenger_trains_each_way', '', 'Daily passenger trains (listed, one direction)'],
 ];
 
-export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollection, models: string[]): View {
+export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollection, models: ModelInfo[]): View {
   const opName = (id: string) => A.operators[id]?.name ?? id;
   const rights = (id: string | null) => (id ? A.sources[id]?.rights ?? null : null);
   const clip: Record<string, string> = {};
@@ -124,7 +127,10 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
     const ys = (String(m.date?.raw ?? '').match(/1[89]\d\d/g) || ['1871']).map(Number);
     photos.push({ id: m.id, name: m.title, lat: m.camera.lat, lon: m.camera.lon, a: Math.min(...ys) - 5, b: Math.max(...ys) + 5, url: m.path, confidence: m.camera.confidence });
   }
-  return { segs, places, events, eventsBy, charts, photos, layers, roads, models };
+  const vehicles: VehicleView[] = Object.values(A.vehicles || {}).map(v => ({
+    id: v.id, numbers: v.serial_numbers, count: v.count, type: v.type, seating: v.seating, length: v.length, builder: v.builder, built: v.built, source: v.source,
+  }));
+  return { segs, places, events, eventsBy, charts, photos, layers, roads, models, vehicles };
 }
 
 /** Whether any event dated in year y carries a month, so the label shows the month. */

@@ -12,6 +12,7 @@ python3 gis/build_segments.py                # gis/streetcar-segments.geojson (n
 python3 scripts/build_atlas.py >/dev/null    # atlas/dist/atlas.json + report.md (docs/DATA-MODEL.md)
 python3 scripts/check_model.py               # model guard (docs/GOAL-2.md E1); non-zero exit on failure
 python3 scripts/build_site.py >/dev/null     # site/atlas.html (time map + evidence panel)
+if python3 -c 'import trimesh' 2>/dev/null; then python3 models/check_models.py >/dev/null || { echo 'models: check failed'; exit 1; }; else echo 'note: trimesh not installed; skipped models/check_models.py'; fi
 python3 scripts/build_app_data.py >/dev/null # app/public/: atlas.json, roads, layers, media, models (git-ignored)
 python3 app/tests/check_types.py app/public/data/atlas.json >/dev/null  # bundle matches app/src/data/types.ts
 if command -v npm >/dev/null 2>&1; then          # the new app (docs/GOAL-2.md F5): Vite + TypeScript -> app/dist/

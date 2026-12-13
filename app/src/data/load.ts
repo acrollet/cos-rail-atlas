@@ -1,6 +1,6 @@
 // The one place the app reads data. Files are written by scripts/build_app_data.py into public/data/.
 import type { Atlas, Layers } from './types';
-import { derive, type View } from './derive';
+import { derive, type View, type ModelInfo } from './derive';
 
 async function json<T>(path: string): Promise<T> {
   const r = await fetch(path);
@@ -13,7 +13,7 @@ export async function loadView(): Promise<View> {
     json<Atlas>('data/atlas.json'),
     json<Layers>('data/layers.json'),
     json<GeoJSON.FeatureCollection>('data/roads.json'),
-    json<{ models: string[] }>('data/models.json').catch(() => ({ models: [] })),
+    json<{ models: ModelInfo[] }>('data/models.json').catch(() => ({ models: [] as ModelInfo[] })),
   ]);
   return derive(atlas, layers, roads, models.models);
 }
