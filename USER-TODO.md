@@ -71,4 +71,8 @@ Ask whether Cafky & Haney, *Pikes Peak Trolleys*, is available for reading at th
 - At the Pioneers Museum or PPLD: any CS&I system map or route list for 1895–1905. This would settle the Broadmoor and cañon routes before the 1902 cut-off and the Knob Hill routing after 1917.
 - At PPLD: Gazette or Telegraph microfilm for July–Dec 1917 (Knob Hill and Institute reroutes after the Santa Fe underpass) and 1926–27 (end of the Wahsatch–Corona–Fontanero line; the PUC mileage fell 2.1 mi between 1926 and 1928).
 
-- **Unblocks the last goal check:** open https://cudl.colorado.edu/luna/servlet/detail/CUB~13~13~267~232559 (1895 Davis & Hennigar map with street car lines) in your browser. It has a reCAPTCHA gate I must not bypass. Download the largest image offered into media/local/maps/ and tell me; I will georeference it and trace the 1890s lines (Spruce to the Rock Island addition, Tejon beyond the city limits, the Cañon and Austin Bluffs routes).
+- ~~1895 Davis & Hennigar map~~ done 2026-12-12 (committed, georeferenced). It does not reach far enough: it stops at about Institute St (east) and Ivywild (south).
+- **Still blocks the last goal check (mid-1890s length, about 28 route mi at the end of 1891 vs 21.3 modelled):** a source showing the 1890–1902 routes of
+  - the **Cheyenne Cañon line** from Ivywild to the cañon mouth (Gazette says about 5 mi from the car house; the model has about 3), and
+  - the **Austin Bluffs line** north-east of the city (Gazette says 5 mi from Tejon St; the model traces about 3.2 mi after a reference map).
+  Where to look: Pikes Peak Library District Special Collections (Penrose, 3rd floor) and the Pioneers Museum archives for 1890s plat or street-railway maps; El Paso County Clerk & Recorder plat books for the Broadmoor, Ivywild and Austin Bluffs additions (1889–92); a Rapid Transit / Colorado Springs Rapid Transit Railway franchise or annual report. The 1893 USGS topo was checked and does not mark streetcar lines.
