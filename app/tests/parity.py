@@ -285,7 +285,7 @@ with sync_playwright() as p:
       return [names.length, names.length - new Set(names).size, out, onMark]; }""")
     check('VR2: street labels once per name in the view, inside the map, off the markers', lab[0] > 10 and lab[1:] == [0, 0, 0],
           f'{lab[0]} labels, {lab[1]} repeated, {lab[2]} past the edge, {lab[3]} on a marker')
-    vr.close(); vr = fresh('#date=1907-07-01&view=map&sel=place:bijou-viaduct')
+    vr.close(); vr = fresh('#date=1907-07-01&view=map&sel=place:adams-crossing')
     c0 = vr.evaluate("() => window.__atlasMap.getCenter()")
     check('VR2: a place with no position says so', vr.locator('#no-position').count() == 1 and 'not known' in vr.inner_text('#no-position'), f'centre {c0}')
     vr.close()
@@ -295,7 +295,7 @@ with sync_playwright() as p:
     bb = lf.evaluate("() => { const b = map.getBounds(); return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]; }")
     lf.evaluate("() => { location.hash = 'y=1925&m=7&sel=seg:manitou-1'; }"); lf.wait_for_timeout(800)
     yr = lf.inner_text('#yr'); head = lf.inner_text('#side h2')
-    lf.evaluate("() => { location.hash = 'date=1903-10-01&sel=place:bijou-viaduct'; }"); lf.wait_for_timeout(800)
+    lf.evaluate("() => { location.hash = 'date=1903-10-01&sel=place:adams-crossing'; }"); lf.wait_for_timeout(800)
     yr2 = lf.inner_text('#yr'); nopos = lf.locator('#no-position').count()
     check('VR2: Leaflet fallback opens on the whole network and follows link changes',
           bb[0] <= -104.92 and bb[1] <= 38.78 and bb[2] >= -104.77 and '1925' in yr and head and '1903' in yr2 and nopos == 1,
