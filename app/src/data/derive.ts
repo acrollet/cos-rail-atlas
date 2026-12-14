@@ -342,6 +342,8 @@ export const PD_LABEL: Record<string, string> = {
   'published-before-1931': 'public domain (published before 1931)',
   'loc-no-known-restrictions': 'public domain; Library of Congress: no known restrictions on publication',
   'us-federal-gov-work': 'public domain (U.S. federal government work)',
+  // served-media rights audit 2026-12-14: the holding institution marks the item public domain (Amon Carter Museum, DPL)
+  'public-domain-mark': 'public domain (marked public domain by the holding institution)',
 };
 /** Pipeline labels kept out of the text a reader sees (visual review 2, B12): research-pass tags in citations, photo file
  *  numbers, "place row", the " | quote in OCR" flag, underscores in event types, unspaced lists. The data keep them. */

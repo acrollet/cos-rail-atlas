@@ -266,6 +266,12 @@ if os.path.exists('gis/day-params.json'):
 PREVIEW_TITLE = 'Colorado Springs Passenger Rail Atlas, 1871\u20131971'
 PREVIEW_DESC = ('An interactive time map of streetcars, steam railroads, the cog railway and the inclines of Colorado Springs, '
                 'Colorado City and Manitou: every line traced to its sources.')
+def site_links():
+    """SITE_URL (with a trailing slash) and CORRECTIONS_URL, from the environment, else app/site.json."""
+    j = json.load(open('app/site.json')) if os.path.exists('app/site.json') else {}
+    u = (os.environ.get('SITE_URL') or j.get('SITE_URL') or j.get('site_url') or '').strip()
+    c = (os.environ.get('CORRECTIONS_URL') or j.get('CORRECTIONS_URL') or j.get('corrections_url') or '').strip()
+    return {'site': (u if u.endswith('/') else u + '/') if u else '', 'corr': c}
 def preview_tags(html):
     """Title, description, Open Graph and Twitter card tags, favicon and theme colour (as app/index.html)."""
     import html as _h
@@ -424,6 +430,11 @@ if os.path.exists('site/atlas.html'):
         else: print('leaflet page: CDN reference not found:', _cdn)
     # GOAL-4 D7: the same link-preview tags as the app's index.html (app/vite.config.ts), SITE_URL from the environment or app/site.json
     html = preview_tags(html)
+    # "Report a correction" links: SITE_URL and CORRECTIONS_URL read as preview_tags reads SITE_URL (environment, else app/site.json)
+    _links = site_links()
+    if "const LINKS={site:'',corr:''};" in html:
+        html = html.replace("const LINKS={site:'',corr:''};", 'const LINKS=' + json.dumps(_links, ensure_ascii=False).replace('</', '<\\/') + ';', 1)
+    else: print('leaflet page: LINKS placeholder not found; correction links use the defaults')
     open(f'{OUT}/atlas-leaflet.html', 'w').write(html)   # its clippings and photos are the media copied below
 
 n = 0

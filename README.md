@@ -74,16 +74,22 @@ sh scripts/deploy.sh                  # build the last commit in a clean worktre
 
 `fetch_assets.py --dry-run` shows what would be downloaded. `promote_assets.py` moves selected public-domain local files to `media/public/` as derivatives. `resolve_dpl.py` and the browser notes in `research/harvest/` document how DPL items were resolved.
 
-## Licence
+## Licences
 
-The licence depends on the kind of file. `LICENSE` has the details, and the full texts are in `LICENSES/`.
+The licence depends on the kind of file. `LICENSE` has the details, `LICENSE-DATA` and `LICENSE-NOTES` summarise the data and notes licences, and the full texts are in `LICENSES/`.
 
 | What | Licence | Why |
 |---|---|---|
-| Code (`.py`, `.ts`/`.tsx`, `.js`, `.css`, `.html`, `.sh`, build config) | MIT | Standard and permissive |
-| Data (`.csv`, `.json`, `.jsonl`, `.geojson`: geometry, dates, timetables, catalog, manifest, model definitions) | CC0 1.0 | So OpenHistoricalMap and Wikidata, which accept only CC0, can take the routes and dates |
-| Writing and images (`.md` notes, screenshots, renders) | CC BY 4.0 | Free reuse with credit |
-| Historical media in `media/public/` | Public domain | The basis for each file is in `assets/manifest.jsonl` |
+| Code (`.py`, `.ts`/`.tsx`, `.js`, `.css`, `.html`, `.sh`, build config) | MIT (`LICENSES/MIT.txt`) | Standard and permissive |
+| Data (`.csv`, `.json`, `.jsonl`, `.geojson`: geometry, dates, timetables, catalog, manifest, model definitions) | CC0 1.0 (`LICENSE-DATA`) | So OpenHistoricalMap and Wikidata, which accept only CC0, can take the routes and dates |
+| Writing and images (`.md` research notes, screenshots, renders) | CC BY 4.0 (`LICENSE-NOTES`) | Free reuse with credit |
+| Historical media in `media/public/` | Public domain in the United States | The basis for each file is recorded in `assets/manifest.jsonl` (`pd_basis`, `pd_evidence`) |
+
+Quotations from other sources, in the notes or in data fields, are not covered by these licences (the CC0 dedication excludes them): they remain their rights holders' property and are quoted for research and criticism.
+
+Third-party fonts and libraries keep their own licences: League Gothic and News Cycle (SIL Open Font License 1.1), Leaflet (BSD-2-Clause), MapLibre GL JS (BSD-3-Clause), three.js (MIT) and React (MIT). The built site serves their texts in `licenses/` (`THIRD-PARTY-NOTICES.txt` has them all), linked from the About dialog.
+
+Corrections are welcome as GitHub issues: every item in the atlas has a "Report a correction" link that opens a prefilled form (`.github/ISSUE_TEMPLATE/correction.yml`).
 
 ## Media: what gets committed
 

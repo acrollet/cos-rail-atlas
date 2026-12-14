@@ -84,7 +84,7 @@ ph = []
 for k, m in A['media'].items():
     if m.get('camera') and m.get('path') and m['path'].lower().endswith(('.jpg', '.jpeg', '.png')):
         ys = [int(x) for x in re.findall(r'(1[89]\d\d)', str(m['date'].get('raw') or ''))] or [1871]
-        ph.append({'n': m['title'], 'lat': m['camera']['lat'], 'lon': m['camera']['lon'], 'a': min(ys) - 5, 'b': max(ys) + 5, 'u': '../' + m['path'], 'pc': m['camera']['confidence']})
+        ph.append({'id': m.get('id') or k, 'src': ' '.join(x for x in ((A['sources'].get(m.get('source') or '') or {}).get('title'), m.get('credit')) if x), 'n': m['title'], 'lat': m['camera']['lat'], 'lon': m['camera']['lon'], 'a': min(ys) - 5, 'b': max(ys) + 5, 'u': '../' + m['path'], 'pc': m['camera']['confidence']})
 data = json.dumps({'ov': ovs, 'topo': topo, 'roads': roads, 'ev': ev, 'seg': seg, 'pl': pl, 'ch': charts, 'ph': ph}, separators=(',', ':'), ensure_ascii=False)
 html = open('site/atlas.template.html').read().replace('/*DATA*/', 'const D=' + data + ';')
 open('site/atlas.html', 'w').write(html)

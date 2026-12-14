@@ -1,0 +1,23 @@
+Colorado Springs Passenger Rail History: atlas data
+CC0 1.0 Universal (public domain dedication)
+
+To the extent possible under law, Adrian Rollett has waived all copyright and
+related or neighboring rights to the atlas data of this project.
+
+Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+(a copy is in LICENSES/CC0-1.0.txt)
+
+Scope: structured data, wherever it sits: .csv, .json, .jsonl and .geojson
+files, including the route and place geometry, dates, timetables, catalog and
+manifest records, 3D model definitions, the generated atlas data
+(atlas/dist/) and the app's data files (app/public/data/), with the event
+summaries, headlines and notes written for this project.
+
+Not covered: quotations from other sources stored in data fields. The atlas
+data quote copyrighted articles and books (some published 2005-2024); those
+passages are not dedicated and remain their rights holders' property, quoted
+for research and criticism. Also not covered: the media files the data point
+to (see LICENSE: media/public/ files are in the public domain in the United
+States, with the basis for each in assets/manifest.jsonl).
+
+LICENSE has the licence for each kind of file in this repository.

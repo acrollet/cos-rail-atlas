@@ -4,6 +4,7 @@ type Mark = (s: string) => ReactNode;
 const plain: Mark = s => s;
 import type { View } from '../data/load';
 import { rightsShort, type EventView } from '../data/derive';
+import { CorrectionLink, deepLink, monthParam } from '../correction';
 
 /* One event item for every list of events (Events tab, evidence panel, Ride): owner feedback 2026-12-13.
  * Date set apart and read as words; a plain headline with the subject first; a small type tag in words; "Where:" on one
@@ -88,6 +89,16 @@ function LinkRow({ label, items, onLink }: { label: string; items: { id: string;
   );
 }
 
+/** What a correction report for an event carries: its id, its place in the full timeline, the date shown, the source. */
+export function eventCorrection(e: EventView) {
+  return {
+    id: e.id, name: e.headline || e.id,
+    link: deepLink([['date', e.t0 != null ? monthParam(e.t0) : null], ['view', 'timeline'], ['id', e.id]]),
+    date: e.dateText + (e.dateNote ? ' (' + e.dateNote + ')' : ''),
+    source: [e.cite, e.url].filter(Boolean).join(' '),
+  };
+}
+
 export function EventItem({ e, view, sel, onLink, cut, as = 'div', mark = plain, head }: { e: EventView; view: View; sel: string | null; onLink?: (id: string) => void; cut?: number; as?: 'div' | 'li'; mark?: Mark; head?: 'h3' }) {
   const segs = linkLabels(e.segments.filter(x => x !== sel && view.segs[x]), view);
   const places = linkLabels(e.places.filter(x => x !== sel && view.places[x]), view);
@@ -103,6 +114,7 @@ export function EventItem({ e, view, sel, onLink, cut, as = 'div', mark = plain,
         Source: {e.url ? <a href={e.url} target="_blank" rel="noopener">{e.cite || e.url}</a> : e.cite || 'not recorded'}
         {' · '}<span className="ev-check" data-checked={e.checked || 'none'}>{checkWords(e)}</span>{' · '}confidence {e.confidence}
       </div>
+      <div className="meta ev-corr"><CorrectionLink item={eventCorrection(e)} /></div>
       {(e.checkedHow || e.checkedOn || e.researchNote) && (
         <ResearchNotes label="How this was checked" className="ev-rn">
           {checkDetail(e) && <p className="meta">Check: {checkDetail(e)}</p>}

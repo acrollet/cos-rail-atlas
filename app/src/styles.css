@@ -309,3 +309,9 @@ button.lnk:focus-visible{outline:3px solid var(--red);outline-offset:2px}
    title is set a size smaller so it stays on one line beside it */
 @media(max-width:860px){h1{font-size:18.5px}#yr{font-size:32px;text-align:right}.serial{min-width:100px}}
 @media(min-width:861px){.roster td:nth-child(2),.roster td:nth-child(4){min-width:5.6em}}  /* B27: the Length column fits the desktop panel */
+/* "Report a correction" (src/correction.tsx): an ordinary link, 24 px target or larger; 44 px on a phone */
+a.corr{display:inline-block;min-height:24px;line-height:24px;padding:0 2px;margin-left:-2px}
+a.corr:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.ev-corr,.sel-corr,.vp-corr{margin:2px 0}
+.about-lic{margin-top:14px!important;font-size:14px}
+@media(max-width:860px){a.corr{min-height:44px;line-height:44px}}

@@ -976,6 +976,7 @@ with sync_playwright() as p:
     if not MODELS_ON: timeline_checks.run_models_off(b, base, port, check, errors)
     timeline_checks.run_credit(b, base, port, check, errors)
     timeline_checks.run_selection(b, base, port, check, errors)
+    import corrections_checks; corrections_checks.run(b, base, port, atlas, DIST, check, errors)   # Report a correction, licences, rights audit
     # ---- end full timeline ----
     import goal4_checks; goal4_checks._DIST[0] = DIST   # GOAL-4 C4, D2, D3, D4, D7
     for _n in goal4_checks.ALL: getattr(goal4_checks, 'run_' + _n)(b, base, check, errors)

@@ -32,6 +32,8 @@ details summary{cursor:pointer;color:var(--mut);font-size:12.5px}table{font-size
 #about::backdrop{background:rgba(34,32,28,.5)}#about h2{font-size:20px;margin:0 0 6px}#about h3{font-size:15px;margin:14px 0 2px}#about p{margin:0}
 #about form{margin-top:16px}#about button{font:inherit;min-height:44px;min-width:88px;border:1px solid var(--ink);background:#fff;border-radius:6px;cursor:pointer}
 @media(max-width:860px){#about-b{min-height:44px}}
+a.corr{display:inline-block;min-height:24px;line-height:24px}a.corr:focus-visible{outline:3px solid #c0392b;outline-offset:2px}#about .about-lic,#about .about-corr{margin-top:12px;font-size:14px}
+@media(max-width:860px){a.corr{min-height:44px;line-height:44px}}
 </style></head><body><div id="app">
 <header><h1>Passenger rail in Colorado Springs, 1871–1971</h1>
 <button type="button" id="about-b" aria-haspopup="dialog">About and disclaimer</button>
@@ -45,6 +47,18 @@ details summary{cursor:pointer;color:var(--mut);font-size:12.5px}table{font-size
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 /*DATA*/
+/* "Report a correction" (as the app's src/correction.tsx): SITE_URL and CORRECTIONS_URL are filled in by scripts/build_app_data.py
+ * from app/site.json (or the environment). The link carries the item's id, its deep link on SITE_URL, the date shown and the
+ * cited source; never the reader's position. Under 6,000 characters (the source is trimmed to fit). */
+const LINKS={site:'',corr:''};
+function corrBase(){return LINKS.site||(location.origin+location.pathname.replace(/[^/]*$/,''))}
+function corrUrl(id,name,link,date,src){const base=LINKS.corr||'https://github.com/acrollet/cos-rail-atlas/issues/new';
+  let title=('Correction: '+String(name||id).replace(/\s+/g,' ').trim());if(title.length>120)title=title.slice(0,119).trimEnd()+'…';
+  src=String(src||'').replace(/\s+/g,' ').trim();
+  const mk=s=>base+(base.includes('?')?'&':'?')+[['template','correction.yml'],['title',title],['item_id',id],['link',link]].concat(date?[['date',date]]:[]).concat(s?[['source',s]]:[]).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+  let u=mk(src);while(u.length>=6000&&src){src=src.length<=8?'':src.slice(0,Math.max(0,src.length-Math.max(8,Math.ceil((u.length-5999)/3))))+'…';u=mk(src)}return u}
+function corrA(id,name,link,date,src){return `<a class="corr" href="${esc(corrUrl(id,name,link,date,src))}" target="_blank" rel="noopener" aria-label="Report a correction: ${esc(name)} (opens GitHub in a new tab)">Report a correction</a>`}
+const mParam=x=>`${Math.floor(x/12)}-${String(x%12+1).padStart(2,'0')}-01`;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const T0=1871*12,T1=1971*12+11;let t=1907*12+6,sel=null,tab='events',scope='all',base='roads',playing=null;
@@ -96,13 +110,14 @@ function draw(){document.getElementById('yr').textContent=label();sl.value=t;
     l.setStyle({weight:id===sel?7:wt(s),color:id===sel?'#22201c':col(s)});if(rackL[id])on?rackL[id].addTo(map):rackL[id].remove()}
   for(const[sid,m]of endL){const s=D.seg[sid];(s&&t>=s.a&&t<=s.b)?m.addTo(map):m.remove()}
   for(const[id,m]of Object.entries(plL)){const p=D.pl[id];(t>=p.a&&t<=p.b)?m.addTo(map):m.remove();m.setStyle({fillColor:id===sel?'#a8321d':'#fff'})}
-  phL.clearLayers();for(const p of D.ph)if(yrOf(t)>=p.a&&yrOf(t)<=p.b)L.circleMarker([p.lat,p.lon],{radius:7,color:'#22201c',weight:2,fillColor:'#e8b04a',fillOpacity:1}).bindTooltip('Photo: '+p.n).bindPopup(`<b>${esc(p.n)}</b><br><img src="${esc(p.u)}" alt="${esc(p.n)}" style="max-width:220px">`).addTo(phL);
+  phL.clearLayers();for(const p of D.ph)if(yrOf(t)>=p.a&&yrOf(t)<=p.b)L.circleMarker([p.lat,p.lon],{radius:7,color:'#22201c',weight:2,fillColor:'#e8b04a',fillOpacity:1}).bindTooltip('Photo: '+p.n).bindPopup(`<b>${esc(p.n)}</b><br><img src="${esc(p.u)}" alt="${esc(p.n)}" style="max-width:220px"><br>${p.id?corrA(p.id,p.n,corrBase()+'#date='+mParam((p.a+5)*12+6)+'&view=map&sel='+encodeURIComponent(p.id).replace(/%3A/gi,':'),(p.a+5)+(p.b-5!==p.a+5?'–'+(p.b-5):''),p.src||''):''}`).addTo(phL);
   if(base==='topo')setBase();
   if(!sel)panel();hash()}
 function evHtml(id){const e=D.ev[id];
   return `<div class="ev"><b>${esc(e.dt||e.d||'undated')}</b> · ${esc(e.h||e.v)} <span class="tag ${e.c}">${e.c}</span><span class="tag ${e.k}">${e.k==='page'?'checked on page':e.k==='ocr'?'quote in OCR':'unchecked'}</span>
   <div class="meta">${esc(e.l)}${e.w?' — '+esc(e.w):''}</div><p>${esc(e.x)}</p>
   <div class="meta">Source: ${e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.s||e.u)}</a>`:esc(e.s)}${e.r?` · rights: ${esc(e.r)}`:''}</div>
+  <div class="meta">${corrA(id,e.h||e.v||id,corrBase()+'#'+(e.t0!=null?'date='+mParam(e.t0)+'&':'')+'view=timeline&id='+encodeURIComponent(id).replace(/%3A/gi,':'),e.dt||e.d||'',[e.s,e.u].filter(Boolean).join(' '))}</div>
   ${e.clip?`<details><summary>Page clipping (public domain)</summary><img loading="lazy" src="${esc(e.clip)}" alt="Clipping from ${esc(e.s)}"></details>`:''}
   ${[...e.g,...e.p].filter(x=>x!==sel&&(D.seg[x]||D.pl[x])).map(x=>`<button class="lnk" data-t="${x}">${esc((D.seg[x]||D.pl[x]).n)}</button>`).join(' · ')}</div>`}
 function chartHtml(c){const y=yrOf(t),xs=c.p.map(p=>p[0]),vs=c.p.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),v0=Math.min(0,...vs),v1=Math.max(...vs);
@@ -131,7 +146,9 @@ function show(id,fit){sel=id;const s=D.seg[id],p=D.pl[id];if(!s&&!p){sel=null;re
     ${s.o.length?`<p class="meta">Operator: ${esc(s.o.join('; '))}</p>`:''}<p class="meta">Basis: ${esc(s.src)}</p>${s.note?`<p class="meta">${esc(s.note)}</p>`:''}<p class="meta">Geometry: ${esc(s.gs)}</p>${s.bn?`<p class="meta">Check status: ${esc(s.bn)}</p>`:''}`
    :`<h2>${esc(p.n)}</h2><p class="meta">${esc(p.t)} · ${esc(p.loc)}</p>${p.lat==null?`<p class="note" id="no-position"><b>Position not known.</b> No source places this ${esc((p.t||'place').toLowerCase())} on the ground, so it is not on the map and the map has not moved.</p>`:`<p class="meta">Position: ${esc(p.pc||'not located')}</p>`}<p class="meta">Basis: ${esc(p.src)}</p>
     ${p.ops.length?`<h3>Railroads using it</h3>${p.ops.map(o=>`<p class="meta"><b>${esc(o.n)}</b> ${o.to?esc(o.f||'date unknown')+' to '+esc(o.to):'from '+esc(o.f||'an unknown date')+'; no end date recorded'} · ${esc(o.s)}</p>`).join('')}`:''}`;
-  side.innerHTML=head+`<p><button class="lnk" id="back">← Back to ${yrOf(t)}</button></p><h3>Linked events (${ids.length})</h3>${ids.map(evHtml).join('')||'<p class="meta">No events linked yet.</p>'}`;
+  const cl=corrBase()+'#date='+mParam(t)+'&view=map&sel='+encodeURIComponent(id).replace(/%3A/gi,':');
+  const corr=`<p class="meta">${s?corrA(id,s.n,cl,s.br?(s.ar||'date unknown')+' to '+s.br:'from '+(s.ar||'an unknown date'),s.src):corrA(id,p.n,cl,'',p.src)}</p>`;
+  side.innerHTML=head+corr+`<p><button class="lnk" id="back">← Back to ${yrOf(t)}</button></p><h3>Linked events (${ids.length})</h3>${ids.map(evHtml).join('')||'<p class="meta">No events linked yet.</p>'}`;
   document.getElementById('back').onclick=()=>{sel=null;draw()};draw()}
 const side=document.getElementById('side');
 side.addEventListener('click',e=>{const x=e.target.dataset?.t;if(x){const o=D.seg[x]||D.pl[x];t=t<o.a?Math.min(Math.max(o.a,T0),T1):t>o.b?Math.min(Math.max(o.b,T0),T1):t;show(x,true)}
@@ -160,9 +177,13 @@ applyHash();
 <h3>Made with AI.</h3><p>This atlas was researched, written and built with the help of AI (Anthropic's Claude), working under a person's direction. AI gathered and read the sources, drafted the event summaries and headlines, traced lines from historical maps and wrote the app's code. Both people and AI make mistakes.</p>
 <h3>Accuracy is strived for but not guaranteed.</h3><p>Every line, date and figure is tied to a cited source and says how it was checked, but sources disagree, old maps are imprecise, and some positions, dates and timings are estimated or assumed, as marked (the moving streetcars in the Day view are illustrative). Check the cited sources before relying on anything here.</p>
 <h3>For education and entertainment only.</h3><p>This atlas is not intended for any other purpose, including navigation, surveying, property or legal questions, engineering, or decisions about historic sites.</p>
-<h3>Free to reuse.</h3><p>The atlas data, including its lines, dates, places and event summaries, is dedicated to the public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>). The research notes behind it are licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, and the code is MIT-licensed. The historical maps, photographs and clippings shown here are in the public domain. Quotations from other sources belong to their owners.</p>
+<h3>Free to reuse.</h3><p>The atlas data, including its lines, dates, places and event summaries, is dedicated to the public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>), as are the 3D model definitions; quotations from other sources in the data are not part of that dedication. The research notes behind it and the images made for this project are licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. The project's own code is MIT-licensed; third-party code and fonts keep their own licences, listed below. The historical maps, photographs and clippings shown here are in the public domain in the United States. Quotations from copyrighted sources belong to their owners.</p>
+<p class="about-lic" id="about-lic">Licences: <a id="lic-repo" href="https://github.com/acrollet/cos-rail-atlas#licences" target="_blank" rel="noopener">this project's licences</a> · <a href="licenses/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">third-party notices</a> (all texts in one file): <a href="licenses/Leaflet-LICENSE.txt" target="_blank" rel="noopener">Leaflet</a> (BSD-2-Clause); the full atlas also uses React and three.js (MIT), MapLibre GL (BSD-3-Clause) and the League Gothic and News Cycle fonts (SIL OFL 1.1).</p>
+<p class="about-corr" id="about-corr">Found a mistake? Corrections are welcome as GitHub issues; please point to a source, ideally with its date and page. </p>
 <form method="dialog"><button>Close</button></form></dialog>
 <script>(function(){var d=document.getElementById('about'),b=document.getElementById('about-b');if(!d||!b||!d.showModal)return;
 b.addEventListener('click',function(){d.showModal();});d.addEventListener('close',function(){b.focus();});
-if(/(^#|&)about(&|=|$)/.test(location.hash))d.showModal();})();</script>
+if(/(^#|&)about(&|=|$)/.test(location.hash))d.showModal();
+var c=document.getElementById('about-corr');if(c&&typeof corrA==='function')c.insertAdjacentHTML('beforeend',corrA('about','Colorado Springs Passenger Rail Atlas',corrBase()+'#about','',''));
+var r=document.getElementById('lic-repo');if(r&&LINKS.corr)r.href=LINKS.corr.replace(/\/issues\/new.*$/,'')+'#licences';})();</script>
 </body></html>

@@ -11,6 +11,7 @@ import { Overview } from './Overview';
 import { MultiMenu } from './MultiMenu';
 import './timeline.css';
 import { AboutButton, linkAsksAbout } from '../about/About';
+import { CorrectionLink, deepLink, monthParam } from '../correction';
 
 /* The full timeline (owner's pick "A · Reading list with overview strip", design canvas Main and Phone artboards):
  * search, filter chips, an overview strip (items per year with a year-range brush, each line's life), and the list by
@@ -273,6 +274,8 @@ function ItemRow({ it, view, mark, hl, eager }: { it: TItem; view: View; mark: (
           {it.kind === 'timetable' || it.kind === 'route' ? <a href={it.go}>{it.goLabel}</a> : null}
           <a href={it.map} data-go="map">{it.mapLabel ?? 'Show on the map'}</a>
         </div>
+        {!e && <div className="meta tl-corr"><CorrectionLink item={{ id: it.id, name: it.headline || it.id, link: deepLink([['date', it.t != null ? monthParam(it.t) : null], ['view', 'timeline'], ['id', it.id]]),
+            date: it.dateText + (it.precision ? ' (' + it.precision + ')' : ''), source: [it.source, it.credit].filter(Boolean).join(' · ') }} /></div>}
       </div>
       {it.img && (
         <a className="tl-pic" href={it.full ?? it.img} target="_blank" rel="noopener" aria-label={`Open the picture: ${it.headline}`}>

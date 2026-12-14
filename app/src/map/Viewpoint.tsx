@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { readerClean, type PhotoView } from '../data/derive';
 import { compass } from '../data/geo';
+import { CorrectionLink, deepLink, monthParam } from '../correction';
 
 /** The photograph beside the map while the map stands at its camera position (photo viewpoints, docs/PLAN.md). */
 export function ViewpointCard({ photo, onClose, outside = null }: { photo: PhotoView; onClose: () => void; outside?: string | null }) {
@@ -21,6 +22,9 @@ export function ViewpointCard({ photo, onClose, outside = null }: { photo: Photo
       </div>
       <img src={photo.url} alt={photo.name} />
       <p><b>{photo.name}</b></p>
+      <p className="meta vp-corr"><CorrectionLink item={{ id: photo.id, name: photo.name,
+        link: deepLink([['date', monthParam((photo.a + 5) * 12 + 6)], ['view', 'map'], ['sel', photo.id]]),
+        date: `${photo.a + 5}–${photo.b - 5}`.replace(/^(\d+)–\1$/, '$1'), source: [photo.sourceTitle, photo.sourceUrl].filter(Boolean).join(' ') }} /></p>
       {/* a camera beyond the map box: the map does not fly to a blank edge (third visual review, A8) */}
       {outside && <p className="note" id="vp-outside"><b>This view is outside the atlas's map area.</b> It was taken {outside}; camera position: {readerClean(photo.confidence)}. The map stays where it was.</p>}
       {outside ? null : b != null

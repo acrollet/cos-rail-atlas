@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import type { View } from '../data/load';
+import { CorrectionLink, deepLink, monthParam } from '../correction';
 import { yearOf, nearestSnapshot, timetableT, gapWords, rawWords, lifeText, readerClean, tidyCite, type EventView, type ChartView, type ChartGroup, type PlaceView, type Scope } from '../data/derive';
 import type { Schematic, Service } from '../data/types';
 import { RidePanel, FieldPanel, type Here } from './RideField';
@@ -331,6 +332,8 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
         {r.summary && <p className="sum" id="sel-sum">{r.summary}</p>}
         <p className="meta">Headway: {r.headway || 'not given'}</p>
         <p className="meta">Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${tidyCite(r.page)}` : ''}</p>
+        <p className="meta sel-corr"><CorrectionLink item={{ id: r.id, name: r.name, link: deepLink([['date', monthParam(r.snap)], ['view', 'routes'], ['sel', r.id]]),
+          date: r.label, source: [r.source, r.page ? tidyCite(r.page) : '', r.url].filter(Boolean).join(', ') }} /></p>
         {r.notes && <ResearchNotes label="How this was drawn" id="how-drawn"><p className="meta">{r.notes}</p></ResearchNotes>}
         <h3>Track it used ({r.segs.length} segment{r.segs.length === 1 ? '' : 's'})</h3>
         <div className="trk-list">{r.segs.map((x, i) => <Fragment key={x}><span><button className="lnk" onClick={() => onLink(x)}>{view.segs[x]?.name ?? x}</button>{i < r.segs.length - 1 ? '\u00a0·' : ''}</span>{' '}</Fragment>)}</div>
@@ -356,6 +359,8 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
             {s.operators.length > 0 && <p className="meta">Operator: {s.operators.join('; ')}</p>}
             {s.summary && <p className="sum" id="sel-sum">{s.summary}</p>}
             {s.basisShort && <p className="meta" id="sel-basis">Mainly from: {s.basisShort}</p>}
+            <p className="meta sel-corr"><CorrectionLink item={{ id: s.id, name: s.name, link: deepLink([['date', monthParam(t)], ['view', 'map'], ['sel', s.id]]),
+              date: lifeText(s.fromRaw, s.toRaw), source: s.basisShort || s.sources }} /></p>
             <ResearchNotes label="How this was drawn" id="how-drawn">
               <p className="meta">Basis: {s.sources}</p>
               {s.notes && <p className="meta">{s.notes}</p>}
@@ -374,6 +379,8 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
               ? <p className="note" id="no-position"><b>Position not known.</b> No source places this {p.type.toLowerCase() || 'place'} on the ground, so it is not on the map and the map has not moved. {p.location ? `The sources say: ${readerClean(p.location)}.` : ''}</p>
               : <p className="meta">Position: {readerClean(p.positionConfidence) || 'not located'}</p>}
             {p.basisShort && <p className="meta" id="sel-basis">Mainly from: {p.basisShort}</p>}
+            <p className="meta sel-corr"><CorrectionLink item={{ id: p.id, name: p.name, link: deepLink([['date', monthParam(t)], ['view', 'map'], ['sel', p.id]]),
+              date: lifeText(p.fromRaw, p.toRaw), source: p.basisShort || p.source }} /></p>
             <ResearchNotes label="How this was drawn" id="how-drawn">
               {p.footprint && <p className="meta">Footprint: "{p.footprint.label}", traced on {p.footprint.source}. {p.footprint.note}</p>}
               <p className="meta">Basis: {p.source}</p>

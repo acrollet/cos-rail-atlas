@@ -1,0 +1,53 @@
+name: Report a correction
+description: Something in the atlas is wrong or missing (a line, a date, a place, an event, a photo).
+title: "Correction: "
+labels: ["correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. The atlas's "Report a correction" links fill in the first four fields; you can also fill them in by hand.
+        Please do not include personal information, or anything about where you are now.
+  # The field ids below are the query parameter names the atlas prefills (app/src/correction.tsx, site/atlas.template.html):
+  # template=correction.yml&title=…&item_id=…&link=…&date=…&source=…
+  - type: input
+    id: item_id
+    attributes:
+      label: Item id
+      description: The atlas's id for the event, line segment, place, route or photo.
+      placeholder: evt:47586a50
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: The item's address in the atlas.
+      placeholder: https://cos-rail-atlas.rollett.org/#view=timeline&id=…
+  - type: input
+    id: date
+    attributes:
+      label: Date shown
+      description: The date or years the atlas shows for the item.
+  - type: textarea
+    id: source
+    attributes:
+      label: Source cited
+      description: The source the atlas cites for the item.
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: What the atlas says, and what it should say instead.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: The evidence
+      description: A source the reader can point to, ideally with a date and page (a newspaper issue and page, a book and page, a map sheet, an archive item and its call number).
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Publishing
+      options:
+        - label: I am sharing this so it can be published under the project's licences
+          required: true

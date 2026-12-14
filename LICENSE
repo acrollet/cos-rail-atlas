@@ -13,21 +13,31 @@ The full texts are in LICENSES/.
    Structured data, wherever it sits: .csv, .json, .jsonl and .geojson
    files, including the route and place geometry, dates, timetables,
    catalog and manifest records, 3D model definitions, and the generated
-   atlas data. Notes and quotations stored in data fields go with the data.
-   No attribution is required, though a link back is appreciated.
+   atlas data. Notes written for this project and stored in data fields go
+   with the data. Quotations from other sources stored in data fields are
+   NOT dedicated: the atlas data (atlas/dist/atlas.json and the files built
+   from it) quote copyrighted articles and books, some published 2005-2024,
+   and those passages remain their rights holders' property (see "Not
+   covered" below). No attribution is required for the rest, though a link
+   back is appreciated. Summary and scope: LICENSE-DATA.
 
 3. Writing and images: CC BY 4.0 (LICENSES/CC-BY-4.0.txt)
    The research notes and other Markdown (.md) files, and images made for
    this project (screenshots, renders, diagrams). Credit
    "Adrian Rollett, Colorado Springs Passenger Rail History" with a link to
-   the project.
+   the project. Summary and scope for the research notes: LICENSE-NOTES.
 
 Not covered by these licences:
 
-- Historical media in media/public/ are in the public domain. The basis for
+- Historical media in media/public/ are in the public domain in the United
+  States. The basis for
   each file is recorded in assets/manifest.jsonl (pd_basis, pd_evidence).
   Crediting the holding institution is a courtesy, not a requirement.
 - Quotations from third-party sources in the notes remain the property of
   their rights holders and are quoted for research and criticism.
 - Files in media/local/ are not distributed with this repository.
-- Bundled third-party software (node_modules, fonts) keeps its own licence.
+- Bundled third-party software and fonts keep their own licences: React and
+  three.js (MIT), MapLibre GL JS (BSD-3-Clause), Leaflet (BSD-2-Clause), and
+  the League Gothic and News Cycle fonts (SIL Open Font License 1.1). The
+  built site serves their texts in licenses/ (THIRD-PARTY-NOTICES.txt has
+  them all); the font texts are in app/public/licenses/.

@@ -1,4 +1,5 @@
 {
  "SITE_URL": "https://cos-rail-atlas.rollett.org/",
- "note": "Public address of the atlas (e.g. https://example.org/atlas/). Empty: the preview tags use relative URLs. The SITE_URL environment variable overrides it. Set it before a public launch so link previews get an absolute image URL (docs/HOW-TO-RUN.md)."
+ "CORRECTIONS_URL": "https://github.com/acrollet/cos-rail-atlas/issues/new",
+ "note": "Public address of the atlas (e.g. https://example.org/atlas/). Empty: the preview tags use relative URLs. The SITE_URL environment variable overrides it. Set it before a public launch so link previews get an absolute image URL (docs/HOW-TO-RUN.md). CORRECTIONS_URL is the GitHub new-issue address the \"Report a correction\" links open (with template=correction.yml); the CORRECTIONS_URL environment variable overrides it."
 }
