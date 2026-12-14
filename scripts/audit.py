@@ -16,7 +16,8 @@ for k, v in ids.items():
 urls = collections.defaultdict(list)
 for r in M:
     u = r.get('download_url') or r.get('source_page_url')
-    if u and not r.get('fetch_skip'): urls[u].append(r['asset_id'])
+    # a crop or text layer made from another asset (derived_from) keeps its parent's URL as provenance; not a duplicate
+    if u and not r.get('fetch_skip') and not r.get('derived_from'): urls[u].append(r['asset_id'])
 for u, v in urls.items():
     if len(v) > 1: warn.append(f'same URL in {len(v)} assets: {v[:4]} {u[:90]}')
 shas = collections.defaultdict(list)
@@ -64,7 +65,11 @@ for k, v in cat_ids.items():
 # data
 rows = list(csv.DictReader(open('research/data/all-series.csv')))
 nosrc = [r for r in rows if not (r.get('source_url') or '').strip()]
-if nosrc: warn.append(f'{len(nosrc)} data values without source_url')
+if nosrc:
+    warn.append(f'{len(nosrc)} data values without source_url')
+    pg = [r for r in nosrc if (r.get('source_page_or_table') or '').strip()]
+    info.append(f'the {len(nosrc)} data values without source_url: {len(pg)} cite a printed page instead (no URL exists for a book page, '
+                f'e.g. Cafky & Haney 1983 read on the owner\'s photographs); {len(nosrc) - len(pg)} cite nothing')
 public_bytes = sum(os.path.getsize(p) for p in glob.glob('media/public/**/*', recursive=True) if os.path.isfile(p))
 rep = ['# Collection audit', '', f'- assets in manifest: {len(M)} ({dict(status)})',
        f'- public media: {public_bytes/1e6:.0f} MB', f'- catalog records: {sum(cat_ids.values())}', f'- data values: {len(rows)}',

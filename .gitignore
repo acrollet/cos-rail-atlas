@@ -22,3 +22,15 @@ __pycache__/
 *.blend1
 *.blend2
 atlas/dist/
+
+# Agent and assistant settings folders (local to each machine; nothing in them is tracked)
+.agent/
+.agents/
+.claude/
+.codex/
+.gemini/
+
+# Review screenshots and test outputs (app/.impeccable/review/ from design reviews; PNGs written by app/tests).
+# The four PNGs already tracked under app/tests/ stay tracked until the lead removes them from the index.
+app/.impeccable/review/
+app/tests/*.png

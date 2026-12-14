@@ -15,11 +15,11 @@ Sources for a visual history of passenger rail service in Colorado Springs, Colo
 
 | What | Where | Count |
 |---|---|---|
-| Catalogued sources (links and metadata) | `catalog/all-sources.jsonl` / `.csv` | ~1,560 records |
-| Downloaded files | `assets/manifest.jsonl` | 904 (228 committed public domain, 676 local) |
-| Numeric values read from sources | `research/data/all-series.csv` | 1,421 values in 435 series |
+| Catalogued sources (links and metadata) | `catalog/all-sources.jsonl` / `.csv` | 1,432 unique records |
+| Downloaded files | `assets/manifest.jsonl` | 972 (284 committed public domain, 688 local) |
+| Numeric values read from sources | `research/data/all-series.csv` | 1,500 values in 497 series |
 | Dated timeline events | `research/00-master-timeline.md` | ~1,200 |
-| Dated track/line events | `research/track-events/all-track-events.csv` | ~100 |
+| Dated track/line events | `research/track-events/all-track-events.csv` | 335, each with a check status (295 read on the page) |
 
 Generated overviews: `catalog/INVENTORY.md` (holdings by area, decade and rights), `catalog/audit-report.md` (integrity check), `research/data/DICTIONARY.md` (every data series), `research/INDEX.md` (every research note).
 
@@ -31,7 +31,9 @@ What's still missing, and why, is in `GAPS.md`. Mostly it's paper-only material:
 |---|---|
 | `FINDINGS.md` | What is established, conflicts between sources, open questions |
 | `GAPS.md` | Gaps audit, updated after each research phase |
-| `USER-TODO.md` | Tasks only the owner can do, with draft request emails |
+| `USER-TODO.md` | Owner decisions, owner errands (sign-in, visits, purchases, with draft request emails) and the research queue |
+| `docs/HOW-TO-RUN.md` | Set up, rebuild, test (cloud), publish |
+| `docs/STATUS.md` | Goal checks (met or blocked, with evidence) and session notes |
 | `LEGWORK.md` | Full checklist of in-person visits, requests and manual searches |
 | `MODELING.md` | Drawings and dimensions available for 3D work |
 | `SCHEMA.md` | Catalog and asset record schemas |
@@ -50,22 +52,27 @@ What's still missing, and why, is in `GAPS.md`. Mostly it's paper-only material:
 | `assets/candidates/` | File URLs found by research; merged into `assets/manifest.jsonl` |
 | `media/public/` | Committed public-domain files (see below) |
 | `media/local/` | Ignored local copies; re-fetchable from the manifest |
-| `gis/` | Segment table, builder, streetcar segments GeoJSON, TIGER street base (see `gis/README.md`) |
-| `site/` | Prototype viewer |
+| `gis/` | Segment tables, builder, streetcar segments GeoJSON, TIGER street base, overrides and traced rails, topo warps (`gis/topo/`), Sanborn georeferencing (`gis/georef/`), drawing and Day-view parameters (`draw-params.json`, `day-params.json`) (see `gis/README.md`) |
+| `atlas/` | Entities, links and claims compiled by `scripts/build_atlas.py` into `atlas/dist/` (docs/DATA-MODEL.md) |
+| `app/` | The interactive atlas (Vite, TypeScript, React, MapLibre GL) and its tests (`app/tests/`) |
+| `models/` | 3D models built by script from sourced parameters (hidden in the app for now) |
+| `site/` | The Leaflet prototype (`site/atlas.html`), shipped as the app's fallback |
 | `scripts/` | Pipeline (below) |
 
 ## Rebuilding
 
+Full steps, in order, with the cloud test procedure and publishing: [docs/HOW-TO-RUN.md](docs/HOW-TO-RUN.md). In short:
+
 ```sh
 git config core.hooksPath .githooks   # enable the media guard once after cloning
 /opt/homebrew/bin/python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt   # once
-. .venv/bin/activate                  # so python3 has shapely, pyproj, rasterio, trimesh
-sh scripts/rebuild.sh                 # regenerate every derived file and run the audit
+sh scripts/rebuild.sh                 # regenerate every derived file and run the audit (uses .venv when it works)
+sh scripts/rebuild.sh --no-app        # the same without `npm run build` (while a dev server owns app/node_modules)
 sh scripts/rebuild.sh --fetch         # also download missing media (local copies included)
-sh scripts/deploy.sh                  # build the last commit in a clean worktree, publish to cos-rail-atlas.rollett.org
+sh scripts/deploy.sh                  # build the last commit in a clean worktree and deploy it (Cloudflare Worker)
 ```
 
-The order is `merge_candidates` → (`fetch_assets` → `make_derivatives`) → `merge_catalog` → `data_dictionary` → `inventory` → `gis/build_segments` → `audit`. `fetch_assets.py --dry-run` shows what would be downloaded. `promote_assets.py` moves selected public-domain local files to `media/public/` as derivatives. `resolve_dpl.py` and the browser notes in `research/harvest/` document how DPL items were resolved.
+`fetch_assets.py --dry-run` shows what would be downloaded. `promote_assets.py` moves selected public-domain local files to `media/public/` as derivatives. `resolve_dpl.py` and the browser notes in `research/harvest/` document how DPL items were resolved.
 
 ## Licence
 
@@ -132,24 +139,17 @@ The tiers are a working heuristic, not legal advice. Unpublished photos and nega
 - Rights vary. Many PPLD and DPL items are marked for educational use only (`InC-EDU`). Library of Congress and Detroit Publishing items are mostly unrestricted. Check each item before republishing it.
 
 ## Interactive atlas
-Plan and what exists: [docs/PLAN.md](docs/PLAN.md). Data model: [docs/DATA-MODEL.md](docs/DATA-MODEL.md).
+Plan and what exists: [docs/PLAN.md](docs/PLAN.md). Data model: [docs/DATA-MODEL.md](docs/DATA-MODEL.md). Running and testing: [docs/HOW-TO-RUN.md](docs/HOW-TO-RUN.md).
 
-The app is in `app/` (Vite, TypeScript, React, MapLibre GL, three.js). `sh scripts/rebuild.sh` builds the data bundle (`atlas/dist/`), copies it into `app/public/` and, when Node is installed, builds `app/dist/`.
+The app is in `app/` (Vite, TypeScript, React, MapLibre GL; three.js for 3D models, which are hidden for now). Views: the time **map**; panel tabs **Events**, **Data**, **Routes** (with the **schematic**), **Ride**, **Here** (field mode) and **Day** (one day with moving trains and streetcars); the full **Timeline**; **About**. Every view state has a deep link (list in docs/PLAN.md). The map needs WebGL; without it the app switches to `atlas-leaflet.html`, the Leaflet map built from the same data.
 
-**Run it locally**
-```sh
-sh scripts/rebuild.sh              # data + app/dist
-cd app && npm run preview          # serves app/dist at http://localhost:4173
-cd app && npm run dev              # or: live-reloading development server (reads app/public/)
-```
-The map and the 3D viewer need WebGL. Without it the app switches to `atlas-leaflet.html`, the simpler Leaflet map built from the same data.
+`sh scripts/rebuild.sh` builds the data bundle (`atlas/dist/`), copies it into `app/public/` and, when Node is installed and `--no-app` is not given, builds `app/dist/`. Locally: `cd app && npm run preview` (serves app/dist at http://localhost:4173) or `npm run dev`.
 
-**Tests** (Python with Playwright and Chromium: `pip install playwright && playwright install chromium`)
+**Tests** (Python with Playwright and Chromium; run in a clean copy, see docs/HOW-TO-RUN.md):
 ```sh
 python3 app/tests/check_types.py app/public/data/atlas.json        # bundle matches app/src/data/types.ts (run by rebuild.sh)
-python3 app/tests/parity.py app/dist                               # the app: time map, layers, evidence, charts, routes,
-                                                                   # schematic, departure boards, phone layout, 3D viewer
+python3 app/tests/parity.py app/dist                               # every view; calls timeline_checks, corners_checks, reader_text_checks
 python3 app/tests/prototype_smoke.py app/dist atlas-leaflet.html   # the Leaflet fallback, five sample years
 python3 gis/test_geometry_lint.py                                  # the geometry lint catches seeded faults (run by rebuild.sh)
 ```
-`scripts/check_model.py` (run by every rebuild) guards the model: links, dates, islands, length checks, routes against their dates, and the geometry lint.
+`scripts/check_model.py` (run by every rebuild) guards the model: links, dates, islands, length checks against the 1891, 1903 and PUC 1926-30 mileage, routes against their dates, and the geometry lint.
