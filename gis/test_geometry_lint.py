@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Seeded-fault test for gis/geometry_lint.py (docs/GOAL-3.md A1): each kind of fault must be caught,
 and a clean pair must pass. Run: python3 gis/test_geometry_lint.py"""
-import os, sys
+import math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from geometry_lint import lint
 
@@ -38,4 +38,18 @@ P = {'seg:drg-manitou': seg([[x0, y0 + 0.06], [x0 + d, y0 + 0.06]], mode='steam'
 F3 = [f for f in lint(P, exceptions={('drg-manitou', 'overlap', 'manitou-1')}) if 'overlap' in f]
 assert not [f for f in F3 if 'seg:drg-manitou / seg:manitou-1:' in f], 'pair exception not honoured'
 assert [f for f in F3 if 'seg:drg-manitou / seg:newline:' in f], 'pair exception hid another overlap on drg-manitou'
+# third visual review A11-A13: a knot (self-crossing) and a V-dip on a straight street are caught; a right-angle
+# street corner and a gentle curve are not
+dx, dy = 0.00001286, 0.000009   # about 1 m in lon, lat at 38.8 N
+y1 = y0 + 0.08
+K = {'seg:knot': seg([[x0, y1], [x0 + 300*dx, y1], [x0 + 330*dx, y1 + 30*dy], [x0 + 310*dx, y1 + 40*dy], [x0 + 290*dx, y1 - 10*dy], [x0 + 600*dx, y1 - 10*dy]]),
+     'seg:vdip': seg([[x0, y1 + 0.002], [x0 + 300*dx, y1 + 0.002], [x0 + 360*dx, y1 + 0.002 - 35*dy], [x0 + 420*dx, y1 + 0.002], [x0 + 800*dx, y1 + 0.002]]),
+     'seg:corner': seg([[x0, y1 + 0.004], [x0 + 400*dx, y1 + 0.004], [x0 + 400*dx, y1 + 0.004 + 400*dy]]),
+     'seg:curve': seg([[x0 + 1000*dx*math.sin(t/20), y1 + 0.006 + 1000*dy*(1 - math.cos(t/20))] for t in range(0, 11)])}
+F4 = lint(K); got4 = {(f.split(': ')[0], f.split(': ')[1]) for f in F4}
+print('\n'.join(F4))
+assert ('seg:knot', 'self-crosses') in got4, 'lint missed a self-crossing'
+assert ('seg:vdip', 'v-dip') in got4, 'lint missed a V-dip'
+assert not [f for f in F4 if 'corner' in f or 'curve' in f], 'lint flagged a street corner or a smooth curve'
+assert not [f for f in lint(K, exceptions={('knot', 'self-crosses'), ('knot', 'doubles-back'), ('knot', 'v-dip'), ('vdip', 'v-dip')}) if 'knot' in f or 'vdip' in f], 'exceptions not honoured'
 print('geometry lint: seeded faults caught, successors and exceptions pass')

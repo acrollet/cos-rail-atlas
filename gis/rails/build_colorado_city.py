@@ -18,6 +18,11 @@ Parts, west to east:
      other points follow and made the 70 m jog; dropped. The Sanborn sheet 99 track enters the sheet at S 4th (24th) St
      dead straight (pixel column 3048-3062 over 1500 px), and that bearing carried west passes within 23 m of every
      remaining guide point to about 29th St, so the splice now runs straight on the Sanborn bearing.
+     Third visual review (A12, 2026-12-14): the remaining guide points still alternated 10-24 m either side of that
+     bearing (offsets -10, -14, -24, +13 m), which drew a step near -104.8645, 38.8470 (bearing about 39-25-43 deg).
+     Guide points within 1,000 m west of the sheet's edge (to about 31st St) are now projected onto the Sanborn
+     bearing line (fitted on the first 8 sheet-99 points), so the branch runs straight there; the move is at most
+     24 m, inside the guide's stated low accuracy. Further west the 1948 guide and the 1909 trace are kept.
   2. S 24th St to S 22nd St (old 4th to 2nd), past the D&RG Colorado City freight and passenger depot: the track
      centreline drawn on Sanborn 1907 sheet 99 (labelled "D.&R.G. R.R."), pixels in sanborn-1907-099-track-px.json
      (main track; midpoint of the two rail lines), converted with the sheet's affine fit (gis/georef/sanborn-1907-099.json,
@@ -38,6 +43,13 @@ A = np.linalg.lstsq(P, W, rcond=None)[0]
 san = [tuple(np.array([x, y, 1]) @ A) for y, x in json.load(open('gis/rails/sanborn-1907-099-track-px.json'))]
 west = [tuple(p) for p in json.load(open('gis/rails/drg-manitou-west-guide.json'))][:-1]   # last point = sheet's NW end
 east = [tuple(p) for p in json.load(open('gis/rails/drg-manitou-1948-trace.geojson'))['geometry']['coordinates']][1:]
+# A12: project guide points within STRAIGHT_M west of the sheet edge onto the Sanborn bearing (see docstring, part 1)
+STRAIGHT_M = 1000
+_s = np.array([fwd(*p) for p in san[:8]]); _o = _s[0]; _d = (_s[-1] - _s[0]) / np.linalg.norm(_s[-1] - _s[0])
+def _on_bearing(p):
+    v = np.array(fwd(*p)) - _o; t = v @ _d
+    return inv(*(_o + t * _d)) if -STRAIGHT_M <= t <= 0 else p
+west = [tuple(_on_bearing(p)) for p in west]
 east_m = transform(fwd, LineString(east)).simplify(3.0)                  # drop the trace's pixel jitter
 # part 0: the 1909 trace, from where it meets Manitou Ave (snapped onto manitou-1's TIGER line) to just short of part 1
 t09 = json.load(open('gis/rails/drg-manitou-1909-trace.geojson'))['geometry']['coordinates']

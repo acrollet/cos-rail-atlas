@@ -6,6 +6,16 @@ Faults:
   loop          a line that ends where it starts (< 5 m), unless the row's line name or notes say "loop"
   loose-end     an end of a steam, cog or incline line that touches no other segment (any mode, within 25 m) or
                 place, and lies inside the map area (MAP_BOX)
+  self-crosses  one line crosses or touches itself away from its ends (a knot, e.g. a modern roundabout in the
+                TIGER centreline: third visual review A11)
+  v-dip         a vertex lies more than DIP_M (25 m) off the chord between the points DIP_REACH (100 m) before and
+                after it along the line, while the line leaves that chord on the heading it arrived on (within
+                DIP_TURN, 25 degrees) and turns sharply at the vertex (DIP_SHARP, 30 degrees within DIP_SHARP_LEG, 25 m,
+                either side): a V-shaped dip or step that returns to the same course (third visual review A12,
+                A13). Street corners change heading and smooth curves turn gently; neither is caught. Streetcar lines
+                only: steam, cog and incline lines drawn on TIGER rails have sparse vertices on mountain and yard
+                curves that give the same signature (27 hits on 10 segments when tried, 2026-12-14), so for them the
+                rule would be noise; their traced splices are checked by eye.
   overlap       two segments in service at the same time lie on top of each other (within 4 m) for more than
                 100 m, unless both rows say they share (notes or sources text containing "shares" and the other id,
                 or the word "corridor" in both)
@@ -47,6 +57,48 @@ def reversals(line, min_leg=3.0):
         if m and (v1[0]*v2[0] + v1[1]*v2[1]) / m < -0.7: out.append(b)
     return out
 
+DIP_M, DIP_REACH, DIP_TURN, DIP_SHARP, DIP_SHARP_LEG = 25.0, 100.0, 25.0, 30.0, 25.0
+def _heading(a, b): return math.degrees(math.atan2(b[0]-a[0], b[1]-a[1]))
+def v_dips(line):
+    """Vertices of `line` (metres) that sit in a V-dip: more than DIP_M off the chord between the points DIP_REACH
+    either side, with the course before and after the window within DIP_TURN degrees of each other. Returns the worst
+    vertex of each dip as (x, y, offset_m)."""
+    L = line.length; out = []
+    if L < 2 * DIP_REACH + 20: return out
+    for c in line.coords:
+        s = line.project(Point(c))
+        if s < DIP_REACH + 10 or s > L - DIP_REACH - 10: continue
+        a, b = line.interpolate(s - DIP_REACH), line.interpolate(s + DIP_REACH)
+        cx, cy = b.x - a.x, b.y - a.y; n = math.hypot(cx, cy)
+        if n < 1: continue
+        off = abs(cx * (c[1] - a.y) - cy * (c[0] - a.x)) / n
+        if off <= DIP_M: continue
+        a0, b1 = line.interpolate(max(0, s - DIP_REACH - 10)), line.interpolate(min(L, s + DIP_REACH + 10))
+        t = (_heading((a0.x, a0.y), (a.x, a.y)) - _heading((b.x, b.y), (b1.x, b1.y)) + 180) % 360 - 180
+        if abs(t) > DIP_TURN: continue
+        p0, p1 = line.interpolate(max(0, s - DIP_SHARP_LEG)), line.interpolate(min(L, s + DIP_SHARP_LEG))
+        k = (_heading((p0.x, p0.y), c) - _heading(c, (p1.x, p1.y)) + 180) % 360 - 180
+        if abs(k) < DIP_SHARP: continue                    # a smooth curve (railway S-curves, meanders), not a V
+        if out and math.dist(out[-1][:2], c) < 2 * DIP_REACH:
+            if off > out[-1][2]: out[-1] = (c[0], c[1], off)
+        else: out.append((c[0], c[1], off))
+    return out
+
+def self_crossings(line):
+    """Points where `line` crosses or touches itself, other than a closed line's start meeting its end."""
+    if line.is_simple: return []
+    from shapely.ops import unary_union
+    from shapely.geometry import LineString
+    c = [p for i, p in enumerate(line.coords) if i == 0 or p != line.coords[i-1]]   # repeated vertices are not crossings
+    if len(c) < 2 or LineString(c).is_simple: return []
+    segs = [LineString([p, q]) for p, q in zip(c, c[1:])]; hits = []
+    for i in range(len(segs)):
+        for j in range(i + 2, len(segs)):
+            if i == 0 and j == len(segs) - 1 and math.dist(c[0], c[-1]) < 5: continue
+            if segs[i].distance(segs[j]) < 0.01:
+                x = segs[i].intersection(segs[j]); hits.append((x.centroid.x, x.centroid.y) if not x.is_empty else c[j])
+    return hits
+
 def says(s, *words):
     t = ' '.join(str(s.get(k) or '') for k in ('line_name', 'notes', 'sources_text', 'basis')).lower()
     return all(w.lower() in t for w in words)
@@ -63,6 +115,11 @@ def lint(SEG, exceptions=frozenset(), PLACES=None):
         for p in ps:
             r = reversals(p)
             if r: add(k, 'doubles-back', f'{len(r)} reversal(s), first at {r[0][0]:.0f},{r[0][1]:.0f} (UTM 13N)')
+        for p in ps:
+            x = self_crossings(p)
+            if x: add(k, 'self-crosses', f'{len(x)} crossing(s), first at {x[0][0]:.0f},{x[0][1]:.0f} (UTM 13N)')
+            v = v_dips(p) if SEG[k].get('mode') == 'streetcar' else []
+            if v: add(k, 'v-dip', f'{len(v)} dip(s), worst {max(d for _, _, d in v):.0f} m off the chord at {v[0][0]:.0f},{v[0][1]:.0f} (UTM 13N)')
         if len(ps) > 1:
             # parts must form one connected chain
             seen = {0}; changed = True

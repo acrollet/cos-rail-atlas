@@ -2569,7 +2569,7 @@
 "tracks_from": null,
 "scope": "street",
 "basis": null,
-"geometry_source": "TIGER 2024 centreline, shortest path along the street (approximate); end joined to loop-pp-b at the shared cross street (8 m)"
+"geometry_source": "TIGER 2024 centreline, shortest path along the street (approximate); end joined to loop-pp-b at the shared cross street (8 m); just west of the Santa Fe tracks (about -104.8159 to -104.8144) today's road dips about 35 m south; Sanborn 1907 sheet 57 draws E Pikes Peak Ave straight across the tracks to El Paso St, so that stretch is a straight line between the TIGER points either side, about 130 m (third visual review A13, 2026-12-14)"
 },
 "geometry": {
 "type": "LineString",
@@ -2625,74 +2625,6 @@
 [
 -104.815906,
 38.833702
-],
-[
--104.815782,
-38.833695
-],
-[
--104.815687,
-38.83369
-],
-[
--104.815581,
-38.833657
-],
-[
--104.815498,
-38.833571
-],
-[
--104.815408,
-38.833438
-],
-[
--104.815381,
-38.833403
-],
-[
--104.81535,
-38.833389
-],
-[
--104.81529,
-38.833375
-],
-[
--104.815227,
-38.833386
-],
-[
--104.815134,
-38.833443
-],
-[
--104.81498,
-38.83352
-],
-[
--104.814845,
-38.833568
-],
-[
--104.814724,
-38.833592
-],
-[
--104.814684,
-38.833596
-],
-[
--104.81465,
-38.833601
-],
-[
--104.814566,
-38.833605
-],
-[
--104.814454,
-38.833566
 ],
 [
 -104.814401,
@@ -6554,7 +6486,7 @@
 "tracks_from": null,
 "scope": "street",
 "basis": "1891 Broadmoor plat shows the railway on Lake Ave from Seventh St to the Casino",
-"geometry_source": "TIGER 2024 centreline (approximate)"
+"geometry_source": "TIGER 2024 centreline (approximate); at Lake Ave and Berthe Cir (about -104.8395, 38.7934) the TIGER line runs through a modern roundabout (a 60 m knot); that stretch is replaced by a straight line between the street's straight alignment either side, about 180 m (third visual review A11, 2026-12-14)"
 },
 "geometry": {
 "type": "LineString",
@@ -6610,82 +6542,6 @@
 [
 -104.840489,
 38.793234
-],
-[
--104.839802,
-38.793383
-],
-[
--104.839726,
-38.793394
-],
-[
--104.839686,
-38.7934
-],
-[
--104.839623,
-38.793417
-],
-[
--104.839623,
-38.793417
-],
-[
--104.839627,
-38.793485
-],
-[
--104.839553,
-38.793507
-],
-[
--104.839524,
-38.793515
-],
-[
--104.839453,
-38.793518
-],
-[
--104.839423,
-38.793461
-],
-[
--104.839623,
-38.793417
-],
-[
--104.839579,
-38.793357
-],
-[
--104.8395,
-38.793369
-],
-[
--104.839432,
-38.793399
-],
-[
--104.839423,
-38.793461
-],
-[
--104.839423,
-38.793461
-],
-[
--104.839334,
-38.793489
-],
-[
--104.839297,
-38.793497
-],
-[
--104.839171,
-38.793529
 ],
 [
 -104.83851,
