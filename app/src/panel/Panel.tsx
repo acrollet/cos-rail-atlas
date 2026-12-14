@@ -113,8 +113,8 @@ export function SchematicView({ d, onLink }: { d: Schematic; onLink: (id: string
         ))}
         {placed.labels.map((l, i) => (
           <g key={i}>
-            {l.leader && <line x1={l.leader[0]} y1={l.leader[1]} x2={l.leader[2]} y2={l.leader[3]} stroke="#6b655a" strokeWidth={0.8 * k} />}
-            <text x={l.x} y={l.y} fontSize={11 * k} textAnchor={l.anchor} fill="#22201c" stroke="#f4f1ea" strokeWidth={3 * k} paintOrder="stroke">{l.text}</text>
+            {l.leader && <line x1={l.leader[0]} y1={l.leader[1]} x2={l.leader[2]} y2={l.leader[3]} stroke="#5b3a30" strokeWidth={0.8 * k} />}
+            <text x={l.x} y={l.y} fontSize={11 * k} textAnchor={l.anchor} fill="#22201c" stroke="#f7dccd" strokeWidth={3 * k} paintOrder="stroke">{l.text}</text>
           </g>
         ))}
       </svg>
@@ -153,10 +153,10 @@ function PlaceDates({ p }: { p: PlaceView }) {
 
 /** A marker of the given shape centred on (x, y); grouped charts give each series its own shape as well as colour. */
 function Mark({ shape, x, y, r, fill }: { shape: ChartGroup['shape']; x: number; y: number; r: number; fill: string }) {
-  if (shape === 'square') return <rect x={x - r * 0.9} y={y - r * 0.9} width={r * 1.8} height={r * 1.8} fill={fill} stroke="#fff" strokeWidth={1} />;
-  if (shape === 'triangle') return <path d={`M${x} ${y - r * 1.15}L${x + r * 1.1} ${y + r * 0.85}L${x - r * 1.1} ${y + r * 0.85}Z`} fill={fill} stroke="#fff" strokeWidth={1} />;
-  if (shape === 'diamond') return <path d={`M${x} ${y - r * 1.25}L${x + r * 1.1} ${y}L${x} ${y + r * 1.25}L${x - r * 1.1} ${y}Z`} fill={fill} stroke="#fff" strokeWidth={1} />;
-  return <circle cx={x} cy={y} r={r} fill={fill} stroke="#fff" strokeWidth={1} />;
+  if (shape === 'square') return <rect x={x - r * 0.9} y={y - r * 0.9} width={r * 1.8} height={r * 1.8} fill={fill} stroke="#f7dccd" strokeWidth={1} />;
+  if (shape === 'triangle') return <path d={`M${x} ${y - r * 1.15}L${x + r * 1.1} ${y + r * 0.85}L${x - r * 1.1} ${y + r * 0.85}Z`} fill={fill} stroke="#f7dccd" strokeWidth={1} />;
+  if (shape === 'diamond') return <path d={`M${x} ${y - r * 1.25}L${x + r * 1.1} ${y}L${x} ${y + r * 1.25}L${x - r * 1.1} ${y}Z`} fill={fill} stroke="#f7dccd" strokeWidth={1} />;
+  return <circle cx={x} cy={y} r={r} fill={fill} stroke="#f7dccd" strokeWidth={1} />;
 }
 
 export function Chart({ c, y }: { c: ChartView; y: number }) {
@@ -201,20 +201,20 @@ export function Chart({ c, y }: { c: ChartView; y: number }) {
     <div className="chart" data-chart={c.id}>
       <div className="t">{c.title}</div>
       <svg viewBox={`0 0 ${W} ${H + 12}`} role="img" aria-label={`${c.title}, ${x0} to ${x1}, from ${fmtAxis(v0)} to ${fmtAxis(v1)}${unit ? ' ' + unit : ''}; nearest value to ${y}: ${ariaNear}`}>
-        <line x1={L - 3} x2={L - 3} y1={py(v1)} y2={py(v0)} stroke="#c9c1b0" />
+        <line x1={L - 3} x2={L - 3} y1={py(v1)} y2={py(v0)} stroke="#b98471" />
         {ticks.map(v => <g key={v} className="ytick">
-          <line x1={L - 6} x2={L - 3} y1={py(v)} y2={py(v)} stroke="#c9c1b0" />
-          <text x={L - 8} y={py(v) + 3.5} fontSize={10} fill="#6b655a" textAnchor="end">{fmtAxis(v)}</text>
+          <line x1={L - 6} x2={L - 3} y1={py(v)} y2={py(v)} stroke="#b98471" />
+          <text x={L - 8} y={py(v) + 3.5} fontSize={10} fill="#5b3a30" textAnchor="end">{fmtAxis(v)}</text>
         </g>)}
-        {v0 < 0 && <line x1={L} x2={W - 8} y1={py(0)} y2={py(0)} stroke="#bbb" strokeDasharray="3 3" />}
-        {inRange && <line x1={px(y)} x2={px(y)} y1={2} y2={H} stroke="#a8321d" strokeWidth={1.5} />}
-        {!c.mixed && !grouped && <path d={path} fill="none" stroke="#1d6b4f" strokeWidth={2} />}
+        {v0 < 0 && <line x1={L} x2={W - 8} y1={py(0)} y2={py(0)} stroke="#c98d76" strokeDasharray="3 3" />}
+        {inRange && <line x1={px(y)} x2={px(y)} y1={2} y2={H} stroke="#9e1c24" strokeWidth={1.5} />}
+        {!c.mixed && !grouped && <path d={path} fill="none" stroke="#231f1c" strokeWidth={2} />}
         {gpaths.map(({ g, d }) => d && <path key={g.key} className="gline" data-group={g.key} d={d} fill="none" stroke={g.color} strokeWidth={2} />)}
         {grouped
           ? c.points.map((p, i) => { const g = gOf(p[4]) as ChartGroup; return <g key={i} className="gpt" data-group={g.key}><title>{`${p[0]}: ${p[1].toLocaleString()} (${g.label})`}</title><Mark shape={g.shape} x={px(p[0]) + dx(g.key)} y={py(p[1])} r={3.6} fill={g.color} /></g>; })
-          : c.points.map(p => <circle key={p[0]} cx={px(p[0])} cy={py(p[1])} r={c.mixed ? 3.4 : 2.4} fill="#1d6b4f" />)}
-        <text x={L} y={H + 11} fontSize={10} fill="#6b655a">{x0}</text>
-        <text x={W - 8} y={H + 11} fontSize={10} fill="#6b655a" textAnchor="end">{x1}</text>
+          : c.points.map(p => <circle key={p[0]} cx={px(p[0])} cy={py(p[1])} r={c.mixed ? 3.4 : 2.4} fill="#231f1c" />)}
+        <text x={L} y={H + 11} fontSize={10} fill="#5b3a30">{x0}</text>
+        <text x={W - 8} y={H + 11} fontSize={10} fill="#5b3a30" textAnchor="end">{x1}</text>
       </svg>
       {grouped && <div className="chart-key meta">{c.groups.map(g => <span key={g.key} className="ck" data-group={g.key}>
         <svg width={12} height={12} viewBox="0 0 12 12" aria-hidden="true"><Mark shape={g.shape} x={6} y={6} r={4} fill={g.color} /></svg> {g.label}</span>)}</div>}
@@ -393,7 +393,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
   return (
     <aside id="side" aria-label="Details">
       <h2>{y}</h2>{tabs}<div role="tabpanel" id="tabpanel" aria-labelledby="tab-events">
-      <p className="meta">Click a line or a place to see the evidence behind it. Red lines are streetcars, blue are steam, cog and incline lines; dashed lines are low confidence. Track follows modern street centrelines or old grades and is approximate. Places without a dated source for their opening or closing are shown from an estimated date; their panel says “about … estimated” and gives the basis.</p>
+      <p className="meta">Click a line or a place to see the evidence behind it. Black lines are streetcars, blue are steam, cog and incline lines; dashed lines are low confidence. The selected line is printed in red. Track follows modern street centrelines or old grades and is approximate. Places without a dated source for their opening or closing are shown from an estimated date; their panel says “about … estimated” and gives the basis.</p>
       <label className="meta">Show <select id="scope" value={scope} onChange={e => onScope(e.target.value as 'all' | Scope)}>
         <option value="all">all events</option><option value="streetcar">streetcar</option>
         <option value="steam">steam and other railways</option><option value="system">system-wide (fares, finance, people)</option>

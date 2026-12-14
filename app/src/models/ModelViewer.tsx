@@ -60,7 +60,7 @@ export function ModelViewer({ models, id, onPick, onClose }: { models: { id: str
     renderer.setSize(el.clientWidth, el.clientHeight);
     el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#ebe6da');
+    scene.background = new THREE.Color('#f5d6c6');
     scene.add(new THREE.HemisphereLight('#ffffff', '#8a8070', 1.6));
     const sun = new THREE.DirectionalLight('#ffffff', 1.4); sun.position.set(-50, 70, 40); scene.add(sun);
     const camera = new THREE.PerspectiveCamera(40, el.clientWidth / el.clientHeight, 0.1, 5000);
@@ -90,7 +90,7 @@ export function ModelViewer({ models, id, onPick, onClose }: { models: { id: str
       const r = Math.max(size.x, size.y, size.z);
       camera.position.set(c.x - r * 1.05, c.y + r * 0.45, c.z + r * 0.95); // from the -x end: the street front of a building
       controls.target.copy(c); controls.update();
-      const grid = new THREE.GridHelper(Math.ceil(r * 1.4), Math.ceil(r * 1.4), '#b9b0a0', '#d8d2c4'); grid.position.set(c.x, b.min.y, c.z); scene.add(grid);
+      const grid = new THREE.GridHelper(Math.ceil(r * 1.4), Math.ceil(r * 1.4), '#c98d76', '#e6ad95'); grid.position.set(c.x, b.min.y, c.z); scene.add(grid);
     }).catch(e => setErr(String(e)));
     orbit.current = (dAz, dPol, k) => {
       const off = camera.position.clone().sub(controls.target);

@@ -13,7 +13,7 @@ function sheetCover(m: MLMap): number {
   return sr && sr.top < mr.bottom && sr.top > mr.top ? mr.bottom - sr.top : 0;
 }
 /** Route casing: every route colour is drawn on a white edge, so it keeps at least 3:1 contrast on any base layer. */
-export const CASING = '#ffffff';
+export const CASING = '#fff6f0';
 
 export type Base = 'roads' | 'topo' | 'sanborn';
 export interface MapPos { lat: number; lon: number; zoom: number }
@@ -43,12 +43,13 @@ interface Props {
 }
 /** A depot with activity at the day view's clock minute; drawn at the depot only, never between depots. */
 export interface DayMark { id: string; lon: number; lat: number; name: string; kind: 'arrives' | 'departs' | 'stands' | 'mixed'; label: string }
-const DAY_COLOR: ExpressionSpecification = ['match', ['get', 'kind'], 'arrives', '#1d6b4f', 'departs', '#a8321d', 'stands', '#b07a12', '#5b3f8c'];
+const DAY_COLOR: ExpressionSpecification = ['match', ['get', 'kind'], 'arrives', '#231f1c', 'departs', '#24467a', 'stands', '#86661a', '#5b3a30'];
 /** How far the drawn line of sight runs from the camera (a guide to the direction, not the extent of the view). */
 export const SIGHT_M = 2500;
 export const HERE_R = 150;
 
-const RED = '#a8321d', BLUE = '#1f4e8c';
+/** Streetcars print in the slip's ink, steam in its second ink; the red overprint marks the selection. */
+const INK = '#231f1c', BLUE = '#24467a', RED = '#9e1c24', MAPGROUND = '#f5d6c6';
 const corners = (b: [[number, number], [number, number]]): [[number, number], [number, number], [number, number], [number, number]] => {
   const [[s, w], [n, e]] = b;
   return [[w, n], [e, n], [e, s], [w, s]];
@@ -138,11 +139,11 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           sight: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
         },
         layers: [
-          { id: 'bg', type: 'background', paint: { 'background-color': '#ebe6da' } },
+          { id: 'bg', type: 'background', paint: { 'background-color': MAPGROUND } },
           // streets appear from the year their subdivision plat was recorded (property y); pieces with no plat date
           // (section-line roads, highways, unplatted land) are drawn in every year, fainter and dashed
-          { id: 'roads-undated', type: 'line', source: 'roads', filter: ['!', ['has', 'y']], paint: { 'line-color': '#d6cfbf', 'line-width': 1, 'line-dasharray': [3, 2] } },
-          { id: 'roads', type: 'line', source: 'roads', filter: ['has', 'y'], paint: { 'line-color': '#c9c1b0', 'line-width': 1 } },
+          { id: 'roads-undated', type: 'line', source: 'roads', filter: ['!', ['has', 'y']], paint: { 'line-color': '#e0ac98', 'line-width': 1, 'line-dasharray': [3, 2] } },
+          { id: 'roads', type: 'line', source: 'roads', filter: ['has', 'y'], paint: { 'line-color': '#cf9883', 'line-width': 1 } },
           { id: 'footprints', type: 'fill', source: 'footprints', paint: { 'fill-color': ['case', ['to-boolean', ['get', 'place']], '#8a7c64', '#b5543c'], 'fill-opacity': 0.55, 'fill-outline-color': '#22201c' } },
           // modelled buildings stand up when the map is tilted (right-drag or the compass button): brown where the
           // height comes from a cited source, grey where it is assumed
@@ -151,34 +152,34 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
             paint: { 'fill-extrusion-color': ['case', ['to-boolean', ['get', 'hs']], '#b5543c', '#b8b8b8'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.9 } },
           // a light edge under the lines on the darker topo and Sanborn bases (shown only there), for contrast
           { id: 'seg-case', type: 'line', source: 'segs', layout: { visibility: 'none', 'line-cap': 'round' }, paint: { 'line-color': CASING, 'line-width': 7, 'line-opacity': 0.85 } },
-          { id: 'seg-sel', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#22201c', 'line-width': 9 }, layout: { 'line-cap': 'round' } },
+          { id: 'seg-sel', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': RED, 'line-width': 11 }, layout: { 'line-cap': 'round' } },
           { id: 'seg-solid', type: 'line', source: 'segs', filter: ['!', ['get', 'low']],
-            paint: { 'line-color': ['case', ['get', 'steam'], BLUE, RED], 'line-width': ['case', ['get', 'steam'], 3.5, 4] }, layout: { 'line-cap': 'round' } },
+            paint: { 'line-color': ['case', ['get', 'steam'], BLUE, INK], 'line-width': ['case', ['get', 'steam'], 3.5, 4] }, layout: { 'line-cap': 'round' } },
           { id: 'seg-low', type: 'line', source: 'segs', filter: ['get', 'low'],
-            paint: { 'line-color': ['case', ['get', 'steam'], BLUE, RED], 'line-width': ['case', ['get', 'steam'], 3.5, 4], 'line-dasharray': [1.5, 1.75] } },
-          // ride the line: a wide blue band under the route marks the current segment
-          { id: 'ride-cur', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#1a73e8', 'line-width': 18, 'line-opacity': 0.55 }, layout: { 'line-cap': 'round' } },
+            paint: { 'line-color': ['case', ['get', 'steam'], BLUE, INK], 'line-width': ['case', ['get', 'steam'], 3.5, 4], 'line-dasharray': [1.5, 1.75] } },
+          // ride the line: a wide red overprint band under the route marks the current segment
+          { id: 'ride-cur', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': RED, 'line-width': 18, 'line-opacity': 0.4 }, layout: { 'line-cap': 'round' } },
           { id: 'routes-case', type: 'line', source: 'routes', filter: ['==', ['get', 'snap'], ''],
             paint: { 'line-color': CASING, 'line-width': 7.5, 'line-offset': ['get', 'off'] }, layout: { 'line-cap': 'round', 'line-join': 'round' } },
           { id: 'routes', type: 'line', source: 'routes', filter: ['==', ['get', 'snap'], ''],
             paint: { 'line-color': ['get', 'color'], 'line-width': 4, 'line-offset': ['get', 'off'] }, layout: { 'line-cap': 'round', 'line-join': 'round' } },
           { id: 'ends', type: 'circle', source: 'ends',
-            paint: { 'circle-radius': 4, 'circle-color': '#ebe6da', 'circle-stroke-color': BLUE, 'circle-stroke-width': 2 } },
+            paint: { 'circle-radius': 4, 'circle-color': MAPGROUND, 'circle-stroke-color': BLUE, 'circle-stroke-width': 2 } },
           { id: 'places', type: 'circle', source: 'places',
-            paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 1.5 } },
+            paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': INK, 'circle-stroke-width': 1.5 } },
           // photo viewpoint: the line of sight along the stated bearing, and the camera position
           { id: 'sight-line', type: 'line', source: 'sight', filter: ['==', ['geometry-type'], 'LineString'],
-            paint: { 'line-color': '#22201c', 'line-width': 2.5, 'line-dasharray': [3, 2] } },
+            paint: { 'line-color': INK, 'line-width': 2.5, 'line-dasharray': [3, 2] } },
           { id: 'sight-cam', type: 'circle', source: 'sight', filter: ['==', ['geometry-type'], 'Point'],
-            paint: { 'circle-radius': 10, 'circle-color': '#e8b04a', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 3 } },
+            paint: { 'circle-radius': 10, 'circle-color': BLUE, 'circle-stroke-color': '#fff6f0', 'circle-stroke-width': 3 } },
           { id: 'photos', type: 'circle', source: 'photos',
-            paint: { 'circle-radius': 7, 'circle-color': '#e8b04a', 'circle-stroke-color': '#22201c', 'circle-stroke-width': 2 } },
+            paint: { 'circle-radius': 6.5, 'circle-color': BLUE, 'circle-stroke-color': '#fff6f0', 'circle-stroke-width': 2 } },
           // a day at the depot: a ring at each depot with a train there at the clock minute (no positions between depots)
-          { id: 'day-halo', type: 'circle', source: 'day', paint: { 'circle-radius': 16, 'circle-color': 'rgba(255,255,255,0.75)', 'circle-stroke-color': DAY_COLOR, 'circle-stroke-width': 2 } },
-          { id: 'day-act', type: 'circle', source: 'day', paint: { 'circle-radius': 8, 'circle-color': DAY_COLOR, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } },
-          { id: 'here-ring', type: 'line', source: 'here', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': '#22201c', 'line-width': 2, 'line-dasharray': [2, 1.5] } },
+          { id: 'day-halo', type: 'circle', source: 'day', paint: { 'circle-radius': 16, 'circle-color': 'rgba(255,246,240,0.8)', 'circle-stroke-color': DAY_COLOR, 'circle-stroke-width': 2 } },
+          { id: 'day-act', type: 'circle', source: 'day', paint: { 'circle-radius': 8, 'circle-color': DAY_COLOR, 'circle-stroke-color': '#fff6f0', 'circle-stroke-width': 2 } },
+          { id: 'here-ring', type: 'line', source: 'here', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': INK, 'line-width': 2, 'line-dasharray': [2, 1.5] } },
           { id: 'here-pt', type: 'circle', source: 'here', filter: ['==', ['geometry-type'], 'Point'],
-            paint: { 'circle-radius': 8, 'circle-color': '#1a73e8', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3 } },
+            paint: { 'circle-radius': 8, 'circle-color': RED, 'circle-stroke-color': '#fff6f0', 'circle-stroke-width': 3 } },
         ],
       },
       ...(initialPos ? { center: [initialPos.lon, initialPos.lat] as [number, number], zoom: initialPos.zoom }
@@ -196,6 +197,8 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     const tilt = () => { if (m.getLayer('footprints-3d')) m.setLayoutProperty('footprints-3d', 'visibility', m.getPitch() > 10 ? 'visible' : 'none'); };
     m.on('pitchend', tilt); m.on('load', tilt);
     m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Roads: US Census TIGER 2024, shown from their subdivision plat year (City of Colorado Springs; approximate). Overlays: USGS, Library of Congress (Sanborn).' }));
+    // on a phone the credit starts folded behind its button, so it does not cover the strip of map above the punch strip
+    if (window.matchMedia('(max-width: 860px)').matches) m.once('load', () => m.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
     const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
     const hoverable = ['seg-solid', 'seg-low', 'routes', 'places', 'photos', 'footprints', 'ends', 'day-act'];
     for (const l of hoverable) {

@@ -2,6 +2,9 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { loadView, type View } from './data/load';
 import { T0, T1, yearOf, hasMonthlyEvents, nearestSnapshot, type Scope } from './data/derive';
 import { MapView, legacyHash, type Base, type MapPos } from './map/MapView';
+
+/** Decade cells of the punch strip (the timeline), 1871 to 1971. */
+const DECADES = [1870, 1880, 1890, 1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970];
 import { Panel, type Tab } from './panel/Panel';
 const ModelViewer = lazy(() => import('./models/ModelViewer').then(m => ({ default: m.ModelViewer })));
 import { readHash, writeHash, setHash, cancelHash, type ViewName } from './hash';
@@ -205,25 +208,27 @@ export function App() {
   // visual review 2, A16: in Routes and Ride the map draws route colours, so the header legend says so
   const routeColours = (tab === 'routes' && !!(sel && view.routes[sel] ? sel : nearestSnapshotOf(t))) || (tab === 'ride' && !!rideRoute && !sel);
   const label = (hasMonthlyEvents(view, y) ? MO[t % 12] + ' ' : '') + y;
+  const goodOn = sel ? (view.segs[sel]?.name ?? view.places[sel]?.name ?? view.routes[sel]?.name ?? null) : null;
   return (
     <div id="app" className={[sheetOpen ? 'sheet-open' : '', vp ? 'vp-open' : ''].join(' ').trim() || undefined}>
       <header>
-        <h1>Passenger rail in Colorado Springs, 1871–1971</h1>
-        <button className="b" id="play" aria-pressed={playing} title="Play through time" onClick={() => setPlaying(p => !p)}><span aria-hidden="true">{playing ? '❚❚ ' : '▶ '}</span>{playing ? 'Pause' : 'Play'}</button>
-        <div id="yr" aria-hidden="true">{label}</div>
-        <div id="date-live" className="sr-only" role="status" aria-live="polite">{said}</div>
-        <input id="sl" type="range" min={T0} max={T1} step={1} value={t} aria-label="Date (month steps; Page Up and Page Down move a year)"
-          aria-valuetext={`${MO[t % 12]} ${y}`} onChange={e => setT(Number(e.target.value))}
-          onKeyDown={e => { if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); setT(x => Math.max(T0, Math.min(T1, x + (e.key === 'PageUp' ? 12 : -12)))); } }} />
-        <div className="ctl">
-          <label>Base <select id="base" aria-label="Base layer" value={base} onChange={e => setBase(e.target.value as Base)}>
-            <option value="roads">Modern streets</option><option value="topo">USGS topo (nearest edition)</option><option value="sanborn">Sanborn 1907 sheets</option>
-          </select></label>
-          {routeColours
-            ? <span className="leg" id="leg-routes"><i className="rt" />lines in route colours (key in the panel); other track faded</span>
-            : <><span className="leg"><i />streetcar</span><span className="leg"><i className="s" />steam, cog, incline</span></>}
-          <span className="leg"><i className="d" />low confidence</span><span className="leg" title="Modern streets appear from the year their subdivision plat was recorded (City of Colorado Springs records). A plat is a street on paper, not always built yet. Dashed grey streets have no plat date and show in every year."><i className="r" />street (from plat year)</span><span className="leg" title="The line continues, but its route here is not known or not drawn; hover the marker for the reason"><i className="o" />line not drawn beyond</span><span>● place</span><span style={{ color: '#b07a12' }}>● photo</span>
+        <div className="band">
+          <h1>Colorado Springs passenger rail atlas<small>Streetcars, steam, cog and incline · 1871–1971</small></h1>
+          <div className="ctl">
+            <label>Base <select id="base" aria-label="Base layer" value={base} onChange={e => setBase(e.target.value as Base)}>
+              <option value="roads">Modern streets</option><option value="topo">USGS topo (nearest edition)</option><option value="sanborn">Sanborn 1907 sheets</option>
+            </select></label>
+            {routeColours
+              ? <span className="leg" id="leg-routes"><i className="rt" />lines in route colours (key in the panel); other track faded</span>
+              : <><span className="leg"><i />streetcar</span><span className="leg"><i className="s" />steam, cog, incline</span></>}
+            <span className="leg"><i className="d" />low confidence</span><span className="leg" title="Modern streets appear from the year their subdivision plat was recorded (City of Colorado Springs records). A plat is a street on paper, not always built yet. Dashed streets have no plat date and show in every year."><i className="r" />street (from plat year)</span><span className="leg" title="The line continues, but its route here is not known or not drawn; hover the marker for the reason"><i className="o" />line not drawn beyond</span><span className="leg"><i className="pl" />place</span><span className="leg"><i className="ph" />photo</span>
+          </div>
+          <div className="serial">
+            <div id="yr" aria-hidden="true">{label}</div>
+            {goodOn && <div id="good" title={goodOn}>Good on <b>{goodOn}</b></div>}
+          </div>
         </div>
+        <div id="date-live" className="sr-only" role="status" aria-live="polite">{said}</div>
       </header>
       <MapView view={view} t={t} base={base} sel={sel} fitKey={fitKey} initialPos={init.at ?? null} jump={jump}
         onSelect={id => select(id)} onMove={setPos} onModel={setModel}
@@ -251,6 +256,19 @@ export function App() {
             if (!dayPlaying && day && (ck >= DAY_MIN - 1 || (reducedMotion() && ck >= Math.max(...printedMinutes(day))))) setClock(0);
             setDayPlaying(p => !p);
           } }} />
+      </div>
+      <div className="punch">
+        <button className="b" id="play" aria-pressed={playing} title="Play through time" onClick={() => setPlaying(p => !p)}>{playing ? 'Pause' : 'Play'}</button>
+        <div className="strip">
+          {DECADES.map(d => {
+            const a = Math.max(d * 12, T0), b = Math.min(d * 12 + 119, T1);
+            return <div key={d} className={'dec' + (y >= d && y < d + 10 ? ' on' : '')} aria-hidden="true"
+              style={{ left: `${(a - T0) / (T1 - T0 + 1) * 100}%`, width: `${(b - a + 1) / (T1 - T0 + 1) * 100}%` }}><span className="dl">{d === 1870 ? <>'71<span className="full">–79</span></> : d === 1970 ? <span className="full">'70</span> : `${d}s`}</span>{d !== 1970 && <i />}</div>;
+          })}
+          <input id="sl" type="range" min={T0} max={T1} step={1} value={t} aria-label="Date (month steps; Page Up and Page Down move a year)"
+            aria-valuetext={`${MO[t % 12]} ${y}`} onChange={e => setT(Number(e.target.value))}
+            onKeyDown={e => { if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); setT(x => Math.max(T0, Math.min(T1, x + (e.key === 'PageUp' ? 12 : -12)))); } }} />
+        </div>
       </div>
       {model && <Suspense fallback={<div className="modal"><p className="meta" role="status">Loading the 3D viewer…</p></div>}><ModelViewer models={view.models} id={model} onPick={setModel} onClose={() => setModel(null)} /></Suspense>}
     </div>

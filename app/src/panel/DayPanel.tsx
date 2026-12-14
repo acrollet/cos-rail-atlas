@@ -33,15 +33,15 @@ export function DayPanel({ view, t, d, clock, playing, said, onClock, onPlay, on
       <div role="tabpanel" id="tabpanel" aria-labelledby="tab-day">
         <div className="day-clock">
           <div id="day-time" aria-hidden="true">{fmtClock(clock)}</div>
-          <button className="b" id="day-play" aria-pressed={playing} onClick={onPlay}><span aria-hidden="true">{playing ? '❚❚ ' : '▶ '}</span>{playing ? 'Pause the day' : 'Play the day'}</button>
+          <button className="b" id="day-play" aria-pressed={playing} onClick={onPlay}>{playing ? 'Pause the day' : 'Play the day'}</button>
         </div>
         <input id="day-clock" type="range" min={0} max={DAY_MIN - 1} step={1} value={clock}
           aria-label="Clock (minute steps; Page Up and Page Down move an hour)" aria-valuetext={fmtClock(clock)}
           onChange={e => onClock(Number(e.target.value))}
           onKeyDown={e => { if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); onClock((clock + (e.key === 'PageUp' ? 60 : -60) + DAY_MIN) % DAY_MIN); } }} />
         <div className="day-nav">
-          <button className="b" id="day-prev" disabled={pv == null} onClick={() => pv != null && onClock(pv)}>← {pv != null ? fmtClock(pv) : ''}<span className="sr-only">, previous printed time</span></button>
-          <button className="b" id="day-next" disabled={nx == null} onClick={() => nx != null && onClock(nx)}>{nx != null ? fmtClock(nx) : ''} →<span className="sr-only">, next printed time</span></button>
+          <button className="b" id="day-prev" disabled={pv == null} onClick={() => pv != null && onClock(pv)}><span className="dn">Earlier</span> {pv != null ? fmtClock(pv) : ''}<span className="sr-only">, previous printed time</span></button>
+          <button className="b" id="day-next" disabled={nx == null} onClick={() => nx != null && onClock(nx)}><span className="dn">Later</span> {nx != null ? fmtClock(nx) : ''}<span className="sr-only">, next printed time</span></button>
         </div>
         <div id="day-live" className="sr-only" role="status" aria-live="polite">{said}</div>
         <p className="note" id="day-note"><b>Only depot times are shown.</b> Trains appear at a depot when the timetable prints a time there: arriving, departing, and standing between the two when both are printed. They are not moved along the lines: the timetables give no times for the stations between, and those stations are not placed on the drawn lines, so any position between depots would be invented. Streetcars are not shown; no streetcar schedules have been found.</p>

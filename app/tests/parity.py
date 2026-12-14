@@ -74,7 +74,7 @@ with sync_playwright() as p:
     # 3. Steam styled apart from streetcar
     steam = page.evaluate("() => window.__atlasMap.queryRenderedFeatures({layers:['seg-solid','seg-low']}).filter(f => f.properties.steam).length")
     colour = json.dumps(page.evaluate("() => window.__atlasMap.getPaintProperty('seg-solid','line-color')"))
-    check('steam lines styled apart', steam > 0 and '#1f4e8c' in colour and '#a8321d' in colour, f'{steam} steam features drawn')
+    check('steam lines styled apart', steam > 0 and '#24467a' in colour and '#231f1c' in colour, f'{steam} steam features drawn')
 
     # 4. Base-layer switch: roads, topo by nearest edition, Sanborn
     vis = lambda: page.evaluate("() => window.__atlasMap.getStyle().layers.filter(l => l.id.startsWith('ov-') && (l.layout||{}).visibility === 'visible').map(l => l.id)")
@@ -570,11 +570,12 @@ with sync_playwright() as p:
     set_slider(ep, 1925); e25 = rendered(ep, 'ends'); ep.close()
     check('VR3 A3: Midland and Midland Terminal west ends in Manitou are marked', 'seg:cm-2' in e11 and 'seg:mt-1' in e25 and 'seg:mt-1' not in e11, f'1911 {e11}, 1925 {e25}')
     # A13: on a phone an at= link puts its point in the middle of the map above the sheet, and the link does not drift
+    # (since the transfer-slip redesign the phone map ends above the punch strip and sheet, so nothing lies under the sheet)
     ap = b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
     ap.goto(base + '#date=1906-07-01&view=map&at=38.85800,-104.91500,14.80'); settle(ap); ap.wait_for_timeout(300)
     q = ap.evaluate("""() => { const m = window.__atlasMap, cv = m.getContainer(), s = document.getElementById('sheet').getBoundingClientRect(), r = cv.getBoundingClientRect();
-        const under = s.top < r.bottom && s.top > r.top ? r.bottom - s.top : 0; const p = m.project([-104.915, 38.858]); return [p.x - cv.clientWidth / 2, p.y - (cv.clientHeight - under) / 2, under, location.hash]; }""")
-    check('VR3 A13: a phone at= link centres its point above the sheet; the link keeps the same position', abs(q[0]) < 2 and abs(q[1]) < 2 and q[2] > 0 and 'at=38.85800,-104.91500,14.80' in q[3], f'{q}')
+        const under = s.top < r.bottom && s.top > r.top ? r.bottom - s.top : 0; const p = m.project([-104.915, 38.858]); return [p.x - cv.clientWidth / 2, p.y - (cv.clientHeight - under) / 2, under, location.hash, r.bottom <= s.top + 1]; }""")
+    check('VR3 A13: a phone at= link centres its point above the sheet; the link keeps the same position', abs(q[0]) < 2 and abs(q[1]) < 2 and (q[2] > 0 or q[4]) and 'at=38.85800,-104.91500,14.80' in q[3], f'{q}')
     ap.close()
     def pg(h, vp_=None, mobile=False):
         x = b.new_page(viewport=vp_ or {'width': 1440, 'height': 900}, is_mobile=mobile, has_touch=mobile)

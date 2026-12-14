@@ -110,10 +110,10 @@ const yearOfPoint = (p: SeriesPoint) => { const m = /^(\d{4})$/.exec(String(p.ye
  *  place text. A row naming one direction (southbound, northbound, arrivals, departures) counts once; a row with no direction
  *  gives trains each way (the unit of the series), so it counts twice. */
 const RAILROADS: [RegExp, ChartGroup][] = [
-  [/Rio Grande|D&RG/, { key: 'drg', label: 'Rio Grande (D&RG)', color: '#257de0', shape: 'circle' }],
-  [/Santa Fe/, { key: 'atsf', label: 'Santa Fe', color: '#f47230', shape: 'square' }],
-  [/Burlington|C&S|Colorado & Southern/, { key: 'cs', label: 'Burlington / C&S', color: '#00b894', shape: 'triangle' }],
-  [/Rock Island/, { key: 'crip', label: 'Rock Island', color: '#f2a600', shape: 'diamond' }],
+  [/Rio Grande|D&RG/, { key: 'drg', label: 'Rio Grande (D&RG)', color: '#24467a', shape: 'circle' }],
+  [/Santa Fe/, { key: 'atsf', label: 'Santa Fe', color: '#231f1c', shape: 'square' }],
+  [/Burlington|C&S|Colorado & Southern/, { key: 'cs', label: 'Burlington / C&S', color: '#7a5146', shape: 'triangle' }],
+  [/Rock Island/, { key: 'crip', label: 'Rock Island', color: '#86661a', shape: 'diamond' }],
 ];
 export function railroadOf(place: string): ChartGroup | null {
   const br = /\(([^;)]*)/.exec(place)?.[1] ?? '';
@@ -146,8 +146,8 @@ function trainsChart(s: Series, title: string): ChartView | null {
  *  Springs & Interurban Ry Co" (research/directories/1903-rail-excerpts.txt). */
 const PRED = 'Colorado Springs Rapid Transit';
 function passengersChart(s: Series, title: string, place: string): ChartView | null {
-  const main: ChartGroup = { key: 'csi', label: 'Colorado Springs & Interurban', color: '#1d6b4f', shape: 'circle' };
-  const pred: ChartGroup = { key: 'csrt', label: 'Colorado Springs Rapid Transit (predecessor)', color: '#f47230', shape: 'square' };
+  const main: ChartGroup = { key: 'csi', label: 'Colorado Springs & Interurban', color: '#231f1c', shape: 'circle' };
+  const pred: ChartGroup = { key: 'csrt', label: 'Colorado Springs Rapid Transit (predecessor)', color: '#24467a', shape: 'square' };
   const pts = new Map<number, [number, number, string, string, string, string]>();
   for (const p of s.points) {
     const y = yearOfPoint(p); if (y == null || p.value == null || pts.has(y)) continue;

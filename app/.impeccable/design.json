@@ -1,0 +1,439 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T01:49:37+00:00",
+  "title": "Design System: Colorado Springs passenger rail atlas",
+  "extensions": {
+    "colorMeta": {
+      "stock": {
+        "role": "neutral",
+        "displayName": "Transfer Stock",
+        "canonical": "oklch(85.2% 0.060 46)",
+        "source": "--stock",
+        "tonalRamp": [
+          "#130804",
+          "#332017",
+          "#563b2e",
+          "#7c5847",
+          "#9f7867",
+          "#be9d8e",
+          "#ddc3b7",
+          "#fdeae1"
+        ]
+      },
+      "stock-hi": {
+        "role": "neutral",
+        "displayName": "Pale Stock",
+        "canonical": "oklch(91.3% 0.036 51)",
+        "source": "--stock-hi",
+        "tonalRamp": [
+          "#100906",
+          "#2d221c",
+          "#4e3e35",
+          "#715c50",
+          "#937d71",
+          "#b4a196",
+          "#d5c6bd",
+          "#f7ece6"
+        ]
+      },
+      "stock-lo": {
+        "role": "neutral",
+        "displayName": "Deep Stock",
+        "canonical": "oklch(79.4% 0.075 44)",
+        "source": "--stock-lo",
+        "tonalRamp": [
+          "#150703",
+          "#361e13",
+          "#5b3829",
+          "#825441",
+          "#a67561",
+          "#c49a89",
+          "#e2c1b3",
+          "#ffe9df"
+        ]
+      },
+      "map-ground": {
+        "role": "neutral",
+        "displayName": "Map Ground",
+        "canonical": "oklch(89.8% 0.041 49)",
+        "source": "--map",
+        "tonalRamp": [
+          "#110906",
+          "#2f221b",
+          "#503d34",
+          "#735b4f",
+          "#967c6f",
+          "#b6a095",
+          "#d7c5bc",
+          "#f8ece5"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Transfer Ink",
+        "canonical": "oklch(24.3% 0.008 59)",
+        "source": "--ink",
+        "tonalRamp": [
+          "#0e0a08",
+          "#282421",
+          "#45413e",
+          "#65605d",
+          "#86817d",
+          "#a9a4a0",
+          "#cdc8c4",
+          "#f3ede9"
+        ]
+      },
+      "ink-2": {
+        "role": "primary",
+        "displayName": "Faded Ink",
+        "canonical": "oklch(38.4% 0.050 38)",
+        "source": "--ink-2",
+        "tonalRamp": [
+          "#130806",
+          "#31201b",
+          "#543b34",
+          "#79584f",
+          "#9c796f",
+          "#bb9e95",
+          "#dbc3bc",
+          "#fbeae5"
+        ]
+      },
+      "overprint-red": {
+        "role": "tertiary",
+        "displayName": "Overprint Red",
+        "canonical": "oklch(45.5% 0.164 24)",
+        "source": "--red",
+        "tonalRamp": [
+          "#200001",
+          "#49080c",
+          "#761d1f",
+          "#a63334",
+          "#cd5754",
+          "#e8857f",
+          "#ffb1ab",
+          "#ffded9"
+        ]
+      },
+      "steam-blue": {
+        "role": "secondary",
+        "displayName": "Steam Blue",
+        "canonical": "oklch(39.7% 0.097 259)",
+        "source": "--blue",
+        "tonalRamp": [
+          "#030b1b",
+          "#142540",
+          "#2a4268",
+          "#416293",
+          "#6183b7",
+          "#8aa7d2",
+          "#b4cbee",
+          "#dff0ff"
+        ]
+      },
+      "hole": {
+        "role": "neutral",
+        "displayName": "Hole",
+        "canonical": "oklch(31.3% 0.020 44)",
+        "source": "--hole",
+        "tonalRamp": [
+          "#120805",
+          "#2e221d",
+          "#4b3f3a",
+          "#6b5e58",
+          "#8d7f79",
+          "#b0a19b",
+          "#d5c5bf",
+          "#fbebe4"
+        ]
+      },
+      "casing": {
+        "role": "neutral",
+        "displayName": "Casing",
+        "canonical": "oklch(97.8% 0.013 56)",
+        "source": "CASING in src/map/MapView.tsx",
+        "tonalRamp": [
+          "#0f0a06",
+          "#2a241f",
+          "#47403c",
+          "#67605a",
+          "#89817b",
+          "#aca39e",
+          "#d0c7c1",
+          "#f5ede7"
+        ]
+      },
+      "stand-ochre": {
+        "role": "tertiary",
+        "displayName": "Stand Ochre",
+        "canonical": "oklch(52.9% 0.098 84)",
+        "source": "DAY_COLOR in src/map/MapView.tsx; .act-stands",
+        "tonalRamp": [
+          "#130900",
+          "#322200",
+          "#543e08",
+          "#795c19",
+          "#9c7e3e",
+          "#bba270",
+          "#dac7a0",
+          "#fbedd1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "serial": {
+        "displayName": "Serial",
+        "purpose": "The date as the slip's serial number (#yr), red."
+      },
+      "masthead": {
+        "displayName": "Masthead",
+        "purpose": "The atlas name in the top band (h1), uppercase."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The conditions column's title (#side h2), mixed case."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Section heads in the column (h3), uppercase over a 2px ink rule."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Every button and tab, mixed case."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "Confidence, check and activity stamps; table heads; event dates."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose in the conditions column, 62ch measure."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "Event headlines (.ev-h)."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Meta lines, notes, lists and tables."
+      },
+      "fine-print": {
+        "displayName": "Fine Print",
+        "purpose": "The masthead subtitle."
+      }
+    },
+    "shadows": [
+      {
+        "name": "laid-over-slip",
+        "value": "0 18px 50px rgba(20,12,8,.45)",
+        "purpose": "The 3D model modal, over a rgba(35,31,28,.62) scrim."
+      },
+      {
+        "name": "phone-sheet",
+        "value": "0 -8px 22px rgba(20,12,8,.22)",
+        "purpose": "Top edge of the phone bottom sheet."
+      },
+      {
+        "name": "map-popup",
+        "value": "0 8px 20px rgba(20,12,8,.25)",
+        "purpose": "MapLibre popups."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press",
+        "value": "background .15s ease-out",
+        "purpose": "Button hover and press."
+      },
+      {
+        "name": "sheet",
+        "value": "0.2s cubic-bezier(.16,1,.3,1)",
+        "purpose": "Phone sheet height and the punch strip riding on it; none under reduced motion."
+      },
+      {
+        "name": "day-pop",
+        "value": "0.35s cubic-bezier(.16,1,.3,1), opacity .2 to 1 and translateY 3px to 0",
+        "purpose": "Day labels appearing on the map; only when motion is not reduced."
+      },
+      {
+        "name": "disclosure",
+        "value": "transform .15s ease-out",
+        "purpose": "The viewpoint list's triangle rotating 90deg."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "max-width: 860px"
+      }
+    ],
+    "rules": {
+      "structure": "3px solid #231f1c",
+      "component": "2px solid #231f1c",
+      "ride-stub-top": "4px solid #231f1c",
+      "hairline": "1px solid rgba(35,31,28,.28)",
+      "focus": "3px solid #9e1c24, offset 2px"
+    },
+    "fonts": {
+      "display": "League Gothic 400, self-hosted woff2 in src/fonts (latin, latin-ext)",
+      "body": "News Cycle 400/700, self-hosted woff2 in src/fonts (latin, latin-ext)"
+    },
+    "mapPaint": {
+      "streetcar": "#231f1c 4px round cap",
+      "steam": "#24467a 3.5px",
+      "lowConfidence": "same colour and width, dasharray [1.5,1.75]",
+      "selected": "#9e1c24 11px under the line",
+      "ride": "#9e1c24 18px at 0.4 opacity",
+      "place": "#fff r6, 1.5px #231f1c stroke; selected fills #9e1c24",
+      "lineEnd": "#f5d6c6 r4, 2px #24467a stroke",
+      "photoPin": "#24467a r10 / r6.5, #fff6f0 stroke",
+      "sightLine": "#231f1c 2.5px dasharray [3,2]",
+      "searchRing": "#231f1c 2px dasharray [2,1.5]",
+      "streets": "#cf9883 1px; undated #e0ac98 1px dasharray [3,2]",
+      "routeCasing": "#fff6f0 7.5px under per-route 4px lines",
+      "periodStreetNames": "News Cycle 12px bold italic #231f1c with a #f5d6c6 halo",
+      "routesAsOperated": "ROUTE_COLORS from the data: an open owner decision, not part of the world",
+      "controls": "square, 2px ink rule, stock ground; phone: credit starts folded into a 44px square ruled stock cell, 11px text; zoom group hidden while the sheet is open",
+      "herePoint": "#9e1c24 r8, 3px #fff6f0 stroke (field mode)"
+    }
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "A ruled stamp; hover prints deeper stock, selected or pressed inverts to ink.",
+      "html": "<div class=\"ds-slip\"><button class=\"ds-b\">Ride this line</button> <button class=\"ds-b\" aria-pressed=\"true\">Pause</button> <button class=\"ds-b\" disabled>Next</button></div>",
+      "css": ".ds-slip{background:#f1c3ae;color:#231f1c;font:16px/1.45 \"News Cycle\",\"Helvetica Neue\",Arial,sans-serif;padding:16px}.ds-b{font:400 19px/1 \"League Gothic\",\"Arial Narrow\",sans-serif;letter-spacing:.03em;border:2px solid #231f1c;background:#f1c3ae;border-radius:0;padding:7px 11px 6px;cursor:pointer;color:#231f1c;transition:background .15s ease-out}.ds-b:hover{background:#e6ad95}.ds-b:active,.ds-b[aria-pressed=true],.ds-b[aria-selected=true]{background:#231f1c;color:#f1c3ae}.ds-b:focus-visible{outline:3px solid #9e1c24;outline-offset:2px}.ds-b:disabled{opacity:.45;cursor:default;border-style:dashed}"
+    },
+    {
+      "name": "Tab Row",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Equal ruled cells sharing their rules; the selected tab inverts.",
+      "html": "<div class=\"ds-slip\"><div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Events</button><button class=\"ds-tab\" role=\"tab\">Data</button><button class=\"ds-tab\" role=\"tab\">Routes</button><button class=\"ds-tab\" role=\"tab\">Ride</button><button class=\"ds-tab\" role=\"tab\">Day</button></div></div>",
+      "css": ".ds-slip{background:#f1c3ae;color:#231f1c;font:16px/1.45 \"News Cycle\",\"Helvetica Neue\",Arial,sans-serif;padding:16px}.ds-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.ds-tab{font:400 18px/1 \"League Gothic\",\"Arial Narrow\",sans-serif;letter-spacing:.02em;border:2px solid #231f1c;margin-right:-2px;background:#f1c3ae;color:#231f1c;border-radius:0;padding:8px 4px 7px;cursor:pointer;white-space:nowrap}.ds-tab:hover{background:#e6ad95}.ds-tab:active,.ds-tab[aria-selected=true]{background:#231f1c;color:#f1c3ae}.ds-tab:focus-visible{outline:3px solid #9e1c24;outline-offset:2px;position:relative}"
+    },
+    {
+      "name": "Confidence and Check Stamps",
+      "kind": "chip",
+      "refersTo": "stamp-high",
+      "description": "Solid high, outlined medium, dashed low; page-checked is a double ink rule, OCR quote an ink outline.",
+      "html": "<div class=\"ds-slip\"><span class=\"ds-tag ds-high\">high</span><span class=\"ds-tag\">medium</span><span class=\"ds-tag ds-low\">low</span><span class=\"ds-tag ds-page\">page-checked</span><span class=\"ds-tag ds-ocr\">ocr quote</span><span class=\"ds-tag ds-none\">unchecked</span></div>",
+      "css": ".ds-slip{background:#f1c3ae;color:#231f1c;font:16px/1.45 \"News Cycle\",\"Helvetica Neue\",Arial,sans-serif;padding:16px}.ds-tag{display:inline-block;font:400 15px/1 \"League Gothic\",\"Arial Narrow\",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 6px 2px;border:2px solid #231f1c;border-radius:0;color:#231f1c;margin-right:5px}.ds-high{background:#231f1c;color:#f1c3ae}.ds-low{border-style:dashed;border-color:#5b3a30;color:#5b3a30}.ds-page{background:#231f1c;color:#f1c3ae;outline:2px solid #231f1c;outline-offset:2px;margin-left:2px}.ds-ocr{border-color:#231f1c;color:#231f1c}.ds-none{border-style:dotted;border-color:#5b3a30;color:#5b3a30}"
+    },
+    {
+      "name": "Top Band and Serial",
+      "kind": "custom",
+      "refersTo": "band",
+      "description": "The slip's top band: masthead at left, the red date serial at right, 3px ink rule beneath.",
+      "html": "<header class=\"ds-band\"><h1 class=\"ds-h1\">Colorado Springs passenger rail atlas<small>Streetcars, steam, cog and incline · 1871–1971</small></h1><div class=\"ds-serial\"><div class=\"ds-yr\"><span>Nº </span>Jul 1907</div><div class=\"ds-good\">Good on <b>Jul 1907</b></div></div></header>",
+      "css": ".ds-band{display:flex;align-items:center;gap:8px 24px;padding:10px 20px 8px;min-height:84px;background:#f1c3ae;border-bottom:3px solid #231f1c;color:#231f1c}.ds-h1{font:400 30px/1 \"League Gothic\",\"Arial Narrow\",sans-serif;letter-spacing:.02em;text-transform:uppercase;margin:0}.ds-h1 small{display:block;font:700 12px/1.3 \"News Cycle\",\"Helvetica Neue\",Arial,sans-serif;letter-spacing:.08em;color:#5b3a30;margin-top:3px}.ds-serial{margin-left:auto;text-align:right}.ds-yr{font:400 54px/.9 \"League Gothic\",\"Arial Narrow\",sans-serif;color:#9e1c24;letter-spacing:.01em;white-space:nowrap}.ds-yr span{font-size:.62em;vertical-align:.32em}.ds-good{font:400 17px/1 \"League Gothic\",\"Arial Narrow\",sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-top:4px}.ds-good b{font-weight:400;color:#9e1c24}"
+    },
+    {
+      "name": "Punch Strip",
+      "kind": "custom",
+      "refersTo": "punch-strip",
+      "description": "The timeline as the slip's bottom edge: Play cell, decade cells with open rings, the punched hole as the thumb.",
+      "html": "<div class=\"ds-punch\"><button class=\"ds-play\" aria-pressed=\"false\">Play</button><div class=\"ds-strip\"><div class=\"ds-dec\">1880s<i></i></div><div class=\"ds-dec\">1890s<i></i></div><div class=\"ds-dec ds-on\">1900s<i></i><b class=\"ds-thumb\"></b></div><div class=\"ds-dec\">1910s<i></i></div><div class=\"ds-dec\">1920s<i></i></div></div></div>",
+      "css": ".ds-punch{display:flex;align-items:stretch;min-height:64px;border-top:3px solid #231f1c;background:#f1c3ae;color:#231f1c}.ds-play{border:0;border-right:2px solid #231f1c;border-radius:0;min-width:96px;font:400 24px/1 \"League Gothic\",\"Arial Narrow\",sans-serif;letter-spacing:.04em;background:#f1c3ae;color:#231f1c;cursor:pointer}.ds-play:hover{background:#e6ad95}.ds-play:active,.ds-play[aria-pressed=true]{background:#231f1c;color:#f1c3ae}.ds-play:focus-visible{outline:3px solid #9e1c24;outline-offset:-3px}.ds-strip{display:flex;flex:1}.ds-dec{position:relative;flex:1;border-left:1px solid #231f1c;padding:5px 0 0 6px;font:400 19px/1 \"League Gothic\",\"Arial Narrow\",sans-serif;letter-spacing:.03em}.ds-dec:first-child{border-left:0}.ds-dec i{position:absolute;left:50%;top:29px;width:22px;height:22px;margin-left:-11px;border:2px solid #231f1c;border-radius:50%}.ds-on{background:#f7dccd}.ds-on i{visibility:hidden}.ds-thumb{position:absolute;left:50%;top:27px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#3a2e29;border:2px solid #231f1c}"
+    },
+    {
+      "name": "Day Clock",
+      "kind": "custom",
+      "refersTo": "punch-hole",
+      "description": "The Day view's time in gothic beside an ink-rule slider with a punched-hole thumb.",
+      "html": "<div class=\"ds-slip\"><div class=\"ds-clock\"><span class=\"ds-time\">8:15 am</span><input class=\"ds-range\" type=\"range\" min=\"0\" max=\"1440\" value=\"495\" aria-label=\"Time of day\"></div><span class=\"ds-act\">arrives</span> <span class=\"ds-act ds-dep\">departs</span> <span class=\"ds-act ds-stand\">stands</span></div>",
+      "css": ".ds-slip{background:#f1c3ae;color:#231f1c;font:16px/1.45 \"News Cycle\",\"Helvetica Neue\",Arial,sans-serif;padding:16px}.ds-clock{display:flex;gap:12px;align-items:center;margin:0 0 8px}.ds-time{font:400 44px/1 \"League Gothic\",\"Arial Narrow\",sans-serif;min-width:128px}.ds-range{width:100%;height:32px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}.ds-range::-webkit-slider-runnable-track{height:4px;background:#231f1c}.ds-range::-moz-range-track{height:4px;background:#231f1c}.ds-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#3a2e29;border:3px solid #f1c3ae;outline:2px solid #231f1c}.ds-range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#3a2e29;border:3px solid #f1c3ae}.ds-range:focus-visible{outline:3px solid #9e1c24;outline-offset:2px}.ds-act{display:inline-block;font:400 15px/1 \"League Gothic\",\"Arial Narrow\",sans-serif;letter-spacing:.06em;padding:3px 6px 2px;border:2px solid #231f1c;background:#231f1c;color:#f1c3ae}.ds-dep{background:#24467a;border-color:#24467a;color:#fff}.ds-stand{background:transparent;border-color:#86661a;color:#5e4712}"
+    },
+    {
+      "name": "Ride Stub Card",
+      "kind": "card",
+      "refersTo": "ride-card",
+      "description": "One step of a ride, a stub torn from the slip: pale stock, 4px top rule.",
+      "html": "<div class=\"ds-slip\"><div class=\"ds-ride\" tabindex=\"0\"><h3 class=\"ds-h3\">Step 3 of 9</h3><p class=\"ds-name\">Colorado City-Manitou</p><p class=\"ds-meta\">Streetcar segment · in use 1890-06-18 to 1932-04-30</p></div></div>",
+      "css": ".ds-slip{background:#f1c3ae;color:#231f1c;font:16px/1.45 \"News Cycle\",\"Helvetica Neue\",Arial,sans-serif;padding:16px}.ds-ride{border:2px solid #231f1c;border-top:4px solid #231f1c;padding:10px 12px;background:#f7dccd}.ds-ride:focus-visible{outline:3px solid #9e1c24;outline-offset:2px}.ds-h3{font:400 19px/1 \"League Gothic\",\"Arial Narrow\",sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:4px 0 8px;padding-bottom:5px;border-bottom:2px solid #231f1c}.ds-name{margin:2px 0;font-size:16px}.ds-meta{color:#5b3a30;font-size:14px;margin:3px 0}"
+    },
+    {
+      "name": "Viewpoint Card",
+      "kind": "card",
+      "refersTo": "viewpoint-card",
+      "description": "A photo viewpoint over the map: stock, 3px ink rule, gothic title, ruled photo.",
+      "html": "<div class=\"ds-vp\"><div class=\"ds-vp-top\"><h2>Pikes Peak Avenue, 1907</h2><button class=\"ds-close\">Close</button></div><div class=\"ds-photo\" role=\"img\" aria-label=\"photo\"></div><p>Looking east from Cascade Avenue. <a href=\"#\">Source</a></p></div>",
+      "css": ".ds-vp{width:360px;background:#f1c3ae;border:3px solid #231f1c;padding:10px 12px;font:14.5px/1.45 \"News Cycle\",\"Helvetica Neue\",Arial,sans-serif;color:#231f1c}.ds-vp-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.ds-vp h2{font:400 26px/1 \"League Gothic\",\"Arial Narrow\",sans-serif;letter-spacing:.02em;margin:0}.ds-close{font:400 19px/1 \"League Gothic\",\"Arial Narrow\",sans-serif;border:2px solid #231f1c;background:#f1c3ae;color:#231f1c;border-radius:0;padding:7px 11px 6px;cursor:pointer}.ds-close:hover{background:#e6ad95}.ds-close:active{background:#231f1c;color:#f1c3ae}.ds-close:focus-visible{outline:3px solid #9e1c24;outline-offset:2px}.ds-photo{height:160px;margin:8px 0;border:2px solid #231f1c;background:#f7dccd}.ds-vp p{margin:4px 0}.ds-vp a{color:#231f1c;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}.ds-vp a:hover{text-decoration-thickness:2px}"
+    },
+    {
+      "name": "Note Box",
+      "kind": "card",
+      "refersTo": "note",
+      "description": "A statement of method or of what is not known, with a bold lead.",
+      "html": "<div class=\"ds-slip\"><p class=\"ds-note\"><b>Only depot times are shown.</b> Trains appear at a depot when the timetable prints a time there; any position between depots would be invented.</p></div>",
+      "css": ".ds-slip{background:#f1c3ae;color:#231f1c;font:16px/1.45 \"News Cycle\",\"Helvetica Neue\",Arial,sans-serif;padding:16px}.ds-note{background:#f7dccd;border:2px solid #231f1c;padding:8px 10px;margin:8px 0;font:14px/1.45 \"News Cycle\",\"Helvetica Neue\",Arial,sans-serif;max-width:62ch}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Transfer Slip",
+    "overview": "The atlas is a punched Colorado Springs & Interurban streetcar transfer, and the map is printed on it. Every surface is the same salmon transfer stock; one warm-black ink prints the lines, the rules and the text; a red overprint carries the date as the slip's serial number and marks whatever the visitor has picked out; steam blue is the second printing ink, kept for steam, cog and incline lines and the steam railroads. The chrome is not a set of panels floating over a map. It is the slip itself, divided by printed rules into cells: the top band with the atlas name and the serial, the map, the conditions column where the evidence is read, and the punch strip along the bottom edge where the visitor punches a decade.\n\nThe world exists to make the record feel like a period object without inventing anything. The typography is the transfer's own: condensed gothic caps for the printed headings and stamps, a plain news gothic for everything read at length. Confidence is printed with the same marks on the map and in the panel, so a dashed line and a dashed stamp mean the same thing. Holes are the only round things; everything else is square and ruled.\n\nIt refuses the category default of a grey basemap under white floating cards, anything that reads as an app-store app, and the earlier warm-paper, red-and-blue, system-sans look this world replaced.",
+    "keyCharacteristics": [
+      "One paper (salmon stock) under every surface, including the map, which is the same stock printed paler.",
+      "One ink for text, rules and streetcar lines; steam blue as the second ink; red only as an overprint.",
+      "Ruled cells, not cards: 2–3 px ink rules divide the slip, 1 px translucent hairlines divide items.",
+      "Two faces: League Gothic for printed heads, buttons and stamps; News Cycle for reading.",
+      "Flat print: no shadows except on things laid over the slip (the 3D modal, the phone sheet, a map popup).",
+      "Solid, outlined and dashed mean high, medium and low confidence, on the map and in the panel."
+    ],
+    "rules": [
+      {
+        "name": "The Overprint Rule",
+        "body": "Red is printed over the slip, never as its ground or as a decorative accent: it marks the date, what is selected, where the visitor is, and where focus is. Stamps, labels and links never print red. Links print in ink, underlined, never in red or blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Mark Rule",
+        "body": "On track and on stamps, dashed means low confidence and nothing else: the same colour and weight as the line, dashed 1.5/1.75 on the map; a dashed rule on a stamp. The other dashes the slip prints are guides, never track: the photo sight line and the GPS search ring (ink, 2.5px and 2px, longer dashes, shown only with their card or view), undated modern streets (a 1px road-colour hairline), a chart's zero line, and a disabled button's rule.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mixed-Case Button Rule",
+        "body": "Buttons, tabs and the column headline are set in mixed case and never CSS-uppercased: their innerText is read by the tests and by assistive tech, and must match the words as written. Uppercase is applied only to the masthead (h1), section heads (h3), stamps, legend labels, the \"Good on\" line (#good), table heads and event dates.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two-Face Rule",
+        "body": "League Gothic prints; News Cycle reads. Nothing longer than a heading, a button label or a stamp is set in League Gothic.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Print Rule",
+        "body": "Cells, cards, buttons, the viewpoint card and the map controls carry no shadow; a 2–3px ink rule is how they separate from the map.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Holes Rule",
+        "body": "Holes are the only round things: the decade rings, the punched slider thumb, the Day clock thumb, and on the map the station and place dots and photo pins. No rounded rectangles, pills or soft corners.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** print every surface on Transfer Stock (#f1c3ae) and the map on Map Ground (#f5d6c6); a paler cell is Pale Stock (#f7dccd), never white.",
+      "**Do** divide the slip with ink rules (3px for structure, 2px for components, 1px hairline rgba(35,31,28,.28) between items).",
+      "**Do** keep red (#9e1c24) for the serial, the \"Good on\" name, the selected line and place, the ride band, the \"here\" point, the chart year marker and the focus ring.",
+      "**Do** draw confidence the same way on the map and in stamps: solid high, outlined medium, dashed low.",
+      "**Do** set buttons, tabs and the column headline in mixed case and let only the masthead, section heads, stamps, labels, #good, table heads and event dates be uppercase.",
+      "**Do** invert to an ink fill with stock text for a selected or pressed control.",
+      "**Do** keep 44px targets on phone and the 3px red focus outline everywhere."
+    ],
+    "donts": [
+      "**Don't** put a grey basemap under white floating cards, or build anything that looks like an app-store app.",
+      "**Don't** carry forward the replaced look: warm white paper, system sans, red and blue as general accents.",
+      "**Don't** round a corner. Holes (rings, thumbs, map dots and pins) are the only round things.",
+      "**Don't** add shadows to cells, buttons, cards or the viewpoint card; shadows belong only to the 3D modal, the phone sheet and map popups.",
+      "**Don't** dash a track line or a stamp for any reason but low confidence.",
+      "**Don't** CSS-uppercase a button, tab or headline; tests and screen readers read the text as written.",
+      "**Don't** colour links red or blue; links print in ink with an underline.",
+      "**Don't** print a stamp or a map label in red; check status is told by ink rules (double, solid, outlined, dotted).",
+      "**Don't** set prose in League Gothic, or load either face from another host."
+    ]
+  }
+}

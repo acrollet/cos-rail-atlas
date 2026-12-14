@@ -65,11 +65,11 @@ export function RidePanel({ view, route, step, onRoute, onStep, onLink, tabs }: 
             ? <>The source prints depot times for these trains ({r.services.length} listed; see the Day tab), but no stops or times along the track between depots, so none are shown here.</>
             : <>The source lists the track, not stops or times, so none are shown.</>} The order of the segments, and the distances (about {fmtM(total)} in all), come from the track model, which follows modern centrelines and is approximate.</p>
           <div className="ride-nav" role="group" aria-label="Step through the route" onKeyDown={key}>
-            <button className="b" id="ride-first" onClick={() => onStep(0)} disabled={i === 0} aria-label="First segment">⏮</button>
-            <button className="b" id="ride-prev" onClick={() => onStep(i - 1)} disabled={i === 0}><span aria-hidden="true">◀ </span>Previous</button>
+            <button className="b" id="ride-first" onClick={() => onStep(0)} disabled={i === 0} aria-label="First segment">First</button>
+            <button className="b" id="ride-prev" onClick={() => onStep(i - 1)} disabled={i === 0}>Previous</button>
             <span className="ride-count" aria-hidden="true">{i + 1} / {steps.length}</span>
-            <button className="b" id="ride-next" onClick={() => onStep(i + 1)} disabled={i >= steps.length - 1}>Next<span aria-hidden="true"> ▶</span></button>
-            <button className="b" id="ride-last" onClick={() => onStep(steps.length - 1)} disabled={i >= steps.length - 1} aria-label="Last segment">⏭</button>
+            <button className="b" id="ride-next" onClick={() => onStep(i + 1)} disabled={i >= steps.length - 1}>Next</button>
+            <button className="b" id="ride-last" onClick={() => onStep(steps.length - 1)} disabled={i >= steps.length - 1} aria-label="Last segment">Last</button>
           </div>
           <div className="sr-only" role="status" aria-live="polite" id="ride-live">{s ? `Step ${i + 1} of ${steps.length}: ${s.name}` : ''}</div>
           {s && cur && (
