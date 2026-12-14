@@ -18,7 +18,7 @@ Rules: never ask the owner and never wait; never edit this file; three distinct 
 - No Chrome, no library proxies; public web only; archive.org and loc.gov one request per 3 s per worker, cached. Do not run `npm` on the Mac.
 
 ## Starting point
-Commit 09c7b75 (after the rewrite). 336 events, about 110 segments; parity 189, WebKit flaky (one different timing check fails per run), axe 11, Leaflet smoke 11; audit 0 errors. Sanborn: 133 public-domain sheet files in `media/public/sanborn` (LoC scans; editions 1883–1907 and 1907 corrected to 1962), four georeferenced (61, 63, 99, 112); sheets 37, 77, 78 could not be placed (see `USER-TODO.md`).
+Commit 09c7b75 (after the rewrite). 336 events, about 110 segments; parity 189, WebKit flaky (one different timing check fails per run), axe 11, Leaflet smoke 11; audit 0 errors. Sanborn: 133 public-domain sheet files in `media/public/sanborn` (LoC scans; editions 1883–1907 and 1907 corrected to 1962), sheets 57, 61, 63 and 99 have control files in `gis/georef` (61, 63, 99 ship in the app; check 57 and 112); sheets 37, 77, 78 could not be placed (see `USER-TODO.md`).
 
 ## Checks
 
