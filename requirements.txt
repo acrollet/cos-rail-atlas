@@ -1,0 +1,11 @@
+# Python libraries for the pipeline scripts (scripts/, gis/, models/, app/tests/).
+# Setup:  /opt/homebrew/bin/python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+# Then run the scripts with .venv/bin/python, or `. .venv/bin/activate` first.
+numpy==2.5.5
+pillow==13.0.0
+pillow_heif==1.9.0       # reads iPhone HEIC photos (field trips)
+playwright==1.66.0       # browser checks; also run `.venv/bin/playwright install chromium`
+pyproj==3.8.0
+rasterio==1.5.2          # georeferencing and topo overlays
+shapely==2.2.0
+trimesh==5.2.5           # models/check_models.py

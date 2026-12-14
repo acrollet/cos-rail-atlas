@@ -2,16 +2,17 @@
 # Build the atlas app from the last commit (HEAD) in a clean temporary worktree and deploy
 # it to Cloudflare (Worker "cos-rail-atlas", static assets only). Uncommitted work in this
 # checkout is never deployed.
-# Needs: python3 with shapely and pyproj (set PYTHON_BIN_DIR to a venv's bin/ if needed),
+# Needs: the project venv (.venv, from requirements.txt; PYTHON_BIN_DIR overrides it),
 # npm, and `npx wrangler login` with Workers access.
 # Usage: sh scripts/deploy.sh [--dry-run]
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REV="$(git -C "$ROOT" rev-parse --short HEAD)"
 WT="$(mktemp -d)/deploy-$REV"
-[ -n "$PYTHON_BIN_DIR" ] && PATH="$PYTHON_BIN_DIR:$PATH"
-python3 -c 'import shapely, pyproj' || { echo "python3 needs shapely and pyproj"; exit 1; }
-git -C "$ROOT" worktree add --detach "$WT" HEAD >/dev/null
+PYTHON_BIN_DIR="${PYTHON_BIN_DIR:-$ROOT/.venv/bin}"
+[ -d "$PYTHON_BIN_DIR" ] && PATH="$PYTHON_BIN_DIR:$PATH"
+python3 -c 'import shapely, pyproj' || { echo "python3 needs shapely and pyproj: see requirements.txt"; exit 1; }
+git -C "$ROOT" worktree add --quiet --detach "$WT" HEAD
 trap 'git -C "$ROOT" worktree remove --force "$WT"' EXIT
 echo "building $REV in $WT"
 # rebuild.sh ends with the audit, which reports media/local files missing in a fresh

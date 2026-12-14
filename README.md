@@ -58,8 +58,11 @@ What's still missing, and why, is in `GAPS.md`. Mostly it's paper-only material:
 
 ```sh
 git config core.hooksPath .githooks   # enable the media guard once after cloning
+/opt/homebrew/bin/python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt   # once
+. .venv/bin/activate                  # so python3 has shapely, pyproj, rasterio, trimesh
 sh scripts/rebuild.sh                 # regenerate every derived file and run the audit
 sh scripts/rebuild.sh --fetch         # also download missing media (local copies included)
+sh scripts/deploy.sh                  # build the last commit in a clean worktree, publish to cos-rail-atlas.rollett.org
 ```
 
 The order is `merge_candidates` → (`fetch_assets` → `make_derivatives`) → `merge_catalog` → `data_dictionary` → `inventory` → `gis/build_segments` → `audit`. `fetch_assets.py --dry-run` shows what would be downloaded. `promote_assets.py` moves selected public-domain local files to `media/public/` as derivatives. `resolve_dpl.py` and the browser notes in `research/harvest/` document how DPL items were resolved.
