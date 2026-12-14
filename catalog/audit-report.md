@@ -1,8 +1,8 @@
 # Collection audit
 
-- assets in manifest: 1007 ({'downloaded': 972, 'skipped': 35})
+- assets in manifest: 1010 ({'downloaded': 975, 'skipped': 35})
 - public media: 773 MB
-- catalog records: 1885
+- catalog records: 1886
 - data values: 1500
 - errors: 0; warnings: 1; notes: 1
 
