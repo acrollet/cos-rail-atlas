@@ -4,6 +4,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cos-rail-atlas",
   "compatibility_date": "2026-12-08",
+  "routes": [{ "pattern": "cos-rail-atlas.rollett.org", "custom_domain": true }],
   "assets": {
     "directory": "dist",
     "not_found_handling": "404-page"
