@@ -1,0 +1,1 @@
+{"type": "Feature", "properties": {"id": "loop-pp-b", "geometry_source": "TIGER 2024 centreline (approximate); split at Tejon St for routing (the two parts together are the former single line, length unchanged)"}, "geometry": {"type": "LineString", "coordinates": [[-104.823498, 38.833812], [-104.822446, 38.833791], [-104.821785, 38.833759], [-104.821674, 38.833754]]}}

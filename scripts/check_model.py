@@ -89,7 +89,7 @@ for label, d, measure, target, tol in LENGTH_CHECKS:
         print(f'ok  {label}: {v:.2f} (target {target} ±{tol:.0%})')
 
 # 6: GOAL-2 B3, line lengths in the Gazette of 1892-01-01 p.15 (about 5 mi each), measured from Pikes Peak & Tejon
-PATHS = [('GOAL-2 B3: Cañon line, 1891', ['tejon-s1', 'tejon-s2', 'fountain-1', 'nevada-s1', 'broadmoor-old', 'oak-1', 'seventh-1', 'lake-1', 'lakecir-1', 'canon-old-1', 'canon-old-2'], 5.0, 0.15),
+PATHS = [('GOAL-2 B3: Cañon line, 1891', ['tejon-s1', 'tejon-s1b', 'tejon-s2', 'fountain-1', 'nevada-s1', 'broadmoor-old', 'oak-1', 'seventh-1', 'lake-1', 'lakecir-1', 'canon-old-1', 'canon-old-2'], 5.0, 0.15),
          ('GOAL-2 B3: Austin Bluffs line, 1891', ['ppeast-1a', 'ppeast-1b', 'ppeast-2', 'austin-1', 'austin-2', 'austin-3', 'austin-4'], 5.0, 0.15)]
 from route_length import on as _on
 for label, ids, target, tol in PATHS:

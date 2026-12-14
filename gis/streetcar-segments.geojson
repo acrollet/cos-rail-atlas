@@ -8,17 +8,17 @@
 "line": "Downtown loop",
 "street": "E Pikes Peak Ave|W Pikes Peak Ave",
 "from_street": "N Cascade Ave|S Cascade Ave",
-"to_street": "N Nevada Ave|S Nevada Ave",
+"to_street": "N Tejon St|S Tejon St",
 "valid_from": "1903",
 "valid_to": "1932-04-30",
 "confidence": "H",
 "sources": "SRJ 1903 p.647; 1909 bird's-eye",
-"notes": "Loop side on Pikes Peak Ave; SRJ 1903: central loop about 2,500 ft of 75-lb double track",
+"notes": "Loop side on Pikes Peak Ave; SRJ 1903: central loop about 2,500 ft of 75-lb double track; Split at Tejon St for routing: this is the part west of it; the part east of it is a separate segment with the same dates and sources",
 "tracks": "2",
 "tracks_from": null,
 "scope": "street",
 "basis": null,
-"geometry_source": "TIGER 2024 centreline (approximate)"
+"geometry_source": "TIGER 2024 centreline (approximate); split at Tejon St for routing (the two parts together are the former single line, length unchanged)"
 },
 "geometry": {
 "type": "LineString",
@@ -39,6 +39,35 @@
 -104.82384,
 38.833823
 ],
+[
+-104.823498,
+38.833812
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "loop-pp-b",
+"line": "Downtown loop",
+"street": "E Pikes Peak Ave|W Pikes Peak Ave",
+"from_street": "N Tejon St|S Tejon St",
+"to_street": "N Nevada Ave|S Nevada Ave",
+"valid_from": "1903",
+"valid_to": "1932-04-30",
+"confidence": "H",
+"sources": "SRJ 1903 p.647; 1909 bird's-eye",
+"notes": "Loop side on Pikes Peak Ave; SRJ 1903: central loop about 2,500 ft of 75-lb double track; Split at Tejon St for routing: this is the part east of it; the part west of it is a separate segment with the same dates and sources",
+"tracks": "2",
+"tracks_from": null,
+"scope": "street",
+"basis": null,
+"geometry_source": "TIGER 2024 centreline (approximate); split at Tejon St for routing (the two parts together are the former single line, length unchanged)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
 [
 -104.823498,
 38.833812
@@ -193,7 +222,7 @@
 "tracks_from": null,
 "scope": "street",
 "basis": null,
-"geometry_source": "TIGER 2024 centreline (approximate); loop corner joined to loop-pp (10 m); loop corner joined to loop-huerfano (9 m)"
+"geometry_source": "TIGER 2024 centreline (approximate); loop corner joined to loop-pp-b (10 m); loop corner joined to loop-huerfano (9 m)"
 },
 "geometry": {
 "type": "LineString",
@@ -385,45 +414,21 @@
 "line": "Tejon trunk",
 "street": "S Tejon St",
 "from_street": "E Pikes Peak Ave",
-"to_street": "E Moreno Ave",
+"to_street": "E Costilla St",
 "valid_from": "1887-11",
 "valid_to": "1932-04-30",
 "confidence": "M",
 "sources": "1909 bird's-eye; Cafky & Haney 1889 horse-car map (IMG_5633, reference)",
-"notes": "South end toward Fountain Creek bridge; extent of horse line uncertain; south end placed at Brookside (past Mill St and Fountain Creek) from the 1909 view, approximate; Horse line ended near Moreno on the Dec 1889 map; south of Moreno is tejon-s2; Double track: Gazette 1902-03-16 p.4 (page-checked); 1917 map draws Tejon double south to the ca\u00f1on line (reference); double track from the car barn nearly to the college park during 1891 (Gazette 1892-01-01 p.15 (page-checked: system at the end of 1891))",
+"notes": "South end toward Fountain Creek bridge; extent of horse line uncertain; south end placed at Brookside (past Mill St and Fountain Creek) from the 1909 view, approximate; Horse line ended near Moreno on the Dec 1889 map; south of Moreno is tejon-s2; Double track: Gazette 1902-03-16 p.4 (page-checked); 1917 map draws Tejon double south to the ca\u00f1on line (reference); double track from the car barn nearly to the college park during 1891 (Gazette 1892-01-01 p.15 (page-checked: system at the end of 1891)); Split at Costilla St for routing: this is the part north of it; the part south of it is a separate segment with the same dates and sources",
 "tracks": "2",
 "tracks_from": "1891",
 "scope": "street",
 "basis": null,
-"geometry_source": "TIGER 2024 centreline (approximate)"
+"geometry_source": "TIGER 2024 centreline (approximate); split at Costilla St for routing (the two parts together are the former single line, length unchanged)"
 },
 "geometry": {
 "type": "LineString",
 "coordinates": [
-[
--104.823949,
-38.825471
-],
-[
--104.823936,
-38.825705
-],
-[
--104.823911,
-38.826376
-],
-[
--104.823883,
-38.826861
-],
-[
--104.823866,
-38.827133
-],
-[
--104.823817,
-38.827949
-],
 [
 -104.823801,
 38.828222
@@ -475,6 +480,59 @@
 [
 -104.823498,
 38.833812
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "tejon-s1b",
+"line": "Tejon trunk",
+"street": "S Tejon St",
+"from_street": "E Costilla St",
+"to_street": "E Moreno Ave",
+"valid_from": "1887-11",
+"valid_to": "1932-04-30",
+"confidence": "M",
+"sources": "1909 bird's-eye; Cafky & Haney 1889 horse-car map (IMG_5633, reference)",
+"notes": "South end toward Fountain Creek bridge; extent of horse line uncertain; south end placed at Brookside (past Mill St and Fountain Creek) from the 1909 view, approximate; Horse line ended near Moreno on the Dec 1889 map; south of Moreno is tejon-s2; Double track: Gazette 1902-03-16 p.4 (page-checked); 1917 map draws Tejon double south to the ca\u00f1on line (reference); double track from the car barn nearly to the college park during 1891 (Gazette 1892-01-01 p.15 (page-checked: system at the end of 1891)); Split at Costilla St for routing: this is the part south of it; the part north of it is a separate segment with the same dates and sources",
+"tracks": "2",
+"tracks_from": "1891",
+"scope": "street",
+"basis": null,
+"geometry_source": "TIGER 2024 centreline (approximate); split at Costilla St for routing (the two parts together are the former single line, length unchanged)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.823949,
+38.825471
+],
+[
+-104.823936,
+38.825705
+],
+[
+-104.823911,
+38.826376
+],
+[
+-104.823883,
+38.826861
+],
+[
+-104.823866,
+38.827133
+],
+[
+-104.823817,
+38.827949
+],
+[
+-104.823801,
+38.828222
 ]
 ]
 }
@@ -656,18 +714,18 @@
 "id": "west-1",
 "line": "Colorado City-Manitou",
 "street": "W Colorado Ave",
-"from_street": "S Cascade Ave",
+"from_street": "N Spruce St|S Spruce St",
 "to_street": "Manitou Ave",
 "valid_from": "1890-06-22/1890-10",
 "valid_to": "1932-04-30",
 "confidence": "M",
 "sources": "Cobweb Corners 1890 (trial run 1890-06-18); Gazette 1890-06-20 (page-checked: electric cars to start \"some time next week\"); Gazette 1890-10-14 (Manitou cars expected by 1890-10-19); SRJ 1903; 1909 bird's-eye",
-"notes": "Electric 1890; horse to 28th St 1888. Private right of way west of Colorado City not modelled yet; Double track: Gazette 1903-01-01 p.63 (page-checked: double tracking of the Manitou line in 1902); Colorado City stretch double by 1892 (Gazette 1892-01-01 p.6, page-checked); the 1892 text says the Manitou line was doubled nearly the whole distance during 1891 (rebuilt and double-tracked again in 1902); Start of regular electric service is a range: not before the week after 1890-06-20 (Gazette 1890-06-20, read on the page image), and by October 1890 when cars were expected through to Manitou; the 1890-06-19 start in the Cobweb Corners column is contradicted (verification 2026-12-13)",
+"notes": "Electric 1890; horse to 28th St 1888. Private right of way west of Colorado City not modelled yet; Double track: Gazette 1903-01-01 p.63 (page-checked: double tracking of the Manitou line in 1902); Colorado City stretch double by 1892 (Gazette 1892-01-01 p.6, page-checked); the 1892 text says the Manitou line was doubled nearly the whole distance during 1891 (rebuilt and double-tracked again in 1902); Start of regular electric service is a range: not before the week after 1890-06-20 (Gazette 1890-06-20, read on the page image), and by October 1890 when cars were expected through to Manitou; the 1890-06-19 start in the Cobweb Corners column is contradicted (verification 2026-12-13); Split at Spruce St for routing: this is the part west of it; the part east of it is a separate segment with the same dates and sources",
 "tracks": "2",
 "tracks_from": "1891",
 "scope": "street",
 "basis": null,
-"geometry_source": "TIGER 2024 centreline (approximate)"
+"geometry_source": "TIGER 2024 centreline (approximate); split at Spruce St for routing (the two parts together are the former single line, length unchanged)"
 },
 "geometry": {
 "type": "LineString",
@@ -1551,6 +1609,39 @@
 [
 -104.832774,
 38.832715
+],
+[
+-104.83259673826537,
+38.83271225883916
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "west-1b",
+"line": "Colorado City-Manitou",
+"street": "W Colorado Ave",
+"from_street": "S Cascade Ave",
+"to_street": "N Spruce St|S Spruce St",
+"valid_from": "1890-06-22/1890-10",
+"valid_to": "1932-04-30",
+"confidence": "M",
+"sources": "Cobweb Corners 1890 (trial run 1890-06-18); Gazette 1890-06-20 (page-checked: electric cars to start \"some time next week\"); Gazette 1890-10-14 (Manitou cars expected by 1890-10-19); SRJ 1903; 1909 bird's-eye",
+"notes": "Electric 1890; horse to 28th St 1888. Private right of way west of Colorado City not modelled yet; Double track: Gazette 1903-01-01 p.63 (page-checked: double tracking of the Manitou line in 1902); Colorado City stretch double by 1892 (Gazette 1892-01-01 p.6, page-checked); the 1892 text says the Manitou line was doubled nearly the whole distance during 1891 (rebuilt and double-tracked again in 1902); Start of regular electric service is a range: not before the week after 1890-06-20 (Gazette 1890-06-20, read on the page image), and by October 1890 when cars were expected through to Manitou; the 1890-06-19 start in the Cobweb Corners column is contradicted (verification 2026-12-13); Split at Spruce St for routing: this is the part east of it; the part west of it is a separate segment with the same dates and sources",
+"tracks": "2",
+"tracks_from": "1891",
+"scope": "street",
+"basis": null,
+"geometry_source": "TIGER 2024 centreline (approximate); split at Spruce St for routing (the two parts together are the former single line, length unchanged)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.83259673826537,
+38.83271225883916
 ],
 [
 -104.83258,
@@ -2478,7 +2569,7 @@
 "tracks_from": null,
 "scope": "street",
 "basis": null,
-"geometry_source": "TIGER 2024 centreline, shortest path along the street (approximate); end joined to loop-pp at the shared cross street (8 m)"
+"geometry_source": "TIGER 2024 centreline, shortest path along the street (approximate); end joined to loop-pp-b at the shared cross street (8 m)"
 },
 "geometry": {
 "type": "LineString",
@@ -5760,17 +5851,17 @@
 "line": "New Ca\u00f1on line (Cheyenne Blvd)",
 "street": "Cheyenne Blvd",
 "from_street": "S Cascade Ave",
-"to_street": null,
+"to_street": "Fox Ave",
 "valid_from": "1902-05-11/1902-09-30",
 "valid_to": "1932-04-30",
 "confidence": "M",
 "sources": "Gazette 1901-12-29 (checked); 1902-03-16 (checked); Gazette 1902-05-08 p.11 (NewspaperArchive via PPLD; page-checked); Gazette 1902-05-29 p.11 (NewspaperArchive via PPLD; page-checked); Gazette 1902-09-30 p.5 (NewspaperArchive via PPLD; page-checked)",
-"notes": "Double track; to Stratton Park; geometry starts at S Cascade Ave (link from S Tejon not drawn); First cars not found: the new line to Cheyenne canon was to be run from Sunday 1902-05-11 (power for it from the new power house; Gazette 1902-05-08 p.11); called the new Cheyenne canon line on 1902-05-29; in service with transfers at its intersection with the Broadmoor line on the Boulevard by 1902-09-30",
+"notes": "Double track; to Stratton Park; geometry starts at S Cascade Ave (link from S Tejon not drawn); First cars not found: the new line to Cheyenne canon was to be run from Sunday 1902-05-11 (power for it from the new power house; Gazette 1902-05-08 p.11); called the new Cheyenne canon line on 1902-05-29; in service with transfers at its intersection with the Broadmoor line on the Boulevard by 1902-09-30; Split at Fox Ave (the Broadmoor cut-off junction) for routing: this is the part east of it; the part west of it is a separate segment with the same dates and sources",
 "tracks": "2",
 "tracks_from": null,
 "scope": "street",
 "basis": "valid_from is a range: planned first day (1902-05-11) to first page-checked report of service (1902-09-30)",
-"geometry_source": "TIGER 2024 centreline (approximate)"
+"geometry_source": "TIGER 2024 centreline (approximate); split at Fox Ave (the Broadmoor cut-off junction) for routing (the two parts together are the former single line, length unchanged)"
 },
 "geometry": {
 "type": "LineString",
@@ -5878,6 +5969,39 @@
 [
 -104.840194,
 38.803546
+],
+[
+-104.84021567273466,
+38.80353675968677
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "cheyenne-1b",
+"line": "New Ca\u00f1on line (Cheyenne Blvd)",
+"street": "Cheyenne Blvd",
+"from_street": "Fox Ave",
+"to_street": null,
+"valid_from": "1902-05-11/1902-09-30",
+"valid_to": "1932-04-30",
+"confidence": "M",
+"sources": "Gazette 1901-12-29 (checked); 1902-03-16 (checked); Gazette 1902-05-08 p.11 (NewspaperArchive via PPLD; page-checked); Gazette 1902-05-29 p.11 (NewspaperArchive via PPLD; page-checked); Gazette 1902-09-30 p.5 (NewspaperArchive via PPLD; page-checked)",
+"notes": "Double track; to Stratton Park; geometry starts at S Cascade Ave (link from S Tejon not drawn); First cars not found: the new line to Cheyenne canon was to be run from Sunday 1902-05-11 (power for it from the new power house; Gazette 1902-05-08 p.11); called the new Cheyenne canon line on 1902-05-29; in service with transfers at its intersection with the Broadmoor line on the Boulevard by 1902-09-30; Split at Fox Ave (the Broadmoor cut-off junction) for routing: this is the part west of it; the part east of it is a separate segment with the same dates and sources",
+"tracks": "2",
+"tracks_from": null,
+"scope": "street",
+"basis": "valid_from is a range: planned first day (1902-05-11) to first page-checked report of service (1902-09-30)",
+"geometry_source": "TIGER 2024 centreline (approximate); split at Fox Ave (the Broadmoor cut-off junction) for routing (the two parts together are the former single line, length unchanged)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.84021567273466,
+38.80353675968677
 ],
 [
 -104.840323,

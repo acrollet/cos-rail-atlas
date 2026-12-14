@@ -24,12 +24,14 @@
  "shared": {
   "1925-06-06": [
    "seg:loop-pp",
+   "seg:loop-pp-b",
    "seg:loop-cascade",
    "seg:loop-huerfano",
    "seg:loop-nevada"
   ],
   "1903-10-01": [
    "seg:loop-pp",
+   "seg:loop-pp-b",
    "seg:loop-cascade",
    "seg:loop-huerfano",
    "seg:loop-nevada"
