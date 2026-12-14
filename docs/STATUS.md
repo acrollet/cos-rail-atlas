@@ -23,10 +23,14 @@ Published version 1797223827-7d36 (21:50; full timeline, About and disclaimer, 3
 - **NewspaperArchive:** 34 page views in total today.
 - **Stopped at 12:50:** the remaining open items all wait on sources or owner decisions (USER-TODO.md, "From the 2026-12-13 away session" and the sections after it).
 
+## GOAL-4 run log (2026-12-14)
+- Published 1797245181-70e9 (03:46 local): reader text, research merges, app checks C4-D7, third visual review fixes, Leaflet bundled. Cloud: parity 185/185, axe 11/11, Leaflet smoke 11/11. WebKit run is flaky in headless: two runs each failed one different timing check (Ride card wait; Field location list) and the fixer's run passed 185/185; treated as test flakiness, not an app fault, and noted here.
+- Not yet published: geometry kink fixes (commit ae4bc74); they go out with the next publish.
+
 <!-- goal4-table -->
 ## Current state: GOAL-4 checks
 
-Brief: [GOAL-4.md](GOAL-4.md). 24 met, 3 blocked, 4 open.
+Brief: [GOAL-4.md](GOAL-4.md). 25 met, 3 blocked, 3 open.
 
 | Check | State | Evidence or reason | Unblock with |
 |---|---|---|---|
@@ -57,7 +61,7 @@ Brief: [GOAL-4.md](GOAL-4.md). 24 met, 3 blocked, 4 open.
 | E2 one command for cloud tests; rebuild.sh updated | met | rebuild.sh half done: scripts/rebuild.sh uses .venv when it works on the machine (falls back to system python3 with a check for shapely/pyproj/numpy), comments the GOAL-4 build_atlas checks (summaries, headlines, checked values, date_basis), checks the app-data inputs no step regenerates (draw-params.json, day-params.json, every gis/topo/usgs-topo-*.json and its overlay file or tiles), notes that build_app_data runs the fillet and day-params validation, and takes --no-app / SKIP_APP=1 so npm is never run on the Mac. Tested end to end on the device in one foreground call: sh scripts/rebuild.sh --no-app rc 0 in about 4 s (check_model 0 failures, lint 0 faults, 'app data inputs ok: 4 topo editions', audit 0 errors). Open: app/tests/run_all.sh (app worker). app/tests/run_all.sh: npm ci when node_modules is missing, npm run build, check_types, parity.py dist (with its timeline, corners, reader-text and GOAL-4 checks, plus per-suite lines), webkit_checks.py, a11y_axe.py, prototype_smoke.py (Leaflet dist as argument or LEAFLET_DIST, else npm i leaflet@1.9 in a scratch folder); one summary line per suite, non-zero exit on any failure; one line in docs/HOW-TO-RUN.md. Run in the cloud: every suite ran; its two failures (a D2 file left out of the data copy by this worker's tar, a WebKit timeout) were fixed or did not recur; the final runs: build ok, check_types 0 problems, parity 154/154, WebKit 154/154 + 11/11, axe 11/11, Leaflet smoke 10/10. |  |
 | E3 audit warnings | met | scripts/audit.py: 15 warnings -> 1, 0 errors. Fixed: keep_local set on the 6 raw USGS GeoTIFFs (1894 x2, 1901 x2, 1951 24k Pikes Peak, 1948 24k Manitou Springs) in assets/manifest.jsonl; manifest entry ppld-directory-1906-txt for the in-use text layer media/local/directories/1906-07.txt; the orphan media/local/directories/1906-07.pdf (byte-identical to ppld-directory-1906-793014) and the 1890/1892 duplicates moved to media/local/work/_to_delete/ (README.txt lists them; deletion is off). The 6 'same URL' warnings were crops and text layers carrying their parent's URL: audit.py now skips assets with derived_from in that check. Remaining: '35 data values without source_url', explained in the report's notes (all 35 cite a printed page, Cafky & Haney 1983, which has no URL). |  |
 | E4 gitignore | met | .gitignore adds .agent/, .agents/, .claude/, .codex/, .gemini/ (the repo tracks nothing there), app/.impeccable/review/ and app/tests/*.png. git status --short shows no untracked files except the app worker's in-progress files (app/src/data/dayKit.ts, app/tests/fixtures/, app/tests/goal4_checks.py, app/tests/make_topo_fixture.py, app/tests/run_goal4.py) and docs/HOW-TO-RUN.md (E1). The four PNGs already tracked in app/tests/ stay tracked until the lead runs git rm --cached (USER-TODO housekeeping). |  |
-| F1 better 3D models | open |  |  |
+| F1 better 3D models | met | Rebuilt by script from parameters (models/src/common.py rewritten: real wall openings by polygon extrusion, PBR colour/roughness materials, one glTF node per part, provenance 'parts' list mapping every node to its parameters or an 'assumed' entry; assumed parts grey 184). Power house 1902 (0.14 MB, 27 parts, 5 assumed): 13 arched east windows with sash and muntins, pilasters, stepped end walls with coping, 3 arched engine-room end windows, roof rising to the monitor, brick band; stack 32 ft octagonal concrete base + 152 ft steel, 10 ft inside (SRJ 1903 p.649); flared cap shape from ERJ 1909 Plate XV, size assumed (grey); ground = Sanborn 1907 sheet 61 block 300 (no siding drawn). Car house 1902 (0.13 MB, 27 parts, 4 assumed): open front between 2'3" piers and centre column, lintel band, corbel table and flag coping, side walls following the 13 clear heights of the SRJ section, pilasters (Sanborn 24x4 in), 16 in walls (Sanborn), six tracks and open pits (plan), four gabled skylights with two vents each (section; length from Sanborn); door layout, rear openings and Tejon St leads grey. Birney (0.12 MB, 27 parts, 6 assumed): 8 windows with sash and guards, 3 end windows on a chamfered end (Brill fig. 4), folding doors, belt rail, arched roof with hoods, 3 vents, bumpers to 27'9 1/2", headlights, fender and wheel guard, 24 in wheels on 8 ft wheelbase with 12 ft spring-base frames; trolley poles, underframe, seats and floor grey. models/check_models.py extended (node<->part mapping, sourced parameter or assumed flag, grey iff assumed, <=1.5 MB, reference-only sources flagged): 0 failures on the Mac (build_models.py). |  |
 | F2 3D viewer quality | open |  |  |
 | F3 more 3D models where evidenced | open |  |  |
 | F4 3D recorded, not shipped | open |  |  |
@@ -112,16 +116,16 @@ Brief: [GOAL-3.md](GOAL-3.md). 21 met, 1 blocked, 0 open.
 
 Length and geometry checks (scripts/check_model.py, run by every rebuild):
 
-- GOAL A: end of 1891, route miles (Gazette 1890-09-06, 1892-01-01): 20.06 (target 22.0 ±10%)
-- GOAL A: end of 1891, track miles (Gazette 1892-01-01 p.15): 25.37 (target 28.0 ±10%)
-- GOAL A: 1903 track miles (SRJ 1903): 37.57 (target 39.0 ±10%)
-- GOAL-2 A1: PUC road operated 1926-01-01: 24.11 (target 24.56 ±5%)
-- GOAL-2 A1: PUC road operated 1928-01-01: 21.87 (target 22.46 ±5%)
-- GOAL-2 A1: PUC road operated 1930-01-01: 21.87 (target 22.4 ±5%)
-- GOAL-2 B3: Cañon line, 1891: 5.06 (target 5.0 ±15%)
-- GOAL-2 B3: Austin Bluffs line, 1891: 4.69 (target 5.0 ±15%)
+- GOAL A: end of 1891, route miles (Gazette 1890-09-06, 1892-01-01): 20.01 (target 22.0 ±10%)
+- GOAL A: end of 1891, track miles (Gazette 1892-01-01 p.15): 25.31 (target 28.0 ±10%)
+- GOAL A: 1903 track miles (SRJ 1903): 37.52 (target 39.0 ±10%)
+- GOAL-2 A1: PUC road operated 1926-01-01: 24.06 (target 24.56 ±5%)
+- GOAL-2 A1: PUC road operated 1928-01-01: 21.82 (target 22.46 ±5%)
+- GOAL-2 A1: PUC road operated 1930-01-01: 21.82 (target 22.4 ±5%)
+- GOAL-2 B3: Cañon line, 1891: 5.03 (target 5.0 ±15%)
+- GOAL-2 B3: Austin Bluffs line, 1891: 4.67 (target 5.0 ±15%)
 - routes: 13 routes, 77 links checked against their snapshot dates
-- geometry lint: 0 fault(s); 4 listed exception(s)
+- geometry lint: 0 fault(s); 8 listed exception(s)
 - network islands: none unlisted (1871-1971, 0 listed)
 
 ### Open caveats
