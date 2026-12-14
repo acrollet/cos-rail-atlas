@@ -28,7 +28,7 @@ Every place has both `valid_from` and `valid_to`. Where no dated source gives an
 | series | `ser:csi_gross_receipts` | `research/data/all-series.csv` | points (year, value, unit), each with its source |
 | vehicle | `veh:csi-car-45` | `atlas/entities/vehicles.csv` (26 groups, 143 units) | type, builder, year, numbers |
 | person | `per:d-f-mcgarry` | (to add) | role, dates |
-| story | — | deferred | ordered steps of (date, view, selection, text) |
+| story | `story:stratton-1901-02` | `atlas/stories/<slug>.json` | title, dek, date range, ordered steps (date, view state, text, cited ids); see *Stories* |
 
 ## Reader text and research notes (GOAL-4 A1, A2)
 What the public reads carries no research bookkeeping (dates of checks, file names, photo numbers, OCR tags, worker notes).
@@ -74,6 +74,22 @@ Both files are hand-edited JSON; every figure has a `*_basis` that is either `as
 
 ## Topo overlays (`gis/topo/usgs-topo-*.json`)
 Written by `gis/topo/warp_topo.py` (rasterio; masters in `media/local`), read as inputs by `build_app_data.py`: `id`, `year`, `scale`, `bounds` (`[[S,W],[N,E]]`), `source_crs`, `res_m`, `size`, `quads`, `short_sides` (edges where the edition does not reach the common box), `empty_fraction`, `uncovered` (`[W,S,E,N]` of the part of the box the sheet does not cover, drawn transparent; e.g. west of -105.0 for 1909), `source`, `webp_quality`, and either `file` and `bytes` (one image) or, for an overlay over the size limit, `tiles` (2 x 2, each with its own `file`, `bounds`, `size` and `bytes`). `layers.json` in the app gets the box every edition covers (`box`) and each edition's `topo_gaps`.
+
+## Stories (GOAL-5 B2)
+A guided story is a short, ordered walk through the atlas. Each file `atlas/stories/<slug>.json` holds one story:
+
+```
+{"id": "story:<slug>", "title": "...", "dek": "<one sentence, at most 140 characters>",
+ "date_from": "YYYY-MM-DD", "date_to": "YYYY-MM-DD",
+ "steps": [{"date": "YYYY-MM-DD", "view": "map|ride|day|timeline|routes",
+            "sel": "<entity id or null>", "at": [lon, lat, zoom] or null,
+            "t": "HHMM or null (Day view clock)", "route": "<route id or null> (Ride)",
+            "heading": "<at most 60 characters>", "text": "<at most 90 words>",
+            "cites": ["evt:...", "seg:...", "place:...", "rt:...", "src:..."]}]}
+```
+- `sel` is what the view selects (a segment, place, route or event); `at` frames the map (longitude, latitude, zoom); `t` sets the Day clock; `route` is the line ridden in Ride.
+- **Prose over evidence.** Every sentence of `text` states only what its cited records say (the record fields in `atlas/dist/atlas.json`; for Day-view times, the printed timetable figures in `gis/day-params.json` whose basis cites the same source). Uncertainty words of the record ("by", "about", "probably", ranges, "not known") are kept. No bookkeeping or research-process words in reader text. The sentence-by-sentence support for the four stories is listed in `media/local/work/g5/stories/review.md`.
+- `build_atlas.py` loads every story into `atlas.json` under `stories` (keyed by id) and fails the build when: the id is not `story:` + file name; title or dek is missing or the dek is over 140 characters; a story has fewer than 6 or more than 10 steps; a step's date is outside `date_from`..`date_to`; the view is not one of the five; a step has no cites, or cites an id that is not a source, media, segment, operator, place, event, series, service, route or vehicle; the heading is over 60 characters or the text over 90 words; `sel` or `route` is unknown, or a segment or place `sel` does not exist on the step's date; `t` is not HHMM; `at` is not three numbers. The report counts stories and steps.
 
 ## Build
 `python3 scripts/build_atlas.py` → `atlas/dist/atlas.json` and `atlas/dist/report.md` (counts, unparsed dates, unlinked events, entities without evidence, unpublishable media). Non-zero exit on schema errors, including a missing summary or headline, an unknown `checked` value and a place estimate without `date_basis`. `scripts/build_app_data.py` then writes the app's copy (drawn geometry, day and draw parameters). The full order is in `scripts/rebuild.sh` and [HOW-TO-RUN.md](HOW-TO-RUN.md).

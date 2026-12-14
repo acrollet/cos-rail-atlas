@@ -1,0 +1,200 @@
+{
+  "id": "story:up-the-mountain",
+  "title": "Up the mountain",
+  "dek": "The cog railway to the top of Pikes Peak in 1891, and the two inclines that climbed the slopes above Manitou.",
+  "date_from": "1891-01-01",
+  "date_to": "1914-12-31",
+  "steps": [
+    {
+      "date": "1891-06-30",
+      "view": "map",
+      "sel": "seg:mpp-1",
+      "at": [
+        -104.985,
+        38.845,
+        12
+      ],
+      "t": null,
+      "route": null,
+      "heading": "30 June 1891: the first train to the top",
+      "text": "Days before, the Railroad Gazette announced the first excursion on the Manitou & Pike's Peak for 30 June 1891, limited to 100 passengers, at $8 for the round trip from Denver. On that day the first passenger train ran the whole length of the rack railroad to the summit of Pikes Peak, carrying about 65 people, mostly excursionists from Denver. There was a slight snow squall on the way up.",
+      "cites": [
+        "evt:27b0c19c",
+        "evt:27961671",
+        "seg:mpp-1"
+      ]
+    },
+    {
+      "date": "1891-06-30",
+      "view": "map",
+      "sel": "place:cog-summit",
+      "at": [
+        -105.042063,
+        38.841081,
+        15
+      ],
+      "t": null,
+      "route": null,
+      "heading": "At the summit depot",
+      "text": "A photograph by H. S. Poley, titled on the negative \"First train to summit Pike's Peak\", shows the engine John Hulbert and a car at the stone summit depot. The library that holds it dates it 30 June 1891.",
+      "cites": [
+        "evt:76a153c7",
+        "place:cog-summit"
+      ]
+    },
+    {
+      "date": "1895-12-31",
+      "view": "map",
+      "sel": "seg:ruxton-1",
+      "at": [
+        -104.925,
+        38.858,
+        15.5
+      ],
+      "t": null,
+      "route": null,
+      "heading": "A trolley to the cog depot",
+      "text": "In 1895 an electric street railway was added in Manitou, from the end of the Colorado Springs and Manitou trolley line past the principal hotels to the cog road depot. In 1903 this line of about three-quarters of a mile was run by the cog road's management, with power and cars leased from the Colorado Springs & Interurban.",
+      "cites": [
+        "evt:c399a6a4",
+        "evt:7aa09429",
+        "seg:ruxton-1"
+      ]
+    },
+    {
+      "date": "1908-06-22",
+      "view": "map",
+      "sel": "place:incline-base",
+      "at": [
+        -104.9395,
+        38.8576,
+        15
+      ],
+      "t": null,
+      "route": null,
+      "heading": "1908: an incline up Mount Manitou",
+      "text": "The pavilion at the lower end of the Mount Manitou Incline, just north of the Iron Springs, opened on 21 June 1908. The next day the Gazette reported the power plant machinery at the summit being installed and expected the first passenger car to the top later that week.",
+      "cites": [
+        "evt:87439563",
+        "place:incline-base",
+        "place:incline-summit"
+      ]
+    },
+    {
+      "date": "1908-06-28",
+      "view": "map",
+      "sel": "seg:incline-1",
+      "at": [
+        -104.9395,
+        38.8576,
+        15
+      ],
+      "t": null,
+      "route": null,
+      "heading": "Opening day",
+      "text": "The incline railway was formally opened on 28 June 1908, and hundreds made the ascent in the long open cars. A daily schedule with a 40-minute service was to be kept through the season, and moonlight excursions were planned.",
+      "cites": [
+        "evt:a95522bd",
+        "seg:incline-1"
+      ]
+    },
+    {
+      "date": "1911-05-26",
+      "view": "map",
+      "sel": null,
+      "at": [
+        -104.9233,
+        38.8546,
+        15.5
+      ],
+      "t": null,
+      "route": null,
+      "heading": "1911: a second incline, up Red Mountain",
+      "text": "In May 1911 the Gazette reported that R. D. Weir, T. J. Sandford and D. H. Rupp would build a scenic incline from Ruxton Avenue to the summit of Red Mountain, in time for the 1912 season. The plan called for double track, electric power, a trip of 10 minutes each way, and a cost of about $50,000. Its length was printed as 3,200 feet, with the first digit unclear.",
+      "cites": [
+        "evt:dd5f5a01"
+      ]
+    },
+    {
+      "date": "1912-01-27",
+      "view": "map",
+      "sel": "seg:incline-2",
+      "at": [
+        -104.9233,
+        38.8546,
+        15.5
+      ],
+      "t": null,
+      "route": null,
+      "heading": "Building the Red Mountain line",
+      "text": "Work on the Red Mountain Incline began in late January 1912, with 15 April set for the first train. The lower station was to stand opposite the Catholic church on Ruxton Avenue, the cars starting practically from the sidewalk. No report of its opening is known, but in February 1913 the Gazette wrote that the company had operated an incline up Red Mountain.",
+      "cites": [
+        "evt:756ddf5b",
+        "evt:a91ac6a1",
+        "seg:incline-2",
+        "place:redmt-incline-base"
+      ]
+    },
+    {
+      "date": "1912-06-05",
+      "view": "map",
+      "sel": "place:cog-depot",
+      "at": [
+        -104.93,
+        38.857,
+        15
+      ],
+      "t": null,
+      "route": null,
+      "heading": "Pikes Peak Region Day, 1912",
+      "text": "For Pikes Peak Region Day, 5 June 1912, a street car was to leave Huerfano and Tejon at 2 a.m. to meet the cog road's 2:30 a.m. sunrise train. The Manitou Incline cars were to run every 30 minutes each way from 7 a.m. to 10 p.m.",
+      "cites": [
+        "evt:63f5d2c8",
+        "place:cog-depot"
+      ]
+    },
+    {
+      "date": "1913-08-17",
+      "view": "map",
+      "sel": "seg:incline-2",
+      "at": [
+        -104.9233,
+        38.8546,
+        15.5
+      ],
+      "t": null,
+      "route": null,
+      "heading": "Fifty cents, round trip",
+      "text": "The builder, Richard Clough, filed a $7,800 lien on the Red Mountain incline in July 1912. A court named a receiver for the company in February 1913, and a second receiver in May said the road would open by 10 June. By August 1913 it was advertised: round trip 50 cents, children 25 cents, with unlimited stopovers.",
+      "cites": [
+        "evt:756ddf5b",
+        "evt:50d4a436",
+        "evt:a91ac6a1",
+        "evt:1cd2b54e",
+        "evt:1e57a8fa",
+        "seg:incline-2"
+      ]
+    },
+    {
+      "date": "1914-08-30",
+      "view": "map",
+      "sel": "place:redmt-incline-base",
+      "at": [
+        -104.9233,
+        38.8546,
+        15.5
+      ],
+      "t": null,
+      "route": null,
+      "heading": "Sold, and then?",
+      "text": "The receiver set a public auction of the whole railway for 7 August 1914; what the sale brought is not known. Later that month a shop advertised itself at 210 Ruxton Avenue, just opposite the Red Mountain Incline station. When the incline closed is also not known: a later reference map gives 1925, and the 1948 USGS map marks the line abandoned.",
+      "cites": [
+        "evt:6e874ef3",
+        "evt:36b4710b",
+        "evt:de07d417",
+        "seg:incline-2",
+        "place:redmt-incline-base"
+      ]
+    }
+  ]
+}

@@ -188,8 +188,50 @@ for kind, coll in (('segment', segments), ('place', places), ('route', routes)):
         x['summary'] = r['summary'].strip(); x['basis_short'] = (r.get('basis_short') or '').strip() or None
 for k in _sm:
     if k not in segments and k not in places and k not in routes: errors.append(f"summaries.csv: unknown id {k}")
+# guided stories (GOAL-5 B2; docs/DATA-MODEL.md "Stories"): atlas/stories/<slug>.json, each step resting on cited records
+STORY_VIEWS = ('map', 'ride', 'day', 'timeline', 'routes')
+known_ids = set(sources) | set(media) | set(segments) | set(operators) | set(places) | set(events) | set(series) | set(routes) | set(vehicles) | {x['id'] for x in services}
+def _iso(d): return isinstance(d, str) and bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', d))
+def _alive(ent, day):
+    a = ent['valid_from']['from'] or ent['valid_from']['to']; b = ent['valid_to']['to'] or ent['valid_to']['from']
+    return (not a or a <= day) and (not b or day <= b)
+stories = {}
+for p in sorted(glob.glob('atlas/stories/*.json')):
+    name = os.path.basename(p)
+    try: st = json.load(open(p, encoding='utf-8'))
+    except ValueError as x: errors.append(f"story {name}: not valid JSON ({x})"); continue
+    sid = st.get('id') or ''
+    if sid != 'story:' + name[:-5]: errors.append(f"story {name}: id must be story:{name[:-5]}, not {sid!r}")
+    for k in ('title', 'dek'):
+        if not (st.get(k) or '').strip(): errors.append(f"{sid}: no {k}")
+    if len(st.get('dek') or '') > 140: errors.append(f"{sid}: dek is {len(st['dek'])} characters (limit 140)")
+    d0, d1 = st.get('date_from'), st.get('date_to')
+    if not (_iso(d0) and _iso(d1) and d0 <= d1): errors.append(f"{sid}: date_from/date_to must be YYYY-MM-DD with date_from <= date_to"); continue
+    steps = st.get('steps') or []
+    if not 6 <= len(steps) <= 10: errors.append(f"{sid}: {len(steps)} steps (6 to 10 expected)")
+    for i, x in enumerate(steps, 1):
+        w = f"{sid} step {i}"
+        if not _iso(x.get('date')) or not d0 <= x['date'] <= d1: errors.append(f"{w}: date {x.get('date')!r} outside {d0}..{d1}")
+        if x.get('view') not in STORY_VIEWS: errors.append(f"{w}: view {x.get('view')!r} not one of {', '.join(STORY_VIEWS)}")
+        if not (x.get('heading') or '').strip() or len(x['heading']) > 60: errors.append(f"{w}: heading missing or over 60 characters")
+        n = len((x.get('text') or '').split())
+        if not n or n > 90: errors.append(f"{w}: text has {n} words (1 to 90)")
+        cites = x.get('cites') or []
+        if not cites: errors.append(f"{w}: no cites")
+        for c in cites:
+            if c not in known_ids: errors.append(f"{w}: cites unknown id {c}")
+        sel = x.get('sel')
+        if sel is not None:
+            if sel not in known_ids: errors.append(f"{w}: sel {sel} unknown")
+            elif _iso(x.get('date')) and (sel in segments or sel in places) and not _alive((segments.get(sel) or places.get(sel)), x['date']): errors.append(f"{w}: sel {sel} does not exist on {x['date']}")
+        if x.get('route') is not None and x['route'] not in routes: errors.append(f"{w}: route {x['route']} unknown")
+        if x.get('view') == 'ride' and not x.get('route'): errors.append(f"{w}: a ride step needs a route")
+        if x.get('t') is not None and not (isinstance(x['t'], str) and re.fullmatch(r'([01]\d|2[0-3])[0-5]\d', x['t'])): errors.append(f"{w}: t must be HHMM or null")
+        at = x.get('at')
+        if at is not None and not (isinstance(at, list) and len(at) == 3 and all(isinstance(v, (int, float)) for v in at)): errors.append(f"{w}: at must be [lon, lat, zoom] or null")
+    stories[sid] = st
 atlas = {'schema_version': 1, 'vehicles': vehicles, 'sources': sources, 'media': media, 'segments': segments, 'operators': operators, 'places': places,
-         'events': events, 'series': series, 'services': services, 'routes': routes, 'claims': claims}
+         'events': events, 'series': series, 'services': services, 'routes': routes, 'claims': claims, 'stories': stories}
 os.makedirs('atlas/dist', exist_ok=True)
 json.dump(atlas, open('atlas/dist/atlas.json', 'w'), separators=(',', ':'))
 ev = list(events.values())
@@ -202,7 +244,7 @@ rep = ["# Atlas build report (generated)", "",
        f"- events linked to a segment or place: {sum(1 for e in ev if e['segments'] or e['places'])} of {len(ev)}",
        f"- events linked or scoped (system-wide / steam-other): {sum(1 for e in ev if e['segments'] or e['places'] or e.get('scope') in ('system-wide','steam-other'))} of {len(ev)}; unresolved: {sum(1 for e in ev if e.get('scope')=='unresolved' and not (e['segments'] or e['places']))}",
        f"- events with a catalogued source: {sum(1 for e in ev if e['source'])} of {len(ev)}",
-       f"- series: {len(series)} ({sum(len(s['points']) for s in series.values())} points)", f"- services: {len(services)}", f"- routes as operated: {len(routes)} ({len({r['snapshot'] for r in routes.values()})} snapshots; {sum(len(r['segments']) for r in routes.values())} segment links)", f"- claims: {len(claims)}",
+       f"- series: {len(series)} ({sum(len(s['points']) for s in series.values())} points)", f"- services: {len(services)}", f"- routes as operated: {len(routes)} ({len({r['snapshot'] for r in routes.values()})} snapshots; {sum(len(r['segments']) for r in routes.values())} segment links)", f"- claims: {len(claims)}", f"- stories: {len(stories)} ({sum(len(x.get('steps') or []) for x in stories.values())} steps)",
        f"- bundle: {os.path.getsize('atlas/dist/atlas.json')//1024} KB", "",
        "## Events by decade"] + [f"- {k}s: {v}" for k, v in sorted(collections.Counter((e['date']['from'] or e['date']['to'] or '????')[:3] + '0' for e in ev).items())] + \
       ["", "## Unparsed dates"] + [f"- {a}: {b!r}" for a, b in unparsed] + ["", "## Errors"] + [f"- {e}" for e in errors] + ["", "## Notes"] + [f"- {n}" for n in notes]
