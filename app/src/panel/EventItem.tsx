@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+/** Optional text marker (the full timeline wraps search matches in <mark>); identity elsewhere. */
+type Mark = (s: string) => ReactNode;
+const plain: Mark = s => s;
 import type { View } from '../data/load';
 import { rightsShort, type EventView } from '../data/derive';
 
@@ -8,12 +11,12 @@ import { rightsShort, type EventView } from '../data/derive';
  * words; rights as a short phrase with the reason behind a toggle; linked lines and places labelled and de-duplicated. */
 
 const CUT = 420;
-export function EventText({ text, cut = CUT }: { text: string; cut?: number }) {
+export function EventText({ text, cut = CUT, mark = plain }: { text: string; cut?: number; mark?: Mark }) {
   const [all, setAll] = useState(false);
-  if (text.length <= cut || all) return <p className="ev-body">{text}</p>;
+  if (text.length <= cut || all) return <p className="ev-body">{mark(text)}</p>;
   const sp = text.lastIndexOf(' ', cut);
   const head = text.slice(0, sp > cut * 0.7 ? sp : cut).replace(/[\s,;:.(|-]+$/, '');
-  return <p className="ev-body">{head}… <button className="lnk more ev-more" aria-label="Show the whole text" aria-expanded={false} onClick={() => setAll(true)}>more</button></p>;
+  return <p className="ev-body">{mark(head)}… <button className="lnk more ev-more" aria-label="Show the whole text" aria-expanded={false} onClick={() => setAll(true)}>more</button></p>;
 }
 
 export function checkWords(e: EventView): string {
@@ -24,12 +27,12 @@ export function checkWords(e: EventView): string {
   return 'not yet checked against the page';
 }
 
-function Where({ text }: { text: string }) {
+function Where({ text, mark = plain }: { text: string; mark?: Mark }) {
   const [open, setOpen] = useState(false);
   const long = text.length > 60;
   return (
     <div className={`meta ev-where${open ? ' open' : ''}`}>
-      <span className="lbl">Where:</span> <span className="ev-where-t">{text}</span>
+      <span className="lbl">Where:</span> <span className="ev-where-t">{mark(text)}</span>
       {long && <button className="lnk more" aria-expanded={open} onClick={() => setOpen(o => !o)}>{open ? 'less' : 'all'}</button>}
     </div>
   );
@@ -66,17 +69,17 @@ function LinkRow({ label, items, onLink }: { label: string; items: { id: string;
   );
 }
 
-export function EventItem({ e, view, sel, onLink, cut, as = 'div' }: { e: EventView; view: View; sel: string | null; onLink?: (id: string) => void; cut?: number; as?: 'div' | 'li' }) {
+export function EventItem({ e, view, sel, onLink, cut, as = 'div', mark = plain, head }: { e: EventView; view: View; sel: string | null; onLink?: (id: string) => void; cut?: number; as?: 'div' | 'li'; mark?: Mark; head?: 'h3' }) {
   const segs = linkLabels(e.segments.filter(x => x !== sel && view.segs[x]), view);
   const places = linkLabels(e.places.filter(x => x !== sel && view.places[x]), view);
   const rs = rightsShort(e.rights);
-  const Tag = as;
+  const Tag = as, H = head ?? 'div';
   return (
     <Tag className="ev" data-event={e.id}>
       <div className="ev-date">{e.dateText}{e.dateNote && <span className="ev-dnote"> · {e.dateNote}</span>}</div>
-      <div className="ev-h"><span className="ev-hl">{e.headline}</span> <span className="ev-tag">{e.tag}</span></div>
-      {e.where && <Where text={e.where} />}
-      {e.body && <EventText text={e.body} cut={cut} />}
+      <H className="ev-h"><span className="ev-hl">{mark(e.headline)}</span> <span className="ev-tag">{e.tag}</span></H>
+      {e.where && <Where text={e.where} mark={mark} />}
+      {e.body && <EventText text={e.body} cut={cut} mark={mark} />}
       <div className="meta ev-src">
         Source: {e.url ? <a href={e.url} target="_blank" rel="noopener">{e.cite || e.url}</a> : e.cite || 'not recorded'}
         {' · '}<span className="ev-check" data-checked={e.checked || 'none'}>{checkWords(e)}</span>{' · '}confidence {e.confidence}

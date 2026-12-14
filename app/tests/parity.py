@@ -49,6 +49,10 @@ srv, port = serve()
 base = f'http://127.0.0.1:{port}/index.html'
 atlas = json.load(open(os.path.join(DIST, 'data', 'atlas.json')))
 models = json.load(open(os.path.join(DIST, 'data', 'models.json'))).get('models', []) if os.path.exists(os.path.join(DIST, 'data', 'models.json')) else []
+# the 3D models switch (src/features.ts; owner request 2026-12-13): model-viewer checks run only when it is on
+import re as _re_f
+MODELS_ON = bool(_re_f.search(r'models:\s*true', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'features.ts')).read()))
+if not MODELS_ON: models = []
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     page = b.new_page(viewport={'width': 1400, 'height': 900})
@@ -249,9 +253,11 @@ with sync_playwright() as p:
     ph.click('#sheet-handle'); ph.wait_for_timeout(400); sheet_open = box('#sheet')
     ph.click('[role=tab]:has-text("Data")'); ph.wait_for_selector('.roster')
     wide_data = ph.evaluate('() => Math.max(document.documentElement.scrollWidth, document.getElementById("side").scrollWidth)')
-    ph.click('.roster button.lnk'); ph.wait_for_selector('.model-side h2', timeout=20000)
-    mb = box('.modal-body')
-    ph.screenshot(path=os.path.join(os.path.dirname(__file__), 'phone-model.png'))
+    mb = [0, 0, 0, 0]
+    if MODELS_ON:
+        ph.click('.roster button.lnk'); ph.wait_for_selector('.model-side h2', timeout=20000)
+        mb = box('.modal-body')
+        ph.screenshot(path=os.path.join(os.path.dirname(__file__), 'phone-model.png'))
     ok = (sl[3] >= 44 and sl[2] > 300 and mp[3] > 300 and hd[1] < 844 and not small and wide <= 390 and wide_data <= 392
           and sheet_open[3] > 600 and mb[0] >= 0 and mb[2] <= 390 and mb[3] <= 844)
     check('C4: phone layout (390x844): slider, map, bottom sheet, 44 px targets, Data tab and model viewer fit', ok,
@@ -273,8 +279,10 @@ with sync_playwright() as p:
     c = vr.evaluate("() => { const c = window.__atlasMap.getCenter(); return [c.lat, c.lng, window.__atlasMap.getZoom()]; }")
     check('VR: a Sanborn deep link keeps its position', abs(c[0] - 38.84442) < 0.0005 and abs(c[1] + 104.86062) < 0.0005 and abs(c[2] - 16.3) < 0.05, f'{c}')
     vr.close(); vr = fresh('#date=1930-07-01&view=map')
-    ends = rendered(vr, 'ends')
     b0 = vr.evaluate("() => { const b = window.__atlasMap.getBounds(); return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]; }")
+    # the lines that leave the map (data 2026-12-13: traced to the box edge) are marked where the drawing stops: zoom out to see them
+    vr.evaluate("() => { const L = window.__atlasMap; L.fitBounds([[-105.06, 38.59], [-104.70, 38.97]], {duration: 0}); }"); settle(vr)
+    ends = rendered(vr, 'ends')
     check('VR: open line ends are marked; the opening view shows Manitou to Broadmoor', len(ends) > 0 and b0[0] <= -104.92 and b0[1] <= 38.78,
           f'{len(ends)} end markers; view {[round(x, 3) for x in b0]}')
     vr.close(); vr = fresh('#date=1907-07-01&view=map&sel=seg:mt-1')
@@ -337,14 +345,15 @@ with sync_playwright() as p:
     a.focus('#sl'); a.keyboard.press('ArrowRight'); a.wait_for_timeout(1000)
     live = a.evaluate("() => { const e = document.getElementById('date-live'); return [e.getAttribute('aria-live'), e.textContent, document.getElementById('sl').getAttribute('aria-valuetext')]; }")
     check('A11Y: a polite live region announces the date', live[0] == 'polite' and 'Aug 1907' in live[1] and live[2] == 'Aug 1907', f'{live}')
-    a.goto(base + '#date=1910-07-01&view=map&sel=place:csi-power-house-1902'); a.reload(); settle(a)
-    a.focus('#side button:has-text("View 3D reconstruction")'); a.keyboard.press('Enter'); a.wait_for_selector('.model-side h2', timeout=20000); a.wait_for_timeout(800)
-    inside = a.evaluate("() => !!document.activeElement.closest('[role=dialog]')")
-    a.focus('.model-canvas'); az0 = a.evaluate("() => document.querySelector('.model-canvas').dataset.az"); a.keyboard.press('ArrowLeft'); a.wait_for_timeout(100)
-    az1 = a.evaluate("() => document.querySelector('.model-canvas').dataset.az")
-    a.keyboard.press('Escape'); a.wait_for_timeout(300)
-    back = a.evaluate("() => [!document.querySelector('[role=dialog]'), document.activeElement.textContent]")
-    check('A11Y: model viewer takes focus, turns with the arrow keys, closes with Escape and returns focus', inside and az1 is not None and az1 != az0 and back[0] and '3D' in back[1], f'focus inside {inside}, azimuth {az0}->{az1}, after Escape {back}')
+    if MODELS_ON:
+        a.goto(base + '#date=1910-07-01&view=map&sel=place:csi-power-house-1902'); a.reload(); settle(a)
+        a.focus('#side button:has-text("View 3D reconstruction")'); a.keyboard.press('Enter'); a.wait_for_selector('.model-side h2', timeout=20000); a.wait_for_timeout(800)
+        inside = a.evaluate("() => !!document.activeElement.closest('[role=dialog]')")
+        a.focus('.model-canvas'); az0 = a.evaluate("() => document.querySelector('.model-canvas').dataset.az"); a.keyboard.press('ArrowLeft'); a.wait_for_timeout(100)
+        az1 = a.evaluate("() => document.querySelector('.model-canvas').dataset.az")
+        a.keyboard.press('Escape'); a.wait_for_timeout(300)
+        back = a.evaluate("() => [!document.querySelector('[role=dialog]'), document.activeElement.textContent]")
+        check('A11Y: model viewer takes focus, turns with the arrow keys, closes with Escape and returns focus', inside and az1 is not None and az1 != az0 and back[0] and '3D' in back[1], f'focus inside {inside}, azimuth {az0}->{az1}, after Escape {back}')
     a.goto(base + '#date=1925-06-01&view=routes'); a.reload(); settle(a)
     def lum(h):
         c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
@@ -657,13 +666,19 @@ with sync_playwright() as p:
         gc.close()
     # A1: the opening view holds the whole network (every streetcar line, the cog depot, the Incline, the Midland end, every placed place)
     want = [q for sg in atlas['segments'].values() if sg['mode'] == 'streetcar' for q in pts_of(sg['geometry'])]
-    want += pts_of(atlas['segments']['seg:incline-1']['geometry']) + [ppt(i) for i in PL if PL[i].get('lon') is not None]
-    want += [pts_of(atlas['segments']['seg:cm-2']['geometry'])[-1]]
+    # since the wider map (2026-12-13) the opening view is the local network: the streetcar lines and the places within
+    # 3 km of them (depots, Manitou, Broadmoor, the cog depot, the Incline base); the cog summit and the lines running to
+    # the map's edge are reached by zooming out
+    _sx = [q[0] for q in want]; _sy = [q[1] for q in want]
+    _mx, _my = 3000 / (111320 * 0.778), 3000 / 111320
+    _near = lambda q: min(_sx) - _mx <= q[0] <= max(_sx) + _mx and min(_sy) - _my <= q[1] <= max(_sy) + _my
+    want += [q for q in [ppt(i) for i in PL if PL[i].get('lon') is not None] if _near(q)]
+    want += [q for q in pts_of(atlas['segments']['seg:incline-1']['geometry']) if _near(q)][:1]
     for vp_ in ({'width': 1440, 'height': 900}, {'width': 390, 'height': 844}):
         hp = b.new_page(viewport=vp_); hp.goto(base + '#date=1896-07-01&view=map'); settle(hp)
         out = hp.evaluate(VIS, want)
         home = hp.evaluate('() => window.__atlasHome')
-        check(f'VR3 A1: the opening view holds the whole network incl. the cog depot, Incline and Midland end, bounds from the data ({vp_["width"]} px)',
+        check(f'VR3 A1: the opening view holds the local network (streetcars, places within 3 km incl. the cog depot and the Incline base), bounds from the data ({vp_["width"]} px)',
               not out and home and home[0][0] < -104.935, f'{len(out)} of {len(want)} points outside; first {out[:2]}; home {home}')
         hp.close()
     # A2: a sel= link moves the map to the selection (segment and place, desktop and phone)
@@ -673,12 +688,17 @@ with sync_playwright() as p:
                          ('#date=1910-07-01&view=map&sel=place:drg-manitou-depot', {'width': 390, 'height': 844}, [ppt('place:drg-manitou-depot')])):
         sp = b.new_page(viewport=vp_); sp.goto(base + h_); settle(sp); sp.wait_for_timeout(300)
         out = sp.evaluate(VIS, pts); z = sp.evaluate('() => window.__atlasMap.getZoom()')
-        check(f'VR3 A2: a sel= link frames the selection ({h_.split("sel=")[1]}, {vp_["width"]} px)', not out and z >= 14, f'{len(out)} of {len(pts)} outside, zoom {z:.1f}')
+        # a long line (cm-2 runs 17 km to the map's edge since 2026-12-13) is framed whole, filling the view, below zoom 14
+        fill = sp.evaluate("""(P) => { const m = window.__atlasMap, c = m.getContainer(); const q = P.map(p => m.project(p)); const xs = q.map(a => a.x), ys = q.map(a => a.y);
+            return Math.max((Math.max(...xs) - Math.min(...xs)) / c.clientWidth, (Math.max(...ys) - Math.min(...ys)) / c.clientHeight); }""", pts)
+        check(f'VR3 A2: a sel= link frames the selection ({h_.split("sel=")[1]}, {vp_["width"]} px)', not out and (z >= 14 or fill >= 0.4), f'{len(out)} of {len(pts)} outside, zoom {z:.1f}, fills {fill:.2f} of the view')
         sp.close()
     # A3: the Midland (to 1918) and the Midland Terminal (1919-1949) west ends in Manitou carry the "line not drawn beyond" ring
-    ep = fresh('#date=1911-07-01&view=map&at=38.85700,-104.92300,16.00'); e11 = rendered(ep, 'ends')
+    # since 2026-12-13 both lines run up Ute Pass to the map's edge, where the ring now sits
+    _we = min((pts_of(atlas['segments']['seg:cm-2']['geometry'])[0], pts_of(atlas['segments']['seg:cm-2']['geometry'])[-1]), key=lambda q: q[0])
+    ep = fresh(f'#date=1911-07-01&view=map&at={_we[1]:.5f},{_we[0]:.5f},14.00'); e11 = rendered(ep, 'ends')
     set_slider(ep, 1925); e25 = rendered(ep, 'ends'); ep.close()
-    check('VR3 A3: Midland and Midland Terminal west ends in Manitou are marked', 'seg:cm-2' in e11 and 'seg:mt-1' in e25 and 'seg:mt-1' not in e11, f'1911 {e11}, 1925 {e25}')
+    check('VR3 A3: Midland and Midland Terminal west ends (at the edge of the map in Ute Pass) are marked', 'seg:cm-2' in e11 and 'seg:mt-1' in e25 and 'seg:mt-1' not in e11, f'1911 {e11}, 1925 {e25}')
     # A13: on a phone an at= link puts its point in the middle of the map above the sheet, and the link does not drift
     # (since the transfer-slip redesign the phone map ends above the punch strip and sheet, so nothing lies under the sheet)
     ap = b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
@@ -693,14 +713,15 @@ with sync_playwright() as p:
         x.goto(base + h); x.wait_for_function(JS_READY, timeout=30000); x.wait_for_timeout(400); return x
     PHONE = {'width': 390, 'height': 844}
     # B1 and B3: the model's provenance column is not under the canvas; list parameters read as lists
-    x = pg('#date=1907-07-01&view=model&model=csi-power-house-1902'); x.wait_for_selector('.model-side table.prov')
-    r = x.evaluate("""() => { const s = document.querySelector('.model-side').getBoundingClientRect(), c = document.querySelector('.model-canvas').getBoundingClientRect();
-        const kids = [...document.querySelectorAll('.model-side > *')].map(e => e.getBoundingClientRect().left);
-        return [Math.min(...kids) - s.left, c.right - s.left, document.querySelector('.model-side table.prov').getBoundingClientRect().right - s.right]; }""")
-    prov = x.inner_text('.model-side table.prov')
-    check('VR3 B1: the model provenance column lies beside the canvas, not under it', r[0] >= 0 and r[1] <= 1 and r[2] <= 1, f'{r}')
-    check('VR3 B3: list parameter values are separated (32 × 12 in; pairs in brackets)', ('32 × 12 in' in prov or '32.0 × 12.0 in' in prov) and '(0' in prov, prov[:80].replace('\n', ' '))
-    x.close()
+    if MODELS_ON:
+        x = pg('#date=1907-07-01&view=model&model=csi-power-house-1902'); x.wait_for_selector('.model-side table.prov')
+        r = x.evaluate("""() => { const s = document.querySelector('.model-side').getBoundingClientRect(), c = document.querySelector('.model-canvas').getBoundingClientRect();
+            const kids = [...document.querySelectorAll('.model-side > *')].map(e => e.getBoundingClientRect().left);
+            return [Math.min(...kids) - s.left, c.right - s.left, document.querySelector('.model-side table.prov').getBoundingClientRect().right - s.right]; }""")
+        prov = x.inner_text('.model-side table.prov')
+        check('VR3 B1: the model provenance column lies beside the canvas, not under it', r[0] >= 0 and r[1] <= 1 and r[2] <= 1, f'{r}')
+        check('VR3 B3: list parameter values are separated (32 × 12 in; pairs in brackets)', ('32 × 12 in' in prov or '32.0 × 12.0 in' in prov) and '(0' in prov, prov[:80].replace('\n', ' '))
+        x.close()
     # B5: long event text ends with an ellipsis and a "more" button that shows the rest
     x = pg('#date=1912-07-01&view=map&sel=seg:fontanero-2')
     n0 = x.locator('#side button.ev-more').count(); t0 = x.inner_text('#side')
@@ -933,6 +954,13 @@ with sync_playwright() as p:
     _draw = json.load(open(os.path.join(DIST, 'data', 'draw.json')))
     _cc.data_checks(atlas, _draw, check)
     _cc.app_checks(b, base, atlas, _draw, DIST, check, errors, settle, dset)
+    # ---- full timeline (view=timeline), About and disclaimer, 3D models switch: tests/timeline_checks.py ----
+    import timeline_checks; timeline_checks.run(b, base, port, atlas, check, errors)
+    timeline_checks.run_about(b, base, port, check, errors, MODELS_ON)
+    if not MODELS_ON: timeline_checks.run_models_off(b, base, port, check, errors)
+    timeline_checks.run_credit(b, base, port, check, errors)
+    timeline_checks.run_selection(b, base, port, check, errors)
+    # ---- end full timeline ----
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'last-run.png'))
     check('no page errors or external requests', not errors, '; '.join(errors[:5]))
     b.close()

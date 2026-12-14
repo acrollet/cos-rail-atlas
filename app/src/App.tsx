@@ -7,7 +7,7 @@ import { MapView, legacyHash, type Base, type MapPos } from './map/MapView';
 const DECADES = [1870, 1880, 1890, 1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970];
 import { Panel, type Tab } from './panel/Panel';
 const ModelViewer = lazy(() => import('./models/ModelViewer').then(m => ({ default: m.ModelViewer })));
-import { readHash, writeHash, setHash, cancelHash, type ViewName } from './hash';
+import { readHash, writeHash, setHash, pushHash, cancelHash, type ViewName } from './hash';
 import { rideSteps, distM } from './data/geo';
 import type { Here } from './panel/RideField';
 import { ViewpointCard, ViewpointList } from './map/Viewpoint';
@@ -16,6 +16,14 @@ import { trainLabel } from './panel/DayPanel';
 import type { DayMark } from './map/MapView';
 import { buildScene, kindWord } from './data/dayscene';
 import { DayLegend } from './panel/DayPanel';
+// ---- full timeline (view=timeline) ----
+import type { TlLink } from './hash';
+import './timeline/nav.css';
+const Timeline = lazy(() => import('./timeline/Timeline').then(m => ({ default: m.Timeline })));
+const TL0: TlLink = { q: '', from: null, to: null, f: '', id: null };
+// ---- end full timeline ----
+import { AboutButton, AboutHost, linkAsksAbout } from './about/About';
+import { FEATURES } from './features';
 
 /** The user's motion preference, read when used (it can change while the page is open). */
 export const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,7 +54,8 @@ export function App() {
   const [scope, setScope] = useState<'all' | Scope>('all');
   const [fitKey, setFitKey] = useState(init.sel && !init.at ? 1 : 0);
   const [pos, setPos] = useState<MapPos | null>(init.at ?? null);
-  const [model, setModel] = useState<string | null>(init.view === 'model' ? init.model ?? null : null);
+  // with the 3D models switched off (features.ts), view=model opens the time map at the link's date
+  const [model, setModel] = useState<string | null>(FEATURES.models && init.view === 'model' ? init.model ?? null : null);
   const [playing, setPlaying] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [jump, setJump] = useState<MapPos | null>(null);
@@ -62,6 +71,17 @@ export function App() {
   const day = useMemo(() => (view ? dayTable(view.allServices, t) : null), [view, t]);
   const ck = clock ?? (day ? printedMinutes(day)[0] ?? 0 : 0);
   const ckRef = useRef(ck); ckRef.current = ck;
+  // selection history (owner feedback 2026-12-13 21:11): the current selection, and whether the next link write pushes
+  const selRef = useRef(sel); selRef.current = sel;
+  const pushSel = useRef(false);
+  const clearSel = useCallback(() => {
+    setSel(null);
+    requestAnimationFrame(() => (document.querySelector('#side [role=tab][aria-selected=true]') as HTMLElement | null)?.focus());
+  }, []);
+  // full timeline: open or not, and its state (search, years, filters, item) as written in the link
+  const [tlOpen, setTlOpen] = useState(init.view === 'timeline');
+  const [tl, setTl] = useState<TlLink>(init.tl ?? TL0);
+  const onTl = useCallback((s: Partial<TlLink>) => setTl(x => ({ ...x, ...s })), []);
 
   useEffect(() => { loadView().then(setView).catch(e => setErr(String(e))); }, []);
 
@@ -76,6 +96,7 @@ export function App() {
   // a link followed inside the page (hashchange) re-applies the state it names
   useEffect(() => {
     const on = () => {
+      if (linkAsksAbout(location.hash) && !/(^#|&)(date|view|y)=/.test(location.hash)) return;   // #about alone: the dialog opens over the current view
       cancelHash();
       const h = readHash(location.hash);
       if (h.t != null) setT(h.t);
@@ -86,31 +107,36 @@ export function App() {
       if (rr) { setRideRoute(rr); setRideStep((h.step ?? 1) - 1); }
       if (h.view === 'field' && h.pt) setHere({ lat: h.pt[0], lon: h.pt[1], source: 'link' });
       if (h.view === 'schematic' || h.view === 'routes') setRouteMode(h.view === 'schematic' ? 'schematic' : 'map');
-      setModel(h.view === 'model' ? h.model ?? null : null);
+      setModel(FEATURES.models && h.view === 'model' ? h.model ?? null : null);
       if (h.clock != null) setClock(h.clock);
+      setTlOpen(h.view === 'timeline'); if (h.view === 'timeline') setTl(h.tl ?? TL0);
       if (h.at) { setPos(h.at); setJump(h.at); } else if (h.sel && !rr) setFitKey(k => k + 1);
     };
     window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
+    // Back over an entry made by pushHash (a selection) fires popstate; the state it names is applied the same way
+    window.addEventListener('popstate', on);
+    return () => { window.removeEventListener('hashchange', on); window.removeEventListener('popstate', on); };
   }, []);
 
   useEffect(() => {
-    const v: ViewName = model ? 'model' : tab === 'data' && !sel ? 'data' : tab === 'routes' ? (routeMode === 'schematic' ? 'schematic' : 'routes')
+    const v: ViewName = tlOpen ? 'timeline' : model ? 'model' : tab === 'data' && !sel ? 'data' : tab === 'routes' ? (routeMode === 'schematic' ? 'schematic' : 'routes')
       : tab === 'ride' && !sel ? 'ride' : tab === 'field' && !sel ? 'field' : tab === 'day' && !sel ? 'day' : 'map';
     // privacy (visual review 2, B2): a GPS position is never written into the link. The map centres on the fix, and
     // its centre would otherwise go out as at=, so no at= is written while the map centre is within 2 km of any fix
     // taken in this page (pt= is never written for a GPS point either).
     const nearFix = !!pos && gpsFixes.current.some(g => distM([g[1], g[0]], [pos.lon, pos.lat]) < 2000);
-    const h = writeHash({ t, view: v, at: nearFix ? null : pos, sel: v === 'ride' ? rideRoute : sel, base, model, step: rideRoute ? rideStep + 1 : null,
-      pt: here && here.source !== 'gps' ? [here.lat, here.lon] : null, clock: v === 'day' ? (clock ?? (day ? ck : null)) : null });
+    const h = writeHash({ t, view: v, at: nearFix || tlOpen ? null : pos, sel: v === 'ride' ? rideRoute : sel, base, model, step: rideRoute ? rideStep + 1 : null,
+      pt: here && here.source !== 'gps' ? [here.lat, here.lon] : null, clock: v === 'day' ? (clock ?? (day ? ck : null)) : null, tl: tlOpen ? tl : null });
     // owner bug report 2026-12-13 (Safari SecurityError): while the year or the day plays, the date and the clock are not
     // written on every tick; they are written once play stops. Slider, clock and map moves are written once they settle.
     if (playing || dayPlaying) { played.current = true; return; }
-    const prev = lastHash.current; lastHash.current = { t, pos, clock, rest: [tab, sel, base, model, routeMode, rideRoute, rideStep, here, !!day].map(x => JSON.stringify(x ?? null)).join('|') };
+    // the timeline's search text and year range are continuous (typing, dragging): written once they settle
+    const prev = lastHash.current; lastHash.current = { t, pos, clock, rest: [tab, sel, base, model, routeMode, rideRoute, rideStep, here, !!day, tlOpen, tl.f, tl.id].map(x => JSON.stringify(x ?? null)).join('|') };
     const continuous = !!prev && prev.rest === lastHash.current.rest && !played.current;
     played.current = false;
-    setHash(h, continuous);
-  }, [t, tab, pos, sel, base, model, routeMode, rideRoute, rideStep, here, clock, day, ck, playing, dayPlaying]);
+    // a selection opened by a click from no selection gets its own history entry, so Back undoes it
+    if (pushSel.current && sel) { pushSel.current = false; pushHash(h); } else setHash(h, continuous);
+  }, [t, tab, pos, sel, base, model, routeMode, rideRoute, rideStep, here, clock, day, ck, playing, dayPlaying, tlOpen, tl]);
 
   // a day at the depot plays continuously at the chosen speed (clock minutes a second), drawn every frame from a
   // fractional clock; the whole minute goes into state (and the link once play stops). With reduced motion it steps from
@@ -173,6 +199,16 @@ export function App() {
     const id = window.setTimeout(() => { const m = say(true); setDaySaid(`Clock ${fmtClock(ck)}. ${m.length ? m.join('; ') : 'No train at a depot.'}`); }, 600);
     return () => clearTimeout(id);
   }, [ck, dayPlaying, tab, day]);
+  // Escape clears a selection, unless a dialog, the viewpoint card, the timeline or follow mode has it
+  useEffect(() => {
+    if (!sel) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || follow || vp || model || tlOpen || document.querySelector('[role=dialog], .about-back')) return;
+      e.preventDefault(); clearSel();
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [sel, follow, vp, model, tlOpen, clearSel]);
   const dayMarks = useMemo<DayMark[] | null>(() => {
     if (!view || !day || tab !== 'day' || sel) return null;
     return depotsAt(day, ck).flatMap(dp => {
@@ -205,6 +241,7 @@ export function App() {
 
   const select = useCallback((id: string, fit = false) => {
     if (!view) return;
+    if (!selRef.current) pushSel.current = true;
     if (view.routes[id]) { setSel(id); if (fit) setFitKey(k => k + 1); return; }
     const o = view.segs[id] ?? view.places[id];
     if (!o) return;
@@ -250,18 +287,28 @@ export function App() {
   const routeColours = (tab === 'routes' && !!(sel && view.routes[sel] ? sel : nearestSnapshotOf(t))) || (tab === 'ride' && !!rideRoute && !sel);
   const label = (hasMonthlyEvents(view, y) ? MO[t % 12] + ' ' : '') + y;
   const goodOn = sel ? (view.segs[sel]?.name ?? view.places[sel]?.name ?? view.routes[sel]?.name ?? null) : null;
-  return (
-    <div id="app" className={[sheetOpen ? 'sheet-open' : '', vp ? 'vp-open' : ''].join(' ').trim() || undefined}>
+  return (<>
+    {tlOpen && <Suspense fallback={<div id="tl" className="tl"><p className="meta" style={{ padding: 20 }} role="status">Loading the timeline…</p></div>}>
+      <Timeline view={view} state={tl} onState={onTl} onMap={() => setTlOpen(false)} /></Suspense>}
+    <AboutHost />
+    <div id="app" className={[sheetOpen ? 'sheet-open' : '', vp ? 'vp-open' : ''].join(' ').trim() || undefined}
+      style={tlOpen ? { visibility: 'hidden' } : undefined} aria-hidden={tlOpen || undefined}>
       <header>
         <div className="band">
-          <h1>Colorado Springs passenger rail atlas<small>Streetcars, steam, cog and incline · 1871–1971</small></h1>
+          <div className="band-title">
+            <h1>Colorado Springs passenger rail atlas<small>Streetcars, steam, cog and incline · 1871–1971</small></h1>
+            <div className="band-links">
+              <nav className="views" aria-label="Views"><a href="#view=map" aria-current="page" onClick={e => e.preventDefault()}>Map</a><a href="#view=timeline" onClick={e => { e.preventDefault(); setTlOpen(true); }}>Timeline</a></nav>
+              <AboutButton />
+            </div>
+          </div>
           <div className="ctl">
             <label>Base <select id="base" aria-label="Base layer" value={base} onChange={e => setBase(e.target.value as Base)}>
               <option value="roads">Modern streets</option><option value="topo">USGS topo (nearest edition)</option><option value="sanborn">Sanborn 1907 sheets</option>
             </select></label>
             {routeColours
               ? <span className="leg" id="leg-routes"><i className="rt" />lines in route colours (key in the panel); other track faded</span>
-              : <><span className="leg"><i />streetcar</span><span className="leg"><i className="s" />steam, cog, incline</span></>}
+              : <><span className="leg"><i />streetcar</span><span className="leg"><i className="s" />steam</span><span className="leg"><i className="cog" />cog, incline</span></>}
             <span className="leg"><i className="d" />low confidence</span><span className="leg" title="Modern streets appear from the year their subdivision plat was recorded (City of Colorado Springs records). A plat is a street on paper, not always built yet. Dashed streets have no plat date and show in every year."><i className="r" />street (from plat year)</span><span className="leg" title="The line continues, but its route here is not known or not drawn; hover the marker for the reason"><i className="o" />line not drawn beyond</span><span className="leg"><i className="pl" />place</span><span className="leg"><i className="ph" />photo</span>
           </div>
           <div className="serial">
@@ -272,7 +319,8 @@ export function App() {
         <div id="date-live" className="sr-only" role="status" aria-live="polite">{said}</div>
       </header>
       <MapView view={view} t={t} base={base} sel={sel} fitKey={fitKey} initialPos={init.at ?? null} jump={jump}
-        onSelect={id => select(id)} onMove={setPos} onModel={setModel}
+        onSelect={id => select(id)} onMove={setPos} onEmpty={sel ? clearSel : undefined}
+        onModel={id => { if (FEATURES.models) setModel(id); else { const p = view.models.find(m => m.id === id)?.subjects.find(s => view.places[s]); if (p) select(p); } }}
         routesSnap={tab === 'routes' ? (sel && view.routes[sel] ? view.routes[sel].snapshot : nearestSnapshotOf(t)) : tab === 'ride' && rideRoute && !sel ? view.routes[rideRoute]?.snapshot ?? null : null}
         rideRoute={tab === 'ride' && !sel ? rideRoute : null} focusSeg={rideSeg}
         here={tab === 'field' && here ? [here.lon, here.lat] : null} picking={tab === 'field' && picking}
@@ -314,7 +362,7 @@ export function App() {
             onKeyDown={e => { if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); setT(x => Math.max(T0, Math.min(T1, x + (e.key === 'PageUp' ? 12 : -12)))); } }} />
         </div>
       </div>
-      {model && <Suspense fallback={<div className="modal"><p className="meta" role="status">Loading the 3D viewer…</p></div>}><ModelViewer models={view.models} id={model} onPick={setModel} onClose={() => setModel(null)} /></Suspense>}
+      {FEATURES.models && model && <Suspense fallback={<div className="modal"><p className="meta" role="status">Loading the 3D viewer…</p></div>}><ModelViewer models={view.models} id={model} onPick={setModel} onClose={() => setModel(null)} /></Suspense>}
     </div>
-  );
+  </>);
 }

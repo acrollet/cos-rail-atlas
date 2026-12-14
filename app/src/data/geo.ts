@@ -1,6 +1,7 @@
 // Small plane-geometry helpers for the ride and field views. Distances use a local equirectangular projection
 // (good to well under 1% over the few kilometres of the map area).
 import type { View } from './load';
+import type { OpenEnd } from './types';
 
 export type LonLat = [number, number];
 const R = 6371008.8;
@@ -127,16 +128,42 @@ export function rideSteps(view: View, routeId: string, exclude?: Set<string>): R
  *  Lines that run on out of the area (main lines to Denver and Pueblo, the cog line up the peak) count by their ends
  *  and places only, so the view holds the local network rather than the whole state. */
 export function homeBounds(view: View): [LonLat, LonLat] {
+  // the opening view is the local network: the streetcar lines, then the places, line ends and steam lines near them
+  // (within 3 km of the streetcar network's box: the depots, Manitou, Broadmoor, the cog depot, the Incline base).
+  // Lines and places beyond (the cog stations up to the summit, intercity lines to the map's edge) are reached by
+  // zooming out (data revised 2026-12-13 with a wider map box).
   let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
   const add = ([x, y]: LonLat) => { w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); };
   const segs = Object.values(view.segs);
   for (const sg of segs) if (sg.mode === 'streetcar') for (const ln of linesOf(sg.geometry)) ln.forEach(add);
-  for (const p of Object.values(view.places)) if (p.lat != null && p.lon != null) add([p.lon, p.lat]);
-  for (const x of view.ends) add([x.lon, x.lat]);
   if (!Number.isFinite(w)) return [[-104.93, 38.77], [-104.76, 38.88]];
   const core: [LonLat, LonLat] = [[w, s], [e, n]];
-  const mx = 2000 / (111320 * Math.cos(rad((s + n) / 2))), my = 2000 / 111320;
-  const near = ([x, y]: LonLat) => x >= core[0][0] - mx && x <= core[1][0] + mx && y >= core[0][1] - my && y <= core[1][1] + my;
-  for (const sg of segs) if (sg.mode !== 'streetcar') { const pts = linesOf(sg.geometry).flat(); if (pts.length && pts.every(near)) pts.forEach(add); }
+  const within = (km: number) => {
+    const mx = km * 1000 / (111320 * Math.cos(rad((core[0][1] + core[1][1]) / 2))), my = km * 1000 / 111320;
+    return ([x, y]: LonLat) => x >= core[0][0] - mx && x <= core[1][0] + mx && y >= core[0][1] - my && y <= core[1][1] + my;
+  };
+  const near3 = within(3), near2 = within(2);
+  for (const p of Object.values(view.places)) if (p.lat != null && p.lon != null && near3([p.lon, p.lat])) add([p.lon, p.lat]);
+  for (const x of view.ends) if (near3([x.lon, x.lat])) add([x.lon, x.lat]);
+  for (const sg of segs) if (sg.mode !== 'streetcar') { const pts = linesOf(sg.geometry).flat(); if (pts.length && pts.every(near2)) pts.forEach(add); }
   return [[w, s], [e, n]];
+}
+
+/** "Line not drawn beyond" ends where a line leaves the map: an end of a railway line within 300 m of the map's box
+ *  (layers.box), with no ring already there. The lines run on beyond the box (data revised 2026-12-13: intercity lines
+ *  traced to the box edge), so the edge is where the drawing stops, not the railway. */
+export function edgeEnds(view: View): OpenEnd[] {
+  const box = view.layers.box; if (!box) return [];
+  const [[w, s], [e, n]] = box, my = 300 / 111320, mx = 300 / (111320 * Math.cos(rad((s + n) / 2)));
+  const atEdge = ([x, y]: LonLat) => x - w < mx || e - x < mx || y - s < my || n - y < my;
+  const have = (x: number, y: number) => view.ends.some(q => Math.abs(q.lon - x) < mx / 10 && Math.abs(q.lat - y) < my / 10);
+  const out: OpenEnd[] = [];
+  for (const sg of Object.values(view.segs)) {
+    if (sg.mode === 'streetcar') continue;
+    for (const ln of linesOf(sg.geometry)) for (const p of [ln[0], ln[ln.length - 1]]) {
+      if (!p || !atEdge(p) || have(p[0], p[1]) || out.some(q => q.seg === sg.id && q.lon === p[0] && q.lat === p[1])) continue;
+      out.push({ seg: sg.id, lon: p[0], lat: p[1], reason: 'The line runs on beyond the edge of the map; it is not drawn further.' });
+    }
+  }
+  return out;
 }

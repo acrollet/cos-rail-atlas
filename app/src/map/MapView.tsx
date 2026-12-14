@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { FEATURES } from '../features';
 import maplibregl, { type Map as MLMap, type ExpressionSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { View } from '../data/load';
@@ -40,6 +41,8 @@ interface Props {
   onPick?: (lat: number, lon: number) => void;
   viewpoint?: PhotoView | null; // photo viewpoint: fly to the camera position (and, where stated, turn to its bearing)
   onViewpoint?: (id: string) => void;
+  /** a click on the map that hits no line, place, route, footprint or photo */
+  onEmpty?: () => void;
   dayMarks?: DayMark[] | null; // a day at the depot: depots with a train arriving, standing or departing at the clock minute
   /** a day at the depot: the moving scene, the clock (fractional minutes, read every frame), whether it runs smoothly
    *  (playing without reduced motion), the whole clock minute (redraw when it changes) and the vehicle followed */
@@ -56,6 +59,8 @@ export const HERE_R = 150;
 
 /** Streetcars print in the slip's ink, steam in its second ink; the red overprint marks the selection. */
 const INK = '#231f1c', BLUE = '#24467a', RED = '#9e1c24', MAPGROUND = '#f5d6c6';
+/** Cog railway and inclines (owner 2026-12-13): their own ink, a thin line with rack teeth across it. */
+export const COG = '#2f6b3f';
 const corners = (b: [[number, number], [number, number]]): [[number, number], [number, number], [number, number], [number, number]] => {
   const [[s, w], [n, e]] = b;
   return [[w, n], [e, n], [e, s], [w, s]];
@@ -77,13 +82,13 @@ export function legacyHash(): string {
   return parts.length ? '#' + parts.join('&') : '';
 }
 
-export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onFail, routesSnap = null, rideRoute = null, focusSeg = null, here = null, picking = false, onPick, viewpoint = null, onViewpoint, dayMarks = null, day = null, children }: Props) {
+export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onEmpty, onFail, routesSnap = null, rideRoute = null, focusSeg = null, here = null, picking = false, onPick, viewpoint = null, onViewpoint, dayMarks = null, day = null, children }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const ready = useRef(false);
   const [failed, setFailed] = useState<string | null>(null);
-  const cb = useRef({ onSelect, onMove, onModel, onPick, picking, onViewpoint });
-  cb.current = { onSelect, onMove, onModel, onPick, picking, onViewpoint };
+  const cb = useRef({ onSelect, onMove, onModel, onPick, picking, onViewpoint, onEmpty });
+  cb.current = { onSelect, onMove, onModel, onPick, picking, onViewpoint, onEmpty };
   const layer = useRef<DayLayer | null>(null);
   const vehicleAt = useRef<(p: { x: number; y: number }) => VehicleNow | null>(() => null);
   const followRef = useRef<string | null>(null);
@@ -92,7 +97,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
   useEffect(() => {
     const segFeatures: GeoJSON.Feature[] = Object.values(view.segs).map(s => ({
       type: 'Feature', geometry: s.geometry,
-      properties: { id: s.id, name: s.name, steam: s.mode !== 'streetcar', low: s.confidence === 'low', a: s.a, b: s.b },
+      properties: { id: s.id, name: s.name, steam: s.mode !== 'streetcar', cog: s.mode === 'cog' || s.mode === 'incline', low: s.confidence === 'low', a: s.a, b: s.b },
     }));
     const placeFeatures: GeoJSON.Feature[] = Object.values(view.places).filter(p => p.lat != null && p.lon != null).map(p => ({
       type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon as number, p.lat as number] },
@@ -105,7 +110,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     const footprints: GeoJSON.Feature[] = view.models.filter(x => x.footprint).map(x => {
       const pl = x.subjects.map(id => view.places[id]).find(Boolean);
       return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[...(x.footprint as [number, number][]), (x.footprint as [number, number][])[0]]] },
-        properties: { id: x.id, name: '3D model: ' + x.title, a: pl?.a ?? 0, b: pl?.b ?? 99999, h: x.height_m ?? 0, hs: !!x.height_sourced } };
+        properties: { id: x.id, name: (FEATURES.models ? '3D model: ' : '') + x.title, a: pl?.a ?? 0, b: pl?.b ?? 99999, h: x.height_m ?? 0, hs: !!x.height_sourced } };
     });
     // routes as operated: one feature per (route, segment); routes sharing a segment are drawn side by side
     const routeFeatures: GeoJSON.Feature[] = [];
@@ -164,9 +169,12 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           { id: 'seg-case', type: 'line', source: 'segs', layout: { visibility: 'none', 'line-cap': 'round' }, paint: { 'line-color': CASING, 'line-width': 7, 'line-opacity': 0.85 } },
           { id: 'seg-sel', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': RED, 'line-width': 11 }, layout: { 'line-cap': 'round' } },
           { id: 'seg-solid', type: 'line', source: 'segs', filter: ['!', ['get', 'low']],
-            paint: { 'line-color': ['case', ['get', 'steam'], BLUE, INK], 'line-width': ['case', ['get', 'steam'], 3.5, 4] }, layout: { 'line-cap': 'round' } },
+            paint: { 'line-color': ['case', ['get', 'cog'], COG, ['get', 'steam'], BLUE, INK], 'line-width': ['case', ['get', 'cog'], 2.5, ['get', 'steam'], 3.5, 4] }, layout: { 'line-cap': 'round' } },
           { id: 'seg-low', type: 'line', source: 'segs', filter: ['get', 'low'],
-            paint: { 'line-color': ['case', ['get', 'steam'], BLUE, INK], 'line-width': ['case', ['get', 'steam'], 3.5, 4], 'line-dasharray': [1.5, 1.75] } },
+            paint: { 'line-color': ['case', ['get', 'cog'], COG, ['get', 'steam'], BLUE, INK], 'line-width': ['case', ['get', 'cog'], 2.5, ['get', 'steam'], 3.5, 4], 'line-dasharray': [1.5, 1.75] } },
+          // the rack: short teeth across the cog and incline lines (a wide line dashed into ticks)
+          { id: 'seg-rack', type: 'line', source: 'segs', filter: ['get', 'cog'],
+            paint: { 'line-color': COG, 'line-width': 8, 'line-dasharray': [0.25, 0.9] } },
           // ride the line: a wide red overprint band under the route marks the current segment
           { id: 'ride-cur', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': RED, 'line-width': 18, 'line-opacity': 0.4 }, layout: { 'line-cap': 'round' } },
           { id: 'routes-case', type: 'line', source: 'routes', filter: ['==', ['get', 'snap'], ''],
@@ -224,7 +232,12 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       m.on('mouseleave', l, () => { m.getCanvas().style.cursor = ''; tip.remove(); });
     }
     // field mode: a click picks the point (and does nothing else)
-    m.on('click', e => { if (cb.current.picking) cb.current.onPick?.(e.lngLat.lat, e.lngLat.lng); });
+    m.on('click', e => {
+      if (cb.current.picking) { cb.current.onPick?.(e.lngLat.lat, e.lngLat.lng); return; }
+      // a click on empty map clears the selection (owner feedback 2026-12-13 21:11); not on a vehicle in the Day view
+      const ls = ['seg-solid', 'seg-low', 'places', 'ends', 'routes', 'footprints', 'photos'].filter(l => m.getLayer(l));
+      if (cb.current.onEmpty && !vehicleAt.current(e.point) && !m.queryRenderedFeatures(e.point, { layers: ls }).length) cb.current.onEmpty();
+    });
     for (const l of ['seg-solid', 'seg-low', 'places', 'ends']) m.on('click', l, e => {
       if (cb.current.picking || vehicleAt.current(e.point)) return;
       if (e.features?.length && m.queryRenderedFeatures(e.point, { layers: ['routes'] }).length) return; // a route line on top wins
@@ -309,6 +322,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       const f = inTime(t);
       m.setFilter('seg-solid', ['all', ['!', ['get', 'low']], f]);
       m.setFilter('seg-low', ['all', ['get', 'low'], f]);
+      m.setFilter('seg-rack', ['all', ['get', 'cog'], f]);
       m.setFilter('roads', ['all', ['has', 'y'], ['<=', ['get', 'y'], Math.floor(t / 12)]]);
       m.setFilter('places', f);
       m.setFilter('loop-glyph', ['all', ['==', ['get', 'loop'], true], f]);
@@ -325,7 +339,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       const rf: ExpressionSpecification = rideRoute ? ['all', ['==', ['get', 'snap'], routesSnap ?? ''], ['==', ['get', 'id'], rideRoute]] : ['==', ['get', 'snap'], routesSnap ?? ''];
       m.setFilter('routes', rf);
       m.setFilter('routes-case', rf);
-      for (const l of ['seg-solid', 'seg-low']) m.setPaintProperty(l, 'line-opacity', routesSnap ? 0.22 : 1);
+      for (const l of ['seg-solid', 'seg-low', 'seg-rack']) m.setPaintProperty(l, 'line-opacity', routesSnap ? 0.22 : 1);
       m.setPaintProperty('places', 'circle-color', ['case', ['==', ['get', 'id'], sel ?? ''], RED, '#fff']);
       const topo = view.layers.topo.length ? nearestTopo(view, t) : null;
       for (const o of view.layers.topo) m.setLayoutProperty('ov-' + o.id, 'visibility', base === 'topo' && topo?.id === o.id ? 'visible' : 'none');

@@ -1,4 +1,5 @@
 // 3D model viewer: orbit controls, the model's provenance beside it, assumed parts drawn in a neutral grey.
+import { AboutButton } from '../about/About';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -121,6 +122,7 @@ export function ModelViewer({ models, id, onPick, onClose }: { models: { id: str
             <select aria-label="Model" value={id} onChange={e => onPick(e.target.value)}>
               {models.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}
             </select>
+            <AboutButton className="b" />
             <button className="b" ref={closeBtn} onClick={onClose}>Close</button>
           </div>
           {err && <p className="meta">Could not load: {err}</p>}

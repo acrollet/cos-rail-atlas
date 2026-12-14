@@ -3,6 +3,7 @@ import { yearOf, nearestSnapshot, timetableT, rawDate, lifeText, type EventView,
 import type { Schematic, Service } from '../data/types';
 import { RidePanel, FieldPanel, type Here } from './RideField';
 import { DayPanel } from './DayPanel';
+import { FEATURES } from '../features';
 import { EventItem } from './EventItem';
 import type { DayTable } from '../data/day';
 import type { DayScene } from '../data/dayscene';
@@ -251,70 +252,6 @@ const TABS: [Tab, string][] = [['events', 'Events'], ['data', 'Data'], ['routes'
 
 export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack, onModel, routeMode = 'map', onRouteMode, ride, field, day }: Props) {
   const y = yearOf(t);
-  if (sel && view.routes[sel]) {
-    const r = view.routes[sel];
-    return (
-      <aside id="side" aria-label="Details">
-        <h2><span className="swatch" style={{ background: r.color }} /> {r.name}</h2>
-        <p className="meta">Route as operated · {r.label}</p>
-        <p className="meta">Headway: {r.headway || 'not given'}</p>
-        <p className="meta">Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${r.page}` : ''}</p>
-        {r.notes && <p className="meta">{r.notes}</p>}
-        <p><button className="lnk" id="back" onClick={onBack}>← Back to the routes</button></p>
-        <h3>Track it used ({r.segs.length} segments)</h3>
-        {r.segs.map((x, i) => <span key={x}>{i ? ' · ' : ''}<button className="lnk" onClick={() => onLink(x)}>{view.segs[x]?.name ?? x}</button></span>)}
-        {r.services.length > 0 && (<>
-          <h3>Trains ({r.services.length})</h3>
-          <table className="board-t"><tbody>{r.services.map(sv => <tr key={sv.id}><td>{sv.train}</td><td style={{ textAlign: 'left' }}>{sv.direction}</td><td>{sv.dep ? `dep ${sv.dep}` : sv.arr ? `arr ${sv.arr}` : ''}</td></tr>)}</tbody></table>
-        </>)}
-      </aside>
-    );
-  }
-  if (sel && (view.segs[sel] || view.places[sel])) {
-    const s = view.segs[sel], p = view.places[sel];
-    const ids = view.eventsBy[sel] ?? [];
-    const modelId = view.models.find(m => m.subjects.includes(sel))?.id;
-    return (
-      <aside id="side" aria-label="Details">
-        {s ? (
-          <>
-            <h2>{s.name}</h2>
-            <p className="meta">{s.mode === 'streetcar' ? 'Streetcar' : s.mode[0].toUpperCase() + s.mode.slice(1)} segment · in use {lifeText(s.fromRaw, s.toRaw)} · <span className={`tag ${s.confidence}`}>{s.confidence}</span></p>
-            {s.operators.length > 0 && <p className="meta">Operator: {s.operators.join('; ')}</p>}
-            <p className="meta">Basis: {s.sources}</p>
-            {s.notes && <p className="meta">{s.notes}</p>}
-            <p className="meta">Geometry: {s.geometrySource}</p>
-            {s.basis && <p className="meta">Check status: {s.basis}</p>}
-          </>
-        ) : (
-          <>
-            <h2>{p.name}</h2>
-            <p className="meta">{p.type} · {p.location}</p>
-            <PlaceDates p={p} />
-            {p.loopUnknown && <p className="note" id="loop-unknown">Turning loop here; shape not known. A source records a loop, but not its track, so no loop track is drawn (the ring on the map marks the place).</p>}
-            {p.lat == null || p.lon == null
-              ? <p className="note" id="no-position"><b>Position not known.</b> No source places this {p.type.toLowerCase() || 'place'} on the ground, so it is not on the map and the map has not moved. {p.location ? `The sources say: ${p.location}.` : ''}</p>
-              : <p className="meta">Position: {p.positionConfidence || 'not located'}</p>}
-            {p.footprint && <p className="meta">Footprint: "{p.footprint.label}", traced on {p.footprint.source}. {p.footprint.note}</p>}
-            <p className="meta">Basis: {p.source}</p>
-            {p.operators.length > 0 && (
-              <>
-                <h3>Railroads using it</h3>
-                {p.operators.map((o, i) => <p className="meta" key={i}><b>{o.name}</b> {o.from || '?'} to {o.to || '?'} · {o.source}</p>)}
-              </>
-            )}
-          </>
-        )}
-        {p && (view.servicesByPlace[p.id]?.length
-          ? <DepartureBoard services={view.servicesByPlace[p.id]} t={t} />
-          : p.type.toLowerCase().includes('depot') && <p className="meta">No timetable in the collection for this depot.</p>)}
-        {modelId && <p><button className="b" onClick={() => onModel(modelId)}>View 3D reconstruction</button></p>}
-        <p><button className="lnk" id="back" onClick={onBack}>← Back to the events of {y}</button></p>
-        <h3>Linked events ({ids.length})</h3>
-        {ids.length ? ids.map(id => <EventCard key={id} e={view.events[id]} view={view} sel={sel} onLink={onLink} />) : <p className="meta">No events linked yet.</p>}
-      </aside>
-    );
-  }
   // tabs (WAI-ARIA pattern): one tab stop; arrow keys, Home and End move between tabs and select them
   const shown = TABS.filter(([k]) => k !== 'routes' || view.snapshots.length > 0).filter(([k]) => k !== 'ride' || (view.snapshots.length > 0 && ride)).filter(([k]) => k !== 'day' || day);
   const tabKey = (e: React.KeyboardEvent) => {
@@ -334,9 +271,83 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
             onClick={() => onTab(k)}>{label}</button>
         ))}
       </div>
-      {view.models.length > 0 && <button className="b" onClick={() => onModel(view.models[0].id)}>3D models</button>}
+      {FEATURES.models && view.models.length > 0 && <button className="b" onClick={() => onModel(view.models[0].id)}>3D models</button>}
     </div>
   );
+  // a selection (line, place, route) shows below the tabs as its own state (owner feedback 2026-12-13 21:11): a back
+  // button named for the tab that was open, and a close button; both clear the selection and return focus to the tab
+  const tabLabel = shown.find(([k]) => k === tab)?.[1] ?? 'Events';
+  const back = () => { onBack(); requestAnimationFrame(() => document.getElementById('tab-' + (shown.some(([k]) => k === tab) ? tab : 'events'))?.focus()); };
+  const selBar = (
+    <div className="sel-bar">
+      <button className="b" id="back" onClick={back}>← Back to {tabLabel}</button>
+      <button className="b sel-x" aria-label="Close selection" onClick={back}>×</button>
+    </div>
+  );
+  if (sel && view.routes[sel]) {
+    const r = view.routes[sel];
+    return (
+      <aside id="side" aria-label="Details">
+        {tabs}{selBar}<div id="tabpanel" className="sel-state" role="region" aria-labelledby="sel-h">
+        <h2 id="sel-h"><span className="swatch" style={{ background: r.color }} /> {r.name}</h2>
+        <p className="meta">Route as operated · {r.label}</p>
+        <p className="meta">Headway: {r.headway || 'not given'}</p>
+        <p className="meta">Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${r.page}` : ''}</p>
+        {r.notes && <p className="meta">{r.notes}</p>}
+        <h3>Track it used ({r.segs.length} segments)</h3>
+        {r.segs.map((x, i) => <span key={x}>{i ? ' · ' : ''}<button className="lnk" onClick={() => onLink(x)}>{view.segs[x]?.name ?? x}</button></span>)}
+        {r.services.length > 0 && (<>
+          <h3>Trains ({r.services.length})</h3>
+          <table className="board-t"><tbody>{r.services.map(sv => <tr key={sv.id}><td>{sv.train}</td><td style={{ textAlign: 'left' }}>{sv.direction}</td><td>{sv.dep ? `dep ${sv.dep}` : sv.arr ? `arr ${sv.arr}` : ''}</td></tr>)}</tbody></table>
+        </>)}
+      </div></aside>
+    );
+  }
+  if (sel && (view.segs[sel] || view.places[sel])) {
+    const s = view.segs[sel], p = view.places[sel];
+    const ids = view.eventsBy[sel] ?? [];
+    const modelId = view.models.find(m => m.subjects.includes(sel))?.id;
+    return (
+      <aside id="side" aria-label="Details">
+        {tabs}{selBar}<div id="tabpanel" className="sel-state" role="region" aria-labelledby="sel-h">
+        {s ? (
+          <>
+            <h2 id="sel-h">{s.name}</h2>
+            <p className="meta">{s.mode === 'streetcar' ? 'Streetcar' : s.mode[0].toUpperCase() + s.mode.slice(1)} segment · in use {lifeText(s.fromRaw, s.toRaw)} · <span className={`tag ${s.confidence}`}>{s.confidence}</span></p>
+            {s.operators.length > 0 && <p className="meta">Operator: {s.operators.join('; ')}</p>}
+            <p className="meta">Basis: {s.sources}</p>
+            {s.notes && <p className="meta">{s.notes}</p>}
+            <p className="meta">Geometry: {s.geometrySource}</p>
+            {s.basis && <p className="meta">Check status: {s.basis}</p>}
+          </>
+        ) : (
+          <>
+            <h2 id="sel-h">{p.name}</h2>
+            <p className="meta">{p.type} · {p.location}</p>
+            <PlaceDates p={p} />
+            {p.loopUnknown && <p className="note" id="loop-unknown">Turning loop here; shape not known. A source records a loop, but not its track, so no loop track is drawn (the ring on the map marks the place).</p>}
+            {p.lat == null || p.lon == null
+              ? <p className="note" id="no-position"><b>Position not known.</b> No source places this {p.type.toLowerCase() || 'place'} on the ground, so it is not on the map and the map has not moved. {p.location ? `The sources say: ${p.location}.` : ''}</p>
+              : <p className="meta">Position: {p.positionConfidence || 'not located'}</p>}
+            {p.footprint && <p className="meta">Footprint: "{p.footprint.label}", traced on {p.footprint.source}. {p.footprint.note}</p>}
+            <p className="meta">Basis: {p.source}</p>
+            {p.operators.length > 0 && (
+              <>
+                <h3>Railroads using it</h3>
+                {p.operators.map((o, i) => <p className="meta" key={i}><b>{o.name}</b> {o.from || '?'} to {o.to || '?'} · {o.source}</p>)}
+              </>
+            )}
+          </>
+        )}
+        {p && (view.servicesByPlace[p.id]?.length
+          ? <DepartureBoard services={view.servicesByPlace[p.id]} t={t} />
+          : p.type.toLowerCase().includes('depot') && <p className="meta">No timetable in the collection for this depot.</p>)}
+        {FEATURES.models && modelId && <p><button className="b" onClick={() => onModel(modelId)}>View 3D reconstruction</button></p>}
+        <h3>Linked events ({ids.length})</h3>
+        {ids.length ? ids.map(id => <EventCard key={id} e={view.events[id]} view={view} sel={sel} onLink={onLink} />) : <p className="meta">No events linked yet.</p>}
+      </div></aside>
+    );
+  }
   if (tab === 'ride' && ride) return <RidePanel view={view} route={ride.route} step={ride.step} onRoute={ride.onRoute} onStep={ride.onStep} onLink={onLink} tabs={tabs} />;
   if (tab === 'field' && field) return <FieldPanel view={view} t={t} here={field.here} picking={field.picking} onPicking={field.onPicking} onHere={field.onHere} onLink={onLink} tabs={tabs} />;
   if (tab === 'day' && day) return <DayPanel view={view} t={t} {...day} onLink={onLink} tabs={tabs} />;
@@ -377,14 +388,14 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
         <p className="meta">On each chart whose years reach {y}, a red line marks it. Each chart has a table with its sources.</p>
         {view.charts.map(c => <Chart key={c.id} c={c} y={y} />)}
         <h3>Rolling stock (roster)</h3>
-        <p className="meta">Car groups from the Cafky &amp; Haney equipment roster (p.75; facts only). A 3D reconstruction is offered only where the sources give its dimensions and views.</p>
+        <p className="meta">Car groups from the Cafky &amp; Haney equipment roster (p.75; facts only).{FEATURES.models && ' A 3D reconstruction is offered only where the sources give its dimensions and views.'}</p>
         <div className="roster-wrap"><table className="roster">
           <caption className="sr-only">Rolling stock: car groups from the Cafky and Haney roster</caption>
-          <thead><tr><th scope="col">Nos.</th><th scope="col" style={{ textAlign: 'left' }}>Type</th><th scope="col">Built</th><th scope="col" style={{ textAlign: 'left' }}>Builder</th><th scope="col">Length</th><th scope="col"><span className="sr-only">3D model</span></th></tr></thead>
+          <thead><tr><th scope="col">Nos.</th><th scope="col" style={{ textAlign: 'left' }}>Type</th><th scope="col">Built</th><th scope="col" style={{ textAlign: 'left' }}>Builder</th><th scope="col">Length</th>{FEATURES.models && <th scope="col"><span className="sr-only">3D model</span></th>}</tr></thead>
           <tbody>{view.vehicles.map(v => {
             const m = view.models.find(x => x.subjects.includes(v.id));
             return <tr key={v.id} data-vehicle={v.id}><td>{v.numbers || '—'} ({v.count})</td><td style={{ textAlign: 'left' }}>{v.type}</td><td>{v.built}</td><td style={{ textAlign: 'left' }}>{v.builder}</td><td>{v.length}</td>
-              <td>{m && <button className="lnk" aria-label={`3D model of ${v.type}`} onClick={() => onModel(m.id)}>3D</button>}</td></tr>;
+              {FEATURES.models && <td>{m && <button className="lnk" aria-label={`3D model of ${v.type}`} onClick={() => onModel(m.id)}>3D</button>}</td>}</tr>;
           })}</tbody>
         </table></div>
       </div></aside>
@@ -396,12 +407,13 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
   return (
     <aside id="side" aria-label="Details">
       <h2>{y}</h2>{tabs}<div role="tabpanel" id="tabpanel" aria-labelledby="tab-events">
-      <p className="meta">Click a line or a place to see the evidence behind it. Black lines are streetcars, blue are steam, cog and incline lines; dashed lines are low confidence. The selected line is printed in red. Track follows modern street centrelines or old grades and is approximate. Places without a dated source for their opening or closing are shown from an estimated date; their panel says “about … estimated” and gives the basis.</p>
+      <p className="meta">Click a line or a place to see the evidence behind it. Black lines are streetcars, blue are steam railways, green with rack teeth the cog railway and inclines; dashed lines are low confidence. The selected line is printed in red. Track follows modern street centrelines or old grades and is approximate. Places without a dated source for their opening or closing are shown from an estimated date; their panel says “about … estimated” and gives the basis.</p>
       <label className="meta">Show <select id="scope" value={scope} onChange={e => onScope(e.target.value as 'all' | Scope)}>
         <option value="all">all events</option><option value="streetcar">streetcar</option>
         <option value="steam">steam and other railways</option><option value="system">system-wide (fares, finance, people)</option>
       </select></label>
       <h3>Events dated {y} ({ids.length})</h3>
+      <p className="ev-tl"><a href={`#date=${y}-07-01&view=timeline&id=year:${y}`}>Open the full timeline at {y}</a></p>
       {ids.length ? ids.map(e => <EventCard key={e.id} e={e} view={view} sel={sel} onLink={onLink} />) : <p className="meta">None recorded for this filter.</p>}
     </div></aside>
   );

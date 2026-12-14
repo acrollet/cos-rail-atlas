@@ -26,8 +26,14 @@ details summary{cursor:pointer;color:var(--mut);font-size:12.5px}table{font-size
 .tabs{display:flex;gap:6px;margin:6px 0}.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
 @media(max-width:860px){#app{grid-template-columns:1fr;grid-template-rows:auto 55vh auto}header{grid-column:1}#side{border-left:0;border-top:1px solid var(--line)}}
 .note{background:#fbf3dc;border-left:3px solid #b07a12;padding:6px 8px;margin:6px 0;font-size:13px;line-height:1.4}
+#about-b{font:inherit;font-size:13px;border:1px solid var(--ink);background:#fff;border-radius:6px;padding:4px 9px;cursor:pointer;min-height:32px}
+#about{max-width:min(620px,94vw);border:2px solid var(--ink);border-radius:8px;padding:18px 22px;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+#about::backdrop{background:rgba(34,32,28,.5)}#about h2{font-size:20px;margin:0 0 6px}#about h3{font-size:15px;margin:14px 0 2px}#about p{margin:0}
+#about form{margin-top:16px}#about button{font:inherit;min-height:44px;min-width:88px;border:1px solid var(--ink);background:#fff;border-radius:6px;cursor:pointer}
+@media(max-width:860px){#about-b{min-height:44px}}
 </style></head><body><div id="app">
 <header><h1>Passenger rail in Colorado Springs, 1871–1971</h1>
+<button type="button" id="about-b" aria-haspopup="dialog">About and disclaimer</button>
 <button class="b" id="play" aria-pressed="false" title="Play through time">▶ Play</button>
 <div id="yr" aria-live="polite">1907</div>
 <input id="sl" type="range" step="1" aria-label="Date (month steps; Page Up and Page Down move a year)">
@@ -140,4 +146,12 @@ function applyHash(){clearTimeout(_hT);_hP=null;const q=new URLSearchParams(loca
   if(id&&(D.seg[id]||D.pl[id])){const o=D.seg[id]||D.pl[id];t=t<o.a?Math.min(Math.max(o.a,T0),T1):t>o.b?Math.min(Math.max(o.b,T0),T1):t;show(id,true)}else{sel=null;draw()}}
 window.addEventListener('hashchange',applyHash);
 applyHash();
-</script></body></html>
+</script><dialog id="about" aria-labelledby="about-h"><h2 id="about-h">About this atlas</h2>
+<h3>Made with AI.</h3><p>This atlas was researched, written and built with the help of AI (Anthropic's Claude), working under a person's direction. AI gathered and read the sources, drafted the event summaries and headlines, traced lines from historical maps and wrote the app's code. Both people and AI make mistakes.</p>
+<h3>Accuracy is strived for but not guaranteed.</h3><p>Every line, date and figure is tied to a cited source and says how it was checked, but sources disagree, old maps are imprecise, and some positions, dates and timings are estimated or assumed, as marked (the moving streetcars in the Day view are illustrative). Check the cited sources before relying on anything here.</p>
+<h3>For education and entertainment only.</h3><p>This atlas is not intended for any other purpose, including navigation, surveying, property or legal questions, engineering, or decisions about historic sites.</p>
+<form method="dialog"><button>Close</button></form></dialog>
+<script>(function(){var d=document.getElementById('about'),b=document.getElementById('about-b');if(!d||!b||!d.showModal)return;
+b.addEventListener('click',function(){d.showModal();});d.addEventListener('close',function(){b.focus();});
+if(/(^#|&)about(&|=|$)/.test(location.hash))d.showModal();})();</script>
+</body></html>

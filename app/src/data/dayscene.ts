@@ -477,7 +477,7 @@ export function buildScene(view: View, t: number, d: DayTable | null, P: DayPara
     if (kind === 'steam') assumed.push(`Motive power: ${T.motive_power_basis}`);
     if (kind === 'cog') assumed.push('Drawn as a cog train; the timetable does not state the motive power (assumed)');
     runs.push({
-      id: 'tr:' + sv.id, kind, label, group: 'tr', color: kind === 'cog' ? '#9e1c24' : '#24467a', path, at,
+      id: 'tr:' + sv.id, kind, label, group: 'tr', color: kind === 'cog' ? '#2f6b3f' : '#24467a', path, at,   // cog trains in the cog ink (not the red selection overprint)
       resting: m => { for (const x of [m, m + DAY_MIN]) if (x >= arr && x <= dep) return true; return false; },
       info: { evidenced: evid, assumed }, source: sv.cite, svc: sv.id,
     });

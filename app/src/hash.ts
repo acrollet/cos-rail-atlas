@@ -2,13 +2,16 @@
 // A day at the depot: view=day&t=<HHMM, 24-hour clock>.
 // Ride the line: view=ride&sel=<route id>&step=<1-based step>. Field mode: view=field&pt=<lat>,<lon> (a picked point; a GPS
 // position is never written into the link).
+// The full timeline: view=timeline&q=<search>&from=<year>&to=<year>&f=<filters>&id=<item id or year:YYYY>.
 // The prototype's form (#y=1907&m=7&sel=...&layer=...) is still read.
 import { T0, T1 } from './data/derive';
 import { hhmm, readHHMM } from './data/day';
 import type { Base, MapPos } from './map/MapView';
 
-export type ViewName = 'map' | 'data' | 'model' | 'routes' | 'schematic' | 'ride' | 'field' | 'day';
-export interface UrlState { t: number; view: ViewName; at: MapPos | null; sel: string | null; base: Base; model: string | null; step?: number | null; pt?: [number, number] | null; clock?: number | null }
+export type ViewName = 'map' | 'data' | 'model' | 'routes' | 'schematic' | 'ride' | 'field' | 'day' | 'timeline';
+/** The full timeline's state in the link (search text, year range, filters, the item to scroll to). */
+export interface TlLink { q: string; from: number | null; to: number | null; f: string; id: string | null }
+export interface UrlState { t: number; view: ViewName; at: MapPos | null; sel: string | null; base: Base; model: string | null; step?: number | null; pt?: [number, number] | null; clock?: number | null; tl?: TlLink | null }
 
 const clamp = (t: number) => Math.max(T0, Math.min(T1, t));
 
@@ -23,7 +26,11 @@ export function readHash(h: string): Partial<UrlState> {
     out.t = clamp(Number(q.get('y')) * 12 + ((Number(q.get('m')) || 7) - 1));
   }
   const v = q.get('view');
-  if (v === 'map' || v === 'data' || v === 'model' || v === 'routes' || v === 'schematic' || v === 'ride' || v === 'field' || v === 'day') out.view = v;
+  if (v === 'map' || v === 'data' || v === 'model' || v === 'routes' || v === 'schematic' || v === 'ride' || v === 'field' || v === 'day' || v === 'timeline') out.view = v;
+  if (v === 'timeline') {
+    const yr = (k: string) => { const n = Number(q.get(k)); return q.get(k) && Number.isInteger(n) && n >= 1871 && n <= 1971 ? n : null; };
+    out.tl = { q: q.get('q') ?? '', from: yr('from'), to: yr('to'), f: q.get('f') ?? '', id: q.get('id') };
+  }
   const ck = readHHMM(q.get('t'));
   if (ck != null) out.clock = ck;
   const st = Number(q.get('step'));
@@ -52,6 +59,14 @@ export function writeHash(s: UrlState): string {
   if (s.view === 'ride' && s.step) parts.push(`step=${s.step}`);
   if (s.view === 'field' && s.pt) parts.push(`pt=${s.pt[0].toFixed(5)},${s.pt[1].toFixed(5)}`);
   if (s.view === 'day' && s.clock != null) parts.push(`t=${hhmm(s.clock)}`);
+  if (s.view === 'timeline' && s.tl) {
+    const e = (x: string) => encodeURIComponent(x).replace(/%20/g, '+').replace(/%3A/gi, ':').replace(/%2C/gi, ',');
+    if (s.tl.q) parts.push(`q=${e(s.tl.q)}`);
+    if (s.tl.from != null) parts.push(`from=${s.tl.from}`);
+    if (s.tl.to != null) parts.push(`to=${s.tl.to}`);
+    if (s.tl.f) parts.push(`f=${e(s.tl.f)}`);
+    if (s.tl.id) parts.push(`id=${e(s.tl.id)}`);
+  }
   return '#' + parts.join('&');
 }
 
@@ -79,6 +94,15 @@ export function setHash(h: string, continuous = false) {
   if (timer && !continuous && due <= at) return;      // a write is already due as soon as the cap allows; it takes the new hash
   if (timer) clearTimeout(timer);
   due = at; timer = window.setTimeout(flush, at - now);
+}
+/** A new history entry for h (a selection opened by a click, so the browser's Back undoes it): at most one per user
+ *  click, never closer than MIN_GAP to the last write (else it becomes an ordinary replace), and a refused push is caught. */
+export function pushHash(h: string) {
+  if (location.hash === h) return;
+  if (Date.now() - last < MIN_GAP) { setHash(h); return; }
+  if (timer) clearTimeout(timer); timer = 0; pending = null;
+  last = Date.now();
+  try { history.pushState(null, '', h); hashStats.writes++; } catch { hashStats.refused++; }
 }
 /** Drop a write not yet made (a link followed inside the page has set the hash itself). */
 export function cancelHash() { if (timer) clearTimeout(timer); timer = 0; pending = null; }
