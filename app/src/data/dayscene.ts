@@ -122,6 +122,8 @@ export interface DayScene {
   trainParams: { label: string; value: string; basis: string }[];
   sun: { rise: number; set: number; basis: string; doy: number; lat: number; lon: number };
   illustrativeStreetcars: boolean;
+  /** 'all' when every streetcar route's headway is evidenced (printed), 'some', or 'none' */
+  streetcarTiming: 'all' | 'some' | 'none';
 }
 
 const hm = (s: string) => { const m = /^(\d{1,2}):(\d{2})$/.exec(s); return m ? Number(m[1]) * 60 + Number(m[2]) : 0; };
@@ -558,6 +560,7 @@ export function buildScene(view: View, t: number, d: DayTable | null, P: DayPara
     runs, snapshot, routes, extras, trains, depotOnly, trainParams,
     sun: { rise, set, basis: P?.sun.basis ?? 'computed', doy, lat, lon },
     illustrativeStreetcars: runs.some(r => r.kind === 'streetcar' || r.kind === 'incline'),
+    streetcarTiming: (() => { const ev = routes.map(r => isEvidenced(r.params?.[0]?.basis)); return ev.length && ev.every(Boolean) ? 'all' : ev.some(Boolean) ? 'some' : 'none'; })(),
   };
 }
 

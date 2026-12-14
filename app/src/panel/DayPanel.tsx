@@ -35,7 +35,7 @@ export function DayLegend({ scene, follow, onStop }: { scene: DayScene; follow: 
   if (!kinds.length) return null;
   return (
     <div id="day-legend" className="day-legend">
-      {scene.illustrativeStreetcars && <p id="leg-illus"><b>Streetcar positions are illustrative:</b> <span className="leg-long">routes are from {scene.snapshot?.source ?? 'the route snapshot'}, timing is assumed.</span><span className="leg-short">timing is assumed.</span></p>}
+      {scene.illustrativeStreetcars && <p id="leg-illus"><b>Streetcar positions are illustrative:</b> <span className="leg-long">routes are from {scene.snapshot?.source ?? 'the route snapshot'}; {scene.streetcarTiming === 'all' ? 'departure times are from the printed timetable (see below), and positions between the ends are assumed.' : scene.streetcarTiming === 'some' ? 'timing is printed for some routes and assumed for the rest (see below).' : 'timing is assumed.'}</span><span className="leg-short">{scene.streetcarTiming === 'all' ? 'times printed, positions assumed.' : scene.streetcarTiming === 'some' ? 'timing partly assumed.' : 'timing is assumed.'}</span></p>}
       {trains && <p id="leg-trains" className="leg-long"><b>Trains</b> are at their depot at the printed minute; between the depot and the edge of the map they run at an assumed speed.</p>}
       <ul className="leg-kinds">{kinds.map(k => k === 'streetcar'
         // streetcars are drawn in their route's colour (as in the Routes view), so the key shows those colours

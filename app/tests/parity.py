@@ -591,7 +591,7 @@ with sync_playwright() as p:
           len(sc03) >= 6 and not far and not sc14 and not sc39, f'{len(sc03)} cars in 1903, off-route {far[:3]}; 1914 {len(sc14)}; 1939 {len(sc39)}')
     check('DAYMOVE: with illustrative streetcars on the map the legend says so (routes from the source, timing assumed) and the panel has a known / assumed block with each basis',
           'illustrative' in leg.lower() and 'assumed' in leg.lower() and 'Street Railway Journal' in leg and 'known' in known.lower() and 'assumed' in known.lower()
-          and '1907 Information Guide' in known and 'illustrative' not in leg39.lower(), f'{leg[:80]} | {known[:60]}')
+          and ('1907 Information Guide' in known or 'Giles' in known) and 'illustrative' not in leg39.lower(), f'{leg[:80]} | {known[:60]}')
     x.close()
     # popup and follow mode
     x = dpage('#date=1925-06-06&view=day&t=1200')
