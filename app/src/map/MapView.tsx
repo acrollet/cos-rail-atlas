@@ -183,6 +183,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       },
       ...(initialPos ? { center: [initialPos.lon, initialPos.lat] as [number, number], zoom: initialPos.zoom }
         : { bounds: HOME, fitBoundsOptions: { padding: 20 } }),
+      ...(view.layers.box ? { maxBounds: view.layers.box } : {}),
       attributionControl: false,
     });
     } catch (e) {
@@ -244,6 +245,18 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       const c = under ? m.unproject([cv.clientWidth / 2, (cv.clientHeight - under) / 2]) : m.getCenter();
       cb.current.onMove({ lat: c.lat, lon: c.lng, zoom: m.getZoom() });
     });
+    // owner request 2026-12-13: no zooming out past the topo coverage box; maxBounds keeps panning inside it, and the
+    // minimum zoom is the one at which the box just fills the map in its tighter direction
+    const limit = () => {
+      const bx = view.layers.box; if (!bx) return;
+      const cv = m.getContainer(), mx = (lon: number) => (lon + 180) / 360;
+      const my = (lat: number) => (1 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / Math.PI) / 2;
+      const zw = Math.log2(cv.clientWidth / (512 * (mx(bx[1][0]) - mx(bx[0][0]))));
+      const zh = Math.log2(cv.clientHeight / (512 * (my(bx[0][1]) - my(bx[1][1]))));
+      m.setMinZoom(Math.max(0, zw, zh));
+    };
+    (window as unknown as { __atlasBox?: unknown }).__atlasBox = view.layers.box ?? null;
+    limit(); m.on('resize', limit);
     m.on('load', () => {
       // fit again once the layout has settled (on a phone the map's height is known only after the panel sheet is laid out)
       if (initialPos) {

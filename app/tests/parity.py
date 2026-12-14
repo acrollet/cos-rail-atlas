@@ -35,6 +35,16 @@ def set_slider(page, year, month=7):
         set.call(s, '{v}'); s.dispatchEvent(new Event('input', {{bubbles: true}})); }}""")
     settle(page)
 
+def _clock_min(s):
+    """'10:40', '10:40 am' or '1:05 pm' -> minutes after midnight (None if unreadable)."""
+    import re
+    m = re.search(r'(\d{1,2}):(\d{2})\s*([ap]\.?m\.?)?', s, re.I)
+    if not m: return None
+    h, mi = int(m.group(1)), int(m.group(2)); ap = (m.group(3) or '').lower()
+    if ap.startswith('p') and h < 12: h += 12
+    if ap.startswith('a') and h == 12: h = 0
+    return h * 60 + mi
+
 srv, port = serve()
 base = f'http://127.0.0.1:{port}/index.html'
 atlas = json.load(open(os.path.join(DIST, 'data', 'atlas.json')))
@@ -81,13 +91,14 @@ with sync_playwright() as p:
     page.wait_for_function("() => (document.querySelector('#side h2')||{}).textContent?.includes('Colorado City')", timeout=10000)
     side = page.inner_text('#side')
     has_clip = page.locator('#side details summary', has_text='Page clipping').count()
-    conf = page.locator('#side .tag.medium, #side .tag.high, #side .tag.low').count(); chk = page.locator('#side .tag.page, #side .tag.ocr').count()
+    srcs = page.locator('#side .ev-src').all_inner_texts()   # event items say confidence and check status in words (owner feedback 2026-12-13)
+    conf = sum('confidence ' in t for t in srcs); chk = sum(('read on the page' in t or 'quote found' in t) for t in srcs)
     check('evidence panel: segment with sources, confidence, check status', 'Colorado City' in page.inner_text('#side h2') and 'Basis:' in side and 'linked events' in side.lower()
           and conf > 0 and chk > 0, f'{conf} confidence tags, {chk} check tags')
     page.goto(base + '#date=1892-01-01&view=map&sel=seg:spruce-1'); settle(page)
     page.wait_for_function("() => (document.querySelector('#side h2')||{}).textContent?.includes('Spruce')", timeout=10000)
     has_clip += page.locator('#side details summary', has_text='Page clipping').count()
-    check('evidence panel: rights and a public-domain clipping', 'rights:' in page.inner_text('#side') and has_clip > 0, f'{has_clip} clippings')
+    check('evidence panel: rights and a public-domain clipping', 'rights:' in page.inner_text('#side').lower() and has_clip > 0, f'{has_clip} clippings')
     page.click('#back'); page.wait_for_selector('#scope')
 
     # 6. Event feed with scope filter
@@ -103,7 +114,11 @@ with sync_playwright() as p:
     page.click('button[role=tab]:has-text("Events")')
 
     # 8. Photo pins follow the slider
-    ph = [m for m in atlas['media'].values() if m.get('camera') and (m.get('path') or '').lower().endswith(('.jpg', '.jpeg', '.png'))][0]
+    # a photo whose camera lies inside the map limit (the topo box, owner request 2026-12-13): the Pikes Peak summit and
+    # Palmer Lake views lie outside it
+    _bx = json.load(open(os.path.join(DIST, 'data', 'layers.json'))).get('box') or [[-180, -90], [180, 90]]
+    inbox = lambda c: _bx[0][0] <= c['lon'] <= _bx[1][0] and _bx[0][1] <= c['lat'] <= _bx[1][1]
+    ph = [m for m in atlas['media'].values() if m.get('camera') and inbox(m['camera']) and (m.get('path') or '').lower().endswith(('.jpg', '.jpeg', '.png'))][0]
     page.evaluate(f"() => window.__atlasMap.jumpTo({{center: [{ph['camera']['lon']}, {ph['camera']['lat']}], zoom: 13}})")
     import re
     ys = [int(x) for x in re.findall(r'1[89]\d\d', str(ph['date']['raw']))] or [1871]
@@ -295,10 +310,10 @@ with sync_playwright() as p:
     bb = lf.evaluate("() => { const b = map.getBounds(); return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]; }")
     lf.evaluate("() => { location.hash = 'y=1925&m=7&sel=seg:manitou-1'; }"); lf.wait_for_timeout(800)
     yr = lf.inner_text('#yr'); head = lf.inner_text('#side h2')
-    lf.evaluate("() => { location.hash = 'date=1903-10-01&sel=place:adams-crossing'; }"); lf.wait_for_timeout(800)
+    lf.evaluate("() => { location.hash = 'date=1913-10-01&sel=place:adams-crossing'; }"); lf.wait_for_timeout(800)
     yr2 = lf.inner_text('#yr'); nopos = lf.locator('#no-position').count()
     check('VR2: Leaflet fallback opens on the whole network and follows link changes',
-          bb[0] <= -104.92 and bb[1] <= 38.78 and bb[2] >= -104.77 and '1925' in yr and head and '1903' in yr2 and nopos == 1,
+          bb[0] <= -104.92 and bb[1] <= 38.78 and bb[2] >= -104.77 and '1925' in yr and head and '1913' in yr2 and nopos == 1,
           f'view {[round(x, 3) for x in bb]}; after links: {yr} "{head}", {yr2}, no-position note {nopos}')
     lf.close()
 
@@ -362,6 +377,7 @@ with sync_playwright() as p:
     for k in range(n):
         order.append(rd.eval_on_selector('.ride-card', 'e => e.dataset.seg'))
         if k < n - 1: rd.focus('.ride-card'); rd.keyboard.press('ArrowRight'); rd.wait_for_timeout(120)
+    rd.wait_for_timeout(450)   # hash writes are coalesced (at most one per 250 ms; owner bug report 2026-12-13)
     h = rd.evaluate('() => location.hash'); last = rd.inner_text('.ride-card h3'); live = rd.inner_text('#ride-live')
     cur = rd.evaluate("() => window.__atlasMap.getFilter('ride-cur')")
     check('Ride: steps through every segment of the route once, by keyboard, with no stops or times added',
@@ -387,7 +403,7 @@ with sync_playwright() as p:
     # Photo viewpoints (docs/PLAN.md): a pin with a stated bearing flies to the camera, turns and tilts, with the photo
     # beside the map; a pin with no bearing goes to the position only and says the direction is not known
     cams = {m['id']: m['camera'] for m in atlas['media'].values() if m.get('camera') and (m.get('path') or '').lower().endswith(('.jpg', '.jpeg', '.png'))}
-    wb = sorted(k for k, c in cams.items() if c['bearing'] is not None); nb = sorted(k for k, c in cams.items() if c['bearing'] is None)
+    wb = sorted(k for k, c in cams.items() if c['bearing'] is not None); nb = sorted(k for k, c in cams.items() if c['bearing'] is None and inbox(c))
     vpp = b.new_page(viewport={'width': 1400, 'height': 900}); vpp.on('pageerror', lambda e: errors.append('viewpoint: ' + str(e)))
     vpp.goto(base + '#date=1903-10-01&view=map'); settle(vpp)
     k0 = [k for k in wb if 'srj-1903' in k][0]; c0 = cams[k0]   # an SRJ 1903 view: its pin is drawn on the 1903 date
@@ -576,9 +592,9 @@ with sync_playwright() as p:
     x.close()
     # B5: long event text ends with an ellipsis and a "more" button that shows the rest
     x = pg('#date=1912-07-01&view=map&sel=seg:fontanero-2')
-    n0 = x.locator('#side button.more').count(); t0 = x.inner_text('#side')
-    if n0: x.locator('#side button.more').first.click(); x.wait_for_timeout(200)
-    check('VR3 B5: event text cut at 420 characters ends with … and a "more" button', n0 > 0 and '…' in t0 and x.locator('#side button.more').count() == n0 - 1, f'{n0} cut')
+    n0 = x.locator('#side button.ev-more').count(); t0 = x.inner_text('#side')
+    if n0: x.locator('#side button.ev-more').first.click(); x.wait_for_timeout(200)
+    check('VR3 B5: event text cut at 420 characters ends with … and a "more" button', n0 > 0 and '…' in t0 and x.locator('#side button.ev-more').count() == n0 - 1, f'{n0} cut')
     x.close()
     # B6: the Nov 1939 board at Jul 1939 is not "1 year from the slider date"
     x = pg('#date=1939-07-01&view=map&sel=place:drg-depot'); bt = x.inner_text('.board')
@@ -605,14 +621,14 @@ with sync_playwright() as p:
     check('VR3 B12: no research-pass tags, photo file numbers, raw types or OCR flags in reader text', not bad, f'{bad}')
     # B13: badge contrast; B25: board times on one line
     x = pg('#date=1941-07-01&view=map')
-    bg = x.evaluate("() => { const e = document.querySelector('.tag.none'); return e ? getComputedStyle(e).backgroundColor : null; }")
+    bg = x.evaluate("() => { const e = [...document.querySelectorAll('.ev-src')].find(e => e.textContent.includes('not yet checked')); return e ? getComputedStyle(e).color : null; }")   # the words that replaced the badge, on the panel background
     def lum(c):
         v = [int(q) / 255 for q in c[c.index('(') + 1:c.index(')')].split(',')[:3]]
         v = [q / 12.92 if q <= 0.03928 else ((q + 0.055) / 1.055) ** 2.4 for q in v]; return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
-    cr_ = 1.05 / (lum(bg) + 0.05) if bg else 0
+    cr_ = (lum('rgb(244,241,234)') + 0.05) / (lum(bg) + 0.05) if bg else 0
     x.goto(base + '#date=1909-07-01&view=map&sel=place:drg-depot'); x.reload(); x.wait_for_selector('.board')
     ws = x.evaluate("() => [...document.querySelectorAll('.board-t tbody td:first-child')].every(td => getComputedStyle(td).whiteSpace === 'nowrap' && td.scrollWidth <= td.clientWidth + 1)"); x.close()
-    check('VR3 B13/B25: "unchecked" badge at least 4.5:1; board times do not wrap', cr_ >= 4.5 and ws, f'{bg} {cr_:.2f}:1, one line {ws}')
+    check('VR3 B13/B25: "not yet checked" text at least 4.5:1; board times do not wrap', cr_ >= 4.5 and ws, f'{bg} {cr_:.2f}:1, one line {ws}')
     # A9/B14 and B22: phone targets of 44 px; the Base select is hidden while the sheet is open
     x = pg('#date=1909-07-01&view=map', PHONE, True)
     small = x.evaluate("""() => [...document.querySelectorAll('.maplibregl-ctrl-group button, .maplibregl-ctrl-attrib-button, #vp-list summary')]
@@ -673,6 +689,119 @@ with sync_playwright() as p:
     tx = x.evaluate("() => [...document.querySelectorAll('.schem svg text')].map(e => e.textContent)"); lr = x.locator('#leg-routes').count()
     x.goto(base + '#date=1939-11-01&view=map'); x.reload(); x.wait_for_function(JS_READY, timeout=30000); lm = x.locator('#leg-routes').count(); x.close()
     check('VR3 A12/A16: 1939 schematic labels depots and destinations; route-colour legend in Routes only', 'to Denver' in tx and 'Santa Fe depot' in tx and lr == 1 and lm == 0, f'{tx}')
+    # owner rulings 2026-12-13 (visual review 2, A5, B4, B19)
+    ests = {k: p for k, p in atlas['places'].items() if p.get('date_estimated')}
+    x = pg('#date=1910-07-01&view=map&sel=place:drg-manitou-depot'); x.wait_for_selector('#place-dates')
+    pd_, pe_ = x.inner_text('#place-dates'), (x.inner_text('#place-est') if x.locator('#place-est').count() else '')
+    ntag = x.locator('#place-dates .est-tag').count()
+    x.goto(base + '#date=1939-07-01&view=map&sel=place:drg-depot'); x.reload(); x.wait_for_selector('#place-dates'); plain = [x.locator('#place-est').count(), x.locator('.est-tag').count()]
+    x.goto(base + '#date=1910-07-01&view=events'); x.reload(); x.wait_for_selector('#tabpanel > p.meta'); intro = x.inner_text('#tabpanel > p.meta'); x.close()
+    check('RUL A5: every place has both dates; estimated ends are flagged with a basis, shown as "about ... estimated" with the basis; legend says so',
+          len(ests) >= 8 and all(p['valid_from']['precision'] != 'unknown' and p['valid_to']['precision'] != 'unknown' for p in atlas['places'].values())
+          and pd_.startswith('In use: about 1880') and 'about 1931' in pd_ and ntag == 2 and 'Manitou branch' in pe_ and plain == [0, 0] and 'estimated date' in intro,
+          f'{len(ests)} estimated; {pd_!r}; tags {ntag}; plain {plain}')
+    TR = '.chart[data-chart="ser:daily_passenger_trains_each_way"]'
+    res = {}
+    for yr, vp_ in ((1921, None), (1942, None), (1942, PHONE)):
+        x = pg(f'#date={yr}-07-01&view=data', vp_); x.wait_for_selector(TR)
+        res[(yr, bool(vp_))] = x.evaluate("""(s) => { const c = document.querySelector(s); return { near: c.querySelector('.chart-near').innerText,
+            keys: [...c.querySelectorAll('.chart-key .ck')].map(e => e.dataset.group), lines: [...c.querySelectorAll('path.gline')].map(e => e.dataset.group),
+            plain: c.querySelectorAll('path:not(.gline)').length - c.querySelectorAll('.gpt path, .chart-key path, td path').length,
+            note: (c.querySelector('.chart-note') || {}).innerText || '', rows: [...c.querySelectorAll('tbody tr')].map(r => r.textContent) }; }""", TR); x.close()
+    r21, r42, r42p = res[(1921, False)], res[(1942, False)], res[(1942, True)]
+    check('RUL B4: trains chart has one series per railroad, joins only consecutive years (Rock Island 1941-42, Rio Grande 1956-57), notes coverage, and says "No value" at 1921',
+          'No value within' in r21['near'] and '1909' not in r21['near'] and sorted(r42['keys']) == ['atsf', 'crip', 'cs', 'drg'] and sorted(r42['lines']) == ['crip', 'drg']
+          and r42['plain'] == 0 and 'not comparable' in r42['note'] and 'Rio Grande (D&RG) 6 (1942)' in r42['near'] and 'Rock Island 4 (1942)' in r42['near']
+          and any('1909' in t and 'one direction only' in t for t in r42['rows']) and r42p['keys'] == r42['keys'],
+          f"1921 {r21['near']!r}; 1942 {r42['near'][:120]!r}; lines {r42['lines']}")
+    PS = '.chart[data-chart="ser:streetcar_passengers_total"]'
+    x = pg('#date=1901-07-01&view=data'); x.wait_for_selector(PS)
+    ps = x.evaluate("""(s) => { const c = document.querySelector(s); return { near: c.querySelector('.chart-near').innerText, keys: [...c.querySelectorAll('.chart-key .ck')].map(e => e.innerText.trim()),
+        pts: [...c.querySelectorAll('.gpt')].map(e => e.dataset.group), lines: [...c.querySelectorAll('path.gline')].map(e => e.dataset.group),
+        note: (c.querySelector('.chart-note') || {}).innerText || '', row: [...c.querySelectorAll('tbody tr')].map(r => r.textContent).find(t => t.startsWith('1901')) || '' }; }""", PS); x.close()
+    check('RUL B19: passengers chart shows 1901 Rapid Transit as the CS&I predecessor with its own marker, label, table row and cited note',
+          ps['pts'].count('csrt') == 1 and ps['lines'] == ['csi'] and any('predecessor' in k for k in ps['keys']) and '5,802,639' in ps['near'] and 'Rapid Transit' in ps['near']
+          and 'predecessor company; same system' in ps['row'] and 'Ormes' in ps['note'], f"{ps['near']!r}; {ps['row'][:90]!r}")
+    # owner request 2026-12-13 (task 5): topos cover every mapped line; the map cannot zoom out past the topo box
+    LAY = json.load(open(os.path.join(DIST, 'data', 'layers.json'))); BOX = LAY.get('box')
+    def seg_bb(g):
+        pts = pts_of(g); return [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
+    sbb = {k: seg_bb(s['geometry']) for k, s in atlas['segments'].items() if s.get('geometry')}
+    gaps = LAY.get('topo_gaps', {}); cover = {}
+    for o in LAY['topo']:
+        (s_, w_), (n_, e_) = o['bounds']
+        cover[o['id']] = [k for k, bb in sbb.items() if not (bb[0] >= w_ and bb[1] >= s_ and bb[2] <= e_ and bb[3] <= n_)]
+    sizes = {o['id']: os.path.getsize(os.path.join(DIST, o['url'])) for o in LAY['topo']}
+    check('TOPO: every topo edition covers every segment (or lists its gaps); files WebP under 2.5 MB; app box = topo box',
+          BOX and all(not v or gaps.get(k) for k, v in cover.items()) and all(o['url'].endswith('.webp') for o in LAY['topo'])
+          and max(sizes.values()) <= 2_500_000 and all(o['bounds'] == [[BOX[0][1], BOX[0][0]], [BOX[1][1], BOX[1][0]]] for o in LAY['topo']),
+          f'box {BOX}; outside per edition {[len(v) for v in cover.values()]}; gaps {gaps}; sizes {sorted(sizes.values())}')
+    INSIDE = "(bx) => { const m = window.__atlasMap, b = m.getBounds(), e = 1e-4; return [b.getWest() >= bx[0][0] - e && b.getSouth() >= bx[0][1] - e && b.getEast() <= bx[1][0] + e && b.getNorth() <= bx[1][1] + e, [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map(v => +v.toFixed(3)), +m.getZoom().toFixed(2), m.getMinZoom()]; }"
+    for vp_, mob in (({'width': 1440, 'height': 900}, False), (PHONE, True), ({'width': 1920, 'height': 1080}, False)):
+        zp = b.new_page(viewport=vp_, is_mobile=mob, has_touch=mob); zp.goto(base + '#date=1909-07-01&view=map&layer=topo'); settle(zp)
+        home_ = zp.evaluate(INSIDE, BOX)
+        zp.evaluate("() => window.__atlasMap.jumpTo({ zoom: 0 })"); zp.wait_for_timeout(300)
+        out_ = zp.evaluate(INSIDE, BOX)
+        zp.evaluate("() => window.__atlasMap.jumpTo({ center: [-106.5, 40.5] })"); zp.wait_for_timeout(300)
+        pan_ = zp.evaluate(INSIDE, BOX); zp.close()
+        check(f'TOPO: opening view, full zoom-out and a pan far away stay inside the topo box ({vp_["width"]} px)', home_[0] and out_[0] and pan_[0], f'home {home_[1]} z{home_[2]}; out {out_[1]} z{out_[2]} min {out_[3]:.2f}; pan {pan_[1]}')
+    lz = b.new_page(viewport={'width': 1400, 'height': 900}); lz.goto(f'http://127.0.0.1:{port}/atlas-leaflet.html'); lz.wait_for_timeout(1500)
+    lb = lz.evaluate("(bx) => { if (typeof map === 'undefined') return null; map.setZoom(0, {animate: false}); map.panTo([40.5, -106.5], {animate: false}); const b = map.getBounds(), e = 1e-3; return [b.getWest() >= bx[0][0] - e && b.getSouth() >= bx[0][1] - e && b.getEast() <= bx[1][0] + e && b.getNorth() <= bx[1][1] + e, [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map(v => +v.toFixed(3)), map.getZoom()]; }", BOX); lz.close()
+    check('TOPO: Leaflet fallback is limited to the topo box too (when Leaflet loads)', lb is None or lb[0], f'{lb}')
+
+    # owner bug report 2026-12-13 (task 6): history writes stay well under Safari's 100 per 10 s; no crash; paused state kept
+    HC = "window.__hc = []; for (const k of ['replaceState', 'pushState']) { const f = history[k].bind(history); history[k] = (...a) => { window.__hc.push(performance.now()); return f(...a); }; }"
+    def peak(ts):
+        ts = sorted(ts); return max([sum(1 for u in ts if t0 <= u < t0 + 10000) for t0 in ts] or [0])
+    def counted(h, vp_=None):
+        x = b.new_page(viewport=vp_ or {'width': 1440, 'height': 900}, reduced_motion='no-preference'); errs = []
+        x.on('pageerror', lambda e: errs.append(str(e)[:120])); x.add_init_script(HC); x.goto(base + h); settle(x); return x, errs
+    x, e1 = counted('#date=1939-11-01&view=day&t=0600'); x.wait_for_selector('#day-play'); x.evaluate("() => { window.__hc = []; }")
+    x.click('#day-play'); x.wait_for_timeout(15000); x.click('#day-play'); x.wait_for_timeout(900)
+    c1 = x.evaluate("() => window.__hc"); shown = x.inner_text('#day-time'); hh = x.evaluate("() => location.hash"); alive = x.locator('#day-play').count(); x.close()
+    import re as _re2
+    tq = _re2.search(r'[&#]t=(\d{2})(\d{2})', hh); hm = f'{tq.group(1)}:{tq.group(2)}' if tq else ''
+    check('HASH: 15 s of Day play makes under 40 history writes per 10 s, no page error', peak(c1) < 40 and not e1 and alive == 1, f'{len(c1)} writes, peak {peak(c1)}/10 s; errors {e1[:2]}')
+    check('HASH: after pausing Day play the hash holds the paused clock and date', bool(tq) and 'date=1939-11' in hh and int(tq.group(1)) * 60 + int(tq.group(2)) == _clock_min(shown), f'{hh}; clock shows {shown!r}')
+    x, e2 = counted('#date=1880-07-01&view=map'); x.evaluate("() => { window.__hc = []; }")
+    x.click('#play'); x.wait_for_timeout(15000); x.click('#play'); x.wait_for_timeout(900)
+    c2 = x.evaluate("() => window.__hc"); yh = x.evaluate("() => location.hash"); yshown = x.inner_text('#yr'); x.close()
+    check('HASH: 15 s of year Play makes under 40 history writes per 10 s, no page error; the paused date is in the hash', peak(c2) < 40 and not e2 and yshown[-4:] in yh, f'{len(c2)} writes, peak {peak(c2)}/10 s; {yh[:30]} / {yshown}; errors {e2[:2]}')
+    x, e3 = counted('#date=1910-07-01&view=map'); x.evaluate("() => { window.__hc = []; }")
+    t_end = time.time() + 10; k_ = 0
+    while time.time() < t_end:
+        x.mouse.move(700, 450); x.mouse.down(); x.mouse.move(700 + (60 if k_ % 2 else -60), 450 + (40 if k_ % 3 else -40), steps=4); x.mouse.up()
+        x.mouse.wheel(0, -120 if k_ % 2 else 120); k_ += 1
+    x.wait_for_timeout(900); c3 = x.evaluate("() => window.__hc"); ah = x.evaluate("() => location.hash"); x.close()
+    check('HASH: 10 s of continuous pan and zoom makes under 40 history writes per 10 s, no page error; the final position is in the hash', peak(c3) < 40 and not e3 and 'at=' in ah, f'{k_} moves, {len(c3)} writes, peak {peak(c3)}/10 s; errors {e3[:2]}')
+    # owner feedback 2026-12-13 (task 7): readable event items
+    hl = [e.get('headline', '') for e in atlas['events'].values()]
+    codes = sorted({e['verb'] for e in atlas['events'].values() if _re2.search(r'[_]|^[a-z]+-[a-z]+$', e['verb'] or '')})
+    yrs = sorted({int(e['date']['from'][:4]) for e in atlas['events'].values() if e['date'].get('from')})
+    x = b.new_page(viewport={'width': 1440, 'height': 900}); x.on('pageerror', lambda e: errors.append('events: ' + str(e)))
+    seen_, badtxt, dup, notag = 0, [], [], 0
+    for yr in yrs:
+        if seen_ >= 40: break
+        x.goto(base + f'#date={yr}-07-01&view=map'); x.reload(); x.wait_for_selector('#side h2')
+        items = x.evaluate("""() => [...document.querySelectorAll('#tabpanel .ev')].map(ev => ({ id: ev.dataset.event,
+            h: (ev.querySelector('.ev-hl') || {}).textContent || '', tag: (ev.querySelector('.ev-tag') || {}).textContent || '',
+            body: (ev.querySelector('.ev-body') || {}).textContent || '', links: [...ev.querySelectorAll('.ev-links button:not(.more)')].map(b => b.textContent) }))""")
+        for it in items:
+            seen_ += 1; txt = it['h'] + ' ' + it['body']
+            if 'page-checked' in txt.lower() or any(c in it['h'] for c in codes) or 'Stated as' in it['body']: badtxt.append(it['id'])
+            if len(it['links']) != len(set(it['links'])): dup.append(it['id'])
+            if not it['tag'] or any(c == it['tag'] for c in codes): notag += 1
+    x.goto(base + '#date=1891-07-01&view=map'); x.reload(); x.wait_for_selector('.ev[data-event="evt:17570286"]')
+    x.evaluate("""() => { const m = document.querySelector('.ev[data-event="evt:17570286"] .ev-links button.more'); if (m) m.click(); }"""); x.wait_for_timeout(200)
+    e91 = x.evaluate("""() => { const ev = document.querySelector('.ev[data-event="evt:17570286"]'); return { date: ev.querySelector('.ev-date').textContent, h: ev.querySelector('.ev-hl').textContent, src: ev.querySelector('.ev-src').textContent,
+        links: [...ev.querySelectorAll('.ev-links button:not(.more)')].map(b => b.textContent) }; }"""); x.close()
+    check('EVENTS: every event has a headline of 80 characters or fewer',
+          len(hl) == len(atlas['events']) and all(h.strip() and len(h) <= 80 for h in hl), f'{sum(1 for h in hl if not h.strip() or len(h) > 80)} bad of {len(hl)}')
+    check('EVENTS: rendered headlines and bodies carry no raw type code, "page-checked" or "Stated as"; each item has a plain tag; link names are unique (40+ events)',
+          seen_ >= 40 and not badtxt and not dup and notag == 0, f'{seen_} items; bad text {badtxt[:3]}; duplicate links {dup[:3]}; missing tag {notag}')
+    check('EVENTS: 1891 system item reads "31 Dec 1891", headline first, check status and confidence in words, same-named lines told apart',
+          e91['date'].startswith('31 Dec 1891') and e91['h'].startswith('Rapid Transit system described') and 'read on the page' in e91['src'] and 'confidence high' in e91['src']
+          and len(e91['links']) == len(set(e91['links'])) and sum('Colorado City-Manitou' in l for l in e91['links']) == 2, f"{e91['date']} | {e91['h']} | {e91['links'][:6]}")
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'last-run.png'))
     check('no page errors or external requests', not errors, '; '.join(errors[:5]))
     b.close()

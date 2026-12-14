@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import type { View } from '../data/load';
-import { yearOf, nearestSnapshot, timetableT, rawDate, lifeText, type EventView, type ChartView, type Scope } from '../data/derive';
+import { yearOf, nearestSnapshot, timetableT, rawDate, lifeText, type EventView, type ChartView, type ChartGroup, type PlaceView, type Scope } from '../data/derive';
 import type { Schematic, Service } from '../data/types';
 import { RidePanel, FieldPanel, type Here } from './RideField';
 import { DayPanel } from './DayPanel';
+import { EventItem } from './EventItem';
 import type { DayTable } from '../data/day';
 
 export type Tab = 'events' | 'data' | 'routes' | 'ride' | 'field' | 'day';
@@ -122,41 +122,10 @@ export function SchematicView({ d, onLink }: { d: Schematic; onLink: (id: string
     </div>
   );
 }
-const CHECK: Record<string, string> = { page: 'checked on page', ocr: 'quote in OCR', none: 'unchecked' };
-
-/** Event text: long texts are cut at a word with an ellipsis, and the rest is a click away (visual review 2, B5). */
-const CUT = 420;
-export function EventText({ text, cut = CUT }: { text: string; cut?: number }) {
-  const [all, setAll] = useState(false);
-  if (text.length <= cut || all) return <p>{text}</p>;
-  const sp = text.lastIndexOf(' ', cut);
-  const head = text.slice(0, sp > cut * 0.7 ? sp : cut).replace(/[\s,;:.(|-]+$/, '');
-  return <p>{head}… <button className="lnk more" aria-label="Show the whole text" onClick={() => setAll(true)}>more</button></p>;
-}
+export { EventText } from './EventItem';
 
 function EventCard({ e, view, sel, onLink }: { e: EventView; view: View; sel: string | null; onLink: (id: string) => void }) {
-  const links = [...e.segments, ...e.places].filter(x => x !== sel && (view.segs[x] || view.places[x]));
-  return (
-    <div className="ev" data-event={e.id}>
-      <b>{rawDate(e.dateRaw) || 'undated'}</b> · {e.verb} <span className={`tag ${e.confidence}`}>{e.confidence}</span>
-      <span className={`tag ${e.checked}`}>{CHECK[e.checked] ?? e.checked}</span>
-      <div className="meta">{e.line}{e.where ? ' — ' + e.where : ''}</div>
-      <EventText text={e.text} />
-      <div className="meta">
-        Source: {e.url ? <a href={e.url} target="_blank" rel="noopener">{e.cite || e.url}</a> : e.cite}
-        {e.rights ? ` · rights: ${e.rights}` : ''}
-      </div>
-      {e.clip && (
-        <details>
-          <summary>Page clipping (public domain)</summary>
-          <img loading="lazy" src={e.clip} alt={`Clipping from ${e.cite}`} />
-        </details>
-      )}
-      {links.map((x, i) => (
-        <span key={x}>{i ? ' · ' : ''}<button className="lnk" onClick={() => onLink(x)}>{(view.segs[x] || view.places[x]).name}</button></span>
-      ))}
-    </div>
-  );
+  return <EventItem e={e} view={view} sel={sel} onLink={onLink} />;
 }
 
 /** Short axis label: 9,397,978 -> 9.4M, 523,279 -> 523k. */
@@ -170,6 +139,26 @@ function fmtAxis(v: number): string {
 
 /** How far (in years) a chart value may be from the slider year and still be called the nearest. */
 export const NEAR_Y = 5;
+/** A place's dates; an end with no dated source is a best guess, marked "about ... (estimated)" with its basis (visual review 2, A5). */
+function PlaceDates({ p }: { p: PlaceView }) {
+  const end = (raw: string, k: 'from' | 'to') => p.estimated.includes(k)
+    ? <span className="est" data-est={k}>about {rawDate(raw)} <span className="est-tag">estimated</span></span> : <>{rawDate(raw) || (k === 'from' ? 'date unknown' : 'no end date recorded')}</>;
+  return (
+    <>
+      <p className="meta" id="place-dates">In use: {end(p.fromRaw, 'from')} to {end(p.toRaw, 'to')}</p>
+      {p.estimated.length > 0 && <p className="note" id="place-est"><b>Estimated {p.estimated.length > 1 ? 'dates' : p.estimated[0] === 'from' ? 'start date' : 'end date'}.</b> No source dates {p.estimated.length > 1 ? 'this place' : p.estimated[0] === 'from' ? 'its opening' : 'its closing'}; the estimate rests on: {p.dateBasis}.</p>}
+    </>
+  );
+}
+
+/** A marker of the given shape centred on (x, y); grouped charts give each series its own shape as well as colour. */
+function Mark({ shape, x, y, r, fill }: { shape: ChartGroup['shape']; x: number; y: number; r: number; fill: string }) {
+  if (shape === 'square') return <rect x={x - r * 0.9} y={y - r * 0.9} width={r * 1.8} height={r * 1.8} fill={fill} stroke="#fff" strokeWidth={1} />;
+  if (shape === 'triangle') return <path d={`M${x} ${y - r * 1.15}L${x + r * 1.1} ${y + r * 0.85}L${x - r * 1.1} ${y + r * 0.85}Z`} fill={fill} stroke="#fff" strokeWidth={1} />;
+  if (shape === 'diamond') return <path d={`M${x} ${y - r * 1.25}L${x + r * 1.1} ${y}L${x} ${y + r * 1.25}L${x - r * 1.1} ${y}Z`} fill={fill} stroke="#fff" strokeWidth={1} />;
+  return <circle cx={x} cy={y} r={r} fill={fill} stroke="#fff" strokeWidth={1} />;
+}
+
 export function Chart({ c, y }: { c: ChartView; y: number }) {
   const xs = c.points.map(p => p[0]), vs = c.points.map(p => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), v0 = Math.min(0, ...vs), v1 = Math.max(...vs);
@@ -178,37 +167,68 @@ export function Chart({ c, y }: { c: ChartView; y: number }) {
   const unit = /\((USD|cents)\b/.exec(c.title)?.[1] ?? '';
   const px = (x: number) => L + ((x - x0) / (x1 - x0 || 1)) * (W - L - 8);
   const py = (v: number) => H - 6 - ((v - v0) / (v1 - v0 || 1)) * (H - 14);
+  const grouped = c.groups.length > 0;
   const path = c.points.map((p, i) => (i ? 'L' : 'M') + px(p[0]).toFixed(1) + ' ' + py(p[1]).toFixed(1)).join(' ');
+  // series that share a year are set side by side (5 px apart) so equal values do not hide each other
+  const dx = (k: string) => (c.groups.findIndex(g => g.key === k) - (c.groups.length - 1) / 2) * 5;
+  // grouped charts (B4, B19): a series is joined only between consecutive years that both have a source
+  const gpaths = c.groups.map(g => {
+    const ps = c.points.filter(p => p[4] === g.key);
+    const d = ps.map((p, i) => (i && p[0] - ps[i - 1][0] === 1 ? 'L' : 'M') + (px(p[0]) + dx(g.key)).toFixed(1) + ' ' + py(p[1]).toFixed(1)).join(' ');
+    return { g, d: /L/.test(d) ? d : '' };
+  });
   const near = c.points.reduce((a, b) => (Math.abs(b[0] - y) < Math.abs(a[0] - y) ? b : a));
   // one rule for every chart (visual review 2, B18): a value is "nearest" only within NEAR_Y years of the slider year
   const close = Math.abs(near[0] - y) <= NEAR_Y;
+  // per series in a grouped chart: its own nearest point, under the same NEAR_Y rule
+  const gnear = c.groups.map(g => {
+    const ps = c.points.filter(p => p[4] === g.key && Math.abs(p[0] - y) <= NEAR_Y);
+    return { g, p: ps.length ? ps.reduce((a, b) => (Math.abs(b[0] - y) < Math.abs(a[0] - y) ? b : a)) : null };
+  });
   const inRange = y >= x0 && y <= x1;
+  const gOf = (k: string) => c.groups.find(g => g.key === k);
   // min, max and zero; zero is left out where it would sit on top of the min label
   const ticks = [...new Set([v0, ...(v0 < 0 && py(v0) - py(0) > 12 ? [0] : []), v1])];
+  const nearText = grouped
+    ? (gnear.some(x => x.p)
+      ? <>Nearest to {y}: {gnear.filter(x => x.p).map((x, i) => <span key={x.g.key} data-group={x.g.key}>{i ? '; ' : ''}{x.g.label} <b>{(x.p as number[])[1].toLocaleString()}</b> ({(x.p as number[])[0]})</span>)}
+        {gnear.some(x => !x.p) && <>; no value within {NEAR_Y} years for {gnear.filter(x => !x.p).map(x => x.g.label).join(', ')}</>}</>
+      : `No value within ${NEAR_Y} years of ${y}`)
+    : (close ? <>Nearest to {y}: <b>{near[1].toLocaleString()}</b>{unit ? ' ' + unit : ''} ({near[0]}{c.mixed && near[3] ? `, ${near[3]}` : ''})</> : `No value within ${NEAR_Y} years of ${y}`);
+  const ariaNear = grouped ? (gnear.filter(x => x.p).map(x => `${x.g.label} ${(x.p as number[])[1]} in ${(x.p as number[])[0]}`).join('; ') || `none within ${NEAR_Y} years`)
+    : `${near[1].toLocaleString()} in ${near[0]}`;
   return (
     <div className="chart" data-chart={c.id}>
       <div className="t">{c.title}</div>
-      <svg viewBox={`0 0 ${W} ${H + 12}`} role="img" aria-label={`${c.title}, ${x0} to ${x1}, from ${fmtAxis(v0)} to ${fmtAxis(v1)}${unit ? ' ' + unit : ''}; nearest value to ${y}: ${near[1].toLocaleString()} in ${near[0]}`}>
+      <svg viewBox={`0 0 ${W} ${H + 12}`} role="img" aria-label={`${c.title}, ${x0} to ${x1}, from ${fmtAxis(v0)} to ${fmtAxis(v1)}${unit ? ' ' + unit : ''}; nearest value to ${y}: ${ariaNear}`}>
         <line x1={L - 3} x2={L - 3} y1={py(v1)} y2={py(v0)} stroke="#c9c1b0" />
         {ticks.map(v => <g key={v} className="ytick">
           <line x1={L - 6} x2={L - 3} y1={py(v)} y2={py(v)} stroke="#c9c1b0" />
           <text x={L - 8} y={py(v) + 3.5} fontSize={10} fill="#6b655a" textAnchor="end">{fmtAxis(v)}</text>
         </g>)}
         {v0 < 0 && <line x1={L} x2={W - 8} y1={py(0)} y2={py(0)} stroke="#bbb" strokeDasharray="3 3" />}
-        {!c.mixed && <path d={path} fill="none" stroke="#1d6b4f" strokeWidth={2} />}
-        {c.points.map(p => <circle key={p[0]} cx={px(p[0])} cy={py(p[1])} r={c.mixed ? 3.4 : 2.4} fill="#1d6b4f" />)}
         {inRange && <line x1={px(y)} x2={px(y)} y1={2} y2={H} stroke="#a8321d" strokeWidth={1.5} />}
+        {!c.mixed && !grouped && <path d={path} fill="none" stroke="#1d6b4f" strokeWidth={2} />}
+        {gpaths.map(({ g, d }) => d && <path key={g.key} className="gline" data-group={g.key} d={d} fill="none" stroke={g.color} strokeWidth={2} />)}
+        {grouped
+          ? c.points.map((p, i) => { const g = gOf(p[4]) as ChartGroup; return <g key={i} className="gpt" data-group={g.key}><title>{`${p[0]}: ${p[1].toLocaleString()} (${g.label})`}</title><Mark shape={g.shape} x={px(p[0]) + dx(g.key)} y={py(p[1])} r={3.6} fill={g.color} /></g>; })
+          : c.points.map(p => <circle key={p[0]} cx={px(p[0])} cy={py(p[1])} r={c.mixed ? 3.4 : 2.4} fill="#1d6b4f" />)}
         <text x={L} y={H + 11} fontSize={10} fill="#6b655a">{x0}</text>
         <text x={W - 8} y={H + 11} fontSize={10} fill="#6b655a" textAnchor="end">{x1}</text>
       </svg>
-      <div className="meta chart-near">{close ? <>Nearest to {y}: <b>{near[1].toLocaleString()}</b>{unit ? ' ' + unit : ''} ({near[0]}{c.mixed && near[3] ? `, ${near[3]}` : ''})</> : `No value within ${NEAR_Y} years of ${y}`}{unit && <> · axis in {unit}</>}</div>
+      {grouped && <div className="chart-key meta">{c.groups.map(g => <span key={g.key} className="ck" data-group={g.key}>
+        <svg width={12} height={12} viewBox="0 0 12 12" aria-hidden="true"><Mark shape={g.shape} x={6} y={6} r={4} fill={g.color} /></svg> {g.label}</span>)}</div>}
+      <div className="meta chart-near">{nearText}{unit && <> · axis in {unit}</>}</div>
       {c.mixed && <div className="meta chart-mixed">The values come from different places or services, so they are shown as points, not joined by a line; the table names each.</div>}
+      {c.note && <div className="meta chart-note">{c.note}</div>}
       <details>
         <summary>Data table and sources</summary>
         <table>
           <caption className="sr-only">{c.title}: values by year, with sources</caption>
-          <thead><tr><th scope="col">Year</th><th scope="col">Value</th>{c.mixed && <th scope="col" style={{ textAlign: 'left' }}>Place or service</th>}<th scope="col" style={{ textAlign: 'left' }}>Source</th></tr></thead>
-          <tbody>{c.points.map(p => <tr key={p[0]}><th scope="row">{p[0]}</th><td>{p[1].toLocaleString()}</td>{c.mixed && <td style={{ textAlign: 'left' }}>{p[3]}</td>}<td style={{ textAlign: 'left' }}>{p[2]}</td></tr>)}</tbody>
+          <thead><tr><th scope="col">Year</th><th scope="col">Value</th>{(c.mixed || grouped) && <th scope="col" style={{ textAlign: 'left' }}>{c.groupHead || 'Place or service'}</th>}<th scope="col" style={{ textAlign: 'left' }}>Source</th></tr></thead>
+          <tbody>{c.points.map((p, i) => <tr key={i} data-group={p[4] || undefined}><th scope="row">{p[0]}</th><td>{p[1].toLocaleString()}</td>
+            {(c.mixed || grouped) && <td style={{ textAlign: 'left' }}>{grouped && gOf(p[4]) && <svg width={10} height={10} viewBox="0 0 12 12" aria-hidden="true" style={{ marginRight: 4 }}><Mark shape={(gOf(p[4]) as ChartGroup).shape} x={6} y={6} r={4} fill={(gOf(p[4]) as ChartGroup).color} /></svg>}{p[3]}{p[5] ? ` (${p[5]})` : ''}</td>}
+            <td style={{ textAlign: 'left' }}>{p[2]}</td></tr>)}</tbody>
         </table>
       </details>
     </div>
@@ -268,6 +288,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
           <>
             <h2>{p.name}</h2>
             <p className="meta">{p.type} · {p.location}</p>
+            <PlaceDates p={p} />
             {p.lat == null || p.lon == null
               ? <p className="note" id="no-position"><b>Position not known.</b> No source places this {p.type.toLowerCase() || 'place'} on the ground, so it is not on the map and the map has not moved. {p.location ? `The sources say: ${p.location}.` : ''}</p>
               : <p className="meta">Position: {p.positionConfidence || 'not located'}</p>}
@@ -372,7 +393,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
   return (
     <aside id="side" aria-label="Details">
       <h2>{y}</h2>{tabs}<div role="tabpanel" id="tabpanel" aria-labelledby="tab-events">
-      <p className="meta">Click a line or a place to see the evidence behind it. Red lines are streetcars, blue are steam, cog and incline lines; dashed lines are low confidence. Track follows modern street centrelines or old grades and is approximate.</p>
+      <p className="meta">Click a line or a place to see the evidence behind it. Red lines are streetcars, blue are steam, cog and incline lines; dashed lines are low confidence. Track follows modern street centrelines or old grades and is approximate. Places without a dated source for their opening or closing are shown from an estimated date; their panel says “about … estimated” and gives the basis.</p>
       <label className="meta">Show <select id="scope" value={scope} onChange={e => onScope(e.target.value as 'all' | Scope)}>
         <option value="all">all events</option><option value="streetcar">streetcar</option>
         <option value="steam">steam and other railways</option><option value="system">system-wide (fares, finance, people)</option>

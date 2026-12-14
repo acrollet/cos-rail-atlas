@@ -52,6 +52,10 @@ const HOME=(()=>{let w=1/0,s=1/0,e=-1/0,n=-1/0;const add=([x,y])=>{w=Math.min(w,
   for(const x of Object.values(D.seg))if(x.m!=='streetcar'){const q=pts(x.geo);if(q.every(([a,b])=>a>=c[0]-mx&&a<=c[2]+mx&&b>=c[1]-my&&b<=c[3]+my))q.forEach(add)}
   return [[s,w],[n,e]]})();
 const map=L.map('map',{preferCanvas:true,zoomSnap:.5}).fitBounds(HOME,{padding:[20,20]});
+// owner request 2026-12-13: the map may not show beyond the box every topo edition covers (gis/topo/warp_topo.py)
+const BOX=D.topo.length?L.latLngBounds(D.topo[0].b):null;
+function limitMap(){if(!BOX)return;map.setMinZoom(0);map.setMinZoom(map.getBoundsZoom(BOX,true));map.setMaxBounds(BOX)}
+if(BOX){map.options.maxBoundsViscosity=1;limitMap();map.on('resize',limitMap)}
 map.attributionControl.addAttribution('Roads: US Census TIGER 2024, shown from their subdivision plat year (City of Colorado Springs; approximate). Overlays: USGS, Library of Congress (Sanborn).');
 const roadG={};for(const[y,cs]of Object.entries(D.roads))roadG[y]=L.polyline(cs.map(r=>r.map(c=>[c[1],c[0]])),{color:y==='u'?'#d6cfbf':'#c9c1b0',weight:1,dashArray:y==='u'?'3 2':null,interactive:false});
 const sanL=L.layerGroup(D.ov.map(o=>L.imageOverlay(o.u,o.b,{opacity:.85,alt:'Sanborn 1907 sheet '+o.n})));
@@ -122,10 +126,13 @@ sl.addEventListener('keydown',e=>{if(e.key==='PageUp'||e.key==='PageDown'){e.pre
 document.getElementById('base').onchange=e=>{base=e.target.value;setBase();if(base==='sanborn')map.fitBounds(L.latLngBounds(D.ov.flatMap(o=>o.b)).pad(.2));hash()};
 const pb=document.getElementById('play');pb.onclick=()=>{if(playing){clearInterval(playing);playing=null;pb.textContent='▶ Play';pb.setAttribute('aria-pressed','false');return}
   pb.textContent='❚❚ Pause';pb.setAttribute('aria-pressed','true');playing=setInterval(()=>{t+=3;if(t>T1){t=T1;pb.click()}sel=null;draw()},180)};
-function hash(){const h=`y=${yrOf(t)}&m=${t%12+1}${sel?'&sel='+sel:''}${base!=='roads'?'&layer='+base:''}`;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
+function hash(){const h=`y=${yrOf(t)}&m=${t%12+1}${sel?'&sel='+sel:''}${base!=='roads'?'&layer='+base:''}`;if(location.hash.slice(1)===h){_hP=null;return}
+  // owner bug report 2026-12-13: Safari refuses more than 100 replaceState calls in 10 s; coalesce (400 ms) and never throw
+  _hP=h;clearTimeout(_hT);_hT=setTimeout(()=>{const x=_hP;_hP=null;if(x==null||location.hash.slice(1)===x)return;try{history.replaceState(null,'','#'+x)}catch(e){}},400)}
+var _hT=0,_hP=null;
 // read the link on load and whenever it changes (a link followed inside the page, or the back button). Both forms are
 // read: this page's #y=&m=&sel=&layer= and the main app's #date=YYYY-MM-DD&sel=&layer=
-function applyHash(){const q=new URLSearchParams(location.hash.slice(1));
+function applyHash(){clearTimeout(_hT);_hP=null;const q=new URLSearchParams(location.hash.slice(1));
   const d=/^(\d{4})(?:-(\d{2}))?/.exec(q.get('date')||'');
   if(q.get('y'))t=Math.max(T0,Math.min(T1,(+q.get('y'))*12+((+q.get('m')||7)-1)));else if(d)t=Math.max(T0,Math.min(T1,(+d[1])*12+(d[2]?+d[2]-1:6)));
   const l=q.get('layer');if(l==='roads'||l==='topo'||l==='sanborn'){if(l!==base){base=l;document.getElementById('base').value=base;setBase()}}

@@ -10,16 +10,19 @@ Principles:
 ## Dates
 `{"from":"1906-06-20","to":"1906-08-01","precision":"day|month|year|range|circa","raw":"<as written>"}`. `from`/`to` bound the uncertainty: "1903" is 1903-01-01 to 1903-12-31; "by 1890-11-01" has only `to`.
 
+### Estimated place dates (owner ruling 2026-12-13, visual review 2 A5)
+Every place has both `valid_from` and `valid_to`. Where no dated source gives an end, it is a best guess from evidence in the repo, in this order: the first/last dated source that shows the place (event, directory, map edition), the opening/closing of the segment it serves, otherwise the life of the line it serves (to 1971 for lines still running). `places.csv` marks the guessed end(s) in `date_estimated` (`from`, `to` or `from;to`) and gives the evidence in `date_basis`. `build_atlas.py` rejects a place with a missing end, an unknown `date_estimated` value, or an estimate without a basis; in `atlas.json` `date_estimated` is a list (`[]`, `["from"]`, `["to"]`, `["from","to"]`) and `date_basis` a string (empty when nothing is estimated). The app shows an estimated end as "about 1880 [estimated]" with the basis beside it; `app/tests/check_types.py` checks the two fields.
+
 ## Entity kinds
 | Kind | Id example | Source file today | Key fields |
 |---|---|---|---|
 | source | `src:ia-codeofcoloradosp00colo` | `catalog/all-sources.jsonl` | title, url, holder, type, rights, publishable |
 | media | `media:a0113` | `assets/manifest.jsonl` | source, path, pd_basis, publishable, (later) camera position and bearing |
-| segment | `seg:loop-pp` | `gis/streetcar-segments.geojson` | geometry, mode (streetcar/steam/cog/incline), tracks (1/2), status (built/proposed), valid range, confidence |
+| segment | `seg:loop-pp` | `gis/streetcar-segments.geojson` | geometry, mode (streetcar/steam/cog/incline), tracks (1/2), status (built/proposed), valid range, confidence, `where` (street and its ends, from the segment's own columns; tells same-named segments apart) |
 | line | `line:knob-hill` | `atlas/entities/lines.csv` | name, operator, mode; ordered segments per period come from `links/line-segment.csv` |
 | operator | `op:csi` | `atlas/entities/operators.csv` | name, valid range, predecessor |
-| place | `place:santa-fe-depot-1917` | `atlas/entities/places.csv` | type (depot, car barn, power house, park, loop…), lat/lon, location text, valid range, position confidence |
-| event | `evt:0042` | `research/track-events/all-track-events.csv` | date, verb, text, confidence, source, check status, linked segments/places/lines |
+| place | `place:santa-fe-depot-1917` | `atlas/entities/places.csv` | type (depot, car barn, power house, park, loop…), lat/lon, location text, valid range, position confidence, `date_estimated`, `date_basis` (see *Estimated place dates*) |
+| event | `evt:0042` | `research/track-events/all-track-events.csv` | date, verb, text, confidence, source, check status, linked segments/places/lines, `headline` (plain sentence, subject first, at most 80 characters, from the event's own fields only; build_atlas rejects a missing or longer one) |
 | service | `svc:1939-drgw-1` | `research/timetables/*.csv`, headway series | operator, line or train, date, times or headway, stops |
 | series | `ser:csi_gross_receipts` | `research/data/all-series.csv` | points (year, value, unit), each with its source |
 | vehicle | `veh:csi-car-45` | (to add, from the Cafky & Haney roster; reference only) | type, builder, year, numbers |

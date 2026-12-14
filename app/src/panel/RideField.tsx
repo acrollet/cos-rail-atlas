@@ -2,12 +2,12 @@
 // segments a dated source lists for a route; field mode lists what the track model puts near a point.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { View } from '../data/load';
-import { yearOf, rawDate, lifeText, type EventView } from '../data/derive';
+import { yearOf, lifeText, type EventView } from '../data/derive';
+import { EventItem } from './EventItem';
 import { rideSteps, nearestOn, distM, bearingDeg, compass, type LonLat } from '../data/geo';
 
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthLabel = (m: number) => `${MO[m % 12]} ${Math.floor(m / 12)}`;
-const CHECK: Record<string, string> = { page: 'checked on page', ocr: 'quote in OCR', none: 'unchecked' };
 const fmtM = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(m >= 10000 ? 0 : 1)} km` : `${Math.round(m / 5) * 5} m`);
 export const PHOTO_NEAR_M = 150;
 /** A from-to distance in one unit and precision, so a short step never reads "11 km to 11 km" (visual review 2, A17). */
@@ -18,14 +18,8 @@ function photosNear(view: View, g: GeoJSON.Geometry, r: number) {
   return view.photos.map(p => ({ p, d: nearestOn(g, [p.lon, p.lat]).d })).filter(x => x.d <= r).sort((a, b) => a.d - b.d);
 }
 
-function ShortEvent({ e }: { e: EventView }) {
-  return (
-    <li className="ev" data-event={e.id}>
-      <b>{rawDate(e.dateRaw) || 'undated'}</b> · {e.verb} <span className={`tag ${e.confidence}`}>{e.confidence}</span><span className={`tag ${e.checked}`}>{CHECK[e.checked] ?? e.checked}</span>
-      <p>{e.text.length > 220 ? e.text.slice(0, 220) + '…' : e.text}</p>
-      <div className="meta">Source: {e.url ? <a href={e.url} target="_blank" rel="noopener">{e.cite || e.url}</a> : e.cite}</div>
-    </li>
-  );
+function ShortEvent({ e, view, onLink }: { e: EventView; view: View; onLink: (id: string) => void }) {
+  return <EventItem as="li" e={e} view={view} sel={null} onLink={onLink} cut={220} />;
 }
 
 interface RideProps {
@@ -99,7 +93,7 @@ export function RidePanel({ view, route, step, onRoute, onStep, onLink, tabs }: 
                 ))}</ul>
               ) : <p className="meta">No public-domain photograph with a known camera position near this segment.</p>}
               <h3>Linked events ({evs.length})</h3>
-              {evs.length ? <ul className="ride-events">{evs.map(e => <ShortEvent key={e.id} e={e} />)}</ul> : <p className="meta">No events linked to this segment yet.</p>}
+              {evs.length ? <ul className="ride-events">{evs.map(e => <ShortEvent key={e.id} e={e} view={view} onLink={onLink} />)}</ul> : <p className="meta">No events linked to this segment yet.</p>}
             </div>
           )}
           <h3>All steps</h3>

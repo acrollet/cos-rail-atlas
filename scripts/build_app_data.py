@@ -136,6 +136,12 @@ for g in sorted(glob.glob('gis/topo/usgs-topo-*.json')):
     if os.path.exists(m['file']):
         rel = 'overlays/' + os.path.basename(m['file']); copy(m['file'], rel)
         layers['topo'].append({'id': m['id'], 'year': m['year'], 'scale': m['scale'], 'bounds': m['bounds'], 'url': rel})
+# owner request 2026-12-13: the topo editions cover one box (gis/topo/warp_topo.py); the map may not show beyond it
+_tb = [json.load(open(g)) for g in sorted(glob.glob('gis/topo/usgs-topo-*.json'))]
+if _tb:
+    _s = max(m['bounds'][0][0] for m in _tb); _w = max(m['bounds'][0][1] for m in _tb); _n = min(m['bounds'][1][0] for m in _tb); _e = min(m['bounds'][1][1] for m in _tb)
+    layers['box'] = [[_w, _s], [_e, _n]]          # [[west, south], [east, north]]: the area every topo edition covers
+    layers['topo_gaps'] = {m['id']: m.get('short_sides', []) for m in _tb}
 json.dump(layers, open(f'{OUT}/data/layers.json', 'w'), indent=1)
 
 # the Leaflet prototype, as a fallback for browsers without WebGL (the app links to it and switches to it)

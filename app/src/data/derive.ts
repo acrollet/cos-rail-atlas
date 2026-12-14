@@ -1,5 +1,5 @@
 // Everything the views need, derived from the atlas bundle (port of scripts/build_site.py).
-import type { Atlas, AtlasDate, Layers, OpenEnd, Schematic, Service, StreetLabel } from './types';
+import type { Atlas, AtlasDate, Layers, OpenEnd, Schematic, Series, SeriesPoint, Service, StreetLabel } from './types';
 
 /** Months are counted as year*12 + (month-1). */
 export const T0 = 1871 * 12;
@@ -25,20 +25,30 @@ export type Scope = 'streetcar' | 'steam' | 'system' | 'other';
 export interface SegView {
   id: string; name: string; mode: string; operators: string[]; a: number; b: number;
   fromRaw: string; toRaw: string; confidence: string; sources: string; notes: string;
-  geometrySource: string; basis: string | null; geometry: GeoJSON.Geometry;
+  geometrySource: string; basis: string | null; geometry: GeoJSON.Geometry; where: string;
 }
 export interface PlaceView {
   id: string; name: string; type: string; lat: number | null; lon: number | null; a: number; b: number;
   positionConfidence: string; location: string; source: string;
   operators: { name: string; from: string; to: string; source: string }[];
   footprint: { coordinates: [number, number][]; source: string; label: string; note: string } | null;
+  fromRaw: string; toRaw: string; estimated: ('from' | 'to')[]; dateBasis: string;
 }
 export interface EventView {
   id: string; dateRaw: string; t0: number | null; line: string; where: string; verb: string;
   confidence: string; checked: string; url: string | null; cite: string; rights: string | null;
   text: string; segments: string[]; places: string[]; scope: Scope; clip: string | null;
+  /** reader-facing parts (owner feedback 2026-12-13): headline, plain-language type tag, readable date with its
+   *  exactness, body without research bookkeeping, and the check details moved out of the body */
+  headline: string; tag: string; dateText: string; dateNote: string; body: string; checkedOn: string; checkedHow: string;
 }
-export interface ChartView { id: string; title: string; unit: string; points: [number, number, string, string][]; mixed: boolean }
+/** A chart series drawn in its own colour and marker shape (visual review 2, B4 and B19). */
+export interface ChartGroup { key: string; label: string; color: string; shape: 'circle' | 'square' | 'triangle' | 'diamond' }
+/** points: [year, value, citation, place or service, group key ('' when the chart has no groups), note] */
+export interface ChartView {
+  id: string; title: string; unit: string; points: [number, number, string, string, string, string][]; mixed: boolean;
+  groups: ChartGroup[]; groupHead: string; note: string;
+}
 export interface ModelInfo {
   id: string; title: string; subjects: string[]; footprint: [number, number][] | null;
   height_m?: number | null; height_sourced?: boolean; height_basis?: string;
@@ -89,8 +99,68 @@ const CHARTS: [string, string, string][] = [
   ['ser:count_motorman_street_railway', '', 'Motormen in the city directory'],
   ['ser:population_census', 'Colorado Springs, CO', 'Population, Colorado Springs (census)'],
   ['ser:vehicle_registrations_automobiles', 'Colorado', 'Automobiles registered in Colorado'],
-  ['ser:daily_passenger_trains_each_way', '', 'Daily passenger trains (listed, one direction)'],
+  ['ser:daily_passenger_trains_each_way', '', 'Daily passenger trains by railroad (listed, both directions)'],
 ];
+
+const TRAINS = 'ser:daily_passenger_trains_each_way', PASSENGERS = 'ser:streetcar_passengers_total';
+const yearOfPoint = (p: SeriesPoint) => { const m = /^(\d{4})$/.exec(String(p.year).trim()); return m ? Number(m[1]) : null; };
+
+/** Visual review 2, B4 (lead's default; the owner may change it): one series per railroad, both directions summed per year.
+ *  The railroad is named in brackets in the station rows ("Santa Fe Station (Rio Grande; northbound ...)"), otherwise in the
+ *  place text. A row naming one direction (southbound, northbound, arrivals, departures) counts once; a row with no direction
+ *  gives trains each way (the unit of the series), so it counts twice. */
+const RAILROADS: [RegExp, ChartGroup][] = [
+  [/Rio Grande|D&RG/, { key: 'drg', label: 'Rio Grande (D&RG)', color: '#257de0', shape: 'circle' }],
+  [/Santa Fe/, { key: 'atsf', label: 'Santa Fe', color: '#f47230', shape: 'square' }],
+  [/Burlington|C&S|Colorado & Southern/, { key: 'cs', label: 'Burlington / C&S', color: '#00b894', shape: 'triangle' }],
+  [/Rock Island/, { key: 'crip', label: 'Rock Island', color: '#f2a600', shape: 'diamond' }],
+];
+export function railroadOf(place: string): ChartGroup | null {
+  const br = /\(([^;)]*)/.exec(place)?.[1] ?? '';
+  for (const txt of [br, place]) for (const [re, g] of RAILROADS) if (re.test(txt)) return g;
+  return null;
+}
+const ONE_WAY = /southbound|northbound|arrivals|departures/i;
+function trainsChart(s: Series, title: string): ChartView | null {
+  const sum = new Map<string, { y: number; g: ChartGroup; v: number; cites: Set<string>; places: string[]; dirs: number }>();
+  for (const p of s.points) {
+    const y = yearOfPoint(p), g = railroadOf(p.place || '');
+    if (y == null || !g || p.value == null) continue;
+    const k = y + '|' + g.key, one = ONE_WAY.test(p.place || '');
+    const e = sum.get(k) ?? { y, g, v: 0, cites: new Set<string>(), places: [], dirs: 0 };
+    e.v += one ? p.value : 2 * p.value; e.cites.add(p.cite || p.source_url || ''); e.places.push(p.place || '');
+    e.dirs |= /southbound|departures/i.test(p.place || '') ? 1 : /northbound|arrivals/i.test(p.place || '') ? 2 : 3;
+    sum.set(k, e);
+  }
+  if (sum.size < 2) return null;
+  const used = RAILROADS.map(r => r[1]).filter(g => [...sum.values()].some(e => e.g.key === g.key));
+  const points = [...sum.values()].sort((a, b) => a.y - b.y || used.indexOf(a.g) - used.indexOf(b.g))
+    .map(e => [e.y, e.v, [...e.cites].join('; '), e.g.label, e.g.key, e.dirs !== 3 ? 'one direction only listed' : ''] as [number, number, string, string, string, string]);
+  return { id: TRAINS, title, unit: 'trains a day, both directions', points, mixed: false, groups: used, groupHead: 'Railroad',
+    note: 'Each railroad is its own series: both directions added per year, points joined only between consecutive years with a source. Coverage differs by year (one timetable in some years, a whole station summary in others), so totals across railroads are not comparable.' };
+}
+
+/** Visual review 2, B19 (lead's default; the owner may change it): the 1901 census figure for the Colorado Springs Rapid
+ *  Transit is shown as the predecessor of the CS&I, with its own marker. Ormes (1975) p.90 map: "CS Rapid Transit 1890 ...
+ *  succeeded by CS & Interurban" (research/120-penrose-field-visit.md); 1903 city directory: "Rapid Transit Ry Co see Colorado
+ *  Springs & Interurban Ry Co" (research/directories/1903-rail-excerpts.txt). */
+const PRED = 'Colorado Springs Rapid Transit';
+function passengersChart(s: Series, title: string, place: string): ChartView | null {
+  const main: ChartGroup = { key: 'csi', label: 'Colorado Springs & Interurban', color: '#1d6b4f', shape: 'circle' };
+  const pred: ChartGroup = { key: 'csrt', label: 'Colorado Springs Rapid Transit (predecessor)', color: '#f47230', shape: 'square' };
+  const pts = new Map<number, [number, number, string, string, string, string]>();
+  for (const p of s.points) {
+    const y = yearOfPoint(p); if (y == null || p.value == null || pts.has(y)) continue;
+    const pl = p.place || '';
+    const g = pl.includes(place) ? main : pl.includes(PRED) ? pred : null;
+    if (g) pts.set(y, [y, p.value, p.cite || p.source_url || '', g === pred ? PRED : pl, g.key, g === pred ? 'predecessor company; same system' : '']);
+  }
+  if (pts.size < 2) return null;
+  const points = [...pts.values()].sort((a, b) => a[0] - b[0]);
+  const groups = [main, ...(points.some(p => p[4] === pred.key) ? [pred] : [])];
+  return { id: PASSENGERS, title, unit: s.unit, points, mixed: false, groups, groupHead: 'Company',
+    note: groups.length > 1 ? 'The 1901 value is the Colorado Springs Rapid Transit: predecessor company; same system (Ormes 1975, p.90 map: Rapid Transit "succeeded by CS & Interurban"; 1903 city directory: "Rapid Transit Ry Co see Colorado Springs & Interurban Ry Co"). Points are joined only between consecutive years.' : '' };
+}
 
 export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollection, models: ModelInfo[], schematics: Schematic[] = [], labels: StreetLabel[] = [], ends: OpenEnd[] = []): View {
   A = { ...A, services: (A.services || []).map(sv => ({ ...sv, cite: tidyCite(sv.cite), days: tidyDays(sv.days) })) };
@@ -108,7 +178,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       a: mon(s.valid_from) ?? 1887 * 12,
       b: mon(s.valid_to, true) ?? (s.mode === 'streetcar' ? SC_END : ALL_END),
       fromRaw: s.valid_from.raw, toRaw: s.valid_to.raw, confidence: s.confidence, sources: s.sources_text,
-      notes: s.notes, geometrySource: s.geometry_source, basis: s.basis, geometry: s.geometry,
+      notes: s.notes, geometrySource: s.geometry_source, basis: s.basis, geometry: s.geometry, where: s.where ?? '',
     };
   }
   const places: Record<string, PlaceView> = {};
@@ -119,6 +189,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       positionConfidence: p.position_confidence, location: p.location_text, source: p.source_note,
       operators: (p.operators || []).map(o => ({ name: opName(o.id), from: o.from, to: o.to, source: tidyCite(o.source) })),
       footprint: p.footprint ?? null,
+      fromRaw: p.valid_from.raw, toRaw: p.valid_to.raw, estimated: p.date_estimated ?? [], dateBasis: p.date_basis ?? '',
     };
   }
   const events: Record<string, EventView> = {};
@@ -134,6 +205,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       id: e.id, dateRaw: e.date.raw, t0: mon(e.date), line: e.line_name, where: tidyList(e.where), verb: tidyVerb(e.verb),
       confidence: e.confidence, checked: e.checked, url: e.source_url, cite: tidyCite(e.cite), rights: rights(e.source),
       text: tidyText(e.text), segments: g, places: p, scope: sc as Scope, clip: clip[e.id] ?? null,
+      headline: e.headline || `${e.line_name}: ${tidyVerb(e.verb)}`, tag: eventTag(e.verb), dateText: readDate(e.date), ...readerBody(tidyText(e.text)),
     };
     for (const x of [...g, ...p]) (eventsBy[x] ??= []).push(e.id);
   }
@@ -143,6 +215,8 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
   for (const [sid, place, title] of CHARTS) {
     const s = A.series[sid];
     if (!s) continue;
+    if (sid === TRAINS) { const c = trainsChart(s, title); if (c) charts.push(c); continue; }
+    if (sid === PASSENGERS) { const c = passengersChart(s, title, place); if (c) charts.push(c); continue; }
     const pts = new Map<number, [number, string, string]>();
     for (const p of s.points) {
       const m = /^(\d{4})$/.exec(String(p.year).trim());
@@ -151,8 +225,8 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       if (y >= 1860 && y <= 1975 && !pts.has(y)) pts.set(y, [p.value, p.cite || p.source_url || '', p.place || '']);
     }
     // values from different places or services are not joined by a line (visual review 2, B20)
-    if (pts.size >= 2) charts.push({ id: sid, title, unit: s.unit, points: [...pts].sort((a, b) => a[0] - b[0]).map(([y, [v, c, pl]]) => [y, v, c, pl]),
-      mixed: new Set([...pts.values()].map(x => x[2])).size > 1 });
+    if (pts.size >= 2) charts.push({ id: sid, title, unit: s.unit, points: [...pts].sort((a, b) => a[0] - b[0]).map(([y, [v, c, pl]]) => [y, v, c, pl, '', '']),
+      mixed: new Set([...pts.values()].map(x => x[2])).size > 1, groups: [], groupHead: '', note: '' });
   }
   const photos: PhotoView[] = [];
   for (const m of Object.values(A.media)) {
@@ -238,3 +312,62 @@ export function labelName(l: StreetLabel, y: number): { name: string; alt: NonNu
   for (const a of l.alt ?? []) if ((a.from == null || a.from <= y) && (a.to == null || y < a.to)) return { name: a.name, alt: a };
   return { name: l.n, alt: null };
 }
+
+/* ---- event items for readers (owner feedback 2026-12-13) ---- */
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "1891-12-31" -> "31 Dec 1891", "1902-03" -> "Mar 1902", "1888" -> "1888". */
+export function fmtIso(iso: string): string {
+  const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(iso.trim());
+  if (!m) return iso;
+  const mo = m[2] ? MON[Number(m[2]) - 1] : '';
+  return m[3] ? `${Number(m[3])} ${mo} ${m[1]}` : mo ? `${mo} ${m[1]}` : m[1];
+}
+/** A date as a reader says it: exact dates in words, "by 1888", "about 1926", "between ... and ...", "1902 to 1906". */
+export function readDate(d: AtlasDate): string {
+  const raw = (d.raw || '').trim();
+  if (!raw) return 'undated';
+  const iso: string[] = raw.match(/\d{4}(?:-\d{2}){0,2}/g) ?? [];
+  if (!iso.length) return raw;
+  const t = raw.toLowerCase();
+  const rest = raw.replace(/\d{4}(?:-\d{2}){0,2}/g, '').replace(/^(by|c\.|ca\.?|circa|about)\s*/i, '').replace(/[\s/–-]+/g, ' ').trim();
+  if (rest && !/^(to|and)$/i.test(rest)) return raw.replace(/\d{4}(?:-\d{2}){0,2}/g, x => fmtIso(x));   // free text such as "Dec 23 (c.1926-27)"
+  if (t.startsWith('by ')) return 'by ' + fmtIso(iso[iso.length - 1]);
+  if (/^(c\.|ca\.?|circa|about)/.test(t)) return 'about ' + iso.map(fmtIso).join(' to ');
+  if (iso.length > 1) return raw.includes('/') ? `between ${fmtIso(iso[0])} and ${fmtIso(iso[1])}` : `${fmtIso(iso[0])} to ${fmtIso(iso[iso.length - 1])}`;
+  return fmtIso(iso[0]);
+}
+/** The event type as a small plain-language tag; raw type codes ("route-described", "shown_on_map") never reach the reader. */
+export function eventTag(verb: string): string {
+  const v = (verb || '').toLowerCase();
+  const T: [RegExp, string][] = [
+    [/abandon|clos|removed|ended|ceased|replaced by buses|dissolv|torn up|forfeit|discontinu/, 'closed'],
+    [/^(opened|opens)\b|in.service|operated|loop service begins|in operation/, 'opened'],
+    [/^extended|extending/, 'extended'],
+    [/propos|plann|expected|sought|request|urge|advoca|discuss|advisement|postpon|petition/, 'planned'],
+    [/rerout|reroutes|cut back|seasonal|gauge|transfer|fare|service|switch/, 'service change'],
+    [/built|construct|laid|double|install|grading|rebuild|started|begun|complete|being built|engine|cutting/, 'built'],
+    [/franchise|ordinance|right of way|right-of-way|authori|incorporat|charter|assessment|paving|litigation|receivership|court|appropriation|organized/, 'franchise or law'],
+    [/shown_on_map|route-mapped|map/, 'map'],
+    [/photo|illustration|caption|exhibit/, 'picture'],
+    [/described|route|listed|named|review|history|reveal|referenc|ad\b|ad:/, 'described'],
+  ];
+  return T.find(([re]) => re.test(v))?.[1] ?? 'reported';
+}
+/** Research bookkeeping moved out of the reader's text: the page-check date goes with the check status, "Stated as ..."
+ *  notes about an inexact date go with the date, and notes about the type code are dropped. */
+export function readerBody(text: string): { body: string; dateNote: string; checkedOn: string; checkedHow: string } {
+  let body = text, dateNote = '', checkedOn = '', checkedHow = '';
+  body = body.replace(/;?\s*page-checked (\d{4}-\d{2}-\d{2})(?:\s*(\([^)]*\)|against the scan(?: \([^)]*\))?))?\s*:?\s*/gi, (_m, d: string, how: string) => {
+    if (!checkedOn) { checkedOn = fmtIso(d); checkedHow = (how || '').replace(/^\(|\)$/g, '').trim(); }
+    return ' ';
+  });
+  body = body.replace(/(^|[.;|]\s*)checked p\.?\s*([\dx/]+)\s*:\s*/gi, (_m, pre: string, pg: string) => { if (!checkedHow) checkedHow = `p.${pg}`; return pre; });
+  body = body.replace(/\s*\((?:checked)(?: [^)]*)?\)/gi, '');
+  body = body.replace(/\s*\|\s*checked:\s*/gi, '; checked on the page: ');
+  body = body.replace(/(?:^|(?<=[.;]\s))Stated as ([^.;]*?)(?:\s*\(([^)]*)\))?(?:[.;]|$)/g, (_m, a: string, b: string) => { dateNote = `stated as ${a.trim()}${b ? ' (' + b.trim() + ')' : ''}`; return ''; });
+  body = body.replace(/(?:^|(?<=[.;]\s))[^.;]*\b(?:event (?:'[^']*' )?(?:used|recorded as)|outside the schema list|event outside the schema)[^.;]*[.;]?/gi, '');
+  body = body.replace(/\s{2,}/g, ' ').replace(/^[\s;,.|]+|[\s;,|]+$/g, '').trim();
+  return { body, dateNote, checkedOn, checkedHow };
+}
+/** One short phrase for a source's rights. */
+export const rightsShort = (r: string | null) => (!r ? '' : /public.domain|pd\b|no known restrictions|federal/i.test(r) && !/unknown|not established/i.test(r) ? 'public domain' : 'rights not established');

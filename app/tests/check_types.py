@@ -44,6 +44,21 @@ req, opt = fields('Claim')
 for c in A['claims'][:50]:
     if set(c) - req - opt or req - set(c):
         bad.append(f'claims: extra {sorted(set(c) - req - opt)}, missing {sorted(req - set(c))}'); break
+# visual review 2, A5: estimated place dates carry a flag per end and a basis; every place has both ends
+for k, p in A['places'].items():
+    est = p.get('date_estimated')
+    if not isinstance(est, list) or set(est) - {'from', 'to'}:
+        bad.append(f'places {k}: date_estimated must be a list of "from"/"to", got {est!r}')
+    elif est and not str(p.get('date_basis') or '').strip():
+        bad.append(f'places {k}: estimated dates without a date_basis')
+    for end in ('valid_from', 'valid_to'):
+        if (p.get(end) or {}).get('precision') in (None, 'unknown'):
+            bad.append(f'places {k}: no {end} (give a best guess and mark it date_estimated)')
+# owner feedback 2026-12-13: every event has a plain headline of at most 80 characters
+for k, e in A['events'].items():
+    h = e.get('headline')
+    if not isinstance(h, str) or not h.strip() or len(h) > 80:
+        bad.append(f'events {k}: headline missing or over 80 characters ({h!r})'); break
 for b in bad: print('FAIL', b)
 print(f'check_types: {len(bad)} problem(s) in {path}')
 sys.exit(1 if bad else 0)

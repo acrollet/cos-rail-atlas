@@ -54,6 +54,8 @@ export interface Segment {
   notes: string;
   basis: string | null;
   geometry: GeoJSON.LineString | GeoJSON.MultiLineString;
+  /** the street and its ends ("W Colorado Ave from S Cascade Ave to Manitou Ave"), to tell same-named segments apart */
+  where: string;
 }
 
 export interface Operator {
@@ -79,6 +81,10 @@ export interface Place {
   valid_from: AtlasDate;
   valid_to: AtlasDate;
   source_note: string;
+  /** which ends of the valid range are best guesses with no dated source (visual review 2, A5) */
+  date_estimated: ('from' | 'to')[];
+  /** the evidence the estimate rests on; empty when neither end is estimated */
+  date_basis: string;
   operators?: PlaceOperator[];
   footprint?: { coordinates: [number, number][]; source: string; label: string; note: string };
 }
@@ -102,6 +108,8 @@ export interface AtlasEvent {
   places: EventLink[];
   scope?: 'system-wide' | 'steam-other' | 'unresolved' | string;
   scope_note?: string;
+  /** a plain sentence, subject first, at most 80 characters, from the event's own fields (owner feedback 2026-12-13) */
+  headline: string;
 }
 
 export interface SeriesPoint {
@@ -161,6 +169,10 @@ export interface Atlas {
 export interface Layers {
   topo: { id: string; year: number; scale: number; bounds: [[number, number], [number, number]]; url: string }[];
   sanborn: { id: string; bounds: [[number, number], [number, number]]; url: string }[];
+  /** [[west, south], [east, north]]: the area every topo edition covers; the map is limited to it (owner request 2026-12-13) */
+  box?: [[number, number], [number, number]];
+  /** per topo edition, the sides of the box its quads do not reach (empty when covered) */
+  topo_gaps?: Record<string, string[]>;
 }
 
 /** A generated schematic diagram (scripts/build_schematic.py -> data/schematic.json). */

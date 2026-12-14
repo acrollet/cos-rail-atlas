@@ -118,3 +118,17 @@ table.prov{width:100%;table-layout:fixed}table.prov td{overflow-wrap:anywhere}ta
 .leg i.rt{border-top:3px solid #a8321d;border-image:linear-gradient(90deg,#a8321d 0 33%,#2e7d32 33% 66%,#6a3d9a 66%) 1}
 /* A6: on a phone a photo viewpoint keeps the camera pin in view: the sheet lowers, and the card is compact */
 @media(max-width:860px){#app.vp-open #sheet:not(.open){height:22dvh}#vp{max-height:40%}#vp img{max-height:11dvh}#vp p{margin:2px 0}}
+/* visual review 2, A5: estimated place dates; B4/B19: chart series key and notes */
+.est{border-bottom:1px dotted var(--med)}.est-tag{display:inline-block;font-size:11px;line-height:1.3;padding:0 5px;border:1px solid var(--med);border-radius:8px;color:var(--med);background:#fff8e8;vertical-align:1px}
+.chart-key{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0}.chart-key .ck{white-space:nowrap}.chart-key svg{vertical-align:-1px}
+.chart-note{font-size:12px}
+.chart .chart-key svg,.chart td svg{width:12px;height:12px;display:inline-block}
+/* event items (owner feedback 2026-12-13) */
+.ev-date{font-size:12px;font-weight:600;color:var(--mut);margin-bottom:1px}.ev-dnote{font-weight:400}
+.ev-h{font-size:14.5px;font-weight:600;line-height:1.3;margin:0 0 3px;color:var(--ink)}
+.ev-tag{display:inline-block;font-size:11px;font-weight:500;color:#4f4a40;border:1px solid #b9b09c;border-radius:9px;padding:0 6px;margin-left:2px;vertical-align:1px;white-space:nowrap}
+.ev .lbl{font-weight:600;color:#4f4a40}
+.ev-where{display:flex;gap:4px;align-items:baseline}.ev-where .lbl{flex:none}.ev-where-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-where.open .ev-where-t{white-space:normal}.ev-where button{flex:none}
+.ev-src{font-size:12.5px}.ev-rights{font-size:12.5px}.ev-rights summary{cursor:pointer;color:var(--mut)}
+.ev-links{line-height:1.6}

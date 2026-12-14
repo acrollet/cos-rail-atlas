@@ -4,7 +4,7 @@ import { T0, T1, yearOf, hasMonthlyEvents, nearestSnapshot, type Scope } from '.
 import { MapView, legacyHash, type Base, type MapPos } from './map/MapView';
 import { Panel, type Tab } from './panel/Panel';
 const ModelViewer = lazy(() => import('./models/ModelViewer').then(m => ({ default: m.ModelViewer })));
-import { readHash, writeHash, type ViewName } from './hash';
+import { readHash, writeHash, setHash, cancelHash, type ViewName } from './hash';
 import { rideSteps, distM } from './data/geo';
 import type { Here } from './panel/RideField';
 import { ViewpointCard, ViewpointList } from './map/Viewpoint';
@@ -51,6 +51,8 @@ export function App() {
   // a day at the depot: the clock (minutes after midnight; null = the first printed time), its play state and live text
   const [clock, setClock] = useState<number | null>(init.clock ?? null);
   const [dayPlaying, setDayPlaying] = useState(false);
+  const played = useRef(false);
+  const lastHash = useRef<{ t: number; pos: unknown; clock: unknown; rest: string } | null>(null);
   const [daySaid, setDaySaid] = useState('');
   const day = useMemo(() => (view ? dayTable(view.allServices, t) : null), [view, t]);
   const ck = clock ?? (day ? printedMinutes(day)[0] ?? 0 : 0);
@@ -69,6 +71,7 @@ export function App() {
   // a link followed inside the page (hashchange) re-applies the state it names
   useEffect(() => {
     const on = () => {
+      cancelHash();
       const h = readHash(location.hash);
       if (h.t != null) setT(h.t);
       if (h.base) setBase(h.base);
@@ -95,8 +98,14 @@ export function App() {
     const nearFix = !!pos && gpsFixes.current.some(g => distM([g[1], g[0]], [pos.lon, pos.lat]) < 2000);
     const h = writeHash({ t, view: v, at: nearFix ? null : pos, sel: v === 'ride' ? rideRoute : sel, base, model, step: rideRoute ? rideStep + 1 : null,
       pt: here && here.source !== 'gps' ? [here.lat, here.lon] : null, clock: v === 'day' ? (clock ?? (day ? ck : null)) : null });
-    if (location.hash !== h) history.replaceState(null, '', h);
-  }, [t, tab, pos, sel, base, model, routeMode, rideRoute, rideStep, here, clock, day, ck]);
+    // owner bug report 2026-12-13 (Safari SecurityError): while the year or the day plays, the date and the clock are not
+    // written on every tick; they are written once play stops. Slider, clock and map moves are written once they settle.
+    if (playing || dayPlaying) { played.current = true; return; }
+    const prev = lastHash.current; lastHash.current = { t, pos, clock, rest: [tab, sel, base, model, routeMode, rideRoute, rideStep, here, !!day].map(x => JSON.stringify(x ?? null)).join('|') };
+    const continuous = !!prev && prev.rest === lastHash.current.rest && !played.current;
+    played.current = false;
+    setHash(h, continuous);
+  }, [t, tab, pos, sel, base, model, routeMode, rideRoute, rideStep, here, clock, day, ck, playing, dayPlaying]);
 
   // a day at the depot plays minute by minute; with reduced motion it steps from one printed time to the next instead
   useEffect(() => { if (tab !== 'day' || sel) setDayPlaying(false); }, [tab, sel]);

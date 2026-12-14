@@ -54,3 +54,32 @@ export function writeHash(s: UrlState): string {
   if (s.view === 'day' && s.clock != null) parts.push(`t=${hhmm(s.clock)}`);
   return '#' + parts.join('&');
 }
+
+/* Every write of the address bar goes through setHash (owner bug report 2026-12-13: Safari throws a SecurityError after
+ * 100 history.replaceState calls in 10 s, and the throw unmounted the app). Writes are skipped when the hash is unchanged,
+ * coalesced (trailing debounce of DEBOUNCE ms for continuous changes such as the slider, the clock or map moves), never
+ * closer together than MIN_GAP ms (at most 40 in 10 s), and a refused write is caught. */
+const DEBOUNCE = 400, MIN_GAP = 250;
+let pending: string | null = null, timer = 0, last = -Infinity, due = 0, base = '';
+export const hashStats = { writes: 0, refused: 0 };
+function flush() {
+  timer = 0;
+  const h = pending; pending = null;
+  // the address changed under us (a link, the back button, a test) since the write was asked for: that address wins
+  if (h == null || location.hash === h || location.hash !== base) return;
+  last = Date.now();
+  try { history.replaceState(null, '', h); hashStats.writes++; } catch { hashStats.refused++; }
+}
+/** Ask for the hash to become h. continuous: part of a stream of changes (slider, clock, map move), written once it settles. */
+export function setHash(h: string, continuous = false) {
+  if (location.hash === h && pending == null) return;
+  if (pending == null) base = location.hash;
+  pending = h;
+  const now = Date.now(), gap = Math.max(0, MIN_GAP - (now - last)), at = now + (continuous ? Math.max(DEBOUNCE, gap) : gap);
+  if (timer && !continuous && due <= at) return;      // a write is already due as soon as the cap allows; it takes the new hash
+  if (timer) clearTimeout(timer);
+  due = at; timer = window.setTimeout(flush, at - now);
+}
+/** Drop a write not yet made (a link followed inside the page has set the hash itself). */
+export function cancelHash() { if (timer) clearTimeout(timer); timer = 0; pending = null; }
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => { if (timer) { clearTimeout(timer); flush(); } });

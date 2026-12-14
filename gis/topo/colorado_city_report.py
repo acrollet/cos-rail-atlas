@@ -14,7 +14,7 @@ SPLICE = 'gis/rails/drg-manitou-colorado-city.geojson'
 old = json.load(open(OUT))
 tmp = tempfile.mkdtemp()
 subprocess.run([sys.executable, 'gis/topo/trace_topo.py', 'atlas/dist/atlas.json',
-                'site/overlays/usgs-topo-1909-125000-402962.jpg', 'app/public/data/layers.json', '1909',
+                'site/overlays/usgs-topo-1909-125000-402962.webp', 'app/public/data/layers.json', '1909',
                 f'{tmp}/rails-1909.geojson'], check=True, stdout=subprocess.DEVNULL)
 new = json.load(open(f'{tmp}/rails-1909-report.json'))
 fwd = Transformer.from_crs(4326, 32613, always_xy=True).transform

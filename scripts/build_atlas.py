@@ -61,6 +61,10 @@ for f in feats:
     segments[sid] = {'id': sid, 'line_name': p['line'], 'mode': p.get('mode') or 'streetcar', 'operators': (p.get('operators') or '').split(';') if p.get('operators') else [], 'status': 'built', 'tracks': int(p['tracks']) if p.get('tracks') else None, 'tracks_from': parse_date(p.get('tracks_from')), 'scope': p.get('scope') or 'street',
                      'valid_from': parse_date(p.get('valid_from')), 'valid_to': parse_date(p.get('valid_to')), 'confidence': conf(p.get('confidence')),
                      'sources_text': p.get('sources'), 'geometry_source': p.get('geometry_source'), 'notes': p.get('notes'), 'basis': p.get('basis'), 'geometry': f['geometry']}
+    # owner feedback 2026-12-13 (event items): what tells same-named segments apart, from the segment's own streets
+    _st = lambda v: (v or '').split('|')[0].strip()
+    segments[sid]['where'] = (f"{_st(p.get('street'))} from {_st(p.get('from_street'))} to {_st(p.get('to_street'))}" if p.get('street') and p.get('from_street') and p.get('to_street')
+                              else _st(p.get('street')) or (f"{p.get('path_from')} to {p.get('path_to')}" if p.get('path_from') and p.get('path_to') else ''))
 # operators, places
 operators = {r['id']: {**r, 'valid_from': parse_date(r['valid_from']), 'valid_to': parse_date(r['valid_to'])} for r in rows('atlas/entities/operators.csv')}
 # streetcar segments carry no operator column: the city system's operator follows from the date (csm, csrt, css, csi);
@@ -76,6 +80,13 @@ places = {}
 for r in rows('atlas/entities/places.csv'):
     r['lat'] = float(r['lat']) if r['lat'] else None; r['lon'] = float(r['lon']) if r['lon'] else None
     r['valid_from'] = parse_date(r['valid_from']); r['valid_to'] = parse_date(r['valid_to']); places[r['id']] = r
+    # visual review 2, A5: a date with no dated source is a best guess, flagged per end (from/to) with its basis
+    est = [x for x in (r.get('date_estimated') or '').split(';') if x]
+    if set(est) - {'from', 'to'}: errors.append(f"place {r['id']}: date_estimated must be from, to or from;to, not {r['date_estimated']!r}")
+    if est and not (r.get('date_basis') or '').strip(): errors.append(f"place {r['id']}: estimated dates need a date_basis")
+    for end in ('valid_from', 'valid_to'):
+        if r[end]['precision'] == 'unknown': errors.append(f"place {r['id']}: no {end}; give a best guess with date_estimated and date_basis")
+    r['date_estimated'] = est; r['date_basis'] = (r.get('date_basis') or '').strip()
 # events
 url2src = {s['url']: k for k, s in sources.items() if s.get('url')}
 events = {}; unparsed = []
@@ -89,7 +100,10 @@ for r in rows('research/track-events/all-track-events.csv'):
     if eid in events: notes.append(f'duplicate event {eid}: {r.get("line")} {r.get("date")}'); continue
     events[eid] = {'id': eid, 'date': d, 'line_name': r.get('line'), 'where': r.get('segment_streets'), 'verb': r.get('event'), 'confidence': conf(r.get('confidence')),
                    'checked': checked, 'source_url': r.get('source_url') or None, 'source': url2src.get(r.get('source_url')), 'cite': r.get('source_page_or_table'),
-                   'text': r.get('notes'), 'origin_file': r.get('file'), 'segments': [], 'places': []}
+                   'text': r.get('notes'), 'origin_file': r.get('file'), 'segments': [], 'places': [],
+                   # owner feedback 2026-12-13: a plain-sentence headline, subject first, from the event's own fields only
+                   'headline': (r.get('headline') or '').strip()}
+    if not events[eid]['headline'] or len(events[eid]['headline']) > 80: errors.append(f"event {eid}: headline missing or over 80 characters")
 for r in rows('atlas/links/event-segment.csv'):
     if r['event_id'] not in events or r['segment_id'] not in segments: errors.append(f'bad link {r}'); continue
     events[r['event_id']]['segments'].append({'id': r['segment_id'], 'role': r['role']})
@@ -163,7 +177,7 @@ ev = list(events.values())
 rep = ["# Atlas build report (generated)", "",
        f"- sources: {len(sources)}", f"- media: {len(media)} ({sum(m['publishable'] for m in media.values())} publishable)",
        f"- segments: {len(segments)} ({sum(1 for x in segments.values() if x['mode'] == 'streetcar')} streetcar, {sum(1 for x in segments.values() if x['mode'] != 'streetcar')} steam/cog/incline)",
-       f"- operators without a segment: {', '.join(o for o in operators if not any(o in x['operators'] for x in segments.values())) or 'none'}", f"- segments with a page-checked event or a basis note: {sum(1 for k, x in segments.items() if x.get('basis') or any(ev['checked'] == 'page' and any(sg['id'] == k for sg in ev['segments']) for ev in events.values()))} of {len(segments)}", f"- operators: {len(operators)}", f"- vehicle groups: {len(vehicles)} ({sum(int(v['count']) for v in vehicles.values() if v['count'].isdigit())} units)", f"- places: {len(places)} ({sum(1 for p in places.values() if p['lat'] is None)} without coordinates)",
+       f"- operators without a segment: {', '.join(o for o in operators if not any(o in x['operators'] for x in segments.values())) or 'none'}", f"- segments with a page-checked event or a basis note: {sum(1 for k, x in segments.items() if x.get('basis') or any(ev['checked'] == 'page' and any(sg['id'] == k for sg in ev['segments']) for ev in events.values()))} of {len(segments)}", f"- operators: {len(operators)}", f"- vehicle groups: {len(vehicles)} ({sum(int(v['count']) for v in vehicles.values() if v['count'].isdigit())} units)", f"- places: {len(places)} ({sum(1 for p in places.values() if p['lat'] is None)} without coordinates; {sum(1 for p in places.values() if p['date_estimated'])} with estimated dates)",
        f"- events: {len(ev)} (high {sum(e['confidence']=='high' for e in ev)}, medium {sum(e['confidence']=='medium' for e in ev)}, low {sum(e['confidence']=='low' for e in ev)}; "
        f"page-checked {sum(e['checked']=='page' for e in ev)}, quote in OCR {sum(e['checked']=='ocr' for e in ev)})",
        f"- events linked to a segment or place: {sum(1 for e in ev if e['segments'] or e['places'])} of {len(ev)}",
