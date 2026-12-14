@@ -24,9 +24,10 @@ Parts, west to east:
      bearing line (fitted on the first 8 sheet-99 points), so the branch runs straight there; the move is at most
      24 m, inside the guide's stated low accuracy. Further west the 1948 guide and the 1909 trace are kept.
   2. S 24th St to S 22nd St (old 4th to 2nd), past the D&RG Colorado City freight and passenger depot: the track
-     centreline drawn on Sanborn 1907 sheet 99 (labelled "D.&R.G. R.R."), pixels in sanborn-1907-099-track-px.json
-     (main track; midpoint of the two rail lines), converted with the sheet's affine fit (gis/georef/sanborn-1907-099.json,
-     RMS 3.7 m).
+     centreline drawn on Sanborn 1907 sheet 99 (labelled "D.&R.G. R.R."): feature s99-drg-main of
+     sanborn-1907-099-track.geojson (GOAL-5 C3; the east one of the two tracks past the depot, midpoint of the two
+     rails), converted with the sheet's similarity fit (gis/georef/sanborn-1907-099.json, RMS 3.7 m). Replaces the
+     hand-read sanborn-1907-099-track-px.json (no longer read).
   3. S 22nd St to the Midland line near 21st St and the creek: drg-manitou-1948-trace.geojson, a DP trace of the
      railroad labelled "Denver and Rio Grande Western" on the 1948 1:24,000 sheet (trace_1948_24k.py, checked by eye).
 The corridor east and west of the splice is unchanged."""
@@ -37,15 +38,18 @@ from pyproj import Transformer
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 fwd = Transformer.from_crs(4326, 32613, always_xy=True).transform
 inv = Transformer.from_crs(32613, 4326, always_xy=True).transform
-J = json.load(open('gis/georef/sanborn-1907-099.json'))
-P = np.array([g['pixel'] + [1] for g in J['gcps']]); W = np.array([g['lonlat'] for g in J['gcps']])
-A = np.linalg.lstsq(P, W, rcond=None)[0]
-san = [tuple(np.array([x, y, 1]) @ A) for y, x in json.load(open('gis/rails/sanborn-1907-099-track-px.json'))]
+# part 2 (GOAL-5 C3, 2026-12-14): the main track of the C3 trace of sheet 99 (gis/georef/sanborn_trace.py: rail-pair
+# midpoints snapped every 20 px, converted with the sheet's shipped similarity fit, the same fit as the app overlay).
+# It replaces the 22 hand-read pixels of sanborn-1907-099-track-px.json converted by a separate affine fit (moves of
+# up to about 7 m). Points north of pixel row 1900 (about 113 m, as the 8 hand-read points before) give the bearing.
+_t = [f for f in json.load(open('gis/rails/sanborn-1907-099-track.geojson'))['features'] if f['properties']['id'] == 's99-drg-main'][0]
+san = [tuple(c) for c in _t['geometry']['coordinates']]
+_nb = max(i for i, p in enumerate(_t['properties']['pixel']) if p[1] <= 1900) + 1
 west = [tuple(p) for p in json.load(open('gis/rails/drg-manitou-west-guide.json'))][:-1]   # last point = sheet's NW end
 east = [tuple(p) for p in json.load(open('gis/rails/drg-manitou-1948-trace.geojson'))['geometry']['coordinates']][1:]
 # A12: project guide points within STRAIGHT_M west of the sheet edge onto the Sanborn bearing (see docstring, part 1)
 STRAIGHT_M = 1000
-_s = np.array([fwd(*p) for p in san[:8]]); _o = _s[0]; _d = (_s[-1] - _s[0]) / np.linalg.norm(_s[-1] - _s[0])
+_s = np.array([fwd(*p) for p in san[:_nb]]); _o = _s[0]; _d = (_s[-1] - _s[0]) / np.linalg.norm(_s[-1] - _s[0])
 def _on_bearing(p):
     v = np.array(fwd(*p)) - _o; t = v @ _d
     return inv(*(_o + t * _d)) if -STRAIGHT_M <= t <= 0 else p

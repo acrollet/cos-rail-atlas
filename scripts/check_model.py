@@ -9,6 +9,7 @@ Checks, against atlas/dist/atlas.json (run build_atlas first) and atlas/links/*.
      segment that is in service at some time during its own life;
   5. the length checks recorded as met in docs/GOAL.md and docs/GOAL-2.md still hold
      (LENGTH_CHECKS below; add a row when a new length check is met);
+  10. Sanborn traces within 6 m of the sheet's drawn track (GOAL-5 C6; see check 10 below).
   7. geometry lint (docs/GOAL-3.md A1, gis/geometry_lint.py): no doubled-back lines, disjoint parts, unexplained
      loops, unexplained overlaps between segments in service together, or loose steam-line ends, except the
      (segment, fault) pairs listed with a reason in gis/geometry-exceptions.csv.
@@ -147,6 +148,22 @@ for _y in range(1871, 1972):
 for c, ys in _bad.items():
     fail.append(f"network island {', '.join(c)} in {ys[0]}-{ys[-1]}: touches no other line in service")
 print(f'ok  network islands: none unlisted (1871-1971, {len(_ISL)} listed)' if not _bad else f'network islands: {len(_bad)}')
+
+# 10: Sanborn traces (GOAL-5 C6): every line traced from a Sanborn sheet (gis/rails/sanborn-*-track.geojson) lies within
+# 6 m of a rail pair drawn on its sheet at points sampled every 5 m (gis/georef/check_traces.py), unless listed in
+# gis/geometry-exceptions.csv (fault 'trace-off-track'); and an era geometry spliced from a trace (era_geometries,
+# gis/build_segments.py) does not double back. Needs the sheet scans in media/public/sanborn (in git).
+sys.path.insert(0, 'gis/georef')
+from check_traces import check as _check_traces
+from geometry_lint import reversals as _rev
+_tf_fail, _tf_rep = _check_traces()
+fail += ['sanborn trace: ' + f for f in _tf_fail]
+_era = [('seg:' + f['properties']['id'], e) for fn in ('gis/streetcar-segments.geojson', 'gis/steam-segments.geojson')
+        for f in json.load(open(fn))['features'] for e in (f['properties'].get('era_geometries') or [])]
+for k, e in _era:
+    if _rev(_tf(_tm, _shape(e['geometry']))): fail.append(f"{k}: era geometry {e['from']}-{e['to']} doubles back")
+print(f'ok  sanborn traces: {len(_tf_rep)} traced lines within 6 m of drawn track; {len(_era)} era geometr' + ('y' if len(_era) == 1 else 'ies') + ' checked'
+      if not _tf_fail else f'sanborn traces: {len(_tf_fail)} off the drawn track')
 
 for f in fail:
     print('FAIL', f)

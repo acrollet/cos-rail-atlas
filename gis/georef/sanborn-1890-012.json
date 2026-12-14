@@ -1,0 +1,100 @@
+{
+ "sheet": "sanborn-1890-012",
+ "image": "media/public/sanborn/sanborn-colorado-springs-1890-0012.jpg",
+ "method": "similarity (least squares); control pixels from block-line ink profiles on the full-size scan (street centrelines fitted through several readings)",
+ "m_per_px": 0.06483913364592798,
+ "rms_m": 0.9654732862369464,
+ "max_m": 1.4955590047523324,
+ "rotation_deg": -91.34,
+ "gcps": [
+  {
+   "pixel": [
+    2556.7,
+    946.6
+   ],
+   "lonlat": [
+    -104.823949,
+    38.825471
+   ],
+   "at": "S Tejon St x E Moreno Ave|W Moreno Ave",
+   "residual_m": 0.91
+  },
+  {
+   "pixel": [
+    2517.6,
+    3383.8
+   ],
+   "lonlat": [
+    -104.825786,
+    38.825527
+   ],
+   "at": "S Cascade Ave x E Moreno Ave|W Moreno Ave",
+   "residual_m": 0.52
+  },
+  {
+   "pixel": [
+    2478.3,
+    5829.1
+   ],
+   "lonlat": [
+    -104.827612,
+    38.825573
+   ],
+   "at": "Sahwatch St x E Moreno Ave|W Moreno Ave",
+   "residual_m": 1.28
+  },
+  {
+   "pixel": [
+    4256.2,
+    969.6
+   ],
+   "lonlat": [
+    -104.824004,
+    38.824481
+   ],
+   "at": "S Tejon St x E Rio Grande St|W Rio Grande St",
+   "residual_m": 0.31
+  },
+  {
+   "pixel": [
+    4337.7,
+    3408.3
+   ],
+   "lonlat": [
+    -104.825838,
+    38.824461
+   ],
+   "at": "S Cascade Ave x E Rio Grande St|W Rio Grande St",
+   "residual_m": 0.73
+  },
+  {
+   "pixel": [
+    4419.6,
+    5857.0
+   ],
+   "lonlat": [
+    -104.827657,
+    38.824463
+   ],
+   "at": "Sahwatch St x E Rio Grande St|W Rio Grande St",
+   "residual_m": 1.5
+  }
+ ],
+ "features": {},
+ "c2_fit": {
+  "n_control": 6,
+  "rms_m": 0.97,
+  "max_m": 1.5,
+  "thresholds_m": {
+   "rms": 8.0,
+   "max": 15.0
+  },
+  "shipped": false,
+  "reason": "passes; GIS-only (the app Sanborn layer cannot pick sheets by date)",
+  "checked": "2026-12-14"
+ },
+ "gis_only": {
+  "geotiff": "media/local/georef/sanborn-1890-012.tif",
+  "reason": "earlier edition; the app shows all Sanborn overlays at once, not by date"
+ }
+}

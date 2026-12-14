@@ -1,0 +1,535 @@
+{
+"type": "FeatureCollection",
+"properties": {
+"sheet": "sanborn-1907-061",
+"sources": "Sanborn Map Co., Colorado Springs 1907, sheet 61 (Library of Congress, sanborn00976_008; public domain)",
+"edition": "1907",
+"note": "Railroad track as drawn on the sheet (C3); no streetcar track is drawn on any 1907 sheet"
+},
+"features": [
+{
+"type": "Feature",
+"properties": {
+"id": "s61-yard-east",
+"sheet": "sanborn-1907-061",
+"kind": "yard track",
+"label": "D.&R.G.&C.R.I.&P. R.R. right of way: easternmost track, from the north edge to a bumper",
+"segment": null,
+"sources": "Sanborn Map Co., Colorado Springs 1907, sheet 61 (Library of Congress, sanborn00976_008; public domain)",
+"basis": "rail pair midpoints snapped every 20 px (misses 7); sheet fit 4.57 m RMS, 5.97 m max",
+"length_m": 275,
+"pixel": [
+[
+132.2,
+100.0
+],
+[
+189.0,
+1000.0
+],
+[
+198.2,
+1099.6
+],
+[
+197.7,
+1119.7
+],
+[
+203.4,
+1220.1
+],
+[
+208.7,
+1259.8
+],
+[
+254.8,
+1919.3
+],
+[
+271.9,
+2139.6
+],
+[
+290.5,
+2420.0
+],
+[
+349.5,
+3200.0
+],
+[
+367.0,
+3499.5
+],
+[
+392.4,
+3879.4
+],
+[
+419.5,
+4319.8
+]
+]
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.831045,
+38.825862
+],
+[
+-104.831025,
+38.825334
+],
+[
+-104.83102,
+38.825275
+],
+[
+-104.831021,
+38.825263
+],
+[
+-104.83102,
+38.825204
+],
+[
+-104.831017,
+38.825181
+],
+[
+-104.830998,
+38.824793
+],
+[
+-104.830991,
+38.824664
+],
+[
+-104.830984,
+38.824499
+],
+[
+-104.830959,
+38.824041
+],
+[
+-104.830953,
+38.823865
+],
+[
+-104.830943,
+38.823641
+],
+[
+-104.830934,
+38.823383
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "s61-yard-2",
+"sheet": "sanborn-1907-061",
+"kind": "yard track",
+"label": "second track from the east: from the west limit of the drawing to a bumper",
+"segment": null,
+"sources": "Sanborn Map Co., Colorado Springs 1907, sheet 61 (Library of Congress, sanborn00976_008; public domain)",
+"basis": "rail pair midpoints snapped every 20 px (misses 4); sheet fit 4.57 m RMS, 5.97 m max",
+"length_m": 210,
+"pixel": [
+[
+137.8,
+1100.0
+],
+[
+171.6,
+1579.6
+],
+[
+193.3,
+1919.4
+],
+[
+214.9,
+2219.4
+],
+[
+241.1,
+2619.6
+],
+[
+268.0,
+2979.5
+],
+[
+272.4,
+3059.3
+],
+[
+341.3,
+3939.0
+],
+[
+367.2,
+4319.3
+]
+]
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.831066,
+38.825276
+],
+[
+-104.831052,
+38.824994
+],
+[
+-104.831044,
+38.824795
+],
+[
+-104.831036,
+38.824618
+],
+[
+-104.831026,
+38.824383
+],
+[
+-104.831014,
+38.824172
+],
+[
+-104.831013,
+38.824125
+],
+[
+-104.830983,
+38.823608
+],
+[
+-104.830973,
+38.823384
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "s61-through-east",
+"sheet": "sanborn-1907-061",
+"kind": "through track",
+"label": "east through track: from the west limit of the drawing, under the Short Line bridge, to the south edge",
+"segment": null,
+"sources": "Sanborn Map Co., Colorado Springs 1907, sheet 61 (Library of Congress, sanborn00976_008; public domain)",
+"basis": "rail pair midpoints snapped every 20 px (misses 3); sheet fit 4.57 m RMS, 5.97 m max",
+"length_m": 263,
+"pixel": [
+[
+135.5,
+1900.0
+],
+[
+195.2,
+2739.2
+],
+[
+273.7,
+3739.6
+],
+[
+361.2,
+4919.8
+],
+[
+373.0,
+5039.2
+],
+[
+383.5,
+5118.6
+],
+[
+404.2,
+5239.4
+],
+[
+420.2,
+5317.7
+],
+[
+443.3,
+5419.6
+],
+[
+465.8,
+5496.3
+],
+[
+477.8,
+5550.7
+],
+[
+495.5,
+5608.0
+],
+[
+505.6,
+5646.8
+],
+[
+548.0,
+5776.0
+],
+[
+592.1,
+5893.7
+]
+]
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.831087,
+38.824807
+],
+[
+-104.831063,
+38.824314
+],
+[
+-104.831029,
+38.823726
+],
+[
+-104.830992,
+38.823032
+],
+[
+-104.830986,
+38.822962
+],
+[
+-104.83098,
+38.822915
+],
+[
+-104.830968,
+38.822844
+],
+[
+-104.830958,
+38.822798
+],
+[
+-104.830943,
+38.822737
+],
+[
+-104.830928,
+38.822692
+],
+[
+-104.83092,
+38.82266
+],
+[
+-104.830908,
+38.822626
+],
+[
+-104.830902,
+38.822603
+],
+[
+-104.830873,
+38.822526
+],
+[
+-104.830843,
+38.822457
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "s61-through-west",
+"sheet": "sanborn-1907-061",
+"kind": "through track",
+"label": "west through track: from the west limit of the drawing, under the Short Line bridge, to the south edge",
+"segment": null,
+"sources": "Sanborn Map Co., Colorado Springs 1907, sheet 61 (Library of Congress, sanborn00976_008; public domain)",
+"basis": "rail pair midpoints snapped every 20 px (misses 0); sheet fit 4.57 m RMS, 5.97 m max",
+"length_m": 100,
+"pixel": [
+[
+147.2,
+4400.0
+],
+[
+272.9,
+5078.7
+],
+[
+304.3,
+5200.2
+],
+[
+389.9,
+5496.0
+],
+[
+408.5,
+5553.1
+],
+[
+418.7,
+5591.8
+],
+[
+428.9,
+5618.1
+],
+[
+475.9,
+5771.1
+],
+[
+517.7,
+5894.8
+]
+]
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.83114,
+38.823341
+],
+[
+-104.831062,
+38.822941
+],
+[
+-104.831042,
+38.822869
+],
+[
+-104.830985,
+38.822694
+],
+[
+-104.830972,
+38.82266
+],
+[
+-104.830966,
+38.822637
+],
+[
+-104.830959,
+38.822621
+],
+[
+-104.830927,
+38.822531
+],
+[
+-104.830899,
+38.822457
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "s61-coal-spur",
+"sheet": "sanborn-1907-061",
+"kind": "spur",
+"label": "coal-yard spur: leaves the easternmost track and ends at a bumper beside the coal shed",
+"segment": null,
+"sources": "Sanborn Map Co., Colorado Springs 1907, sheet 61 (Library of Congress, sanborn00976_008; public domain)",
+"basis": "rail pair midpoints snapped every 20 px (misses 0); sheet fit 4.57 m RMS, 5.97 m max",
+"length_m": 42,
+"pixel": [
+[
+243.0,
+1300.0
+],
+[
+263.6,
+1397.9
+],
+[
+282.0,
+1500.0
+],
+[
+298.0,
+1600.0
+],
+[
+309.7,
+1699.3
+],
+[
+314.0,
+1719.6
+],
+[
+346.7,
+1939.6
+]
+]
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.830992,
+38.825157
+],
+[
+-104.830979,
+38.825099
+],
+[
+-104.830967,
+38.825039
+],
+[
+-104.830958,
+38.82498
+],
+[
+-104.830952,
+38.824921
+],
+[
+-104.830949,
+38.824909
+],
+[
+-104.83093,
+38.82478
+]
+]
+}
+}
+]
+}

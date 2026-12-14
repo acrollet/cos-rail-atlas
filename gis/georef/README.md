@@ -15,3 +15,12 @@ Shipped (2026-12-14):
 Not shipped (numbers in the JSONs and `sanborn-fit.csv`): 77 (D&RG–Rock Island station; all control on W Huerfano, check point 22 m), 112 (Manitou; 9.9 m RMS; the D&RG depot is in an inset that is not in place), 57 (one control point; the earlier one-point placement of the Union Depot stands), 78 and 107 (no usable control).
 
 Sanborn 1907 sheets show buildings and steam-railroad track but not streetcar track in the streets, so they fix places, not streetcar geometry. Sheet 63 does label the "C&S & Col. Mid. R.R." track in Moreno Ave.
+
+GOAL-5 C3-C6 (2026-12-14):
+- `sanborn_geo.py`: pixel <-> lon/lat for a fitted sheet (the warp.py similarity, refitted from the JSON's control points).
+- `rail_tracker.py`: snaps a hand-read guide to the drawn rail pair (Sanborn draws a track as its two rails, one gauge, about 22 px, apart).
+- `sanborn_trace.py`: the traces, guides and what each sheet draws; writes `gis/rails/sanborn-<edition>-<sheet>-track.geojson` (one Feature per drawn track, with its pixel trace). 1907 sheets 61 (D&RG and Rock Island yard and through tracks, coal spur), 63 (two tracks in E Moreno, spur to the old power house), 99 (D&RG main track and the second track past the Colorado City depot). No 1907 sheet draws streetcar track, so none is traced.
+- `check_traces.py` (run by `scripts/check_model.py`, check 10): every traced line lies within 6 m of a drawn rail pair at points every 5 m.
+- Earlier editions (C5), fitted GIS-only (GeoTIFF in `media/local/georef/`, no overlay; the app's Sanborn layer shows every overlay at once, not by date): `sanborn-1890-012.json` (6 points, 1.0 m RMS, 1.5 m max), `sanborn-1892-012.json` (0.8/1.2 m), `sanborn-1895-019.json` (1.4/2.0 m). Each draws the track out of the Rapid Transit car house past the power house, curving south into Moreno Ave to the railroad track there; the three traces agree within 5 m. No streetcar segment runs over it.
+- `sanborn-1907-112.json` has an `inset_fit`: the framed D&RG depot inset fitted on its own (two points on Old Man's Trail), which places `place:drg-manitou-depot` (about 15 m).
+- `sanborn-1907-099-track-px.json` (hand-read pixels) is superseded by the sheet 99 trace and no longer read.

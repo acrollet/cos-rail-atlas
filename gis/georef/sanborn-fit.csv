@@ -8,3 +8,6 @@ sanborn-1907-057,1,,,no,not fitted: only N El Paso x E Kiowa survives in the Uni
 sanborn-1907-078,0,,,no,not fitted: no surviving intersection (grid under I-25 / realigned Conejos; no cross street drawn at S Sierra Madre); no 1907 track crosses a street still in TIGER
 sanborn-1907-107,1,,,no,not fitted: only Ruxton Ave x High (Hydro) St; cog depot panel not to scale
 sanborn-1907-037,0,,,no,"not in C2 scope (no streetcar track or depot drawn: Broadmoor casino inset has no loop); no railroad crossing, so the crossing rule does not help"
+sanborn-1890-012,6,0.97,1.5,no,"passes; GIS-only (C5): the app Sanborn layer cannot pick sheets by date; Sahwatch centre from its printed width (100 ft)"
+sanborn-1892-012,6,0.83,1.18,no,"passes; GIS-only (C5): the app Sanborn layer cannot pick sheets by date; Sahwatch centre from its printed width (100 ft)"
+sanborn-1895-019,6,1.4,2.01,no,"passes; GIS-only (C5): the app Sanborn layer cannot pick sheets by date; Sierra Madre centre from its printed width (100 ft)"

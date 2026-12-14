@@ -237,7 +237,7 @@ def splice_in(line, piece):
     tail = list(substring(line, db, line.length).coords) if db < line.length else [line.coords[-1]]
     return LineString(head + pc + tail)
 for r in csv.DictReader(open('gis/steam-segments.csv')):
-    parts = []; spec = r['geom']; splices = []; extends = []; files = []
+    parts = []; spec = r['geom']; splices = []; extends = []; files = []; eras = []
     if spec == 'ovr':
         parts.append(shape(json.load(open(f"gis/overrides/{r['id']}.geojson"))['geometry']))
     else:
@@ -246,6 +246,7 @@ for r in csv.DictReader(open('gis/steam-segments.csv')):
             if ':' in tok: kind, tok = tok.split(':', 1)
             if kind == 'splice': splices.append(tok); continue
             if kind == 'extend': extends.append(tok); continue
+            if kind == 'era': eras.append(tok); continue
             if kind == 'rail': parts.append(shape(RAILS[int(tok)]['geometry']))
             elif kind == 'file':   # a traced line (gis/rails/*.geojson, one Feature with a 'sources' property)
                 parts.append(shape(json.load(open(tok))['geometry'])); files.append(tok)
@@ -276,6 +277,24 @@ for r in csv.DictReader(open('gis/steam-segments.csv')):
         else:
             m = LineString(list(substring(m, 0, d).coords) + pc)
     props = {k: (v or None) for k, v in r.items()}
+    # 'era:<from>|<to>|<file>|<feature id>|<tracks>' (GOAL-5 C3): a trace that holds only for one edition's dates (a
+    # Sanborn sheet). The line spliced with it is stored as era_geometries [{from, to, geometry, ...}]; the segment's
+    # own geometry (all other dates) is unchanged. Readers that do not know era_geometries draw the segment as before.
+    for er in eras:
+        frm, to, fn, fid, ntr = er.split('|')
+        tf = [f for f in json.load(open(fn))['features'] if f['properties']['id'] == fid]
+        if not tf or m.geom_type != 'LineString': problems.append((r['id'], 'era trace not found or line not single: ' + er)); continue
+        # taper: join the trace from points TAPER (about 30 m) along the line before and after its ends, so the splice
+        # does not step sideways where the trace starts off the line (sheet 61: about 6 m)
+        from shapely.geometry import LineString as _LS
+        pc = list(shape(tf[0]['geometry']).coords); TAPER = 0.0003
+        da, db = m.project(Point(pc[0])), m.project(Point(pc[-1]))
+        if da > db: pc.reverse(); da, db = db, da
+        if m.distance(Point(pc[0])) > 1e-5: pc.insert(0, m.interpolate(max(0, da - TAPER)).coords[0])
+        if m.distance(Point(pc[-1])) > 1e-5: pc.append(m.interpolate(min(m.length, db + TAPER)).coords[0])
+        em = splice_in(m, _LS(pc))
+        props.setdefault('era_geometries', []).append({'from': frm, 'to': to, 'geometry': mapping(em), 'trace': fid,
+            'tracks': int(ntr) if ntr else None, 'source': tf[0]['properties']['sources'] + ': ' + tf[0]['properties']['label']})
     props['geometry_source'] = 'TIGER 2024 rails/roads on the old grade (approximate)' if spec != 'ovr' else 'hand-placed override'
     if files: props['geometry_source'] = ('traced: ' if len(files) == len(parts) else props['geometry_source'] + '; traced: ') + '; '.join(json.load(open(f))['properties'].get('sources', f) for f in files)
     if splices: props['geometry_source'] += '; spliced: ' + ', '.join(json.load(open(sp))['properties'].get('sources', sp) for sp in splices)

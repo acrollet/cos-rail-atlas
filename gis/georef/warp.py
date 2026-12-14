@@ -76,6 +76,34 @@ SHEETS = {
    'px_note': 'control pixels read on full-size crops; Manitou Ave centre between the drawn lot lines (printed width 80 ft at Pawnee)',
    'gcp': [((1990/F,2850/F),'Otoe Pl','Manitou Ave'),((1745/F,4150/F),'Otoe Pl','Duclo Ave'),((4947/F,3072/F),'Pawnee Ave','Manitou Ave'),
            ((4947/F,4546/F),'Pawnee Ave','Duclo Ave'),((765/F,490/F),'Canon Ave','Washington Ave')],
+   # GOAL-5 place fix (2026-12-14): the framed D&RG depot inset fitted on its own (two-point similarity; no residual
+   # check is possible with two points). Pixels on the full-size scan; the depot placed from it (place:drg-manitou-depot).
+   'inset_fit': {'method': 'two-point similarity of the framed inset alone', 'm_per_px': 0.048, 'rotation_deg_vs_inset_north_arrow': 7.0,
+                 'control': [{'pixel': [3910, 2300], 'lonlat': [-104.910331, 38.857543], 'at': "Old Man's Trail (centre, by the frame) x Manitou Ave (centre between the drawn edges)"},
+                             {'pixel': [4233, 111], 'lonlat': [-104.910301, 38.8585], 'at': "Old Man's Trail x the road on the inset's top edge (El Paso Blvd in TIGER 2024; the 1948 1:24,000 sheet draws the trail crossing the creek to it)"}],
+                 'features': {'drg_depot': {'pixel': [4160, 2667], 'lonlat': [-104.910169, 38.857399], 'label': 'D.& R.G.R.R. Depot (centre of the drawn building)'},
+                              'track_west_at_frame': {'pixel': [3870, 2800], 'lonlat': [-104.910319, 38.857326]},
+                              'track_east_at_frame': {'pixel': [4330, 2800], 'lonlat': [-104.910066, 38.85735]}},
+                 'accuracy': 'about 15 m: a one-point placement (Manitou Ave x Old Man\'s Trail, the sheet scale 0.0634 m/px and the inset north arrow) puts the depot 7.5 m away'},
+   'features': {}},
+ # GOAL-5 C5 (2026-12-14): earlier editions covering the Rapid Transit car house and power house at Tejon and Moreno.
+ # Drawn with north to the left. Control: street-crossing centres from the drawn block lines on both sides of each
+ # street, each street's centreline fitted through 5-8 readings along it (Moreno, Rio Grande; Tejon, Cascade,
+ # Sahwatch); a street drawn on one side only (Sahwatch on 1890/1892 sheet 12, Sierra Madre on 1895 sheet 19) is
+ # centred by its printed width (100 ft). Sahwatch St is the street between Cascade and Sierra Madre (in TIGER).
+ # GIS-only: the app's Sanborn layer shows every overlay at once, not by date, so these are not shipped (GeoTIFF in
+ # media/local/georef only; no WebP, no 'overlay' key, so scripts/build_app_data.py skips them).
+ 'sanborn-1890-012': {'img': 'media/public/sanborn/sanborn-colorado-springs-1890-0012.jpg', 'crop': None, 'gis_only': True,
+   'px_note': 'control pixels from block-line ink profiles on the full-size scan (street centrelines fitted through several readings)',
+   'gcp': [((2556.7/F,946.6/F),'S Tejon St','E Moreno Ave|W Moreno Ave'), ((2517.6/F,3383.8/F),'S Cascade Ave','E Moreno Ave|W Moreno Ave'), ((2478.3/F,5829.1/F),'Sahwatch St','E Moreno Ave|W Moreno Ave'), ((4256.2/F,969.6/F),'S Tejon St','E Rio Grande St|W Rio Grande St'), ((4337.7/F,3408.3/F),'S Cascade Ave','E Rio Grande St|W Rio Grande St'), ((4419.6/F,5857.0/F),'Sahwatch St','E Rio Grande St|W Rio Grande St')],
+   'features': {}},
+ 'sanborn-1892-012': {'img': 'media/public/sanborn/sanborn-a0052.jpg', 'crop': None, 'gis_only': True,
+   'px_note': 'control pixels from block-line ink profiles on the full-size scan (street centrelines fitted through several readings)',
+   'gcp': [((2500.6/F,970.2/F),'S Tejon St','E Moreno Ave|W Moreno Ave'), ((2500.6/F,3391.0/F),'S Cascade Ave','E Moreno Ave|W Moreno Ave'), ((2500.6/F,5820.8/F),'Sahwatch St','E Moreno Ave|W Moreno Ave'), ((4168.4/F,970.8/F),'S Tejon St','E Rio Grande St|W Rio Grande St'), ((4285.3/F,3391.7/F),'S Cascade Ave','E Rio Grande St|W Rio Grande St'), ((4402.7/F,5823.2/F),'Sahwatch St','E Rio Grande St|W Rio Grande St')],
+   'features': {}},
+ 'sanborn-1895-019': {'img': 'media/public/sanborn/sanborn-colorado-springs-1895-0019.jpg', 'crop': None, 'gis_only': True,
+   'px_note': 'control pixels from block-line ink profiles on the full-size scan (street centrelines fitted through several readings)',
+   'gcp': [((2493.8/F,1311.9/F),'S Cascade Ave','E Moreno Ave|W Moreno Ave'), ((2494.1/F,3721.4/F),'Sahwatch St','E Moreno Ave|W Moreno Ave'), ((2494.5/F,6056.5/F),'S Sierra Madre St','E Moreno Ave|W Moreno Ave'), ((4256.0/F,1312.9/F),'S Cascade Ave','E Rio Grande St|W Rio Grande St'), ((4353.7/F,3722.5/F),'Sahwatch St','E Rio Grande St|W Rio Grande St'), ((4448.2/F,6055.9/F),'S Sierra Madre St','E Rio Grande St|W Rio Grande St')],
    'features': {}},
 }
 # Sheets with too few surviving control points to fit at all (GOAL-5 C2, 2026-12-14): recorded in their JSON only.
@@ -120,7 +148,7 @@ for name, S in SHEETS.items():
             'features': {k: {'latlon': ll(*v[0]), 'label': v[1]} for k, v in S['features'].items()},
             'c2_fit': {'n_control': len(pts), 'rms_m': round(rms, 2), 'max_m': round(mx, 2), 'thresholds_m': {'rms': RMS_MAX, 'max': MAX_MAX},
                        'shipped': ship, 'reason': 'passes' if ship else '; '.join(reasons), 'checked': '2026-12-14'}}
-    for key in ('accuracy', 'scale_bar_m_per_px'):
+    for key in ('accuracy', 'scale_bar_m_per_px', 'inset_fit'):
         if S.get(key): meta[key] = S[key]
     if not ship:
         json.dump(meta, open(f'gis/georef/{name}.json', 'w'), indent=1)
@@ -140,6 +168,11 @@ for name, S in SHEETS.items():
     out = np.zeros((3, dh, dw), dtype='uint8')
     reproject(arr, out, src_transform=src_t, src_crs=crs, dst_transform=dst_t, dst_crs=crs, resampling=Resampling.bilinear)
     with rasterio.open(f'media/local/georef/{name}.tif', 'w', driver='GTiff', width=dw, height=dh, count=3, dtype='uint8', crs=crs, transform=dst_t, compress='jpeg', tiled=True, photometric='ycbcr') as d: d.write(out)
+    if S.get('gis_only'):   # GOAL-5 C5: fitted and warped, kept out of the app (see the SHEETS comment)
+        meta['c2_fit']['shipped'] = False; meta['c2_fit']['reason'] = 'passes; GIS-only (the app Sanborn layer cannot pick sheets by date)'
+        meta['gis_only'] = {'geotiff': f'media/local/georef/{name}.tif', 'reason': 'earlier edition; the app shows all Sanborn overlays at once, not by date'}
+        json.dump(meta, open(f'gis/georef/{name}.json', 'w'), indent=1)
+        print(name, 'GIS-ONLY', method, 'gcps', len(pts), 'm/px', round(mpp, 4), 'rms', round(rms, 1), 'max', round(mx, 1)); continue
     west, north = dst_t.c, dst_t.f; east = west + dst_t.a * dw; south = north + dst_t.e * dh
     # the area outside the sheet is transparent (WebP with alpha), not black
     alpha = np.zeros((1, dh, dw), dtype='uint8')

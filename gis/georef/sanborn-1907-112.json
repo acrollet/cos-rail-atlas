@@ -80,5 +80,68 @@
   "shipped": false,
   "reason": "RMS 9.9 m > 8 m",
   "checked": "2026-12-14"
+ },
+ "inset_fit": {
+  "method": "two-point similarity of the framed inset alone",
+  "m_per_px": 0.048,
+  "rotation_deg_vs_inset_north_arrow": 7.0,
+  "control": [
+   {
+    "pixel": [
+     3910,
+     2300
+    ],
+    "lonlat": [
+     -104.910331,
+     38.857543
+    ],
+    "at": "Old Man's Trail (centre, by the frame) x Manitou Ave (centre between the drawn edges)"
+   },
+   {
+    "pixel": [
+     4233,
+     111
+    ],
+    "lonlat": [
+     -104.910301,
+     38.8585
+    ],
+    "at": "Old Man's Trail x the road on the inset's top edge (El Paso Blvd in TIGER 2024; the 1948 1:24,000 sheet draws the trail crossing the creek to it)"
+   }
+  ],
+  "features": {
+   "drg_depot": {
+    "pixel": [
+     4160,
+     2667
+    ],
+    "lonlat": [
+     -104.910169,
+     38.857399
+    ],
+    "label": "D.& R.G.R.R. Depot (centre of the drawn building)"
+   },
+   "track_west_at_frame": {
+    "pixel": [
+     3870,
+     2800
+    ],
+    "lonlat": [
+     -104.910319,
+     38.857326
+    ]
+   },
+   "track_east_at_frame": {
+    "pixel": [
+     4330,
+     2800
+    ],
+    "lonlat": [
+     -104.910066,
+     38.85735
+    ]
+   }
+  },
+  "accuracy": "about 15 m: a one-point placement (Manitou Ave x Old Man's Trail, the sheet scale 0.0634 m/px and the inset north arrow) puts the depot 7.5 m away"
  }
 }

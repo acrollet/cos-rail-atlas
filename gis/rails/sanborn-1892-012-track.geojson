@@ -1,0 +1,167 @@
+{
+"type": "FeatureCollection",
+"properties": {
+"sheet": "sanborn-1892-012",
+"sources": "Sanborn Map Co., Colorado Springs Oct 1892, sheet 12 (Library of Congress, sanborn00976_005; public domain)",
+"edition": "Oct 1892",
+"note": "Car-house lead as drawn (C5); sheet fitted GIS-only (not shown in the app)"
+},
+"features": [
+{
+"type": "Feature",
+"properties": {
+"id": "s1892-12-car-house-lead",
+"sheet": "sanborn-1892-012",
+"kind": "car-house lead",
+"label": "track out of the west end of the Rapid Transit (Electric) car house, past the power house, curving south into Moreno Ave to the railroad track there",
+"segment": null,
+"sources": "Sanborn Map Co., Colorado Springs Oct 1892, sheet 12 (Library of Congress, sanborn00976_005; public domain)",
+"basis": "rail pair midpoints snapped every 20 px (misses 9); sheet fit 0.83 m RMS, 1.18 m max",
+"length_m": 109,
+"pixel": [
+[
+2205.5,
+2099.8
+],
+[
+2209.3,
+2190.0
+],
+[
+2215.2,
+2269.8
+],
+[
+2238.3,
+2450.0
+],
+[
+2244.8,
+2529.8
+],
+[
+2247.7,
+2600.0
+],
+[
+2248.3,
+2680.0
+],
+[
+2248.4,
+3080.1
+],
+[
+2255.4,
+3179.9
+],
+[
+2262.7,
+3239.7
+],
+[
+2282.0,
+3337.8
+],
+[
+2290.9,
+3369.2
+],
+[
+2325.4,
+3463.0
+],
+[
+2371.4,
+3553.4
+],
+[
+2396.3,
+3608.0
+],
+[
+2421.7,
+3668.5
+],
+[
+2441.5,
+3725.3
+]
+]
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.824797,
+38.825666
+],
+[
+-104.824865,
+38.825666
+],
+[
+-104.824926,
+38.825664
+],
+[
+-104.825062,
+38.825655
+],
+[
+-104.825122,
+38.825653
+],
+[
+-104.825176,
+38.825653
+],
+[
+-104.825236,
+38.825654
+],
+[
+-104.825537,
+38.825663
+],
+[
+-104.825613,
+38.825661
+],
+[
+-104.825658,
+38.825658
+],
+[
+-104.825733,
+38.825649
+],
+[
+-104.825757,
+38.825645
+],
+[
+-104.825828,
+38.825627
+],
+[
+-104.825898,
+38.825602
+],
+[
+-104.82594,
+38.825588
+],
+[
+-104.825986,
+38.825575
+],
+[
+-104.826029,
+38.825564
+]
+]
+}
+}
+]
+}
