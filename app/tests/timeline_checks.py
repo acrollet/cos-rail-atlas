@@ -164,10 +164,15 @@ def run(b, base, port, atlas, check, errors):
     small = x.evaluate("""() => [...document.querySelectorAll('#tl .tl-top button, #tl .tl-top input, #tl .views a, #tl .tl-acts a, #tl .tl-thin button, #tl .tl-h')]
         .filter(e => e.offsetParent).map(e => [e.className || e.tagName, Math.round(e.getBoundingClientRect().height), Math.round(e.getBoundingClientRect().width)]).filter(r => r[1] < 44 || r[2] < 44)""")
     fb = x.evaluate("() => document.querySelector('.tl-fbtn') && document.querySelector('.tl-fbtn').textContent")
-    x.click('.tl-fbtn'); x.wait_for_timeout(300)
+    # the sheet takes focus in the same effect that starts listening for Escape: wait for that, not a fixed time
+    x.click('.tl-fbtn'); x.wait_for_function("() => { const d = document.querySelector('.tl-sheet[role=dialog]'); return !!d && d.contains(document.activeElement); }", timeout=5000)
     dlg = x.evaluate("() => { const d = document.querySelector('.tl-sheet[role=dialog]'); return d ? [d.contains(document.activeElement), Math.round(d.getBoundingClientRect().bottom), [...d.querySelectorAll('button')].map(b => b.getBoundingClientRect().height).filter(h => h < 44).length] : null; }")
-    x.keyboard.press('Escape'); x.wait_for_timeout(200)
-    gone = x.evaluate("() => !document.querySelector('.tl-sheet') && document.activeElement.classList.contains('tl-fbtn')")
+    x.keyboard.press('Escape')
+    # wait for the app's state, not a fixed time (GOAL-5 A3: 200 ms was too short on a loaded machine)
+    GONE = "() => !document.querySelector('.tl-sheet') && document.activeElement.classList.contains('tl-fbtn')"
+    try: x.wait_for_function(GONE, timeout=5000)
+    except Exception: pass
+    gone = x.evaluate(GONE)
     check('TIMELINE phone (390 × 844): no horizontal scroll, 44 px targets, "Filters" opens a bottom sheet (focus inside, Escape closes)',
           sw[0] <= 390 and sw[1] <= 390 and sw[2] <= sw[3] and not small and fb and fb.startswith('Filters') and dlg and dlg[0] and dlg[1] <= 844 and dlg[2] == 0 and gone,
           f'scroll widths {sw}; small {small[:4]}; button {fb}; sheet {dlg}; closed {gone}')

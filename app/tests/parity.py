@@ -61,7 +61,7 @@ with sync_playwright() as p:
     page = b.new_page(viewport={'width': 1400, 'height': 900})
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.on('requestfailed', lambda r: errors.append('request failed: ' + r.url))
+    page.on('requestfailed', lambda r: errors.append('request failed: ' + r.url + (f' ({r.failure})' if r.failure else '')))
     page.on('request', lambda r: (not r.url.startswith(f'http://127.0.0.1:{port}') and not r.url.startswith('data:') and not r.url.startswith('blob:')) and errors.append('external request: ' + r.url))
     page.goto(base + '#date=1907-07-01&view=map&at=38.83500,-104.83500,12.50')
     settle(page)
@@ -982,12 +982,9 @@ with sync_playwright() as p:
     import goal4_checks; goal4_checks._DIST[0] = DIST   # GOAL-4 C4, D2, D3, D4, D7
     for _n in goal4_checks.ALL: getattr(goal4_checks, 'run_' + _n)(b, base, check, errors)
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'last-run.png'))
-    # GOAL-4 D5: WebKit reports the app's own data requests cut off by a test's page.reload() ("... due to access control
-    # checks.") as page errors; they are aborted loads of this host's files, not app faults, and are counted apart
-    import re as _re_w
-    aborted = [e for e in errors if BROWSER == 'webkit' and _re_w.search(r'/127\.0\.0\.1:\d+/\S+ due to access control checks\.$', e)]
-    errors = [e for e in errors if e not in aborted]
-    check('no page errors or external requests', not errors, '; '.join(errors[:5]) + (f' ({len(aborted)} WebKit aborted loads on reload not counted)' if aborted else ''))
+    # GOAL-5 A3: the tests no longer reload a page while it loads (tests/nav.py), so WebKit's aborted-load errors ("... due
+    # to access control checks") are no longer expected; any page error fails here, in WebKit as in Chromium
+    check('no page errors or external requests', not errors, '; '.join(errors[:5]))
     b.close()
 srv.shutdown()
 bad = [r for r in results if not r[1]]

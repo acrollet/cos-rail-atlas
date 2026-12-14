@@ -8,7 +8,16 @@ or the Day panel never appeared and a wait timed out. Going through about:blank 
 new one loads once, from scratch."""
 
 
+# leave a page only once its own loads are done: the document has loaded and the map (when there is one) has every
+# source, image and overlay it asked for (map.loaded()); a load cut off by leaving is reported as a failed request
+IDLE = "() => document.readyState === 'complete' && (!window.__atlasMap || window.__atlasMap.loaded())"
+
+
 def open_at(page, url):
     if page.url != 'about:blank':
+        try:
+            page.wait_for_function(IDLE, timeout=10000)
+        except Exception:
+            pass   # a page that never settles is left anyway; the next check reports what went wrong
         page.goto('about:blank')
     page.goto(url)

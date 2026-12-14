@@ -24,7 +24,7 @@ def fields(name):
         (opt if m.group(2) else req).add(m.group(1))
     return req, opt
 
-KINDS = {'sources': 'Source', 'media': 'Media', 'segments': 'Segment', 'operators': 'Operator', 'places': 'Place', 'events': 'AtlasEvent', 'series': 'Series', 'vehicles': 'Vehicle', 'routes': 'Route'}
+KINDS = {'sources': 'Source', 'media': 'Media', 'segments': 'Segment', 'operators': 'Operator', 'places': 'Place', 'events': 'AtlasEvent', 'series': 'Series', 'vehicles': 'Vehicle', 'routes': 'Route', 'stories': 'Story'}
 bad = []
 top_req, _ = fields('Atlas')
 if set(A) != top_req:

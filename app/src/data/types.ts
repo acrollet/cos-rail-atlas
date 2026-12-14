@@ -188,6 +188,33 @@ export interface Atlas {
   routes: Record<string, Route>;
   claims: Claim[];
   vehicles: Record<string, Vehicle>;
+  /** guided stories (GOAL-5 B1, atlas/stories/*.json; build_atlas.py checks every cited id) */
+  stories: Record<string, Story>;
+}
+
+/** One step of a guided story: the view it shows and the records its text rests on. */
+export interface StoryStep {
+  date: string;
+  view: string;
+  sel: string | null;
+  /** [lon, lat, zoom] */
+  at: [number, number, number] | null;
+  /** Day clock, HHMM */
+  t: string | null;
+  route: string | null;
+  heading: string;
+  text: string;
+  /** the event, source, segment, place or route ids the text rests on */
+  cites: string[];
+}
+
+export interface Story {
+  id: string;
+  title: string;
+  dek: string;
+  date_from: string;
+  date_to: string;
+  steps: StoryStep[];
 }
 
 export interface Layers {

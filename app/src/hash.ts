@@ -75,15 +75,16 @@ export function writeHash(s: UrlState): string {
  * coalesced (trailing debounce of DEBOUNCE ms for continuous changes such as the slider, the clock or map moves), never
  * closer together than MIN_GAP ms (at most 40 in 10 s), and a refused write is caught. */
 const DEBOUNCE = 400, MIN_GAP = 250;
-let pending: string | null = null, timer = 0, last = -Infinity, due = 0, base = '';
+let pending: string | null = null, timer = 0, last = -Infinity, due = 0, base = '', pendingPush = false;
 export const hashStats = { writes: 0, refused: 0 };
 function flush() {
   timer = 0;
   const h = pending; pending = null;
   // the address changed under us (a link, the back button, a test) since the write was asked for: that address wins
+  const push = pendingPush; pendingPush = false;
   if (h == null || location.hash === h || location.hash !== base) return;
   last = Date.now();
-  try { history.replaceState(null, '', h); hashStats.writes++; } catch { hashStats.refused++; }
+  try { if (push) history.pushState(null, '', h); else history.replaceState(null, '', h); hashStats.writes++; } catch { hashStats.refused++; }
 }
 /** Ask for the hash to become h. continuous: part of a stream of changes (slider, clock, map move), written once it settles. */
 export function setHash(h: string, continuous = false) {
@@ -96,14 +97,23 @@ export function setHash(h: string, continuous = false) {
   due = at; timer = window.setTimeout(flush, at - now);
 }
 /** A new history entry for h (a selection opened by a click, so the browser's Back undoes it): at most one per user
- *  click, never closer than MIN_GAP to the last write (else it becomes an ordinary replace), and a refused push is caught. */
+ *  click, never closer than MIN_GAP to the last write, and a refused push is caught. Within MIN_GAP of the last write
+ *  the push waits for the gap (GOAL-5 A3: it used to become a replace, so a click just after a map move or the first
+ *  position write lost its history entry and Back skipped the view); later writes before it is made join it. */
 export function pushHash(h: string) {
-  if (location.hash === h) return;
-  if (Date.now() - last < MIN_GAP) { setHash(h); return; }
-  if (timer) clearTimeout(timer); timer = 0; pending = null;
+  if (location.hash === h && pending == null) return;
+  const wait = MIN_GAP - (Date.now() - last);
+  if (wait > 0) {
+    if (pending == null) base = location.hash;
+    pending = h; pendingPush = true;
+    if (timer) clearTimeout(timer);
+    due = Date.now() + wait; timer = window.setTimeout(flush, wait);
+    return;
+  }
+  if (timer) clearTimeout(timer); timer = 0; pending = null; pendingPush = false;
   last = Date.now();
   try { history.pushState(null, '', h); hashStats.writes++; } catch { hashStats.refused++; }
 }
 /** Drop a write not yet made (a link followed inside the page has set the hash itself). */
-export function cancelHash() { if (timer) clearTimeout(timer); timer = 0; pending = null; }
+export function cancelHash() { if (timer) clearTimeout(timer); timer = 0; pending = null; pendingPush = false; }
 if (typeof window !== 'undefined') window.addEventListener('pagehide', () => { if (timer) { clearTimeout(timer); flush(); } });
