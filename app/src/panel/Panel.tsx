@@ -118,7 +118,7 @@ export function SchematicView({ d, onLink }: { d: Schematic; onLink: (id: string
           </g>
         ))}
       </svg>
-      <p className="meta">Generated from the track model by scripts/build_schematic.py (parameters in gis/schematic-params.json); not drawn by hand. Lines are at 0, 45 or 90 degrees; distances near the centre are stretched.{d.lines.some(l => !l.route) ? ' Grey is the central loop, which every route used.' : ''}{placed.dropped.length ? ` Not enough room to label ${placed.dropped.join(', ')}; hover the stop for its name.` : ''}</p>
+      {placed.dropped.length > 0 && <p className="meta">Not enough room to label {placed.dropped.join(', ')}; hover the stop for its name.</p>}
     </div>
   );
 }
