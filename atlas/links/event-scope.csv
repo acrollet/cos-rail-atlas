@@ -6,16 +6,16 @@ evt:acc550f8,system-wide,track removal all lines
 evt:e829cfe3,system-wide,track removal all lines
 evt:e74e2db0,steam-other,bus application not rail
 evt:af04bc04,steam-other,bus application not rail
-evt:bf59e83f,steam-other,Colorado Midland steam road
+evt:dc8842e7,steam-other,Colorado Midland steam road
 evt:0e427d4a,steam-other,Colorado Midland steam road
-evt:acb3287b,steam-other,Colorado Midland steam road
-evt:c4d10f11,steam-other,Colorado Midland steam road
+evt:d88ad523,steam-other,Colorado Midland steam road
+evt:ec13d857,steam-other,Colorado Midland steam road
 evt:954a480c,steam-other,Colorado Midland steam road
 evt:0a541b37,steam-other,Colorado Midland steam road
 evt:0a39d9f7,steam-other,Short Line steam/electric interurban
 evt:6003d741,steam-other,Short Line steam/electric interurban
-evt:26637a14,steam-other,Short Line steam/electric interurban
-evt:267798e8,steam-other,Short Line steam/electric interurban
+evt:bb1ade28,steam-other,Short Line steam/electric interurban
+evt:c80cd056,steam-other,Short Line steam/electric interurban
 evt:8778d4b1,steam-other,Short Line steam/electric interurban
 evt:b574c490,steam-other,Short Line steam/electric interurban
 evt:cb5ba484,steam-other,Short Line steam/electric interurban
@@ -23,14 +23,14 @@ evt:5cea2e53,steam-other,Short Line steam/electric interurban
 evt:1308b500,steam-other,Short Line steam/electric interurban
 evt:71f21fdc,steam-other,D&RG steam railroad
 evt:d712a5ce,steam-other,D&RG steam railroad
-evt:e776da5f,steam-other,D&RG steam railroad
+evt:cd6fed4f,steam-other,D&RG steam railroad
 evt:99d25d42,steam-other,D&RG steam railroad
 evt:b278b5da,steam-other,D&RG steam railroad
 evt:6cb1581a,steam-other,D&RG steam railroad
 evt:cf02cd07,steam-other,D&RG steam railroad
-evt:68800447,steam-other,Midland Terminal steam road
+evt:3122d696,steam-other,Midland Terminal steam road
 evt:7a70b2dd,steam-other,Midland Terminal steam road
-evt:3f4d08c6,steam-other,Midland Terminal steam road
+evt:0dd328c2,steam-other,Midland Terminal steam road
 evt:8509c5df,steam-other,Midland Terminal steam road
 evt:a507e80c,steam-other,Midland Terminal steam road
 evt:88b1efde,steam-other,Midland Terminal steam road
@@ -40,7 +40,6 @@ evt:d4f52424,steam-other,statewide railroad map
 evt:72e942e6,steam-other,cog railway
 evt:620fda08,steam-other,incline
 evt:63ac1112,steam-other,Broadmoor Mountaineer zoo line not streetcar
-evt:22e08dcf,steam-other,Canon City interurban franchise
 evt:75670d55,steam-other,proposed Denver interurban
 evt:640b4231,steam-other,proposed Denver interurban
 evt:6180927b,system-wide,horse to electric conversion
@@ -52,7 +51,7 @@ evt:fab14777,system-wide,map of all lines
 evt:22e1a667,system-wide,map of all lines
 evt:29e49bf0,system-wide,map of all lines
 evt:e9bfb4a8,system-wide,map of all lines
-evt:56615ecd,system-wide,system electric fleet
+evt:405e3477,system-wide,system electric fleet
 evt:1cf2a2b3,system-wide,company incorporation or construction
 evt:b52e2a31,system-wide,company incorporation or construction
 evt:99813694,system-wide,transfer system
@@ -81,8 +80,8 @@ evt:6399b21a,system-wide,company rebuild or finance
 evt:6a382953,system-wide,assessment of paving cost to company
 evt:decc0b5f,system-wide,assessment of paving cost to company
 evt:9d7dfe46,system-wide,assessment of paving cost to company
-evt:3fbdb74c,unresolved,Boulevard Park Ivywild line; no street given
-evt:5dc9af22,unresolved,Boulevard Park Ivywild line; no street given
+evt:f23eccf6,unresolved,Boulevard Park Ivywild line; no street given
+evt:0b4205a2,unresolved,Boulevard Park Ivywild line; no street given
 evt:273cec67,unresolved,Myron Stratton Home extension; street not in segments
 evt:79b27900,unresolved,Garden of the Gods / Balanced Rock line not in segments
 evt:d71cf1cb,unresolved,Garden of the Gods / Balanced Rock line not in segments

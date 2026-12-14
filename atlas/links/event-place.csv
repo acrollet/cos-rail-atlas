@@ -9,18 +9,17 @@ evt:63dc4750,place:stratton-park,mentions,Stratton Park terminus
 evt:63dc4750,place:central-loop,mentions,22000 ft from central loop
 evt:e3fa3c1f,place:central-loop,mentions,Central loop double track
 evt:1089e3b9,place:central-loop,mentions,loop around Antlers/library blocks
-evt:14a8bae1,place:atsf-depot-old,mentions,Santa Fe depot on Pikes Peak Ave
-evt:1d06cc9e,place:atsf-depot-old,mentions,Santa Fe depot on Pikes Peak Ave
+evt:79d46848,place:atsf-depot-old,mentions,Santa Fe depot on Pikes Peak Ave
 evt:db8ee28a,place:csrt-car-house-1890,mentions,Tejon St car shops
 evt:db8ee28a,place:atsf-depot-old,mentions,Santa Fe station on Pikes Peak Ave
 evt:098c93b5,place:csi-power-house-1902,mentions,power house at Sierra Madre
 evt:1fc4db5f,place:stratton-park,mentions,Cheyenne Park terminus 1898
 evt:7d7cf312,place:stratton-park,opens,Stratton Park terminal built 1902
-evt:47158a71,place:stratton-park,mentions,Stratton Park lines extended
+evt:6d479b32,place:stratton-park,mentions,Stratton Park lines extended
 evt:8e66200b,place:printers-home-loop,mentions,Printers Home loop
 evt:8e66200b,place:atsf-depot-1917,mentions,new Santa Fe depot
 evt:ba206b62,place:manitou-loop,mentions,Manitou Ave loop at Ruxton
-evt:5292c065,place:printers-home-loop,mentions,to Printers Home
+evt:7739ffa0,place:printers-home-loop,mentions,to Printers Home
 evt:78e55199,place:printers-home-loop,mentions,Printers Home
 evt:fbc5c2d4,place:atsf-depot-old,mentions,Santa Fe station undercrossing loop
 evt:613779a0,place:csrt-power-house-1890,mentions,power plant Cascade and Moreno
@@ -63,7 +62,7 @@ evt:098c93b5,place:roswell,mentions,Roswell loop / Roswell terminus
 evt:9de9794b,place:roswell,mentions,Roswell loop
 evt:389f9f24,place:atsf-depot-loop,mentions,Santa Fe ground loop at Kiowa
 evt:b79d8b85,place:roswell,mentions,Roswell line / Roswell loop
-evt:94fa427c,place:roswell,mentions,Roswell line / Roswell loop
+evt:4806cd13,place:roswell,mentions,Roswell line / Roswell loop
 evt:f14ca3dc,place:roswell,mentions,Roswell line / Roswell loop
 evt:4ae65227,place:roswell,mentions,Roswell bridge
 evt:62b97e54,place:ivywild-junction,mentions,First St Ivywild connecting cut-off / Tejon

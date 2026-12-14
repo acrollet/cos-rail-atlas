@@ -9,9 +9,9 @@ evt:1089e3b9,seg:tejon-s1b,mentions,Tejon St centre lines
 evt:1089e3b9,seg:ppeast-1a,mentions,Pikes Peak Ave east to Wahsatch
 evt:1089e3b9,seg:wahsatch-1,mentions,Wahsatch north
 evt:1089e3b9,seg:platte-1,mentions,Platte Ave east to Wahsatch
-evt:19892426,seg:tejon-n1,opens,N Tejon St horsecar 1887
-evt:19892426,seg:tejon-s1,opens,S Tejon St horsecar 1887
-evt:19892426,seg:tejon-s1b,opens,S Tejon St horsecar 1887
+evt:514887e5,seg:tejon-n1,opens,N Tejon St horsecar 1887
+evt:514887e5,seg:tejon-s1,opens,S Tejon St horsecar 1887
+evt:514887e5,seg:tejon-s1b,opens,S Tejon St horsecar 1887
 evt:db8ee28a,seg:west-1,mentions,electric trial run 1890-06-18; regular service expected the week after 1890-06-20
 evt:db8ee28a,seg:west-1b,mentions,electric trial run 1890-06-18; regular service expected the week after 1890-06-20
 evt:f600608f,seg:manitou-1,opens,Colorado City to Manitou electric
@@ -33,7 +33,7 @@ evt:7aa09429,seg:ruxton-1,mentions,Ruxton Ave cog depot line
 evt:f19f5c4a,seg:ruxton-1,franchise,Ruxton Ave franchise 1893
 evt:bb3a4262,seg:ruxton-1,construction,Ruxton Ave construction 1895
 evt:ad2504e1,seg:ruxton-1,mentions,Ruxton Ave listed 1930
-evt:d26131b1,seg:ruxton-1,closes,Ruxton Ave line abandoned
+evt:4bf41062,seg:ruxton-1,closes,Ruxton Ave line abandoned
 evt:efc42c16,seg:kiowa-1,closes,Kiowa St Nob Hill line dropped
 evt:e1e6ac55,seg:kiowa-1,closes,Kiowa St Wahsatch to El Paso
 evt:fe8f72f4,seg:college-1,mentions,Cache la Poudre Tejon to Nevada
@@ -43,9 +43,9 @@ evt:fe8f72f4,seg:tejon-n2,mentions,N Tejon Uintah to Fontanero
 evt:fe8f72f4,seg:tejon-n3,mentions,N Tejon to Harrison terminus
 evt:098c93b5,seg:lasanimas-w,mentions,power house at Sierra Madre and Las Animas
 evt:1821ffab,seg:spruce-1,proposed,Spruce St line extension
-evt:59b6c107,seg:tejon-n1,opens,Tejon St horse route
-evt:59b6c107,seg:tejon-s1,opens,Tejon St horse route
-evt:59b6c107,seg:tejon-s1b,opens,Tejon St horse route
+evt:259f783f,seg:tejon-n1,opens,Tejon St horse route
+evt:259f783f,seg:tejon-s1,opens,Tejon St horse route
+evt:259f783f,seg:tejon-s1b,opens,Tejon St horse route
 evt:c1683320,seg:corona-1,reroutes,Wahsatch onto Corona St
 evt:28524579,seg:corona-1,opens,Corona St San Miguel to Fontanero
 evt:4f1c7398,seg:sanmiguel-1,closes,San Miguel St discontinued
@@ -68,10 +68,10 @@ evt:2011760b,seg:cheyenne-1,proposed,new canon line planned
 evt:2011760b,seg:cheyenne-1b,proposed,new canon line planned
 evt:1386ef12,seg:costilla-1,proposed,Costilla St line to be built with thermit-welded joints
 evt:f8e88008,seg:ruxton-1,mentions,Pike's Peak Ry. and Casino Co. car line route change; the Ruxton Creek bridge to the Cog depot is a separate list item
-evt:5292c065,seg:institute-1,franchise,Nob Hill line Institute St
-evt:5292c065,seg:boulder-1,franchise,Nob Hill line Boulder St
+evt:7739ffa0,seg:institute-1,franchise,Nob Hill line Institute St
+evt:7739ffa0,seg:boulder-1,franchise,Nob Hill line Boulder St
 evt:78e55199,seg:boulder-1,proposed,east on Boulder to Main (1909 plan)
-evt:78e55199,seg:union-1,mentions,"""south on Main to the Printers Home"" (1909); Main taken as Union Blvd, not confirmed"
+evt:78e55199,seg:union-1,proposed,"1909 Printers Home route: ""south on Main to the Printers Home""; Main is today's Union Blvd (1929 directory: Union Blvd, formerly Main)"
 evt:4f5c2bb5,seg:kiowa-1,opens,Kiowa St Wahsatch to El Paso
 evt:4f5c2bb5,seg:kiowa-2,opens,Kiowa St El Paso to Institute
 evt:4f5c2bb5,seg:institute-0,opens,Institute St Kiowa to Platte
@@ -130,17 +130,15 @@ evt:dc995a70,seg:ruxton-1,mentions,derailment Ruxton Ave below switch
 evt:fe8f72f4,seg:weber-1,mentions,Weber St / Fontanero feeders to N Tejon line
 evt:392423a4,seg:ehuerfano-1,mentions,East Huerfano St east of Nevada to Santa Fe depot
 evt:7bb6b33e,seg:ehuerfano-1,mentions,East Huerfano St east of Nevada to Santa Fe depot
-evt:14a8bae1,seg:west-h,mentions,Horse line west along Colorado Ave to 28th St
-evt:14a8bae1,seg:huerfano-h,mentions,Horse line on Huerfano (Colorado Ave) downtown
-evt:14a8bae1,seg:pp-h,mentions,Horse line from the Santa Fe depot on Pikes Peak Ave
-evt:1d06cc9e,seg:west-h,mentions,Horse line to 28th St
-evt:1d06cc9e,seg:pp-h,mentions,Santa Fe depot on Pikes Peak Ave
+evt:79d46848,seg:west-h,mentions,Horse line west along Colorado Ave to 28th St
+evt:79d46848,seg:huerfano-h,mentions,Horse line on Huerfano (Colorado Ave) downtown
+evt:79d46848,seg:pp-h,mentions,Horse line from the Santa Fe depot on Pikes Peak Ave
 evt:389764c0,seg:tejon-n3,mentions,Extended toward Roswell
 evt:389764c0,seg:broadmoor-old,mentions,Extended to Broadmoor
 evt:9de9794b,seg:roswell-1,mentions,Roswell loop
 evt:b79d8b85,seg:roswell-1,mentions,Roswell line
 evt:b79d8b85,seg:tejon-n3,mentions,Roswell line on North Tejon
-evt:94fa427c,seg:roswell-1,closes,Roswell loop abandonment authorized
+evt:4806cd13,seg:roswell-1,closes,Roswell loop abandonment authorized
 evt:f14ca3dc,seg:roswell-1,closes,Roswell loop service ended
 evt:f14ca3dc,seg:tejon-n3,closes,Roswell loop service ended
 evt:4ae65227,seg:tejon-n3,mentions,Roswell bridge on the Rapid Transit line by 1891 (before the 1894 Roswell extension)
@@ -151,22 +149,22 @@ evt:2011760b,seg:broadmoor-old,closes,Cut-off replaces about a mile of old track
 evt:62b97e54,seg:tejon-cheyenne,opens,Connecting cut-off and double track
 evt:62b97e54,seg:lake-1,mentions,Lake Ave
 evt:7bbf4040,seg:cheyenne-1,double-tracks,Broadmoor hill double track
-evt:5bc9c7d7,seg:tejon-s2,mentions,South line to Ivywild
-evt:5bc9c7d7,seg:nevada-s1,mentions,South line to Ivywild and Broadmoor
-evt:17eaf40e,seg:spruce-1,mentions,Spruce St
-evt:17eaf40e,seg:walnut-1,mentions,Walnut St
+evt:7548c5a4,seg:tejon-s2,mentions,South line to Ivywild
+evt:7548c5a4,seg:nevada-s1,mentions,South line to Ivywild and Broadmoor
+evt:2cf808be,seg:spruce-1,mentions,Spruce St
+evt:2cf808be,seg:walnut-1,mentions,Walnut St
 evt:ea73ee00,seg:walnut-1,mentions,Huerfano & Walnut transfer point
 evt:ea73ee00,seg:hancock-1,mentions,Hancock & Pikes Peak transfer
 evt:2b5e18ee,seg:lakecir-1,mentions,Broadmoor Casino car
 evt:135c79f0,seg:tejon-n2,mentions,North End additions horse line
-evt:59b6c107,seg:college-1,mentions,Tejon horse route (college detour)
-evt:9ec6fdf6,seg:west-1,mentions,Colorado City-Manitou car operating 1898
-evt:9ec6fdf6,seg:west-1b,mentions,Colorado City-Manitou car operating 1898
-evt:9ec6fdf6,seg:manitou-1,mentions,Colorado City-Manitou car operating 1898
+evt:259f783f,seg:college-1,mentions,Tejon horse route (college detour)
+evt:6723045b,seg:west-1,mentions,Colorado City-Manitou car operating 1898
+evt:6723045b,seg:west-1b,mentions,Colorado City-Manitou car operating 1898
+evt:6723045b,seg:manitou-1,mentions,Colorado City-Manitou car operating 1898
 evt:e52dabef,seg:pp-h,mentions,Pikes Peak Ave track 1890-98
 evt:d36c032e,seg:pp-h,mentions,Pikes Peak Ave track 1890-98
-evt:553b0e82,seg:ppeast-2,mentions,1892 east extension to Knob Hill (Pikes Peak Ave east)
-evt:bc974529,seg:ppeast-2,mentions,1892 east extension to Knob Hill (Pikes Peak Ave east)
+evt:6b315e4d,seg:ppeast-2,mentions,Nob Hill line in service by 1892 (Pikes Peak Ave east)
+evt:188ebd77,seg:ppeast-2,mentions,Nob Hill line in service by 1892 (Pikes Peak Ave east)
 evt:18c1bb4c,seg:manitou-1,opens,first electric car to Manitou Oct 1890
 evt:18c1bb4c,seg:west-1,mentions,Manitou electric route via W Colorado
 evt:18c1bb4c,seg:west-1b,mentions,Manitou electric route via W Colorado
@@ -351,24 +349,24 @@ evt:3b623e3c,seg:platte-1,mentions,Institute line reached Institute St along Pla
 evt:3b623e3c,seg:platte-2,mentions,Bridge over Shook's Run on Platte Ave built for the Institute line
 evt:3b623e3c,seg:institute-1,mentions,Institute St north from Platte (1902)
 evt:3b623e3c,seg:institute-2,mentions,Cars promised to Uintah St
-evt:bf59e83f,seg:cm-1,mentions,Colorado Midland company formed; its Colorado Springs end is this segment
-evt:acb3287b,seg:cm-1,mentions,Colorado Midland operation ended 1918-08-05; Colorado Springs-Divide section passed to the Midland Terminal
-evt:c4d10f11,seg:cm-1,mentions,Colorado Springs to Divide under trackage rights then lease
-evt:c4d10f11,seg:mt-1,mentions,lessee Midland Terminal over the Midland line
+evt:dc8842e7,seg:cm-1,mentions,Colorado Midland company formed; its Colorado Springs end is this segment
+evt:d88ad523,seg:cm-1,mentions,Colorado Midland operation ended 1918-08-05; Colorado Springs-Divide section passed to the Midland Terminal
+evt:ec13d857,seg:cm-1,mentions,Colorado Springs to Divide under trackage rights then lease
+evt:ec13d857,seg:mt-1,mentions,lessee Midland Terminal over the Midland line
 evt:8509c5df,seg:mt-1,mentions,Midland Terminal lease of the Midland main line to Colorado Springs
 evt:88b1efde,seg:mt-1,closes,last Midland Terminal revenue train from Colorado Springs
 evt:fc846b68,seg:cm-1,mentions,valuation map series Colorado Springs to Divide
 evt:06d54c90,seg:mt-1,mentions,valuation map series incl. Colorado Springs connection
-evt:26637a14,seg:cscc-1,opens,Short Line extension to Colorado Springs opened
-evt:267798e8,seg:cscc-1,closes,Short Line whole line ceased
-evt:267798e8,seg:cscc-2,closes,Short Line whole line ceased
+evt:bb1ade28,seg:cscc-1,opens,Short Line extension to Colorado Springs opened
+evt:c80cd056,seg:cscc-1,closes,Short Line whole line ceased
+evt:c80cd056,seg:cscc-2,closes,Short Line whole line ceased
 evt:0a39d9f7,seg:cscc-1,mentions,Short Line route shown on map
 evt:8778d4b1,seg:cscc-1,mentions,Short Line topographic map 1900
 evt:1308b500,seg:cscc-1,mentions,valuation map series Colorado Springs to Cripple Creek
 evt:71f21fdc,seg:drg-main-n,mentions,"D&RG joint use of 1.30 mi of Rock Island main track, Roswell to Colorado Springs (by 1917-12-31)"
 evt:71f21fdc,seg:crip-1,mentions,"Rock Island-owned track used jointly by the D&RG, Roswell to Colorado Springs"
 evt:d712a5ce,seg:drg-main-n,opens,D&RG narrow gauge reached Colorado Springs 1871
-evt:e776da5f,seg:drg-manitou,opens,Colorado Springs to Manitou branch
+evt:cd6fed4f,seg:drg-manitou,opens,Colorado Springs to Manitou branch
 evt:b278b5da,seg:drg-manitou,mentions,Manitou branch gauge changes
 evt:6cb1581a,seg:drg-manitou,mentions,Manitou branch passenger service ended
 evt:cf02cd07,seg:drg-main-n,mentions,valuation map series Denver to Colorado Springs
@@ -449,3 +447,4 @@ evt:aa4637c9,seg:incline-2,mentions,lien filed against the Red Mountain incline 
 evt:50d4a436,seg:incline-2,mentions,builder's lien on the Red Mountain incline
 evt:a91ac6a1,seg:incline-2,mentions,Red Mountain incline company in receivership
 evt:6e874ef3,seg:incline-2,mentions,Red Mountain incline offered at receiver's sale
+evt:4557bca9,seg:tejon-n1,mentions,opening day 1887-11-02: cars only as far as the college reservation
