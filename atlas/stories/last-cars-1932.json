@@ -1,167 +1,167 @@
 {
-  "id": "story:last-cars-1932",
-  "title": "The last cars, 1932",
-  "dek": "How the streetcar system shrank line by line from 1917 until the last cars ran in April 1932, and what is not known.",
-  "date_from": "1916-01-01",
-  "date_to": "1935-12-31",
-  "steps": [
-    {
-      "date": "1916-01-01",
-      "view": "timeline",
-      "sel": null,
-      "at": null,
-      "t": null,
-      "route": null,
-      "heading": "A thinner record",
-      "text": "For 1916 to 1932 the atlas has no newspaper reports from the time. What it shows of these years comes from state utilities commission decisions and reports, trade journals, a few maps and later histories. Several changes therefore have no exact date, and the last day itself rests on later accounts.",
-      "cites": [
-        "evt:e1e6ac55",
-        "evt:dc3ceba6",
-        "evt:9e5d1f5a",
-        "evt:3e0376a7",
-        "evt:479f67a3",
-        "seg:hancock-1"
-      ]
-    },
-    {
-      "date": "1917-07-18",
-      "view": "map",
-      "sel": "seg:kiowa-1",
-      "at": [
-        -104.814,
-        38.842,
-        14
-      ],
-      "t": null,
-      "route": null,
-      "heading": "1917: the first cuts",
-      "text": "In July 1917 the Public Utilities Commission let the company stop service on the Nob Hill line in Kiowa Street and take up the track; when the rails actually came up is not known. The next day it authorized moving the Wahsatch line onto Corona Street, dropping San Miguel and Weber. A map of November 1917 shows the Hancock Avenue track abandoned; when it closed is not known.",
-      "cites": [
-        "evt:e1e6ac55",
-        "evt:c1683320",
-        "seg:kiowa-1",
-        "seg:hancock-1",
-        "evt:28524579"
-      ]
-    },
-    {
-      "date": "1925-01-15",
-      "view": "map",
-      "sel": "seg:roswell-1",
-      "at": [
-        -104.822,
-        38.868,
-        14.5
-      ],
-      "t": null,
-      "route": null,
-      "heading": "1925: Roswell loses its cars",
-      "text": "In March 1924 the company asked to abandon the Roswell loop: it had cost $7,900 to run the year before and taken in $572. The commission ordered service to end at midnight on 15 January 1925. No bus replaced it; riders could walk to the North Tejon cars at Harrison Street.",
-      "cites": [
-        "evt:b79d8b85",
-        "evt:f14ca3dc",
-        "evt:34102afd",
-        "seg:roswell-1",
-        "seg:tejon-n3"
-      ]
-    },
-    {
-      "date": "1925-06-06",
-      "view": "routes",
-      "sel": null,
-      "at": [
-        -104.84,
-        38.835,
-        12
-      ],
-      "t": null,
-      "route": null,
-      "heading": "Five routes in 1925",
-      "text": "A June 1925 report in the Electric Railway Journal maps five car routes: Manitou; North Tejon–Cañon–Broadmoor; Spruce–Printers Home; Institute–Cemetery; and Wahsatch. Thirty-two cars ran over 41.85 miles of track, and the two principal lines were each about 6 miles long.",
-      "cites": [
-        "evt:9e5d1f5a",
-        "rt:1925-1",
-        "rt:1925-2",
-        "rt:1925-3",
-        "rt:1925-4",
-        "rt:1925-5"
-      ]
-    },
-    {
-      "date": "1926-03-01",
-      "view": "map",
-      "sel": "seg:wahsatch-1",
-      "at": [
-        -104.817,
-        38.846,
-        13.5
-      ],
-      "t": null,
-      "route": null,
-      "heading": "1926: buses on Wahsatch",
-      "text": "In March 1926 buses replaced the Wahsatch cars, and the track and overhead were taken down that summer. In July the commission let the company run buses between Colorado Springs and Manitou from 15 June to 1 October each year, alongside the electric line rather than in its place.",
-      "cites": [
-        "evt:3e0376a7",
-        "evt:af04bc04",
-        "seg:wahsatch-1"
-      ]
-    },
-    {
-      "date": "1928-09-03",
-      "view": "map",
-      "sel": "seg:ruxton-1",
-      "at": [
-        -104.925,
-        38.858,
-        15.5
-      ],
-      "t": null,
-      "route": null,
-      "heading": "Ruxton Avenue, summers only",
-      "text": "By one history, the Manitou Electric's short line up Ruxton Avenue to the cog depot closed after Labor Day 1926, ran only in summer in 1927 and 1928, and made its last run on Labor Day 1928, with no bus to follow. Yet the commission still listed it as operating 0.70 miles on 1 January 1930, and a local column says only that it closed in the 1930s.",
-      "cites": [
-        "evt:26c4da8e",
-        "evt:d59d4cf8",
-        "evt:ad2504e1",
-        "evt:4bf41062",
-        "seg:ruxton-1"
-      ]
-    },
-    {
-      "date": "1932-04-30",
-      "view": "map",
-      "sel": null,
-      "at": [
-        -104.85,
-        38.835,
-        12
-      ],
-      "t": null,
-      "route": null,
-      "heading": "30 April 1932: the last cars",
-      "text": "The last electric cars of the Colorado Springs & Interurban ran on 30 April 1932. Several later accounts agree on that day, but none of them is a newspaper or commission report from the time.",
-      "cites": [
-        "evt:479f67a3"
-      ]
-    },
-    {
-      "date": "1932-05-01",
-      "view": "map",
-      "sel": null,
-      "at": [
-        -104.85,
-        38.835,
-        12
-      ],
-      "t": null,
-      "route": null,
-      "heading": "Buses the next morning",
-      "text": "The next day the Colorado Springs Bus Company began running in their place. The track in unpaved streets was taken up during 1932 using work car 3. Later accounts say most of the remaining rails were removed by the WPA about the mid-1930s.",
-      "cites": [
-        "evt:3913c191",
-        "evt:acc550f8",
-        "evt:f2d17fcb"
-      ]
-    }
-  ]
+ "id": "story:last-cars-1932",
+ "title": "The last cars, 1932",
+ "dek": "How the streetcar system shrank line by line from 1917 until the last cars ran in April 1932, and what is not known.",
+ "date_from": "1916-01-01",
+ "date_to": "1935-12-31",
+ "steps": [
+  {
+   "date": "1916-01-01",
+   "view": "timeline",
+   "sel": null,
+   "at": null,
+   "t": null,
+   "route": null,
+   "heading": "A thinner record",
+   "text": "For 1916 to 1932 the atlas has no newspaper reports from the time. What it shows of these years comes from state utilities commission decisions and reports, trade journals, a few maps and later histories. Several changes therefore have no exact date, and the last day itself rests on later accounts.",
+   "cites": [
+    "evt:e1e6ac55",
+    "evt:dc3ceba6",
+    "evt:9e5d1f5a",
+    "evt:3e0376a7",
+    "evt:479f67a3",
+    "seg:hancock-1"
+   ]
+  },
+  {
+   "date": "1917-07-18",
+   "view": "map",
+   "sel": "seg:kiowa-1",
+   "at": [
+    -104.814,
+    38.842,
+    14
+   ],
+   "t": null,
+   "route": null,
+   "heading": "1917: the first cuts",
+   "text": "In July 1917 the Public Utilities Commission let the company stop service on the Nob Hill line in Kiowa Street and take up the track; when the rails actually came up is not known. The next day it authorized moving the Wahsatch line onto Corona Street, dropping San Miguel and Weber. A map of November 1917 shows the Hancock Avenue track abandoned; when it closed is not known.",
+   "cites": [
+    "evt:e1e6ac55",
+    "evt:c1683320",
+    "seg:kiowa-1",
+    "seg:hancock-1",
+    "evt:28524579"
+   ]
+  },
+  {
+   "date": "1925-01-15",
+   "view": "map",
+   "sel": "seg:roswell-1",
+   "at": [
+    -104.822,
+    38.868,
+    14.5
+   ],
+   "t": null,
+   "route": null,
+   "heading": "1925: Roswell loses its cars",
+   "text": "By March 1924 the company had asked to abandon the Roswell loop: it had cost $7,900 to run the year before and taken in $572. The commission ordered service to end at midnight on 15 January 1925. No bus replaced it; riders could walk to the North Tejon cars at Harrison Street.",
+   "cites": [
+    "evt:b79d8b85",
+    "evt:f14ca3dc",
+    "evt:34102afd",
+    "seg:roswell-1",
+    "seg:tejon-n3"
+   ]
+  },
+  {
+   "date": "1925-06-06",
+   "view": "routes",
+   "sel": null,
+   "at": [
+    -104.84,
+    38.835,
+    12
+   ],
+   "t": null,
+   "route": null,
+   "heading": "Five routes in 1925",
+   "text": "A June 1925 report in the Electric Railway Journal maps five car routes: Manitou; North Tejon–Cañon–Broadmoor; Spruce–Printers Home; Institute–Cemetery; and Wahsatch. Thirty-two cars ran over 41.85 miles of track, and the two principal lines were each about 6 miles long.",
+   "cites": [
+    "evt:9e5d1f5a",
+    "rt:1925-1",
+    "rt:1925-2",
+    "rt:1925-3",
+    "rt:1925-4",
+    "rt:1925-5"
+   ]
+  },
+  {
+   "date": "1926-03-01",
+   "view": "map",
+   "sel": "seg:wahsatch-1",
+   "at": [
+    -104.817,
+    38.846,
+    13.5
+   ],
+   "t": null,
+   "route": null,
+   "heading": "1926: buses on Wahsatch",
+   "text": "In March 1926 buses replaced the Wahsatch cars, and the track and overhead were taken down that summer. By July the commission had let the company run buses between Colorado Springs and Manitou from 15 June to 1 October each year, alongside the electric line rather than in its place.",
+   "cites": [
+    "evt:3e0376a7",
+    "evt:af04bc04",
+    "seg:wahsatch-1"
+   ]
+  },
+  {
+   "date": "1928-09-03",
+   "view": "map",
+   "sel": "seg:ruxton-1",
+   "at": [
+    -104.925,
+    38.858,
+    15.5
+   ],
+   "t": null,
+   "route": null,
+   "heading": "Ruxton Avenue, summers only",
+   "text": "By one history, the Manitou Electric's short line up Ruxton Avenue to the cog depot closed after Labor Day 1926, ran only in summer in 1927 and 1928, and made its last run on Labor Day 1928, with no bus to follow. Yet the commission still listed it as operating 0.70 miles on 1 January 1930, and a local column says only that it closed in the 1930s.",
+   "cites": [
+    "evt:26c4da8e",
+    "evt:d59d4cf8",
+    "evt:ad2504e1",
+    "evt:4bf41062",
+    "seg:ruxton-1"
+   ]
+  },
+  {
+   "date": "1932-04-30",
+   "view": "map",
+   "sel": null,
+   "at": [
+    -104.85,
+    38.835,
+    12
+   ],
+   "t": null,
+   "route": null,
+   "heading": "30 April 1932: the last cars",
+   "text": "The last electric cars of the Colorado Springs & Interurban ran on 30 April 1932. Two later accounts give that day and a third gives April 1932, but none of them is a newspaper or commission report from the time.",
+   "cites": [
+    "evt:479f67a3"
+   ]
+  },
+  {
+   "date": "1932-05-01",
+   "view": "map",
+   "sel": null,
+   "at": [
+    -104.85,
+    38.835,
+    12
+   ],
+   "t": null,
+   "route": null,
+   "heading": "Buses the next day",
+   "text": "The next day the Colorado Springs Bus Company began running in their place. The track in unpaved streets was taken up during 1932 using work car 3. Later accounts say most of the remaining rails were removed by the WPA about the mid-1930s.",
+   "cites": [
+    "evt:3913c191",
+    "evt:acc550f8",
+    "evt:f2d17fcb"
+   ]
+  }
+ ]
 }

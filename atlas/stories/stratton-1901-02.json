@@ -1,179 +1,179 @@
 {
-  "id": "story:stratton-1901-02",
-  "title": "Stratton rebuilds the system, 1901–02",
-  "dek": "W. S. Stratton's franchise of 1901 and the almost entirely new street railway built under it by the end of 1902.",
-  "date_from": "1901-01-01",
-  "date_to": "1903-01-01",
-  "steps": [
-    {
-      "date": "1901-02-16",
-      "view": "map",
-      "sel": null,
-      "at": [
-        -104.825,
-        38.835,
-        13
-      ],
-      "t": null,
-      "route": null,
-      "heading": "A franchise for Stratton",
-      "text": "In February 1901 the Gazette backed a proposed street railway franchise, calling the existing transit lines inadequate and poorly equipped. The Rapid Transit's president told the Chamber of Commerce directors that the franchise W. S. Stratton sought provided extensions to Prospect Lake, in the extreme northeast, and to the Wahsatch avenue lines, and that improvements to the present lines under way came to $150,000. The board endorsed it.",
-      "cites": [
-        "evt:5d394cf8",
-        "evt:0d255c9c"
-      ]
-    },
-    {
-      "date": "1901-04-02",
-      "view": "map",
-      "sel": null,
-      "at": [
-        -104.825,
-        38.835,
-        13
-      ],
-      "t": null,
-      "route": null,
-      "heading": "Council and voters say yes",
-      "text": "The city council passed the Stratton franchise on the night of 6 March 1901, eight votes to two, and sent it to the spring election. Voters endorsed it in April: early returns from 12 of 23 precincts showed 620 for and 45 against.",
-      "cites": [
-        "evt:01f8e3ff",
-        "evt:4209dcc9"
-      ]
-    },
-    {
-      "date": "1901-10-29",
-      "view": "map",
-      "sel": "place:central-loop",
-      "at": [
-        -104.8235,
-        38.8338,
-        15.5
-      ],
-      "t": null,
-      "route": null,
-      "heading": "Building the downtown loop",
-      "text": "By late October 1901 twenty or more men were at work on the loop: two tracks on Nevada Avenue and one each on Huerfano and Pikes Peak avenues. It might not be fully used until the next spring. Lines crossing the Santa Fe tracks, including any run to the Santa Fe station, waited on the railroad building undercrossings.",
-      "cites": [
-        "evt:fbc5c2d4",
-        "place:central-loop"
-      ]
-    },
-    {
-      "date": "1902-03-30",
-      "view": "map",
-      "sel": "place:csi-power-house-1902",
-      "at": [
-        -104.8285,
-        38.8248,
-        15.5
-      ],
-      "t": null,
-      "route": null,
-      "heading": "Power for the big new cars",
-      "text": "The old power plant at Cascade and Moreno avenues was too small for the big new cars, which could not run up the present Cañon line or over the newly finished track. A new power station, begun on 15 October 1901, was to start about 1 May 1902; until then no new lines would run, though work on the Prospect Lake extension began in March. The Gazette counted the power station, cars and track as an almost entirely new system.",
-      "cites": [
-        "evt:613779a0",
-        "evt:62b97e54",
-        "evt:d1cdec3c",
-        "place:csi-power-house-1902",
-        "place:csrt-power-house-1890",
-        "evt:dce5ffaa"
-      ]
-    },
-    {
-      "date": "1902-05-11",
-      "view": "map",
-      "sel": "seg:cheyenne-1",
-      "at": [
-        -104.845,
-        38.801,
-        14
-      ],
-      "t": null,
-      "route": null,
-      "heading": "The new Cañon line",
-      "text": "Cars were to start on the new Cañon line, double track along Cheyenne Boulevard, on 11 May 1902; work on the depot at the end of the line was nearly complete. No report of the first cars running is known. A cut-off up Broadmoor hill to the Broadmoor line was begun on 29 May, and by 30 September both were in service, with transfers where the two lines met on the Boulevard.",
-      "cites": [
-        "evt:e15dac0d",
-        "evt:c7ab1963",
-        "evt:19f0bf0d",
-        "seg:cheyenne-1",
-        "seg:broadmoor-cutoff"
-      ]
-    },
-    {
-      "date": "1902-06-12",
-      "view": "map",
-      "sel": "place:stratton-park",
-      "at": [
-        -104.86227,
-        38.79076,
-        15
-      ],
-      "t": null,
-      "route": null,
-      "heading": "A park at the end of the line",
-      "text": "Stratton built a terminal and a park of about 60 acres in 1902 where the line ended, at the mouth of the Cheyenne cañons. A city document gives the park's dedication as 12 June 1902.",
-      "cites": [
-        "evt:7d7cf312",
-        "place:stratton-park"
-      ]
-    },
-    {
-      "date": "1902-09-30",
-      "view": "map",
-      "sel": "place:central-loop",
-      "at": [
-        -104.825,
-        38.834,
-        13.5
-      ],
-      "t": null,
-      "route": null,
-      "heading": "Every line meets at the loop",
-      "text": "Stratton died in September 1902. A later company advertisement says that for more than a year before, he had rebuilt the system investing $2,000,000, with extensions and equipment still unfinished. Transfer rules printed that month show the new shape: a central loop, a Spruce street line with its own loop, Knob Hill cars turning at Hancock and Pikes Peak, a Wahsatch avenue line, Prospect Lake, and Manitou cars connecting at Huerfano and Walnut.",
-      "cites": [
-        "evt:d0394e25",
-        "evt:ea73ee00",
-        "place:central-loop"
-      ]
-    },
-    {
-      "date": "1902-12-17",
-      "view": "map",
-      "sel": "seg:institute-2",
-      "at": [
-        -104.8077,
-        38.8446,
-        15
-      ],
-      "t": null,
-      "route": null,
-      "heading": "Institute Street, at last",
-      "text": "The Institute Street line had been held up for months because the company could not get the right to cross the Santa Fe tracks. Cars began running on it, north as far as Uintah Street, on 17 December 1902.",
-      "cites": [
-        "evt:88c03288",
-        "evt:e1bd7361",
-        "seg:institute-2"
-      ]
-    },
-    {
-      "date": "1903-01-01",
-      "view": "map",
-      "sel": null,
-      "at": [
-        -104.83,
-        38.83,
-        12.5
-      ],
-      "t": null,
-      "route": null,
-      "heading": "The year in review",
-      "text": "The Gazette's review of 1902 listed the new Wahsatch street, Prospect Lake and Cañon lines, double track on the Manitou line, and a line on what was probably Institute street, so that four lines now ran from the loop. It also described the car barn shops and the old power house, now used for heating.",
-      "cites": [
-        "evt:94c0887c"
-      ]
-    }
-  ]
+ "id": "story:stratton-1901-02",
+ "title": "Stratton rebuilds the system, 1901–02",
+ "dek": "W. S. Stratton's franchise of 1901 and the almost entirely new street railway built under it by the end of 1902.",
+ "date_from": "1901-01-01",
+ "date_to": "1903-01-01",
+ "steps": [
+  {
+   "date": "1901-02-16",
+   "view": "map",
+   "sel": null,
+   "at": [
+    -104.825,
+    38.835,
+    13
+   ],
+   "t": null,
+   "route": null,
+   "heading": "A franchise for Stratton",
+   "text": "In February 1901 the Gazette backed a proposed street railway franchise, calling the existing transit lines inadequate and poorly equipped. The Rapid Transit's president told the Chamber of Commerce directors that the franchise W. S. Stratton sought provided extensions to Prospect Lake, in the extreme northeast, and to the Wahsatch avenue lines, and that improvements to the present lines under way came to $150,000. The board endorsed it.",
+   "cites": [
+    "evt:5d394cf8",
+    "evt:0d255c9c"
+   ]
+  },
+  {
+   "date": "1901-04-02",
+   "view": "map",
+   "sel": null,
+   "at": [
+    -104.825,
+    38.835,
+    13
+   ],
+   "t": null,
+   "route": null,
+   "heading": "Council and voters say yes",
+   "text": "The city council passed the Stratton franchise on the night of 6 March 1901, eight votes to two, and sent it to the spring election. Voters endorsed it in April: early returns from 12 of 23 precincts showed 620 for and 45 against.",
+   "cites": [
+    "evt:01f8e3ff",
+    "evt:4209dcc9"
+   ]
+  },
+  {
+   "date": "1901-10-29",
+   "view": "map",
+   "sel": "place:central-loop",
+   "at": [
+    -104.8235,
+    38.8338,
+    15.5
+   ],
+   "t": null,
+   "route": null,
+   "heading": "Building the downtown loop",
+   "text": "By late October 1901 twenty or more men were at work on the loop: two tracks on Nevada Avenue and one each on Huerfano and Pikes Peak avenues. It might not be fully used until the next spring. Lines crossing the Santa Fe tracks, including any run to the Santa Fe station, might be held up until the railroad built undercrossings.",
+   "cites": [
+    "evt:fbc5c2d4",
+    "place:central-loop"
+   ]
+  },
+  {
+   "date": "1902-03-30",
+   "view": "map",
+   "sel": "place:csi-power-house-1902",
+   "at": [
+    -104.8285,
+    38.8248,
+    15.5
+   ],
+   "t": null,
+   "route": null,
+   "heading": "Power for the big new cars",
+   "text": "The old power plant at Cascade and Moreno avenues was too small for the big new cars, which could not run up the present Cañon line or over the newly finished track. A new power station, begun on 15 October 1901, was to start about 1 May 1902; until then no new lines would run, though work on the Prospect Lake extension began in March. The Gazette counted the power station, cars and track as an almost entirely new system.",
+   "cites": [
+    "evt:613779a0",
+    "evt:62b97e54",
+    "evt:d1cdec3c",
+    "place:csi-power-house-1902",
+    "place:csrt-power-house-1890",
+    "evt:dce5ffaa"
+   ]
+  },
+  {
+   "date": "1902-05-11",
+   "view": "map",
+   "sel": "seg:cheyenne-1",
+   "at": [
+    -104.845,
+    38.801,
+    14
+   ],
+   "t": null,
+   "route": null,
+   "heading": "The new Cañon line",
+   "text": "Cars were to start on the new Cañon line, double track along Cheyenne Boulevard, on 11 May 1902; work on the depot at the end of the line was nearly complete. No report of the first cars running is known. A cut-off up Broadmoor hill to the Broadmoor line was begun on 29 May, and by 30 September both were in service, with transfers where the two lines met on the Boulevard.",
+   "cites": [
+    "evt:e15dac0d",
+    "evt:c7ab1963",
+    "evt:19f0bf0d",
+    "seg:cheyenne-1",
+    "seg:broadmoor-cutoff"
+   ]
+  },
+  {
+   "date": "1902-06-12",
+   "view": "map",
+   "sel": "place:stratton-park",
+   "at": [
+    -104.86227,
+    38.79076,
+    15
+   ],
+   "t": null,
+   "route": null,
+   "heading": "A park at the end of the line",
+   "text": "Stratton built a terminal and a park of about 60 acres in 1902 where the line ended, at the mouth of the Cheyenne cañons. A city document gives the park's dedication as 12 June 1902.",
+   "cites": [
+    "evt:7d7cf312",
+    "place:stratton-park"
+   ]
+  },
+  {
+   "date": "1902-09-30",
+   "view": "map",
+   "sel": "place:central-loop",
+   "at": [
+    -104.825,
+    38.834,
+    13.5
+   ],
+   "t": null,
+   "route": null,
+   "heading": "The new shape of the system",
+   "text": "Stratton died in September 1902. A later company advertisement says that for more than a year before, he had rebuilt the system investing $2,000,000, with extensions and equipment still unfinished. Transfer rules printed that month show the new shape: a central loop, a Spruce street line with its own loop, Knob Hill cars turning at Hancock and Pikes Peak, a Wahsatch avenue line, Prospect Lake, and Manitou cars connecting at Huerfano and Walnut.",
+   "cites": [
+    "evt:d0394e25",
+    "evt:ea73ee00",
+    "place:central-loop"
+   ]
+  },
+  {
+   "date": "1902-12-17",
+   "view": "map",
+   "sel": "seg:institute-2",
+   "at": [
+    -104.8077,
+    38.8446,
+    15
+   ],
+   "t": null,
+   "route": null,
+   "heading": "Institute Street, at last",
+   "text": "The Institute Street line had been held up for months because the company could not get the right to cross the Santa Fe tracks. Cars began running on it, north as far as Uintah Street, on 17 December 1902.",
+   "cites": [
+    "evt:88c03288",
+    "evt:e1bd7361",
+    "seg:institute-2"
+   ]
+  },
+  {
+   "date": "1903-01-01",
+   "view": "map",
+   "sel": null,
+   "at": [
+    -104.83,
+    38.83,
+    12.5
+   ],
+   "t": null,
+   "route": null,
+   "heading": "The year in review",
+   "text": "The Gazette's review of 1902 listed the new Wahsatch street, Prospect Lake and Cañon lines, double track on the Manitou line, and a line on what was probably Institute street, so that four lines now ran from the loop. It also described the car barn shops and the old power house, now used for heating.",
+   "cites": [
+    "evt:94c0887c"
+   ]
+  }
+ ]
 }
