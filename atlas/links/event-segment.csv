@@ -1,7 +1,7 @@
 event_id,segment_id,role,why
-evt:bb879fd5,seg:west-1,mentions,Colorado Ave via Colorado City to Manitou
-evt:bb879fd5,seg:manitou-1,mentions,Manitou main street
-evt:65f8653f,seg:cheyenne-1,mentions,Cheyenne Canon line
+evt:fb040207,seg:west-1,mentions,Colorado Ave via Colorado City to Manitou
+evt:fb040207,seg:manitou-1,mentions,Manitou main street
+evt:63dc4750,seg:cheyenne-1,mentions,Cheyenne Canon line
 evt:1089e3b9,seg:tejon-n1,mentions,Tejon St centre lines
 evt:1089e3b9,seg:tejon-s1,mentions,Tejon St centre lines
 evt:1089e3b9,seg:ppeast-1a,mentions,Pikes Peak Ave east to Wahsatch
@@ -9,20 +9,20 @@ evt:1089e3b9,seg:wahsatch-1,mentions,Wahsatch north
 evt:1089e3b9,seg:platte-1,mentions,Platte Ave east to Wahsatch
 evt:19892426,seg:tejon-n1,opens,N Tejon St horsecar 1887
 evt:19892426,seg:tejon-s1,opens,S Tejon St horsecar 1887
-evt:e6cf28c8,seg:west-1,opens,Huerfano/Colorado Ave to Colorado City electric
+evt:db8ee28a,seg:west-1,mentions,electric trial run 1890-06-18; regular service expected the week after 1890-06-20
 evt:f600608f,seg:manitou-1,opens,Colorado City to Manitou electric
-evt:5e74b8d9,seg:west-1,mentions,26th and West Colorado Ave
-evt:53ea9ee1,seg:kiowa-1,proposed,Kiowa St Wahsatch to El Paso franchise
-evt:53ea9ee1,seg:kiowa-2,proposed,Kiowa St to connect Wahsatch and Institute lines
-evt:9b8b0e34,seg:loop-pp,mentions,Pikes Peak Ave and Tejon switch
-evt:9b8b0e34,seg:tejon-n1,mentions,Tejon at Pikes Peak
-evt:9b8b0e34,seg:tejon-s1,mentions,Tejon at Pikes Peak
+evt:bf1c5e85,seg:west-1,mentions,26th and West Colorado Ave
+evt:389f9f24,seg:kiowa-1,proposed,Kiowa St Wahsatch to El Paso franchise
+evt:389f9f24,seg:kiowa-2,proposed,Kiowa St to connect Wahsatch and Institute lines
+evt:f5b416fe,seg:loop-pp,mentions,Pikes Peak Ave and Tejon switch
+evt:f5b416fe,seg:tejon-n1,mentions,Tejon at Pikes Peak
+evt:f5b416fe,seg:tejon-s1,mentions,Tejon at Pikes Peak
 evt:25d84a5c,seg:west-1,mentions,West Colorado Ave downtown to Manitou
 evt:3f0a30e3,seg:west-1,closes,Colorado Ave 7th-8th block track removed
 evt:9bbcd6ba,seg:west-1,mentions,Colorado Ave inside lanes rails
 evt:7b2bd39b,seg:elpaso-1,opens,El Paso St extension 1917
 evt:9bfd675a,seg:elpaso-1,opens,El Paso St Kiowa to Pikes Peak
-evt:0184c362,seg:ruxton-1,mentions,Ruxton Ave cog depot line
+evt:7aa09429,seg:ruxton-1,mentions,Ruxton Ave cog depot line
 evt:f19f5c4a,seg:ruxton-1,franchise,Ruxton Ave franchise 1893
 evt:bb3a4262,seg:ruxton-1,construction,Ruxton Ave construction 1895
 evt:ad2504e1,seg:ruxton-1,mentions,Ruxton Ave listed 1930
@@ -54,19 +54,19 @@ evt:8e66200b,seg:boulder-1,reroutes,Boulder St Knob Hill route
 evt:8e66200b,seg:union-1,reroutes,Union Blvd to Printers Home
 evt:26c4da8e,seg:ruxton-1,mentions,Manitou Electric seasonal only
 evt:d59d4cf8,seg:ruxton-1,closes,Manitou Electric last day 1928
-evt:b45c1569,seg:ppeast-1b,opens,Knob Hill line E Pikes Peak
-evt:b45c1569,seg:ppeast-2,opens,Knob Hill line E Pikes Peak east of Institute
+evt:6008d02f,seg:ppeast-1b,opens,Knob Hill line E Pikes Peak
+evt:6008d02f,seg:ppeast-2,opens,Knob Hill line E Pikes Peak east of Institute
 evt:2011760b,seg:cheyenne-1,proposed,new canon line planned
-evt:03185616,seg:costilla-1,construction,Costilla St line welded joints
-evt:9ebf0811,seg:ruxton-1,reroutes,bridge over Ruxton Creek to Cog depot
+evt:1386ef12,seg:costilla-1,proposed,Costilla St line to be built with thermit-welded joints
+evt:f8e88008,seg:ruxton-1,mentions,Pike's Peak Ry. and Casino Co. car line route change; the Ruxton Creek bridge to the Cog depot is a separate list item
 evt:5292c065,seg:institute-1,franchise,Nob Hill line Institute St
 evt:5292c065,seg:boulder-1,franchise,Nob Hill line Boulder St
-evt:91a20423,seg:boulder-1,proposed,Boulder to Printers Home
-evt:91a20423,seg:union-1,proposed,Union to Printers Home
+evt:78e55199,seg:boulder-1,proposed,east on Boulder to Main (1909 plan)
+evt:78e55199,seg:union-1,mentions,"""south on Main to the Printers Home"" (1909); Main taken as Union Blvd, not confirmed"
 evt:4f5c2bb5,seg:kiowa-1,opens,Kiowa St Wahsatch to El Paso
 evt:4f5c2bb5,seg:kiowa-2,opens,Kiowa St El Paso to Institute
 evt:4f5c2bb5,seg:institute-0,opens,Institute St Kiowa to Platte
-evt:f1e21d8d,seg:fontanero-2,opens,line to golf club
+evt:213c0dc0,seg:fontanero-2,opens,line to golf club
 evt:d1cdec3c,seg:hancock-1,construction,Prospect Lake line from Pikes Peak Ave
 evt:94c0887c,seg:hancock-1,opens,Prospect Lake line opened 1902
 evt:94c0887c,seg:cheyenne-1,opens,new canon line opened 1902
@@ -88,22 +88,22 @@ evt:f8961ced,seg:tejon-n1,mentions,North Tejon northbound car derailed
 evt:1143120d,seg:spruce-1,proposed,Spruce St line extension north
 evt:cfcad3c3,seg:spruce-1,mentions,Roswell extension from Spruce St line
 evt:1df43958,seg:spruce-1,mentions,Roswell line to meet Spruce St line
-evt:4caa997f,seg:loop-nevada,mentions,Nevada Pikes Peak to Huerfano franchise exception
+evt:6f6e8926,seg:loop-nevada,mentions,Nevada Pikes Peak to Huerfano franchise exception
 evt:e2f1b953,seg:ppeast-2,closes,Pikes Peak Ave east of Santa Fe tracks abandoned
 evt:c6d3343d,seg:ppeast-2,proposed,extension E Pikes Peak to St Francis Hospital
-evt:49349cd1,seg:ppeast-2,proposed,extension to St Francis Hospital
-evt:1510b5c6,seg:ruxton-1,franchise,Manitou Electric franchise on Ruxton Ave
+evt:b0c43be4,seg:ppeast-2,proposed,extension to St Francis Hospital
+evt:a6e54656,seg:ruxton-1,franchise,Manitou Electric franchise on Ruxton Ave
 evt:47586a50,seg:manitou-1,franchise,Manitou Ave right of way east limits to D&RG depot
 evt:8774be9b,seg:lake-1,mentions,Broadmoor line switch near Casino
-evt:239c63bb,seg:wahsatch-1,franchise,Wahsatch avenue line franchise extension
-evt:239c63bb,seg:hancock-1,franchise,Prospect Lake line franchise extension
+evt:0d255c9c,seg:wahsatch-1,franchise,Wahsatch avenue line franchise extension
+evt:0d255c9c,seg:hancock-1,franchise,Prospect Lake line franchise extension
 evt:eb421ead,seg:spruce-1,mentions,Spruce St cars to run over new line
-evt:77198f69,seg:lake-1,mentions,Casino car to end of line
-evt:1bd18e48,seg:lake-1,mentions,Broadmoor Casino car
+evt:a3d105b7,seg:lake-1,mentions,Casino car to end of line
+evt:ce5d3dd4,seg:lake-1,mentions,Broadmoor Casino car
 evt:51f184a7,seg:lasanimas-e,double-tracks,double-track Broadmoor line
 evt:51f184a7,seg:nevada-s1,double-tracks,double-track Broadmoor line
 evt:51f184a7,seg:lake-1,double-tracks,double-track Broadmoor line
-evt:84523321,seg:fontanero-2,proposed,Fontanero line extension to golf club
+evt:ca7ab09b,seg:fontanero-2,proposed,Fontanero line extension to golf club
 evt:768acca0,seg:loop-huerfano,double-tracks,Huerfano Cascade to Nevada
 evt:7bed4b7d,seg:loop-huerfano,double-tracks,Huerfano Cascade to Tejon
 evt:7bed4b7d,seg:loop-pp,reroutes,cars return via Pikes Peak
@@ -115,7 +115,7 @@ evt:f6720601,seg:loop-pp,reroutes,Prospect Lake cars skip Pikes Peak loop
 evt:f6720601,seg:platte-1,mentions,East Platte Ave routing
 evt:f6720601,seg:wahsatch-1,mentions,Wahsatch routing
 evt:0e9a346c,seg:fontanero-2,construction,new line to golf club; Fontanero crossing
-evt:827a6f14,seg:ruxton-1,mentions,derailment Ruxton Ave below switch
+evt:dc995a70,seg:ruxton-1,mentions,derailment Ruxton Ave below switch
 evt:fe8f72f4,seg:weber-1,mentions,Weber St / Fontanero feeders to N Tejon line
 evt:392423a4,seg:ehuerfano-1,mentions,East Huerfano St east of Nevada to Santa Fe depot
 evt:7bb6b33e,seg:ehuerfano-1,mentions,East Huerfano St east of Nevada to Santa Fe depot
@@ -124,15 +124,15 @@ evt:14a8bae1,seg:huerfano-h,mentions,Horse line on Huerfano (Colorado Ave) downt
 evt:14a8bae1,seg:pp-h,mentions,Horse line from the Santa Fe depot on Pikes Peak Ave
 evt:1d06cc9e,seg:west-h,mentions,Horse line to 28th St
 evt:1d06cc9e,seg:pp-h,mentions,Santa Fe depot on Pikes Peak Ave
-evt:a10b05f7,seg:tejon-n3,mentions,Extended toward Roswell
-evt:a10b05f7,seg:broadmoor-old,mentions,Extended to Broadmoor
-evt:78bf0b40,seg:roswell-1,mentions,Roswell loop
+evt:389764c0,seg:tejon-n3,mentions,Extended toward Roswell
+evt:389764c0,seg:broadmoor-old,mentions,Extended to Broadmoor
+evt:9de9794b,seg:roswell-1,mentions,Roswell loop
 evt:b79d8b85,seg:roswell-1,mentions,Roswell line
 evt:b79d8b85,seg:tejon-n3,mentions,Roswell line on North Tejon
 evt:94fa427c,seg:roswell-1,closes,Roswell loop abandonment authorized
 evt:f14ca3dc,seg:roswell-1,closes,Roswell loop service ended
 evt:f14ca3dc,seg:tejon-n3,closes,Roswell loop service ended
-evt:1dc67c64,seg:tejon-n3,mentions,Roswell bridge on the Rapid Transit line by 1891 (before the 1894 Roswell extension)
+evt:4ae65227,seg:tejon-n3,mentions,Roswell bridge on the Rapid Transit line by 1891 (before the 1894 Roswell extension)
 evt:415e3225,seg:austin-1,opens,Austin Bluffs line in service by Nov 1890
 evt:415e3225,seg:austin-3,opens,Austin Bluffs line in service by Nov 1890
 evt:2011760b,seg:broadmoor-cutoff,opens,New cañon line joining old Broadmoor line
@@ -151,17 +151,16 @@ evt:135c79f0,seg:tejon-n2,mentions,North End additions horse line
 evt:59b6c107,seg:college-1,mentions,Tejon horse route (college detour)
 evt:9ec6fdf6,seg:west-1,mentions,Colorado City-Manitou car operating 1898
 evt:9ec6fdf6,seg:manitou-1,mentions,Colorado City-Manitou car operating 1898
-evt:4e3644fb,seg:pp-h,mentions,Pikes Peak Ave track 1890-98
+evt:e52dabef,seg:pp-h,mentions,Pikes Peak Ave track 1890-98
 evt:d36c032e,seg:pp-h,mentions,Pikes Peak Ave track 1890-98
 evt:553b0e82,seg:ppeast-2,mentions,1892 east extension to Knob Hill (Pikes Peak Ave east)
 evt:bc974529,seg:ppeast-2,mentions,1892 east extension to Knob Hill (Pikes Peak Ave east)
 evt:18c1bb4c,seg:manitou-1,opens,first electric car to Manitou Oct 1890
 evt:18c1bb4c,seg:west-1,mentions,Manitou electric route via W Colorado
-evt:7ed98479,seg:west-1,mentions,planned Springs-Manitou electric road
-evt:7ed98479,seg:manitou-1,mentions,planned Springs-Manitou electric road
-evt:88889829,seg:manitou-1,mentions,Soda Springs stop in Manitou
-evt:44984a22,seg:manitou-1,mentions,Manitou casino switches
-evt:fbe74c9e,seg:manitou-1,mentions,end of old Manitou car line
+evt:53c2929d,seg:west-1,mentions,planned Springs-Manitou electric road
+evt:53c2929d,seg:manitou-1,mentions,planned Springs-Manitou electric road
+evt:dc31c81a,seg:manitou-1,mentions,Soda Springs stop in Manitou
+evt:2caa3b7d,seg:manitou-1,mentions,end of old Manitou car line
 evt:37131dbb,seg:institute-2,mentions,Institute St extension 1901; earliest Institute segment
 evt:55ff1f9c,seg:wahsatch-1,mentions,transfer point named
 evt:55ff1f9c,seg:west-1,mentions,transfer point named
@@ -174,7 +173,7 @@ evt:aa53225a,seg:tejon-n1,mentions,Tejon Huerfano Pikes Peak and loop franchise
 evt:aa53225a,seg:tejon-s1,mentions,Tejon Huerfano Pikes Peak and loop franchise
 evt:3faa718c,seg:ppeast-2,mentions,1890 line east to city limits and Knob Hill
 evt:3faa718c,seg:ppeast-1b,mentions,1890 line east to city limits
-evt:49c17e8d,seg:loop-pp,mentions,franchise names Pikes Peak Ave loop
+evt:adb243de,seg:loop-pp,mentions,franchise names Pikes Peak Ave loop
 evt:93621f57,seg:austin-1,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line
 evt:93621f57,seg:austin-2,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line
 evt:93621f57,seg:austin-3,closes,Palmer Park short line closed 1892; taken as the Austin Bluffs line
@@ -185,8 +184,8 @@ evt:c6d3343d,seg:ppeast-1a,mentions,Pikes Peak line ends at the Santa Fe depot i
 evt:c6d3343d,seg:ppeast-1b,mentions,Track east of the depot not restored by 1913
 evt:73c43520,seg:pinegrove-1,proposed,Loop to connect the Broadmoor and Canon lines postponed
 evt:51f184a7,seg:pinegrove-1,proposed,Loop letting Broadmoor and Canon cars run around the park
-evt:77198f69,seg:lakecir-1,mentions,Broadmoor loop
-evt:1bd18e48,seg:lakecir-1,mentions,Broadmoor loop
+evt:a3d105b7,seg:lakecir-1,mentions,Broadmoor loop
+evt:ce5d3dd4,seg:lakecir-1,mentions,Broadmoor loop
 evt:eb421ead,seg:institute-2,construction,Grading for the Institute street line Dec 1902
 evt:e086cf59,seg:roswell-1,opens,Track extended from Tejon St to the town of Roswell
 evt:e086cf59,seg:roswell-2,opens,Track extended to the town of Roswell
@@ -195,13 +194,13 @@ evt:dd201883,seg:roswell-1,mentions,Roswell car past the Glockner sanitarium
 evt:788d69be,seg:austin-3,construction,Track laid from the Austin Bluffs park to the city limits
 evt:a3dc35a5,seg:ppeast-1b,opens,Electric motor line through the Knob Hill addition completed
 evt:207404aa,seg:west-1,reroutes,Manitou line rebuilt along Fountain Creek
-evt:973b47d7,seg:west-1,mentions,New Manitou roadbed wide enough for double track
-evt:eab50d6b,seg:ruxton-1,proposed,Manitou street railway via Manitou Ave and Ruxton Ave to Iron Springs
-evt:1c6fce8e,seg:ruxton-1,opens,Manitou electric line extended to the cog depot in 1895
-evt:a87da412,seg:west-h,mentions,Huerfano St viaduct cost share
-evt:7ef87010,seg:tejon-n2,mentions,Tejon St bridge over the Rock Island cut carries the tracks
-evt:f50b733e,seg:west-1,mentions,Viaduct or crossing for the motor line over the railway tracks
-evt:76729f7c,seg:west-1,mentions,Grade crossing of the railway on Huerfano St
+evt:1e83ce52,seg:west-1,mentions,New Manitou roadbed wide enough for double track
+evt:dc95385d,seg:ruxton-1,proposed,Manitou street railway via Manitou Ave and Ruxton Ave to Iron Springs
+evt:c399a6a4,seg:ruxton-1,opens,Manitou electric line extended to the cog depot in 1895
+evt:745f7b2f,seg:west-h,mentions,Huerfano St viaduct cost share
+evt:11a75fe6,seg:tejon-n2,mentions,Tejon St bridge over the Rock Island cut carries the tracks
+evt:9351cab2,seg:west-1,mentions,Viaduct or crossing for the motor line over the railway tracks
+evt:8ae94d4e,seg:west-1,mentions,Grade crossing of the railway on Huerfano St
 evt:e086cf59,seg:roswell-3,opens,Roswell extension (loop)
 evt:e086cf59,seg:roswell-4,opens,Roswell extension (loop)
 evt:e086cf59,seg:roswell-5,opens,Roswell extension (loop)
@@ -219,7 +218,7 @@ evt:62b97e54,seg:tejon-s1,double-tracks,New double track on Tejon St
 evt:55f4cefe,seg:west-1,double-tracks,Double track electric road through Colorado City (1892)
 evt:2011760b,seg:canon-old-1,closes,New canon line replaces the old route (1902)
 evt:69eb89a6,seg:canon-old-1,mentions,Car line near the Broadmoor Casino at the mouth of the canon (1895)
-evt:292397f4,seg:canon-old-2,mentions,End of the car line at Cheyenne canon (1900)
+evt:a7f4a97c,seg:canon-old-2,mentions,End of the car line at Cheyenne canon (1900)
 evt:4e7c33fd,seg:canon-old-2,mentions,Cheyenne car line (1894)
 evt:415e3225,seg:austin-4,opens,Austin Bluff line running by Nov 1890
 evt:17570286,seg:tejon-n1,mentions,End-1891 system description
@@ -315,22 +314,22 @@ evt:8e56fe24,seg:austin-1,opens,"Two cars running on the Austin Bluff line, 1890
 evt:8e56fe24,seg:austin-2,opens,"Two cars running on the Austin Bluff line, 1890-08-24"
 evt:8e56fe24,seg:austin-3,opens,"Two cars running on the Austin Bluff line, 1890-08-24"
 evt:8e56fe24,seg:austin-4,opens,"Two cars running on the Austin Bluff line, 1890-08-24"
-evt:a4d7c438,seg:fontanero-1a,mentions,Franchise requested for a street railway on Fontanero St (1909)
-evt:78d70e89,seg:fontanero-1a,opens,Tejon-Fontanero line under construction June 1910
-evt:78d70e89,seg:fontanero-2,opens,Tejon-Fontanero line runs to the new golf club
+evt:dce75346,seg:fontanero-1a,mentions,Franchise requested for a street railway on Fontanero St (1909)
+evt:a3f915da,seg:fontanero-1a,opens,Tejon-Fontanero line under construction June 1910
+evt:a3f915da,seg:fontanero-2,opens,Tejon-Fontanero line runs to the new golf club
 evt:84595e1f,seg:fontanero-1a,opens,New Tejon-Fontanero car running by 1910-07-24
 evt:84595e1f,seg:fontanero-1b,opens,New Tejon-Fontanero car running by 1910-07-24
-evt:c7eca366,seg:institute-2,mentions,Construction held up by the Santa Fe crossing (1902)
+evt:88c03288,seg:institute-2,mentions,Construction held up by the Santa Fe crossing (1902)
 evt:157a33f3,seg:institute-2,opens,First cars on Institute St to Uintah St
 evt:3b623e3c,seg:platte-1,mentions,Institute line reached Institute St along Platte Ave (1902)
 evt:3b623e3c,seg:platte-2,mentions,Bridge over Shook's Run on Platte Ave built for the Institute line
 evt:3b623e3c,seg:institute-1,mentions,Institute St north from Platte (1902)
 evt:3b623e3c,seg:institute-2,mentions,Cars promised to Uintah St
 evt:bf59e83f,seg:cm-1,mentions,Colorado Midland company formed; its Colorado Springs end is this segment
-evt:12d0b33c,seg:cm-1,mentions,Colorado Midland shutdown ordered; Colorado Springs to Divide named
+evt:acb3287b,seg:cm-1,mentions,Colorado Midland operation ended 1918-08-05; Colorado Springs-Divide section passed to the Midland Terminal
 evt:c4d10f11,seg:cm-1,mentions,Colorado Springs to Divide under trackage rights then lease
 evt:c4d10f11,seg:mt-1,mentions,lessee Midland Terminal over the Midland line
-evt:f9465397,seg:mt-1,mentions,Midland Terminal lease of the Midland main line to Colorado Springs
+evt:8509c5df,seg:mt-1,mentions,Midland Terminal lease of the Midland main line to Colorado Springs
 evt:88b1efde,seg:mt-1,closes,last Midland Terminal revenue train from Colorado Springs
 evt:fc846b68,seg:cm-1,mentions,valuation map series Colorado Springs to Divide
 evt:06d54c90,seg:mt-1,mentions,valuation map series incl. Colorado Springs connection
@@ -340,8 +339,8 @@ evt:267798e8,seg:cscc-2,closes,Short Line whole line ceased
 evt:0a39d9f7,seg:cscc-1,mentions,Short Line route shown on map
 evt:8778d4b1,seg:cscc-1,mentions,Short Line topographic map 1900
 evt:1308b500,seg:cscc-1,mentions,valuation map series Colorado Springs to Cripple Creek
-evt:dba95aaf,seg:drg-main-n,mentions,Roswell to Colorado Springs main track leased to the Rock Island
-evt:dba95aaf,seg:crip-1,mentions,Rock Island as lessee Roswell to Colorado Springs
+evt:71f21fdc,seg:drg-main-n,mentions,"D&RG joint use of 1.30 mi of Rock Island main track, Roswell to Colorado Springs (by 1917-12-31)"
+evt:71f21fdc,seg:crip-1,mentions,"Rock Island-owned track used jointly by the D&RG, Roswell to Colorado Springs"
 evt:d712a5ce,seg:drg-main-n,opens,D&RG narrow gauge reached Colorado Springs 1871
 evt:e776da5f,seg:drg-manitou,opens,Colorado Springs to Manitou branch
 evt:b278b5da,seg:drg-manitou,mentions,Manitou branch gauge changes
@@ -352,8 +351,8 @@ evt:99d25d42,seg:cs-1,opens,Manitou Junction to Colorado Springs built by the De
 evt:49234874,seg:mpp-1,opens,cog railway main track finished June 1891
 evt:72e942e6,seg:mpp-1,mentions,valuation map series Manitou to summit
 evt:f9016c41,seg:atsf-1,mentions,Santa Fe track extensions and crossing on Costilla St
-evt:a29a593e,seg:nevada-s1,proposed,under-crossing on S Nevada Ave for the Rapid Transit line; exact spot not located
-evt:a29a593e,seg:drg-main-s,mentions,under-crossing beneath the Rio Grande tracks; exact spot not located
+evt:788f2676,seg:nevada-s1,proposed,under-crossing on S Nevada Ave for the Rapid Transit line; exact spot not located
+evt:788f2676,seg:drg-main-s,mentions,under-crossing beneath the Rio Grande tracks; exact spot not located
 evt:e1bd7361,seg:institute-2,opens,Institute St cars began running 1902-12-17 (page-checked)
 evt:e1bd7361,seg:institute-1,opens,Institute St line of Dec 1902 ran north from Platte Ave
 evt:e1bd7361,seg:platte-2,opens,Institute line reached Institute St along Platte Ave
@@ -380,3 +379,13 @@ evt:96336816,seg:sanmiguel-1,proposed,Wahsatch avenue line expected to open firs
 evt:96336816,seg:weber-1,proposed,Wahsatch avenue line expected to open first week of June 1902
 evt:96336816,seg:platte-2,mentions,Platte Ave bridge over Shook's Run finished by 1902-06-01
 evt:3c952f0c,seg:ppeast-1b,mentions,"Pikes Peak Ave at Prospect St: ppeast-1b runs on E Pikes Peak Ave through the Prospect St crossing (1890-1909), matching the c.1900 postcard; linked 2026-12-13"
+evt:fe3524f4,seg:broadmoor-old,mentions,new switches; cars to the Broadmoor Casino concert (Gazette 1891-08-21)
+evt:fbc5c2d4,seg:loop-nevada,mentions,Nevada Ave loop under construction Oct 1901 (two tracks on Nevada)
+evt:adb243de,seg:kiowa-1,proposed,"1906 notice of intent: Kiowa from Wahsatch to Institute, Institute to Platte, Boulder east to the city limits"
+evt:adb243de,seg:kiowa-2,proposed,"1906 notice of intent: Kiowa from Wahsatch to Institute, Institute to Platte, Boulder east to the city limits"
+evt:adb243de,seg:institute-0,proposed,"1906 notice of intent: Kiowa from Wahsatch to Institute, Institute to Platte, Boulder east to the city limits"
+evt:adb243de,seg:boulder-1,proposed,"1906 notice of intent: Kiowa from Wahsatch to Institute, Institute to Platte, Boulder east to the city limits"
+evt:78e55199,seg:kiowa-1,proposed,"1909 Printers Home route: Kiowa from Wahsatch to Institute, north on Institute"
+evt:78e55199,seg:kiowa-2,proposed,"1909 Printers Home route: Kiowa from Wahsatch to Institute, north on Institute"
+evt:78e55199,seg:institute-0,proposed,"1909 Printers Home route: Kiowa from Wahsatch to Institute, north on Institute"
+evt:41d6207d,seg:west-1,mentions,"Colorado Ave in Colorado City: sprinkling stopped; speed over 8 mph, gravel trains"

@@ -4,30 +4,30 @@ evt:38177883,place:atsf-depot-1917,mentions,Pikes Peak Ave depot passenger train
 evt:7ce18568,place:atsf-depot-old,mentions,AT&SF terminal on Pikes Peak Ave
 evt:7201ec35,place:stratton-park,mentions,Car 71 at Stratton Park
 evt:0e48901a,place:stratton-park,mentions,1919 map Stratton Park area
-evt:bb879fd5,place:central-loop,mentions,Manitou line from central loop
-evt:65f8653f,place:stratton-park,mentions,Stratton Park terminus
-evt:65f8653f,place:central-loop,mentions,22000 ft from central loop
-evt:64bff3f6,place:central-loop,mentions,Central loop double track
+evt:fb040207,place:central-loop,mentions,Manitou line from central loop
+evt:63dc4750,place:stratton-park,mentions,Stratton Park terminus
+evt:63dc4750,place:central-loop,mentions,22000 ft from central loop
+evt:e3fa3c1f,place:central-loop,mentions,Central loop double track
 evt:1089e3b9,place:central-loop,mentions,loop around Antlers/library blocks
 evt:14a8bae1,place:atsf-depot-old,mentions,Santa Fe depot on Pikes Peak Ave
 evt:1d06cc9e,place:atsf-depot-old,mentions,Santa Fe depot on Pikes Peak Ave
-evt:e6cf28c8,place:csrt-car-house-1890,mentions,Tejon St car shops
-evt:e6cf28c8,place:atsf-depot-old,mentions,Santa Fe station on Pikes Peak Ave
+evt:db8ee28a,place:csrt-car-house-1890,mentions,Tejon St car shops
+evt:db8ee28a,place:atsf-depot-old,mentions,Santa Fe station on Pikes Peak Ave
 evt:098c93b5,place:csi-power-house-1902,mentions,power house at Sierra Madre
-evt:061e9efb,place:stratton-park,mentions,Cheyenne Park terminus 1898
+evt:1fc4db5f,place:stratton-park,mentions,Cheyenne Park terminus 1898
 evt:7d7cf312,place:stratton-park,opens,Stratton Park terminal built 1902
 evt:47158a71,place:stratton-park,mentions,Stratton Park lines extended
 evt:8e66200b,place:printers-home-loop,mentions,Printers Home loop
 evt:8e66200b,place:atsf-depot-1917,mentions,new Santa Fe depot
-evt:9c6912b4,place:manitou-loop,mentions,Manitou Ave loop at Ruxton
+evt:ba206b62,place:manitou-loop,mentions,Manitou Ave loop at Ruxton
 evt:5292c065,place:printers-home-loop,mentions,to Printers Home
-evt:91a20423,place:printers-home-loop,mentions,Printers Home
-evt:3d9c7d06,place:atsf-depot-old,mentions,Santa Fe station undercrossing loop
-evt:4bd6d6c2,place:csrt-power-house-1890,mentions,power plant Cascade and Moreno
-evt:4bd6d6c2,place:csi-power-house-1902,proposed,new power station planned
+evt:78e55199,place:printers-home-loop,mentions,Printers Home
+evt:fbc5c2d4,place:atsf-depot-old,mentions,Santa Fe station undercrossing loop
+evt:613779a0,place:csrt-power-house-1890,mentions,power plant Cascade and Moreno
+evt:613779a0,place:csi-power-house-1902,construction,new power station building (ground broken 1901-10-15; to start about May 1902)
 evt:4fc38f9d,place:manitou-loop,construction,Manitou terminus loop
 evt:da7258b6,place:atsf-depot-old,franchise,Pikes Peak Ave depot loop
-evt:3b479153,place:atsf-depot-old,franchise,Pikes Peak Ave depot loop
+evt:0af1f317,place:atsf-depot-old,proposed,"Pikes Peak Ave depot loop (notice of intent to apply, 1906)"
 evt:1b60c8a0,place:printers-home-loop,construction,Printers Home loop begun
 evt:3c1cfdc0,place:csrt-car-house-1890,mentions,S Tejon car barns
 evt:2b5e18ee,place:stratton-park,mentions,Stratton Park loop
@@ -41,56 +41,60 @@ evt:544222f3,place:manitou-loop,proposed,Manitou loop petition and blasting
 evt:a3b74f24,place:manitou-loop,construction,court allows Manitou loop
 evt:c502fef8,place:manitou-loop,construction,Manitou loop nearly complete
 evt:8f950e15,place:atsf-depot-old,proposed,loop Huerfano to Pikes Peak at Santa Fe depot
-evt:048f6cf3,place:csrt-car-house-1890,mentions,Tejon and Moreno street car barns
-evt:6e5212ec,place:csrt-car-house-1890,mentions,car barns photo caption
-evt:c5631d2e,place:csrt-power-house-1890,mentions,Rapid Transit power house engine started
+evt:63f5d2c8,place:csrt-car-house-1890,mentions,Tejon and Moreno street car barns
+evt:736c37c1,place:csrt-car-house-1890,mentions,car barns photo caption
+evt:6ecb2e50,place:csrt-power-house-1890,mentions,Rapid Transit power house engine started
 evt:64678039,place:drg-depot,franchise,franchise amendment Rio Grande depot
 evt:0a0498b3,place:csi-power-house-1902,mentions,new power house on car line 1902
 evt:5ddf3b32,place:central-loop,mentions,transfer at the loop
-evt:ea79ed20,place:atsf-depot-old,franchise,Pikes Peak Ave loop west of Santa Fe tracks
-evt:d7dffee9,place:atsf-depot-old,franchise,Pikes Peak Ave loop west of Santa Fe tracks
-evt:be605c15,place:atsf-depot-old,franchise,Pikes Peak Ave loop right
-evt:77198f69,place:stratton-park,mentions,Broadmoor Loop at Stratton Park
-evt:e1307138,place:stratton-park,mentions,sightseeing trip to Stratton Park
-evt:1bd18e48,place:stratton-park,mentions,Stratton Park loop end of line
-evt:3f6fa826,place:printers-home-loop,franchise,extension to Union Printers Home
+evt:0f44e767,place:atsf-depot-old,proposed,"Pikes Peak Ave loop west of Santa Fe tracks (notice of intent to apply, 1906)"
+evt:5842edd5,place:atsf-depot-old,proposed,"Pikes Peak Ave loop west of Santa Fe tracks (notice of intent to apply, 1906)"
+evt:3b56d79f,place:atsf-depot-old,proposed,"Pikes Peak Ave loop right (notice of intent to apply, 1906)"
+evt:a3d105b7,place:stratton-park,mentions,Broadmoor Loop at Stratton Park
+evt:053506d8,place:stratton-park,mentions,sightseeing trip to Stratton Park
+evt:ce5d3dd4,place:stratton-park,mentions,Stratton Park loop end of line
+evt:628d4e47,place:printers-home-loop,franchise,extension to Union Printers Home
 evt:f6720601,place:printers-home-loop,mentions,Union Printers Home service
-evt:d423c776,place:stratton-park,mentions,Stratton Park street car loop
-evt:465f5513,place:manitou-loop,construction,Manitou loop begun June 1911
-evt:c696b3e8,place:manitou-loop,construction,hill cut south of Manitou loop
-evt:285d2173,place:stratton-park,proposed,scenic railroad Manitou to Stratton Park
+evt:0c7a4214,place:stratton-park,mentions,Stratton Park street car loop
+evt:d772c8f8,place:manitou-loop,construction,Manitou loop begun June 1911
+evt:6f070c79,place:manitou-loop,construction,hill cut south of Manitou loop
+evt:dc3e1663,place:stratton-park,proposed,scenic railroad Manitou to Stratton Park
 evt:098c93b5,place:roswell,mentions,Roswell loop / Roswell terminus
-evt:78bf0b40,place:roswell,mentions,Roswell loop
-evt:53ea9ee1,place:atsf-depot-loop,mentions,Santa Fe ground loop at Kiowa
+evt:9de9794b,place:roswell,mentions,Roswell loop
+evt:389f9f24,place:atsf-depot-loop,mentions,Santa Fe ground loop at Kiowa
 evt:b79d8b85,place:roswell,mentions,Roswell line / Roswell loop
 evt:94fa427c,place:roswell,mentions,Roswell line / Roswell loop
 evt:f14ca3dc,place:roswell,mentions,Roswell line / Roswell loop
-evt:1dc67c64,place:roswell,mentions,Roswell bridge
+evt:4ae65227,place:roswell,mentions,Roswell bridge
 evt:62b97e54,place:ivywild-junction,mentions,First St Ivywild connecting cut-off / Tejon
 evt:392423a4,place:atsf-depot-loop,mentions,East Huerfano St east of Nevada to Santa Fe depot
 evt:7bb6b33e,place:atsf-depot-loop,mentions,East Huerfano St east of Nevada to Santa Fe depot
 evt:73c43520,place:broadmoor-casino,mentions,Broadmoor loop
 evt:7bbf4040,place:broadmoor-casino,mentions,Broadmoor hill double track
 evt:415e3225,place:austin-bluffs,mentions,Austin Bluffs line
-evt:b8466921,place:roswell,mentions,Roswell district car line extension / branch
-evt:a463e061,place:roswell,mentions,Roswell district car line extension / branch
-evt:6201762f,place:roswell,mentions,Roswell district car line extension / branch
+evt:76f7d95b,place:roswell,mentions,Roswell district car line extension / branch
+evt:006baf25,place:roswell,mentions,Roswell district car line extension / branch
+evt:71b6c94d,place:roswell,mentions,Roswell district car line extension / branch
 evt:cfcad3c3,place:roswell,mentions,Roswell district car line extension / branch
 evt:1df43958,place:roswell,mentions,Roswell district car line extension / branch
 evt:b1d704d1,place:atsf-depot-loop,mentions,Pikes Peak Ave loop west of Santa Fe tracks / depot loop (Hu
 evt:8f950e15,place:atsf-depot-loop,mentions,Pikes Peak Ave loop west of Santa Fe tracks / depot loop (Hu
-evt:ea79ed20,place:atsf-depot-loop,mentions,Pikes Peak Ave loop west of Santa Fe tracks / depot loop (Hu
-evt:d7dffee9,place:atsf-depot-loop,mentions,Pikes Peak Ave loop west of Santa Fe tracks / depot loop (Hu
-evt:be605c15,place:atsf-depot-loop,mentions,Pikes Peak Ave loop west of Santa Fe tracks / depot loop (Hu
+evt:0f44e767,place:atsf-depot-loop,mentions,Pikes Peak Ave loop west of Santa Fe tracks / depot loop (Hu
+evt:5842edd5,place:atsf-depot-loop,mentions,Pikes Peak Ave loop west of Santa Fe tracks / depot loop (Hu
+evt:3b56d79f,place:atsf-depot-loop,mentions,Pikes Peak Ave loop west of Santa Fe tracks / depot loop (Hu
 evt:585a918e,place:huerfano-viaduct,mentions,Bijou / Huerfano viaduct and bridge (Monument Creek)
-evt:495797a2,place:huerfano-viaduct,mentions,Bijou / Huerfano viaduct and bridge (Monument Creek)
+evt:35d6c46e,place:huerfano-viaduct,mentions,"D&RG offer of $12,000 toward a Huerfano St viaduct (not Bijou)"
 evt:554c976d,place:atsf-undercrossing,mentions,Pikes Peak Ave crossing of Santa Fe railway (1909 vacation/u
 evt:49525118,place:central-loop,mentions,Loop connecting the depots (1890 Manitou line)
 evt:8406d807,place:tejon-pikes-peak,mentions,Tejon St and Pikes Peak Ave intersection switch
-evt:048f6cf3,place:cog-depot,mentions,Cog depot / Crystal Park (Manitou)
-evt:49a68816,place:adams-crossing,mentions,Adams Crossing
+evt:63f5d2c8,place:cog-depot,mentions,Cog depot / Crystal Park (Manitou)
+evt:d39503eb,place:adams-crossing,mentions,Adams Crossing
 evt:aa53225a,place:central-loop,mentions,Tejon Huerfano Pikes Peak and loop franchise
 evt:08df9306,place:tejon-pikes-peak,mentions,switch at Tejon and Pikes Peak
-evt:49c17e8d,place:central-loop,mentions,franchise names Pikes Peak Ave loop
+evt:adb243de,place:central-loop,mentions,franchise names Pikes Peak Ave loop
 evt:640b4231,place:drg-depot,mentions,projected Denver electric railway; D&RG depot named in the council item
 evt:49234874,place:cog-depot,mentions,Manitou end of the cog railway
+evt:fe3524f4,place:broadmoor-casino,mentions,concert at the Broadmoor Casino
+evt:9351cab2,place:huerfano-viaduct,mentions,D&RG would help only with a Huerfano St viaduct; Rapid Transit to cross it
+evt:5f62a35c,place:printers-home-loop,mentions,extension lines to the Printers Home to begin about 1909-07-01
+evt:8509c5df,place:atsf-depot-1917,mentions,Midland Terminal joint use of the Santa Fe passenger station from 1919-01-01

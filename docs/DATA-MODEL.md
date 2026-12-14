@@ -35,8 +35,17 @@ Events and series points are already claims (they carry a source and confidence)
 `subject,property,value,date,source,page,confidence,checked,preferred,note`
 
 - `confidence`: high / medium / low.
-- `checked`: `page` (read against the page image), `ocr` (quote found in OCR), `none`.
+- `checked`: `page` (read against the page image), `ocr` (quote found in OCR), `none`. Events use a wider set (`secondary`, `unreachable`); see *Event check status*.
 - An entity's `valid_from` should be backed by at least one claim or event; the build reports those that are not.
+
+## Event check status (`all-track-events.csv`)
+Since the verification run of 2026-12-13 each event row carries three explicit columns (filled for every row; build_atlas.py reads them and no longer infers the status from the notes, except as a fallback for a row left blank):
+- `checked`: `page` (read on the page image or the cited page itself), `ocr` (quote found in OCR only), `secondary` (only a secondary account reached, such as Wikipedia, a society or museum page, a railfan history; `checked_how` says what it rests on), `none` (not yet checked), `unreachable` (the source could not be reached; `checked_how` says why). Any other value fails the build.
+- `checked_how`: how and where it was read (archive.org item and leaf, cited web page, owner's photo of a book page), with the outcome when the row was corrected, and caveats such as "headline and deck only" or "1911 'Twenty Years Ago' column; 1891 original not read".
+- `checked_on`: ISO date of the check (blank for older page checks whose notes give no date).
+- In `atlas.json` each event has `checked`, `checkedHow` and `checkedOn`.
+- The per-phase origin files (`research/track-events/NN-*.csv`) keep only the record in `notes` (`page-checked YYYY-MM-DD: …`, or `verification YYYY-MM-DD: secondary source only…` / `…source unreachable`); `scripts/mark_checked.py` sets the columns too.
+- Events removed after a check are listed in `research/track-events/withdrawn.csv` (id, original row as JSON, reason, evidence).
 
 ## Links
 - `atlas/links/event-segment.csv`: `event_id,segment_id,role` (opens, closes, double-tracks, reroutes, mentions).

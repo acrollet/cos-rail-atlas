@@ -8,7 +8,7 @@ evt:e74e2db0,steam-other,bus application not rail
 evt:af04bc04,steam-other,bus application not rail
 evt:bf59e83f,steam-other,Colorado Midland steam road
 evt:0e427d4a,steam-other,Colorado Midland steam road
-evt:12d0b33c,steam-other,Colorado Midland steam road
+evt:acb3287b,steam-other,Colorado Midland steam road
 evt:c4d10f11,steam-other,Colorado Midland steam road
 evt:954a480c,steam-other,Colorado Midland steam road
 evt:0a541b37,steam-other,Colorado Midland steam road
@@ -17,12 +17,11 @@ evt:6003d741,steam-other,Short Line steam/electric interurban
 evt:26637a14,steam-other,Short Line steam/electric interurban
 evt:267798e8,steam-other,Short Line steam/electric interurban
 evt:8778d4b1,steam-other,Short Line steam/electric interurban
-evt:36b394b8,steam-other,Short Line steam/electric interurban
+evt:b574c490,steam-other,Short Line steam/electric interurban
 evt:cb5ba484,steam-other,Short Line steam/electric interurban
-evt:a5d40fb6,steam-other,Short Line steam/electric interurban
-evt:0b5dbeed,steam-other,Short Line steam/electric interurban
+evt:5cea2e53,steam-other,Short Line steam/electric interurban
 evt:1308b500,steam-other,Short Line steam/electric interurban
-evt:dba95aaf,steam-other,D&RG steam railroad
+evt:71f21fdc,steam-other,D&RG steam railroad
 evt:d712a5ce,steam-other,D&RG steam railroad
 evt:e776da5f,steam-other,D&RG steam railroad
 evt:99d25d42,steam-other,D&RG steam railroad
@@ -32,7 +31,7 @@ evt:cf02cd07,steam-other,D&RG steam railroad
 evt:68800447,steam-other,Midland Terminal steam road
 evt:7a70b2dd,steam-other,Midland Terminal steam road
 evt:3f4d08c6,steam-other,Midland Terminal steam road
-evt:f9465397,steam-other,Midland Terminal steam road
+evt:8509c5df,steam-other,Midland Terminal steam road
 evt:a507e80c,steam-other,Midland Terminal steam road
 evt:88b1efde,steam-other,Midland Terminal steam road
 evt:06d54c90,steam-other,Midland Terminal steam road
@@ -42,12 +41,12 @@ evt:49234874,steam-other,cog railway
 evt:72e942e6,steam-other,cog railway
 evt:620fda08,steam-other,incline
 evt:63ac1112,steam-other,Broadmoor Mountaineer zoo line not streetcar
-evt:279a2f2f,steam-other,Canon City interurban franchise
+evt:22e08dcf,steam-other,Canon City interurban franchise
 evt:75670d55,steam-other,proposed Denver interurban
 evt:640b4231,steam-other,proposed Denver interurban
 evt:6180927b,system-wide,horse to electric conversion
 evt:dc3ceba6,system-wide,company track program no street
-evt:764240a1,system-wide,company track program no street
+evt:7832bfad,system-wide,company track program no street
 evt:2438c7f4,system-wide,system totals
 evt:cc56189b,system-wide,map of all lines
 evt:fab14777,system-wide,map of all lines
@@ -56,54 +55,48 @@ evt:29e49bf0,system-wide,map of all lines
 evt:e9bfb4a8,system-wide,map of all lines
 evt:56615ecd,system-wide,system electric fleet
 evt:1cf2a2b3,system-wide,company incorporation or construction
-evt:cfd48427,system-wide,company incorporation or construction
-evt:a5a785a8,system-wide,transfer system
-evt:a1999f1e,system-wide,franchise action no street
-evt:def07341,system-wide,franchise action no street
-evt:4c4ed07f,system-wide,franchise action no street
-evt:60cfecaf,system-wide,franchise action no street
-evt:5f56575b,system-wide,franchise action no street
-evt:da9b89af,system-wide,franchise action no street
-evt:ce489cd0,system-wide,franchise action no street
-evt:85908405,system-wide,franchise action no street
-evt:febd2df2,system-wide,franchise action no street
-evt:3232d60c,system-wide,franchise action no street
+evt:b52e2a31,system-wide,company incorporation or construction
+evt:99813694,system-wide,transfer system
+evt:3682588a,system-wide,franchise action no street
+evt:2973257e,system-wide,franchise action no street
+evt:01f8e3ff,system-wide,franchise action no street
+evt:4209dcc9,system-wide,franchise action no street
+evt:5d394cf8,system-wide,franchise action no street
+evt:7cef80fe,system-wide,franchise action no street
+evt:30fa483d,system-wide,franchise action no street
+evt:63cfbe72,system-wide,franchise action no street
+evt:ff87c520,system-wide,franchise action no street
 evt:7e253f77,system-wide,franchise action no street
 evt:46c4d712,system-wide,franchise action no street
 evt:55e6843b,system-wide,franchise action no street
 evt:9953cf01,system-wide,franchise action no street
 evt:54440dd2,system-wide,franchise action no street
 evt:4b71423a,system-wide,franchise action no street
-evt:e75cec5d,system-wide,franchise action no street
 evt:dce5ffaa,system-wide,company rebuild or finance
 evt:d0394e25,system-wide,company rebuild or finance
-evt:8b6d614d,system-wide,company rebuild or finance
-evt:6111ab72,system-wide,company rebuild or finance
-evt:b343bae2,system-wide,company rebuild or finance
-evt:647133e7,system-wide,company rebuild or finance
-evt:2680749e,system-wide,company rebuild or finance
-evt:679dabd6,system-wide,company rebuild or finance
-evt:6c983253,system-wide,company rebuild or finance
-evt:1ded2a13,system-wide,assessment of paving cost to company
-evt:35c8eb2e,system-wide,assessment of paving cost to company
-evt:0d8e2c8a,system-wide,assessment of paving cost to company
+evt:135aedcc,system-wide,company rebuild or finance
+evt:3c5e5b47,system-wide,company rebuild or finance
+evt:8fcf0642,system-wide,company rebuild or finance
+evt:d78b900d,system-wide,company rebuild or finance
+evt:6399b21a,system-wide,company rebuild or finance
+evt:6a382953,system-wide,assessment of paving cost to company
+evt:decc0b5f,system-wide,assessment of paving cost to company
+evt:9d7dfe46,system-wide,assessment of paving cost to company
 evt:3fbdb74c,unresolved,Boulevard Park Ivywild line; no street given
 evt:5dc9af22,unresolved,Boulevard Park Ivywild line; no street given
-evt:9eb8d4fb,unresolved,Myron Stratton Home extension; street not in segments
+evt:273cec67,unresolved,Myron Stratton Home extension; street not in segments
 evt:79b27900,unresolved,Garden of the Gods / Balanced Rock line not in segments
-evt:b25b07e0,unresolved,Garden of the Gods / Balanced Rock line not in segments
-evt:58ab7ac7,unresolved,Balanced Rock station location not modelled
+evt:d71cf1cb,unresolved,Garden of the Gods / Balanced Rock line not in segments
+evt:16c8754e,unresolved,Balanced Rock station location not modelled
 evt:c5685063,unresolved,North Canon line to Dixon Park not in segments
-evt:9be6e770,unresolved,Palmer Park line not in segments
+evt:e95c1413,unresolved,Palmer Park line not in segments
 evt:f36de100,unresolved,Prospect St not in segments
 evt:4ec94b74,unresolved,Prospect St not in segments
-evt:303fedb1,unresolved,La Vergne car line unidentified
-evt:50a0d40f,unresolved,Days addition line not in segments
+evt:6c53c389,unresolved,La Vergne car line unidentified
+evt:cf19a912,unresolved,Days addition line not in segments
 evt:f9016c41,steam-other,Santa Fe railroad track extensions and crossing on Costilla St; not street railway
-evt:29fea5c3,system-wide,1891 review: no new extensions
-evt:203f03fe,system-wide,1900 booster article on four directions of service
-evt:da670cff,steam-other,Garden and Glen Electric road proposal (separate company; not built as far as known)
-evt:cfd48427,system-wide,Whole system rebuilt to standard gauge with Sprague overhead (1890)
+evt:2ae48e25,system-wide,1900 booster article on four directions of service
+evt:6c7cd6ed,steam-other,Garden and Glen Electric road proposal (separate company; not built as far as known)
 evt:d0dce4a7,system-wide,Whole-system length claim
 evt:dc146a9a,unresolved,Myron Stratton Home line not in segments (route on the 1932 map only)
 evt:5763498d,system-wide,1890 directory: planned five-branch electric system (25 miles)

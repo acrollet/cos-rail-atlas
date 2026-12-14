@@ -1,5 +1,16 @@
 # Goal run status
 
+## Verification run of 2026-12-13 (evening): merged
+
+All 208 events shown as unchecked (124) or OCR-only (84) were checked by five workers and merged. Full record: [research/track-events/VERIFICATION-2026-12-13.md](../research/track-events/VERIFICATION-2026-12-13.md).
+
+- **Outcomes:** confirmed 91, corrected 61, contradicted 4, secondary only 47, unreachable 5. Events now 305 (4 removed): `checked` page 247, secondary 53, unreachable 5; none or OCR-only 0.
+- **New columns:** all-track-events.csv has `checked`, `checked_how`, `checked_on`; build_atlas reads them (fails on an unknown value) and emits `checked`, `checkedHow`, `checkedOn` (docs/DATA-MODEL.md). New `checked` values for the app: `secondary`, `unreachable`.
+- **Withdrawn** (research/track-events/withdrawn.csv): a New York wire report (1892-12-30), a Kansas City wire story (1911-06-04), the Short Line "new line" that is a city water pipe line (1906-06-10), and one duplicate (1892-01-01 review, merged).
+- **Date changes from the evidence:** west-1 electric service 1890-06-18 -> 1890-06-22/1890-10 and west-h horse end to match (Gazette 1890-06-20: cars to start "next week"); boulder-1 and union-1 1906-08 -> 1909-07/1917 (the 1906 items were a notice; Gazette 1909-01-28: route still to be built); Santa Fe depot loop place 1906 -> 1911-07-27/1917 (estimated); Bijou viaduct 1895 -> 1891-01/1895-07-17 (the 1891 offer was for Huerfano St).
+- **Checks:** build_atlas errors 0; check_model 0 failures, network islands clean, PUC and 1891/1903 mileage targets pass.
+- **Left for the owner:** CU Boulder Davis & Hennigar map (reCAPTCHA), CDOT review_trolley.pdf (404), raremaps.com (bot check), Gazette 1917 and 1932 (not on archive.org); open questions listed in the record.
+
 ## Session of 2026-12-13, 11:05-12:05 (owner away): summary
 
 Published version 1797210685-62c4 (18:11; readable event items, topos cover every line with a pan and zoom limit, Safari play crash fixed, estimated place dates; parity 102 of 102). Before that: 1797203318-3e7a (16:08; second visual review: 39 of 45 findings fixed, parity 87 of 87). Before that: 1797198816-90cc (14:53; adds the day-at-the-depot view, parity 60 of 60; rights spot-check kept 45 of 53 public-domain rulings). Before that: 1797191338-5a4e (12:49; 21 of 24 places located, 13 events unresolved, rights review pass, parity 53 of 53). Before that: 1797190609-4107 (12:36; steam lines reach Manitou, parity 53 of 53, audit 9 warnings). Before that: 1797189837-2e60 (12:24; photo viewpoints). Earlier in the session: version 1797188470-e17d, parity 50 of 50, Leaflet smoke 5 of 5, model viewer 0 errors, check_model 0 failures, audit 0 errors (15 warnings).

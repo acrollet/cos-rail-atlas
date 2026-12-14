@@ -88,6 +88,7 @@ for r in rows('atlas/entities/places.csv'):
         if r[end]['precision'] == 'unknown': errors.append(f"place {r['id']}: no {end}; give a best guess with date_estimated and date_basis")
     r['date_estimated'] = est; r['date_basis'] = (r.get('date_basis') or '').strip()
 # events
+CHECKED = ('page', 'ocr', 'secondary', 'none', 'unreachable')  # all-track-events.csv `checked` column (docs/DATA-MODEL.md)
 url2src = {s['url']: k for k, s in sources.items() if s.get('url')}
 events = {}; unparsed = []
 for r in rows('research/track-events/all-track-events.csv'):
@@ -96,10 +97,13 @@ for r in rows('research/track-events/all-track-events.csv'):
     d = parse_date(r.get('date'))
     if d['precision'] == 'unknown': unparsed.append((eid, r.get('date')))
     n = (r.get('notes') or '') + ' ' + (r.get('source_page_or_table') or '')
-    checked = 'page' if re.search(r'\bchecked\b', n) else 'ocr' if 'quote in OCR: yes' in n else 'none'
+    # check status: explicit columns (verification run 2026-12-13); the old notes rule is only a fallback for rows without a value
+    checked = (r.get('checked') or '').strip()
+    if not checked: checked = 'page' if re.search(r'\bchecked\b', n) else 'ocr' if 'quote in OCR: yes' in n else 'none'
+    if checked not in CHECKED: errors.append(f"event {r.get('line')} {r.get('date')}: unknown checked value {checked!r} (use {', '.join(CHECKED)})")
     if eid in events: notes.append(f'duplicate event {eid}: {r.get("line")} {r.get("date")}'); continue
     events[eid] = {'id': eid, 'date': d, 'line_name': r.get('line'), 'where': r.get('segment_streets'), 'verb': r.get('event'), 'confidence': conf(r.get('confidence')),
-                   'checked': checked, 'source_url': r.get('source_url') or None, 'source': url2src.get(r.get('source_url')), 'cite': r.get('source_page_or_table'),
+                   'checked': checked, 'checkedHow': (r.get('checked_how') or '').strip() or None, 'checkedOn': (r.get('checked_on') or '').strip() or None, 'source_url': r.get('source_url') or None, 'source': url2src.get(r.get('source_url')), 'cite': r.get('source_page_or_table'),
                    'text': r.get('notes'), 'origin_file': r.get('file'), 'segments': [], 'places': [],
                    # owner feedback 2026-12-13: a plain-sentence headline, subject first, from the event's own fields only
                    'headline': (r.get('headline') or '').strip()}
@@ -179,7 +183,7 @@ rep = ["# Atlas build report (generated)", "",
        f"- segments: {len(segments)} ({sum(1 for x in segments.values() if x['mode'] == 'streetcar')} streetcar, {sum(1 for x in segments.values() if x['mode'] != 'streetcar')} steam/cog/incline)",
        f"- operators without a segment: {', '.join(o for o in operators if not any(o in x['operators'] for x in segments.values())) or 'none'}", f"- segments with a page-checked event or a basis note: {sum(1 for k, x in segments.items() if x.get('basis') or any(ev['checked'] == 'page' and any(sg['id'] == k for sg in ev['segments']) for ev in events.values()))} of {len(segments)}", f"- operators: {len(operators)}", f"- vehicle groups: {len(vehicles)} ({sum(int(v['count']) for v in vehicles.values() if v['count'].isdigit())} units)", f"- places: {len(places)} ({sum(1 for p in places.values() if p['lat'] is None)} without coordinates; {sum(1 for p in places.values() if p['date_estimated'])} with estimated dates)",
        f"- events: {len(ev)} (high {sum(e['confidence']=='high' for e in ev)}, medium {sum(e['confidence']=='medium' for e in ev)}, low {sum(e['confidence']=='low' for e in ev)}; "
-       f"page-checked {sum(e['checked']=='page' for e in ev)}, quote in OCR {sum(e['checked']=='ocr' for e in ev)})",
+       f"page-checked {sum(e['checked']=='page' for e in ev)}, quote in OCR {sum(e['checked']=='ocr' for e in ev)}, secondary only {sum(e['checked']=='secondary' for e in ev)}, unreachable {sum(e['checked']=='unreachable' for e in ev)}, not checked {sum(e['checked']=='none' for e in ev)})",
        f"- events linked to a segment or place: {sum(1 for e in ev if e['segments'] or e['places'])} of {len(ev)}",
        f"- events linked or scoped (system-wide / steam-other): {sum(1 for e in ev if e['segments'] or e['places'] or e.get('scope') in ('system-wide','steam-other'))} of {len(ev)}; unresolved: {sum(1 for e in ev if e.get('scope')=='unresolved' and not (e['segments'] or e['places']))}",
        f"- events with a catalogued source: {sum(1 for e in ev if e['source'])} of {len(ev)}",
