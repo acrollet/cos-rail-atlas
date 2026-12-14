@@ -23,6 +23,46 @@ Published version 1797223827-7d36 (21:50; full timeline, About and disclaimer, 3
 - **NewspaperArchive:** 34 page views in total today.
 - **Stopped at 12:50:** the remaining open items all wait on sources or owner decisions (USER-TODO.md, "From the 2026-12-13 away session" and the sections after it).
 
+<!-- goal4-table -->
+## Current state: GOAL-4 checks
+
+Brief: [GOAL-4.md](GOAL-4.md). 0 met, 0 blocked, 31 open.
+
+| Check | State | Evidence or reason | Unblock with |
+|---|---|---|---|
+| A1 no bookkeeping in reader text | open |  |  |
+| A2 plain summaries for segments and places | open |  |  |
+| A3 headlines for all events | open |  |  |
+| B1 cog railway opening 1891 | open |  |  |
+| B2 Rock Island station 1939 | open |  |  |
+| B3 Red Mountain Incline company and dates | open |  |  |
+| B4 check the new cog and incline events | open |  |  |
+| B5 secondary-only events: primary sources | open |  |  |
+| B6 loose ends from the verification run | open |  |  |
+| B7 streetcar headways and first/last cars | open |  |  |
+| B8 Midland stations and Santa Fe link | open |  |  |
+| C1 Sanborn sheet 99 splice jog | open |  |  |
+| C2 1925 routes join up | open |  |  |
+| C3 Santa Fe south and Short Line west | open |  |  |
+| C4 topo tiles tested | open |  |  |
+| C5 Leaflet fallback parity | open |  |  |
+| D1 third visual review | open |  |  |
+| D2 timeline photos | open |  |  |
+| D3 Day view polish | open |  |  |
+| D4 performance budget | open |  |  |
+| D5 WebKit regressions guarded | open |  |  |
+| D6 accessibility re-check | open |  |  |
+| D7 link preview card | open |  |  |
+| E1 docs match the app | open |  |  |
+| E2 one command for cloud tests; rebuild.sh updated | open |  |  |
+| E3 audit warnings | open |  |  |
+| E4 gitignore | open |  |  |
+| F1 better 3D models | open |  |  |
+| F2 3D viewer quality | open |  |  |
+| F3 more 3D models where evidenced | open |  |  |
+| F4 3D recorded, not shipped | open |  |  |
+<!-- /goal4-table -->
+
 <!-- goal3-table -->
 ## Current state: GOAL-3 checks
 
@@ -55,15 +95,15 @@ Brief: [GOAL-3.md](GOAL-3.md). 21 met, 1 blocked, 0 open.
 
 ### Headline numbers
 
-- media: 965 (284 publishable)
-- segments: 99 (86 streetcar, 13 steam/cog/incline)
-- segments with a page-checked event or a basis note: 99 of 99
-- places: 24 (3 without coordinates)
-- events: 309 (high 72, medium 166, low 71; page-checked 101, quote in OCR 84)
-- events linked to a segment or place: 224 of 309
-- events linked or scoped (system-wide / steam-other): 296 of 309; unresolved: 13
+- media: 971 (284 publishable)
+- segments: 101 (86 streetcar, 15 steam/cog/incline)
+- segments with a page-checked event or a basis note: 101 of 101
+- places: 40 (5 without coordinates; 25 with estimated dates)
+- events: 329 (high 83, medium 181, low 65; page-checked 258, quote in OCR 0, secondary only 53, unreachable 5, not checked 13)
+- events linked to a segment or place: 250 of 329
+- events linked or scoped (system-wide / steam-other): 316 of 329; unresolved: 13
 - services: 34
-- routes as operated: 13 (3 snapshots; 53 segment links)
+- routes as operated: 13 (3 snapshots; 61 segment links)
 - claims: 16
 - positioned public-domain photos inside the map area: 12
 - street labels: 3742 (66 with a historic name)
@@ -80,8 +120,8 @@ Length and geometry checks (scripts/check_model.py, run by every rebuild):
 - GOAL-2 A1: PUC road operated 1930-01-01: 21.87 (target 22.4 ±5%)
 - GOAL-2 B3: Cañon line, 1891: 5.06 (target 5.0 ±15%)
 - GOAL-2 B3: Austin Bluffs line, 1891: 4.69 (target 5.0 ±15%)
-- routes: 13 routes, 53 links checked against their snapshot dates
-- geometry lint: 0 fault(s); 6 listed exception(s)
+- routes: 13 routes, 61 links checked against their snapshot dates
+- geometry lint: 0 fault(s); 4 listed exception(s)
 - network islands: none unlisted (1871-1971, 0 listed)
 
 ### Open caveats

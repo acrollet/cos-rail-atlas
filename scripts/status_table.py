@@ -65,3 +65,23 @@ s = s.replace('## Current state: GOAL-2 checks',
               'the GOAL-3 section above is current.*')
 open('docs/STATUS.md', 'w').write(s)
 print(f"table: {len(rows)} checks, {n['open']} open")
+
+# GOAL-4 section (added 2026-12-13): written above the GOAL-3 section when docs/goal4-checks.csv exists
+if os.path.exists('docs/goal4-checks.csv'):
+    r4 = list(csv.DictReader(open('docs/goal4-checks.csv')))
+    n4 = {s: sum(r['state'] == s for r in r4) for s in ('met', 'blocked', 'open')}
+    g4 = ['<!-- goal4-table -->', '## Current state: GOAL-4 checks', '',
+          f"Brief: [GOAL-4.md](GOAL-4.md). {n4['met']} met, {n4['blocked']} blocked, {n4['open']} open.", '',
+          '| Check | State | Evidence or reason | Unblock with |', '|---|---|---|---|']
+    for r in r4:
+        c = lambda s: (s or '').replace('|', '/').replace('\n', ' ')
+        g4.append(f"| {c(r['check'])} | {r['state']} | {c(r['evidence'])} | {c(r['unblock'])} |")
+    g4.append('<!-- /goal4-table -->')
+    st = open('docs/STATUS.md').read()
+    if '<!-- goal4-table -->' in st:
+        a = st.index('<!-- goal4-table -->'); b = st.index('<!-- /goal4-table -->') + len('<!-- /goal4-table -->')
+        st = st[:a] + '\n'.join(g4) + st[b:]
+    else:
+        i = st.index('<!-- goal3-table -->')
+        st = st[:i] + '\n'.join(g4) + '\n\n' + st[i:]
+    open('docs/STATUS.md', 'w').write(st)
