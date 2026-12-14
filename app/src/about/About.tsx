@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /* "About and disclaimer" (owner request 2026-12-13 20:52): a control in the header of every view opens this dialog;
- * the link #about opens it too. The text is the owner's, verbatim; each paragraph's first sentence is set as its heading.
+ * the link #about opens it too. The text is the owner's, verbatim (the "Free to reuse" licence paragraph was added at the owner's request, 2026-12-13); each paragraph's first sentence is set as its heading.
  * Dialog behaviour: focus moves in, Tab stays inside, Escape closes, focus returns to the control that opened it. */
 
 const EVT = 'atlas:about';
@@ -69,6 +69,8 @@ export function AboutHost() {
         <p>Every line, date and figure is tied to a cited source and says how it was checked, but sources disagree, old maps are imprecise, and some positions, dates and timings are estimated or assumed, as marked (the moving streetcars in the Day view are illustrative). Check the cited sources before relying on anything here.</p>
         <h3>For education and entertainment only.</h3>
         <p>This atlas is not intended for any other purpose, including navigation, surveying, property or legal questions, engineering, or decisions about historic sites.</p>
+        <h3>Free to reuse.</h3>
+        <p>The atlas data, including its lines, dates, places and event summaries, is dedicated to the public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>). The research notes behind it are licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, and the code is MIT-licensed. The historical maps, photographs and clippings shown here are in the public domain. Quotations from other sources belong to their owners.</p>
         <button type="button" className="b about-close" onClick={close}>Close</button>
       </div>
     </div>
