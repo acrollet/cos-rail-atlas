@@ -291,6 +291,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
             <h2>{p.name}</h2>
             <p className="meta">{p.type} · {p.location}</p>
             <PlaceDates p={p} />
+            {p.loopUnknown && <p className="note" id="loop-unknown">Turning loop here; shape not known. A source records a loop, but not its track, so no loop track is drawn (the ring on the map marks the place).</p>}
             {p.lat == null || p.lon == null
               ? <p className="note" id="no-position"><b>Position not known.</b> No source places this {p.type.toLowerCase() || 'place'} on the ground, so it is not on the map and the map has not moved. {p.location ? `The sources say: ${p.location}.` : ''}</p>
               : <p className="meta">Position: {p.positionConfidence || 'not located'}</p>}

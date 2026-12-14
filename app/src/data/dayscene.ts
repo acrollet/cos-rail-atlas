@@ -8,12 +8,20 @@
 import type { View } from './load';
 import type { Service } from './types';
 import { nearestSnapshot, SNAPSHOT_WINDOW, mon } from './derive';
-import { linesOf, distM, rideSteps, lengthM, JOIN_M, type LonLat } from './geo';
+import { linesOf, distM, rideSteps, lengthM, bearingDeg, JOIN_M, type LonLat } from './geo';
 import { DAY_MIN, parseClock, fmtClock, type DayTable, type DayTrain } from './day';
 
 // ---- parameters (gis/day-params.json) ----
 type Periods = [string, string, number][];
+/** How cars use one end of a route (gis/day-params.json, terminals): 'loop' runs once round ring (segment ids in
+ *  running order) and leaves the way it came; 'reverse' (or anything else, or no entry) stops and runs back. */
+export interface Terminal {
+  end: string; at: string; terminal: string; basis?: string;
+  ring?: string[]; place?: string; direction?: string; direction_note?: string;
+  loop_place?: string; loop_shape?: string;
+}
 export interface RouteParams {
+  terminals?: Terminal[];
   headway_min?: number; headway_periods?: Periods; headway_basis?: string;
   speed_kmh?: number; speed_basis?: string; layover_min?: number; layover_basis?: string;
   first?: string; last?: string; service_basis?: string;
@@ -91,12 +99,13 @@ interface Run {
 }
 export interface VehicleNow {
   id: string; kind: VKind; label: string; group: string; color: string; lon: number; lat: number;
-  /** a point a little further on in the direction of travel, for the vehicle's heading */
-  ahead: LonLat; resting: boolean; illustrative: boolean; info: Disclosure; source: string; svc?: string; route?: string;
+  /** a point a little further on in the direction of travel, and one a little behind: the heading is the line between
+   *  them, so through a rounded corner it turns smoothly with the arc */
+  ahead: LonLat; behind: LonLat; heading: number; resting: boolean; illustrative: boolean; info: Disclosure; source: string; svc?: string; route?: string;
   /** the vehicle's path and position on it (for drawing following cars behind a locomotive) */
   path: Path; s: number; dir: 1 | -1;
 }
-export interface RouteNote { id: string; name: string; color: string; runKm: number; routeKm: number; pieces: number; headway: string; params: { label: string; value: string; basis: string }[] }
+export interface RouteNote { id: string; name: string; color: string; runKm: number; routeKm: number; pieces: number; headway: string; params: { label: string; value: string; basis: string }[]; circuit?: boolean }
 export interface DepotOnly { svc: string; label: string; station: string; why: string }
 export interface DayScene {
   runs: Run[];
@@ -137,26 +146,117 @@ function shuttle(path: Path, deps: number[], runMin: number, layMin: number, bas
   return out;
 }
 
+/** One-way trips round a circuit (a route with a turning loop, or a circle route): a car leaves the start at each
+ *  departure, runs the whole circuit at the given running time and stands at the start for the layover. */
+function circuit(path: Path, deps: number[], runMin: number, layMin: number, base: Omit<Run, 'id' | 'path' | 'at' | 'resting' | 'label' | 'rev'> & { label: string; idp: string }): Run[] {
+  return deps.filter(d => d < DAY_MIN).map(d => ({
+    ...base, rev: false, id: `${base.idp}:c${String(d).padStart(4, '0')}`, path, label: `${base.label}, car leaving ${fmtClock(d)}`,
+    at: (m: number) => (m < d || m > d + runMin + layMin ? null : Math.min(1, (m - d) / runMin) * path.len),
+    resting: (m: number) => m > d + runMin,
+  }));
+}
+
+/** Points along a list of points, trimmed by d metres at its start (head) or end (tail). */
+function trim(pts: LonLat[], d: number, tail: boolean): LonLat[] {
+  const q = tail ? [...pts].reverse() : pts;
+  let left = d, i = 1;
+  for (; i < q.length; i++) {
+    const L = distM(q[i - 1], q[i]);
+    if (L >= left) { const f = left / (L || 1); const cut: LonLat = [q[i - 1][0] + (q[i][0] - q[i - 1][0]) * f, q[i - 1][1] + (q[i][1] - q[i - 1][1]) * f]; const out = [cut, ...q.slice(i)]; return tail ? out.reverse() : out; }
+    left -= L;
+  }
+  return tail ? [q[q.length - 1]] : [q[q.length - 1]];
+}
+/** Join two runs of points end to start. Where the second sets off back the way the first came (a car leaving a loop
+ *  the way it came in, at a corner the track model draws square), the corner is cut over JOIN_CUT_M each side, so the
+ *  car turns rather than reversing on the spot. */
+const JOIN_CUT_M = 15;
+function joinRuns(a: LonLat[], b: LonLat[]): LonLat[] {
+  if (a.length < 2 || b.length < 2) return [...a, ...b];
+  const h1 = bearingDeg(a[a.length - 2], a[a.length - 1]), h2 = bearingDeg(b[0], b[1]);
+  const turn = Math.abs(((h2 - h1 + 540) % 360) - 180);
+  return turn > 100 ? [...trim(a, JOIN_CUT_M, true), ...trim(b, JOIN_CUT_M, false)] : [...a, ...b];
+}
+/** A ring's points in running order (segments as listed, each turned to follow on from the last), starting from the
+ *  ring point nearest q and closed back to it. */
+function ringFrom(view: View, ring: string[], q: LonLat): LonLat[] | null {
+  const pts: LonLat[] = [];
+  for (const id of ring) {
+    const p = segPts(view, id, false);
+    if (p.length < 2) return null;
+    if (!pts.length) {
+      // the first segment is turned so that its far end meets the next one
+      const nx = ring.length > 1 ? segPts(view, ring[1], false) : p;
+      const dEnd = Math.min(distM(p[p.length - 1], nx[0]), distM(p[p.length - 1], nx[nx.length - 1]));
+      const dStart = Math.min(distM(p[0], nx[0]), distM(p[0], nx[nx.length - 1]));
+      pts.push(...(dEnd <= dStart ? p : [...p].reverse()));
+    } else {
+      const last = pts[pts.length - 1];
+      pts.push(...(distM(last, p[0]) <= distM(last, p[p.length - 1]) ? p : [...p].reverse()));
+    }
+  }
+  if (distM(pts[0], pts[pts.length - 1]) > JOIN_M) return null;           // not a closed ring in the model
+  let k = 0, bd = Infinity;
+  for (let i = 0; i < pts.length; i++) { const d = distM(pts[i], q); if (d < bd) { bd = d; k = i; } }
+  if (bd > JOIN_M) return null;
+  return [...pts.slice(k), ...pts.slice(1, k + 1)];
+}
+
+export interface RouteShape { path: Path | null; pieces: number; routeM: number; legM: number; circuit: boolean; notes: string[]; assumedNotes: string[] }
 /** Order a route's segments end to end (the Ride view's rule) and keep the longest piece that joins in the model and is
- *  in service at month t. */
-function routePath(view: View, rid: string, t: number): { path: Path | null; pieces: number; routeM: number } {
-  const steps = rideSteps(view, rid);
+ *  in service at month t. Where a terminal is a loop (gis/day-params.json terminals) and its ring is drawn and in service,
+ *  the path runs round the ring and back out (one circuit); a route whose track closes on itself is a circle. */
+function routePath(view: View, rid: string, t: number, terms: Terminal[] = []): RouteShape {
+  const live = (id: string) => { const sg = view.segs[id]; return !!sg && sg.a <= t && sg.b >= t; };
+  const loops = terms.filter(x => x.terminal === 'loop' && x.ring?.length);
+  const ringSegs = new Set(loops.flatMap(x => x.ring ?? []));
+  const steps = rideSteps(view, rid, ringSegs);
   const pieces: { seg: string; rev: boolean }[][] = [];
   let cur: { seg: string; rev: boolean }[] = [];
   let routeM = 0;
   for (const st of steps) {
-    const sg = view.segs[st.seg]; routeM += st.lengthM;
-    const live = !!sg && sg.a <= t && sg.b >= t;
-    if (!live || st.gapM != null) { if (cur.length) pieces.push(cur); cur = []; }
-    if (live) cur.push({ seg: st.seg, rev: st.reversed });
+    routeM += st.lengthM;
+    const on = live(st.seg);
+    if (!on || st.gapM != null) { if (cur.length) pieces.push(cur); cur = []; }
+    if (on) cur.push({ seg: st.seg, rev: st.reversed });
   }
   if (cur.length) pieces.push(cur);
-  let best: Path | null = null;
+  let best: LonLat[] | null = null, bl = -1;
   for (const pc of pieces) {
-    const p = makePath(pc.flatMap(x => segPts(view, x.seg, x.rev)));
-    if (!best || p.len > best.len) best = p;
+    const pts = pc.flatMap(x => segPts(view, x.seg, x.rev));
+    const p = makePath(pts);
+    if (p.len > bl) { bl = p.len; best = p.pts; }
   }
-  return { path: best, pieces: pieces.length, routeM };
+  const out: RouteShape = { path: best ? makePath(best) : null, pieces: pieces.length, routeM, legM: Math.max(0, bl), circuit: false, notes: [], assumedNotes: [] };
+  if (!best || best.length < 2) return out;
+  // turning loops at either end
+  let atStart: LonLat[] | null = null, atEnd: LonLat[] | null = null;
+  for (const x of loops) {
+    if (!(x.ring ?? []).every(live)) continue;
+    for (const which of ['end', 'start'] as const) {
+      const q = which === 'end' ? best[best.length - 1] : best[0];
+      if ((which === 'end' ? atEnd : atStart)) continue;
+      const r = ringFrom(view, x.ring as string[], q);
+      if (!r) continue;
+      if (which === 'end') atEnd = r; else atStart = r;
+      const where = (x.place && view.places[x.place]?.name) || `the ${x.end} end`;
+      const dir = x.direction_note ? `; ${x.direction_note}` : '';
+      (x.direction === 'assumed' || !x.direction ? out.assumedNotes : out.notes).push(`Turns on the loop at ${where}, then leaves the way it came (running direction ${x.direction ?? 'assumed'}${dir})`);
+      break;
+    }
+  }
+  for (const x of terms) if (x.terminal !== 'loop' && x.loop_place && /not known/i.test(x.loop_shape ?? '')) {
+    const nm = view.places[x.loop_place]?.name ?? x.loop_place;
+    out.assumedNotes.push(`At ${nm} a turning loop is recorded but its track is not known: cars are shown reversing at the drawn end`);
+  }
+  const back = [...best].reverse();
+  let c: LonLat[] | null = null;
+  if (atEnd && atStart) c = joinRuns(joinRuns(joinRuns(best, atEnd), back), atStart);
+  else if (atEnd) c = joinRuns(joinRuns(best, atEnd), back);
+  else if (atStart) c = joinRuns(joinRuns(back, atStart), best);
+  else if (bl > 300 && distM(best[0], best[best.length - 1]) <= JOIN_M) { c = best; out.assumedNotes.push('Cars run round the route in one direction (direction assumed)'); }
+  if (c) { out.path = makePath(c); out.circuit = true; }
+  return out;
 }
 
 // ---- trains ----
@@ -249,7 +349,7 @@ export function buildScene(view: View, t: number, d: DayTable | null, P: DayPara
     const rids = sn.routes.filter(r => view.routes[r]?.mode === 'streetcar');
     for (const rid of rids) {
       const r = view.routes[rid], o = sp.routes?.[rid] ?? {};
-      const { path, pieces, routeM } = routePath(view, rid, t);
+      const { path, pieces, routeM, legM, circuit: circ, notes: tNotes, assumedNotes: tAssumed } = routePath(view, rid, t, o.terminals);
       const hw = o.headway_min ?? sp.headway_min, hb = o.headway_basis ?? sp.headway_basis;
       const sk = o.speed_kmh ?? sp.speed_kmh, sb = o.speed_basis ?? sp.speed_basis;
       const lay = o.layover_min ?? sp.layover_min, lb = o.layover_basis ?? sp.layover_basis;
@@ -261,17 +361,19 @@ export function buildScene(view: View, t: number, d: DayTable | null, P: DayPara
         { label: 'Layover at each end', value: `${lay} min`, basis: lb },
         { label: 'First and last car', value: `${first} to ${last}`, basis: fb },
       ];
-      routes.push({ id: rid, name: r.name, color: r.color, runKm: (path?.len ?? 0) / 1000, routeKm: routeM / 1000, pieces, headway: hwText, params });
+      routes.push({ id: rid, name: r.name, color: r.color, runKm: (circ ? legM : path?.len ?? 0) / 1000, routeKm: routeM / 1000, pieces, headway: hwText, params, circuit: circ });
       if (!path || path.len < 100) continue;
       snapshot = { date: sn.snapshot, label: sn.label, source: r.source };
       const runMin = path.len / (sk * 1000 / 60);
       const evid = [`Route: ${r.name}, as operated (${r.source}${r.page ? ', ' + r.page : ''}); drawn on the track model`];
       const assumed = ['This car and its position (illustrative)'];
       for (const x of params) (isEvidenced(x.basis) ? evid : assumed).push(`${x.label}: ${x.value} (${x.basis})`);
-      if (pieces > 1) assumed.push(`Cars run only on the longest part of the route that joins in the track model (${(path.len / 1000).toFixed(1)} of ${(routeM / 1000).toFixed(1)} km)`);
-      runs.push(...shuttle(path, departures(hm(first), hm(last), hw, o.headway_periods), runMin, lay, {
-        kind: 'streetcar', label: r.name, idp: 'sc:' + rid, group: rid, color: r.color, info: { evidenced: evid, assumed }, source: r.source, route: rid,
-      }));
+      if (pieces > 1) assumed.push(`Cars run only on the longest part of the route that joins in the track model (${((circ ? legM : path.len) / 1000).toFixed(1)} of ${(routeM / 1000).toFixed(1)} km)`);
+      evid.push(...tNotes); assumed.push(...tAssumed);
+      const base = { kind: 'streetcar' as const, label: r.name, idp: 'sc:' + rid, group: rid, color: r.color, info: { evidenced: evid, assumed }, source: r.source, route: rid };
+      // a circuit (out, round the loop and back) is one trip; a car leaves the start at each departure
+      runs.push(...(circ ? circuit(path, departures(hm(first), hm(last), hw, o.headway_periods), runMin, lay, base)
+        : shuttle(path, departures(hm(first), hm(last), hw, o.headway_periods), runMin, lay, base)));
     }
   }
   // the Incline (and any other line given in extras), within its window of the dated evidence
@@ -403,6 +505,14 @@ export function buildScene(view: View, t: number, d: DayTable | null, P: DayPara
   };
 }
 
+/** Half the chord the heading is taken over (metres): short against the 15 m corner radius, so it follows the arc. */
+export const HEAD_M = 4;
+/** Compass heading (degrees) of travel at s metres along a path, over the chord from HEAD_M behind to HEAD_M ahead. */
+export function headingAt(path: Path, s: number, dir: 1 | -1 = 1): number {
+  const a = pointAt(path, Math.max(0, Math.min(path.len, s - dir * HEAD_M))), b = pointAt(path, Math.max(0, Math.min(path.len, s + dir * HEAD_M)));
+  return bearingDeg(a, b);
+}
+
 /** Every vehicle on the map at clock minute m (fractional minutes move smoothly). */
 export function vehiclesAt(sc: DayScene, m: number): VehicleNow[] {
   const out: VehicleNow[] = [];
@@ -411,8 +521,9 @@ export function vehiclesAt(sc: DayScene, m: number): VehicleNow[] {
     if (s == null) continue;
     const s2 = r.at(m + 0.05);
     const dir: 1 | -1 = s2 != null && s2 < s ? -1 : r.rev ? -1 : 1;
-    const p = pointAt(r.path, s), q = pointAt(r.path, s + dir * 8);
-    out.push({ id: r.id, kind: r.kind, label: r.label, group: r.group, color: r.color, lon: p[0], lat: p[1], ahead: q, resting: r.resting(m),
+    const p = pointAt(r.path, s), q = pointAt(r.path, s + dir * HEAD_M), bh = pointAt(r.path, s - dir * HEAD_M);
+    out.push({ id: r.id, kind: r.kind, label: r.label, group: r.group, color: r.color, lon: p[0], lat: p[1], ahead: q, behind: bh,
+      heading: headingAt(r.path, s, dir), resting: r.resting(m),
       illustrative: true, info: r.info, source: r.source, svc: r.svc, route: r.route, path: r.path, s, dir });
   }
   return out;

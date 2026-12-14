@@ -17,7 +17,26 @@ OUT = 'app/public'
 for d in ('data', 'overlays', 'media'):
     os.makedirs(f'{OUT}/{d}', exist_ok=True)
 A = json.load(open('atlas/dist/atlas.json'))
-shutil.copyfile('atlas/dist/atlas.json', f'{OUT}/data/atlas.json')
+# owner request 2026-12-13 ("can we add radius to the sharp turns?"): the app draws the track with its corners rounded
+# to a nominal radius (gis/fillet.py, gis/draw-params.json). A drawing step only: atlas/dist/atlas.json and the GIS files
+# keep the research geometry; each changed segment carries it on as geometry_research (the app's length figures use it).
+import sys as _sys0; _sys0.path.insert(0, 'gis')
+from fillet import fillet_segments as _fillet, check as _fcheck
+_DP = json.load(open('gis/draw-params.json'))
+for _k in ('streetcar_curve_radius_basis', 'other_curve_radius_basis', 'disclosure'):
+    if not str(_DP.get(_k, '')).strip(): raise SystemExit(f'gis/draw-params.json: {_k} is missing')
+_drawn, _frep = _fillet(A['segments'], A['routes'], _DP)
+_fbad = _fcheck(A['segments'], _drawn, _DP, _frep)
+if _fbad: raise SystemExit('rounded track fails its checks: ' + '; '.join(_fbad[:5]))
+_AD = json.loads(json.dumps(A))
+for _k, _g in _drawn.items():
+    _s = _AD['segments'][_k]
+    if _g['coordinates'] != _s['geometry']['coordinates']:
+        _s['geometry_research'] = _s['geometry']; _s['geometry'] = _g
+json.dump(_AD, open(f'{OUT}/data/atlas.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'params': _DP, 'report': {k: v for k, v in _frep.items()}}, open(f'{OUT}/data/draw.json', 'w'), indent=0)
+print(f"rounded corners: {_frep['interior']} within streetcar segments, {_frep['pair']} between two segments, {_frep['branch']} branch junctions, "
+      f"{_frep['other']} on steam/cog/incline lines; {len(_frep['skipped'])} junctions left square; {len(_frep['snapped'])} ends joined")
 if os.path.exists('atlas/dist/schematic.json'): shutil.copyfile('atlas/dist/schematic.json', f'{OUT}/data/schematic.json')  # GOAL-3 C2
 
 # streets grouped by approximate first year (gis/street-years.json, from subdivision plat dates); y absent = undated
@@ -175,6 +194,12 @@ if os.path.exists('site/atlas.html'):
             'This is the <b>simpler map</b> (Leaflet), for browsers without WebGL. It has the same track, streets and evidence, '
             'but not the routes view, schematic, departure boards, ride the line, field mode (Here), the day at the depot or 3D models. <a href="index.html">Open the full atlas</a>.</div>')
     html = html.replace('<header>', '<header>' + note, 1)
+    # the same rounded track as the app (gis/fillet.py): replace each segment's line in the page's embedded data
+    i0 = html.index('const D=') + len('const D=')
+    D, i1 = json.JSONDecoder().raw_decode(html, i0)
+    for _k, _g in _drawn.items():
+        if _k in D['seg']: D['seg'][_k]['geo'] = {'type': 'LineString', 'coordinates': [[round(x, 5), round(y, 5)] for x, y in _g['coordinates']]}
+    html = html[:i0] + json.dumps(D, separators=(',', ':'), ensure_ascii=False) + html[i1:]
     open(f'{OUT}/atlas-leaflet.html', 'w').write(html)   # its clippings and photos are the media copied below
 
 n = 0

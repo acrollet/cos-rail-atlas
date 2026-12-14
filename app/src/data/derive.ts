@@ -22,10 +22,15 @@ export function mon(d: AtlasDate | null | undefined, end = false): number | null
 
 export type Scope = 'streetcar' | 'steam' | 'system' | 'other';
 
+/** The wording gis data uses for a place where a turning loop is recorded but its track is not known. */
+export const LOOP_UNKNOWN = /turning loop here;\s*shape not known/i;
+
 export interface SegView {
   id: string; name: string; mode: string; operators: string[]; a: number; b: number;
   fromRaw: string; toRaw: string; confidence: string; sources: string; notes: string;
   geometrySource: string; basis: string | null; geometry: GeoJSON.Geometry; where: string;
+  /** the research geometry (corners not rounded): what lengths are measured on */
+  researchGeometry: GeoJSON.Geometry;
 }
 export interface PlaceView {
   id: string; name: string; type: string; lat: number | null; lon: number | null; a: number; b: number;
@@ -33,6 +38,8 @@ export interface PlaceView {
   operators: { name: string; from: string; to: string; source: string }[];
   footprint: { coordinates: [number, number][]; source: string; label: string; note: string } | null;
   fromRaw: string; toRaw: string; estimated: ('from' | 'to')[]; dateBasis: string;
+  /** a source records a turning loop here but not its track: marked with a loop glyph, no track drawn */
+  loopUnknown: boolean;
 }
 export interface EventView {
   id: string; dateRaw: string; t0: number | null; line: string; where: string; verb: string;
@@ -183,6 +190,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       b: mon(s.valid_to, true) ?? (s.mode === 'streetcar' ? SC_END : ALL_END),
       fromRaw: s.valid_from.raw, toRaw: s.valid_to.raw, confidence: s.confidence, sources: s.sources_text,
       notes: s.notes, geometrySource: s.geometry_source, basis: s.basis, geometry: s.geometry, where: s.where ?? '',
+      researchGeometry: s.geometry_research ?? s.geometry,
     };
   }
   const places: Record<string, PlaceView> = {};
@@ -194,6 +202,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       operators: (p.operators || []).map(o => ({ name: opName(o.id), from: o.from, to: o.to, source: tidyCite(o.source) })),
       footprint: p.footprint ?? null,
       fromRaw: p.valid_from.raw, toRaw: p.valid_to.raw, estimated: p.date_estimated ?? [], dateBasis: p.date_basis ?? '',
+      loopUnknown: LOOP_UNKNOWN.test([p.position_confidence, p.location_text, p.source_note].join(' ')),
     };
   }
   const events: Record<string, EventView> = {};

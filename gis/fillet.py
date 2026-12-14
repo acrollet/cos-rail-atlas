@@ -13,7 +13,10 @@ Rules (radii and their basis in gis/draw-params.json):
 - junctions of three or more segment ends: where two of them run on straight (a through line), each turning branch is
   rounded onto the through line in the direction a route takes (or the smaller turn). The through line keeps its shape;
   its joint moves along it to the arc's end so the joined ends still share one coordinate. Only one branch per junction
-  is rounded this way; others are left square and listed.
+  is rounded (branches leaving the same way, tracks of different dates on one street, count as one); a crossing is left
+  square and listed.
+- two streetcar ends that nearly meet (within snap_m, each alone at its point, in service together) are joined where
+  their end legs cross before rounding (a line traced to the far carriageway of a divided avenue); listed with the join.
 - a closed ring (first coordinate = last, not shared with any other segment end) is rounded all round and stays closed.
 - steam, cog and incline lines: only artefact corners sharper than other_turn_min_deg, with the larger radius.
 Every joined end keeps a shared coordinate. Returns the new geometries and a report (counts and the corner list)."""
@@ -206,7 +209,7 @@ def fillet_segments(segments, routes, params):
             E0 = E
             E = [x for x in E if x[0] in sc and x[0] not in rings]
             if len(E) < 2: continue
-            if len(E) != len(E0) or len(E) > 3:
+            if len(E) != len(E0):
                 rep['skipped'].append(('crossing or mixed junction', [k for k, _ in E], xy)); continue
             if len(E) == 2:
                 (k1, e1), (k2, e2) = E
@@ -243,40 +246,48 @@ def fillet_segments(segments, routes, params):
                 rep['skipped'].append(('no through line', [k for k, _ in E], _inv(*M[E[0][0]][0 if E[0][1] == 0 else -1])))
                 continue
             _, i, j = best
-            thr = [E[i], E[j]]
-            done = False
-            for b in [x for n, x in enumerate(E) if n not in (i, j)]:
-                kb, eb = b
-                ab, Lb = away(kb, eb); ub = (-ab[0], -ab[1])
-                opts = []
-                for n, (kt, et) in enumerate(thr):
-                    if not _overlap(life[kb], life[kt]): continue
-                    at, Lt = away(kt, et)
-                    th, _ = _turn(ub, at)
-                    shared = any(kb in rs and kt in rs for rs in route_sets)
-                    opts.append((not shared, th, n, at, Lt))
-                if not opts: continue
-                opts.sort(key=lambda o: (o[0], o[1]))
-                _, th, n, at, Lt = opts[0]
-                if th <= TMIN: continue
-                if done:
-                    rep['skipped'].append(('second branch', [kb], _inv(*M[kb][0 if eb == 0 else -1]))); continue
-                kt, et = thr[n]; ko, eo = thr[1 - n]
-                R = R_sc * min(scale[kb], scale[kt], scale[ko])
-                t = R * math.tan(math.radians(th) / 2)
-                tmax = min(FR * min(Lb, Lt), DL * 0.75 * research_len[kt], DL * 0.75 * research_len[ko])
-                if t > tmax: rep['clamped'].append((kb, kt, round(th), round(tmax / math.tan(math.radians(th) / 2), 1))); t = tmax
-                V = M[kb][0] if eb == 0 else M[kb][-1]
-                pts = arc(V, ub, at, t, STEP)
-                P_ll = _inv(*pts[-1])
-                hb = pts if eb == 1 else pts[::-1]
-                (end if eb == 1 else start)[kb] = ('pts', hb, P_ll)
-                # the through segment towards the branch now starts at P; the other runs on to P
-                (end if et == 1 else start)[kt] = ('move', [pts[-1]], P_ll)
-                ext = [V, pts[-1]] if eo == 1 else [pts[-1], V]
-                (end if eo == 1 else start)[ko] = ('ext', ext, P_ll)
-                rep['branch'] += 1; corners.append(('branch', kb, kt, th, _inv(*V), t / math.tan(math.radians(th) / 2)))
-                done = True
+            # every other end runs on along one side of the through line (an older or newer track on the same street),
+            # or is a branch; one branch can be rounded, more (a crossing) are left square
+            a0, _ = away(*E[i]); a1, _ = away(*E[j])
+            sides, branches = [[E[i]], [E[j]]], []
+            for n_, x in enumerate(E):
+                if n_ in (i, j): continue
+                ax, _ = away(*x)
+                if _turn(a0, ax)[0] < P.get('align_deg', 6): sides[0].append(x)
+                elif _turn(a1, ax)[0] < P.get('align_deg', 6): sides[1].append(x)
+                else: branches.append(x)
+            # branches that leave the same way (two tracks on one street, of different dates) are one branch
+            if not branches: continue
+            ab0, _ = away(*branches[0])
+            if any(_turn(ab0, away(*x)[0])[0] >= P.get('align_deg', 6) for x in branches[1:]):
+                rep['skipped'].append(('crossing', [k for k, _ in E], xy)); continue
+            kb, eb = branches[0]
+            ab, _ = away(kb, eb); ub = (-ab[0], -ab[1])
+            Lb = min(away(k, e)[1] for k, e in branches)
+            opts = []
+            for n in (0, 1):
+                kt, et = sides[n][0]
+                at, Lt = away(kt, et)
+                th, _ = _turn(ub, at)
+                shared = any(kb in rs and any(k in rs for k, _ in sides[n]) for rs in route_sets)
+                opts.append((not shared, th, n, at))
+            opts.sort(key=lambda o: (o[0], o[1]))
+            _, th, n, at = opts[0]
+            if th <= TMIN: continue
+            near_, far_ = sides[n], sides[1 - n]
+            allk = [k for k, _ in branches + near_ + far_]
+            R = R_sc * min(scale[k] for k in allk)
+            t = R * math.tan(math.radians(th) / 2)
+            tmax = min([FR * Lb] + [FR * away(k, e)[1] for k, e in near_] + [DL * 0.75 * research_len[k] for k, _ in branches + near_ + far_])
+            if t > tmax: rep['clamped'].append((kb, near_[0][0], round(th), round(tmax / math.tan(math.radians(th) / 2), 1))); t = tmax
+            V = M[kb][0] if eb == 0 else M[kb][-1]
+            pts = arc(V, ub, at, t, STEP)
+            P_ll = _inv(*pts[-1])
+            for kx, ex in branches: (end if ex == 1 else start)[kx] = ('pts', pts if ex == 1 else pts[::-1], P_ll)
+            # the through line keeps its shape: its ends towards the branch now start at P, the others run on to P
+            for kt, et in near_: (end if et == 1 else start)[kt] = ('move', [pts[-1]], P_ll)
+            for ko, eo in far_: (end if eo == 1 else start)[ko] = ('ext', [V, pts[-1]] if eo == 1 else [pts[-1], V], P_ll)
+            rep['branch'] += 1; corners.append(('branch', kb, near_[0][0], th, _inv(*V), t / math.tan(math.radians(th) / 2)))
         # ---- interior vertices ----
         for k in ids:
             m = M[k]; c = LL[k]; is_sc = k in sc

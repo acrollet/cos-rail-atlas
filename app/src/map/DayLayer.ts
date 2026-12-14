@@ -70,9 +70,10 @@ export class DayLayer {
     for (const v of vs) {
       const p = m.project([v.lon, v.lat]);
       if (p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) continue;
-      const q = m.project(v.ahead as [number, number]);
-      let ang = Math.atan2(q.y - p.y, q.x - p.x);
-      if (!Number.isFinite(ang) || (q.x === p.x && q.y === p.y)) ang = 0;
+      // heading over the chord from just behind to just ahead: through a rounded corner it turns with the arc
+      const q = m.project(v.ahead as [number, number]), pb = m.project(v.behind as [number, number]);
+      let ang = Math.atan2(q.y - pb.y, q.x - pb.x);
+      if (!Number.isFinite(ang) || (q.x === pb.x && q.y === pb.y)) ang = 0;
       // cars in opposite directions keep to their own side of the line
       const side = v.kind === 'streetcar' ? 3.2 * k : 0;
       const ox = -Math.sin(ang) * side, oy = Math.cos(ang) * side;

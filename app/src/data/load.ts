@@ -21,7 +21,11 @@ export async function loadView(): Promise<View> {
     // the Day view's assumed and evidenced figures (gis/day-params.json); without it no vehicle is moved
     json<DayParams>('data/day-params.json').catch(() => null),
   ]);
-  return { ...derive(atlas, layers, roads, models.models, schematics, labels, ends), dayParams,
+  const v = derive(atlas, layers, roads, models.models, schematics, labels, ends);
+  for (const sn of Object.values(dayParams?.streetcars.snapshots ?? {}))
+    for (const r of Object.values(sn.routes ?? {})) for (const x of r.terminals ?? [])
+      if (x.loop_place && /not known/i.test(x.loop_shape ?? '') && v.places[x.loop_place]) v.places[x.loop_place].loopUnknown = true;
+  return { ...v, dayParams,
     operatorNames: Object.fromEntries(Object.entries(atlas.operators || {}).map(([k, o]) => [k, o.name])) };
 }
 

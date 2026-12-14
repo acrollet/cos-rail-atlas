@@ -927,6 +927,12 @@ with sync_playwright() as p:
     x.close()
     check('EVENTS: no event renders an empty check status; each status reads as its value (page, ocr, secondary, unreachable, none)',
           seen_cs >= 40 and not empty_cs and not wrong_cs, f'{seen_cs} items, values {sorted(kinds_cs)}; empty {empty_cs[:3]}; wrong {wrong_cs[:3]}')
+    # rounded corners and turning loops (owner requests 2026-12-13): tests/corners_checks.py
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import corners_checks as _cc
+    _draw = json.load(open(os.path.join(DIST, 'data', 'draw.json')))
+    _cc.data_checks(atlas, _draw, check)
+    _cc.app_checks(b, base, atlas, _draw, DIST, check, errors, settle, dset)
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'last-run.png'))
     check('no page errors or external requests', not errors, '; '.join(errors[:5]))
     b.close()

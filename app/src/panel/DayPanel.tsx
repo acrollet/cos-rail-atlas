@@ -32,12 +32,17 @@ export function VehicleIcon({ kind, color = '#a8321d' }: { kind: VKind; color?: 
 export function DayLegend({ scene, follow, onStop }: { scene: DayScene; follow: string | null; onStop: () => void }) {
   const kinds = [...new Set(scene.runs.map(r => r.kind))] as VKind[];
   const trains = scene.runs.some(r => r.svc && r.path.len > 0);
+  const routeCols = [...new Set(scene.runs.filter(r => r.kind === 'streetcar').map(r => r.color))];
   if (!kinds.length) return null;
   return (
     <div id="day-legend" className="day-legend">
       {scene.illustrativeStreetcars && <p id="leg-illus"><b>Streetcar positions are illustrative:</b> <span className="leg-long">routes are from {scene.snapshot?.source ?? 'the route snapshot'}, timing is assumed.</span><span className="leg-short">timing is assumed.</span></p>}
       {trains && <p id="leg-trains" className="leg-long"><b>Trains</b> are at their depot at the printed minute; between the depot and the edge of the map they run at an assumed speed.</p>}
-      <ul className="leg-kinds">{kinds.map(k => <li key={k}><VehicleIcon kind={k} />{kindWord[k]}</li>)}</ul>
+      <ul className="leg-kinds">{kinds.map(k => k === 'streetcar'
+        // streetcars are drawn in their route's colour (as in the Routes view), so the key shows those colours
+        ? <li key={k} id="leg-streetcar"><VehicleIcon kind={k} color={routeCols[0]} /><span>{kindWord[k]}<span className="leg-long">, in its route's colour</span><span className="leg-short"> (route colour)</span></span>
+            <span className="leg-cols" aria-hidden="true">{routeCols.map(c => <span key={c} className="leg-dot" style={{ background: c }} />)}</span></li>
+        : <li key={k}><VehicleIcon kind={k} />{kindWord[k]}</li>)}</ul>
       {follow && <p className="leg-follow">Following <b>{follow}</b> <button type="button" className="b" id="day-legend-stop" onClick={onStop}>Stop following (Esc)</button></p>}
     </div>
   );

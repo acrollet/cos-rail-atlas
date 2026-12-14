@@ -79,17 +79,18 @@ export interface RideStep { seg: string; lengthM: number; startM: number; gapM: 
  *  whichever remaining segment has an end nearest the current end. Where that end is more than JOIN_M away the step
  *  records the gap: the model does not join the two pieces there. Nothing is added between segments. */
 export const JOIN_M = 60;
-export function rideSteps(view: View, routeId: string): RideStep[] {
+export function rideSteps(view: View, routeId: string, exclude?: Set<string>): RideStep[] {
   const r = view.routes[routeId];
   if (!r) return [];
   const ends: Record<string, [LonLat, LonLat]> = {};
   for (const id of r.segs) {
+    if (exclude?.has(id)) continue;
     const ls = linesOf(view.segs[id]?.geometry);
     if (!ls.length) continue;
     const first = ls[0][0], last = ls[ls.length - 1][ls[ls.length - 1].length - 1];
     ends[id] = [first, last];
   }
-  const ids = r.segs.filter(id => ends[id]);
+  const ids = r.segs.filter(id => ends[id] && !exclude?.has(id));
   if (!ids.length) return [];
   const all = ids.flatMap(id => ends[id]);
   const mid: LonLat = [all.reduce((s, p) => s + p[0], 0) / all.length, all.reduce((s, p) => s + p[1], 0) / all.length];
@@ -104,7 +105,7 @@ export function rideSteps(view: View, routeId: string): RideStep[] {
   const left = new Set(ids); left.delete(start);
   const out: RideStep[] = [];
   let cur = startRev ? ends[start][0] : ends[start][1], pos = 0;
-  const L0 = lengthM(view.segs[start].geometry);
+  const L0 = lengthM(view.segs[start].researchGeometry ?? view.segs[start].geometry);
   out.push({ seg: start, lengthM: L0, startM: 0, gapM: null, reversed: startRev }); pos = L0;
   while (left.size) {
     let best = '', bd = Infinity, brev = false;
@@ -113,7 +114,7 @@ export function rideSteps(view: View, routeId: string): RideStep[] {
       if (d < bd) { bd = d; best = id; brev = k === 1; }
     }
     left.delete(best);
-    const L = lengthM(view.segs[best].geometry);
+    const L = lengthM(view.segs[best].researchGeometry ?? view.segs[best].geometry);
     out.push({ seg: best, lengthM: L, startM: pos, gapM: bd > JOIN_M ? bd : null, reversed: brev });
     pos += L;
     cur = brev ? ends[best][0] : ends[best][1];

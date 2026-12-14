@@ -6,7 +6,7 @@ import { yearOf, labelName } from '../data/derive';
 import { boundsOf, circle, along, homeBounds, type LonLat } from '../data/geo';
 import type { PhotoView } from '../data/derive';
 import { DayLayer } from './DayLayer';
-import { kindWord, type DayScene, type VehicleNow } from '../data/dayscene';
+import { kindWord, headingAt, pointAt, type DayScene, type VehicleNow } from '../data/dayscene';
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Height of the phone's panel sheet over the map's lower edge, so a fit keeps its subject above the sheet. */
@@ -96,7 +96,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     }));
     const placeFeatures: GeoJSON.Feature[] = Object.values(view.places).filter(p => p.lat != null && p.lon != null).map(p => ({
       type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon as number, p.lat as number] },
-      properties: { id: p.id, name: p.name, a: p.a, b: p.b },
+      properties: { id: p.id, name: p.loopUnknown ? `${p.name} (turning loop here; shape not known)` : p.name, a: p.a, b: p.b, loop: p.loopUnknown },
     }));
     const photoFeatures: GeoJSON.Feature[] = view.photos.map(p => ({
       type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
@@ -175,6 +175,9 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
             paint: { 'line-color': ['get', 'color'], 'line-width': 4, 'line-offset': ['get', 'off'] }, layout: { 'line-cap': 'round', 'line-join': 'round' } },
           { id: 'ends', type: 'circle', source: 'ends',
             paint: { 'circle-radius': 4, 'circle-color': MAPGROUND, 'circle-stroke-color': BLUE, 'circle-stroke-width': 2 } },
+          // a turning loop recorded in a source whose track is not known: a ring round the place, not a drawn track
+          { id: 'loop-glyph', type: 'circle', source: 'places', filter: ['==', ['get', 'loop'], true],
+            paint: { 'circle-radius': 10.5, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': INK, 'circle-stroke-width': 1.6, 'circle-stroke-opacity': 0.85 } },
           { id: 'places', type: 'circle', source: 'places',
             paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': INK, 'circle-stroke-width': 1.5 } },
           // photo viewpoint: the line of sight along the stated bearing, and the camera position
@@ -206,7 +209,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     m.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-left');
     const tilt = () => { if (m.getLayer('footprints-3d')) m.setLayoutProperty('footprints-3d', 'visibility', m.getPitch() > 10 ? 'visible' : 'none'); };
     m.on('pitchend', tilt); m.on('load', tilt);
-    m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Roads: US Census TIGER 2024, shown from their subdivision plat year (City of Colorado Springs; approximate). Overlays: USGS, Library of Congress (Sanborn).' }));
+    m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Roads: US Census TIGER 2024, shown from their subdivision plat year (City of Colorado Springs; approximate). Overlays: USGS, Library of Congress (Sanborn). Curve shapes at street corners are drawn to a nominal radius, not surveyed.' }));
     // on a phone the credit starts folded behind its button, so it does not cover the strip of map above the punch strip
     if (window.matchMedia('(max-width: 860px)').matches) m.once('load', () => m.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
     const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
@@ -308,6 +311,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       m.setFilter('seg-low', ['all', ['get', 'low'], f]);
       m.setFilter('roads', ['all', ['has', 'y'], ['<=', ['get', 'y'], Math.floor(t / 12)]]);
       m.setFilter('places', f);
+      m.setFilter('loop-glyph', ['all', ['==', ['get', 'loop'], true], f]);
       m.setFilter('ends', f);
       m.setFilter('photos', f);
       m.setFilter('footprints', f);
@@ -434,6 +438,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       if (!layer.current) layer.current = new DayLayer(m);
       layer.current.setScene(scene);
       (window as unknown as { __dayLayer?: DayLayer }).__dayLayer = layer.current;
+      (window as unknown as { __dayGeo?: unknown }).__dayGeo = { headingAt, pointAt };   // tests read headings along a car's path
       vehicleAt.current = p => layer.current?.hit(p.x, p.y) ?? null;
       m.on('render', frame); m.on('mousemove', move); m.on('click', click); m.on('dragstart', drag);
       frame();

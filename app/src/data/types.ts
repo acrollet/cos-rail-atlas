@@ -56,6 +56,8 @@ export interface Segment {
   notes: string;
   basis: string | null;
   geometry: GeoJSON.LineString | GeoJSON.MultiLineString;
+  /** the research geometry, where the drawn one has its corners rounded (gis/fillet.py); length figures use it */
+  geometry_research?: GeoJSON.LineString | GeoJSON.MultiLineString;
   /** the street and its ends ("W Colorado Ave from S Cascade Ave to Manitou Ave"), to tell same-named segments apart */
   where: string;
 }
