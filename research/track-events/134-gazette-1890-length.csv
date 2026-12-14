@@ -1,2 +1,2 @@
-line,segment_streets,event,date,confidence,source_url,source_page_or_table,notes
-Colorado Springs Rapid Transit Railway (system),whole system,route-described,1890-09-06,medium,https://archive.org/details/colorado-springs-gazette-1890-09-06,Gazette 1890-09-06 p.3,"page-checked 2026-12-13: 'Real Estate Outlook' advertisement column: 'Twenty two miles of Rapid Transit Street Railway have been constructed' (an advertiser's claim, not company figures)."
+line,segment_streets,event,date,confidence,source_url,source_page_or_table,notes,research_note
+Colorado Springs Rapid Transit Railway (system),whole system,route-described,1890-09-06,medium,https://archive.org/details/colorado-springs-gazette-1890-09-06,Gazette 1890-09-06 p.3,,"page-checked 2026-12-13: 'Real Estate Outlook' advertisement column: 'Twenty two miles of Rapid Transit Street Railway have been constructed' (an advertiser's claim, not company figures)."

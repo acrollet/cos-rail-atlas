@@ -138,6 +138,12 @@ for sid in sorted(_EXC):
             _ends.append({'seg': sid, 'lon': round(lon, 6), 'lat': round(lat, 6), 'reason': rs[0]})
 json.dump(_ends, open(f'{OUT}/data/ends.json', 'w'), indent=0)
 
+def _tidy_cite(c):
+    """as tidyCite in app/src/data/derive.ts: photo file numbers and catalogue ids are not for readers"""
+    c = re.sub(r',?\s*IMG_\d+', '', c or '')
+    c = re.sub(r'\s*\((?:[a-z]+-)+[a-z]?\d{4}\)', '', c)
+    return c.strip()
+
 def copy(src, rel):
     dst = f'{OUT}/{rel}'
     os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -199,6 +205,25 @@ if os.path.exists('site/atlas.html'):
     D, i1 = json.JSONDecoder().raw_decode(html, i0)
     for _k, _g in _drawn.items():
         if _k in D['seg']: D['seg'][_k]['geo'] = {'type': 'LineString', 'coordinates': [[round(x, 5), round(y, 5)] for x, y in _g['coordinates']]}
+    # GOAL-4 A1/A2: the simpler map also reads as prose: each segment and place panel leads with its summary, and the
+    # long basis, notes and geometry sit behind "How this was drawn (research notes)"; photo file numbers and catalogue
+    # ids leave the citations. A template the page no longer has is reported, not forced.
+    for _k, _x in D.get('seg', {}).items():
+        if _k in A['segments']: _x['sum'] = A['segments'][_k].get('summary') or ''
+    for _k, _x in D.get('pl', {}).items():
+        if _k in A['places']: _x['sum'] = A['places'][_k].get('summary') or ''
+    for _x in D.get('ev', {}).values():
+        if isinstance(_x.get('s'), str): _x['s'] = _tidy_cite(_x['s'])
+    _RN = '<details class="meta rn"><summary>How this was drawn (research notes)</summary>'
+    for _old, _new in (
+        ('<p class="meta">Basis: ${esc(s.src)}</p>${s.note?`<p class="meta">${esc(s.note)}</p>`:\'\'}<p class="meta">Geometry: ${esc(s.gs)}</p>${s.bn?`<p class="meta">Check status: ${esc(s.bn)}</p>`:\'\'}',
+         '${s.sum?`<p class="sum">${esc(s.sum)}</p>`:\'\'}' + _RN + '<p class="meta">Basis: ${esc(s.src)}</p>${s.note?`<p class="meta">${esc(s.note)}</p>`:\'\'}<p class="meta">Geometry: ${esc(s.gs)}</p>${s.bn?`<p class="meta">Check status: ${esc(s.bn)}</p>`:\'\'}</details>'),
+        ('<p class="meta">Basis: ${esc(p.src)}</p>',
+         '${p.sum?`<p class="sum">${esc(p.sum)}</p>`:\'\'}' + _RN + '<p class="meta">Basis: ${esc(p.src)}</p></details>'),
+        ("e.k==='ocr'?'quote in OCR'", "e.k==='ocr'?'quote found in the scanned text'"),
+    ):
+        if _old in html: html = html.replace(_old, _new)
+        else: print('leaflet page: template not found, left as is:', _old[:50])
     html = html[:i0] + json.dumps(D, separators=(',', ':'), ensure_ascii=False) + html[i1:]
     open(f'{OUT}/atlas-leaflet.html', 'w').write(html)   # its clippings and photos are the media copied below
 

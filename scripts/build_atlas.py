@@ -106,7 +106,9 @@ for r in rows('research/track-events/all-track-events.csv'):
                    'checked': checked, 'checkedHow': (r.get('checked_how') or '').strip() or None, 'checkedOn': (r.get('checked_on') or '').strip() or None, 'source_url': r.get('source_url') or None, 'source': url2src.get(r.get('source_url')), 'cite': r.get('source_page_or_table'),
                    'text': r.get('notes'), 'origin_file': r.get('file'), 'segments': [], 'places': [],
                    # owner feedback 2026-12-13: a plain-sentence headline, subject first, from the event's own fields only
-                   'headline': (r.get('headline') or '').strip()}
+                   'headline': (r.get('headline') or '').strip(),
+                   # GOAL-4 A1: research bookkeeping kept off the reader's text (shown only under "Research notes")
+                   'research_note': (r.get('research_note') or '').strip() or None}
     if not events[eid]['headline'] or len(events[eid]['headline']) > 80: errors.append(f"event {eid}: headline missing or over 80 characters")
 for r in rows('atlas/links/event-segment.csv'):
     if r['event_id'] not in events or r['segment_id'] not in segments: errors.append(f'bad link {r}'); continue
@@ -173,6 +175,18 @@ for r in rows('atlas/links/service-segment.csv'):
     if r['route_id'] not in routes: errors.append(f"service-segment: unknown route {r['route_id']}"); continue
     if r['segment_id'] not in segments: errors.append(f"service-segment: unknown segment {r['segment_id']}"); continue
     routes[r['route_id']]['segments'].append({'id': r['segment_id'], 'source': r['source'], 'note': r['note'] or None})
+# GOAL-4 A2: a plain-language summary (<= 300 characters, facts from the entity's own record) for every segment, place
+# and route, shown first in its panel (atlas/entities/summaries.csv: id, summary, basis_short)
+SUMMARY_MAX = 300
+_sm = {r['id']: r for r in rows('atlas/entities/summaries.csv')}
+for kind, coll in (('segment', segments), ('place', places), ('route', routes)):
+    for k, x in coll.items():
+        r = _sm.get(k)
+        if not r or not (r.get('summary') or '').strip(): errors.append(f"{kind} {k}: no summary in atlas/entities/summaries.csv"); continue
+        if len(r['summary'].strip()) > SUMMARY_MAX: errors.append(f"{kind} {k}: summary is {len(r['summary'].strip())} characters (limit {SUMMARY_MAX})")
+        x['summary'] = r['summary'].strip(); x['basis_short'] = (r.get('basis_short') or '').strip() or None
+for k in _sm:
+    if k not in segments and k not in places and k not in routes: errors.append(f"summaries.csv: unknown id {k}")
 atlas = {'schema_version': 1, 'vehicles': vehicles, 'sources': sources, 'media': media, 'segments': segments, 'operators': operators, 'places': places,
          'events': events, 'series': series, 'services': services, 'routes': routes, 'claims': claims}
 os.makedirs('atlas/dist', exist_ok=True)
