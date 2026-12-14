@@ -122,3 +122,61 @@ Findings: `media/local/work/vr2/A/findings.md` (A1-A17, map views) and `media/lo
 - **B27.** A 1941 event typed "abandoned" whose text says partial removal: a data correction for the owner.
 - **A11 (not done).** The D&RG Manitou branch jogs about 70 m near W Vermijo Ave and S 28th St, where the Sanborn sheet 99 retrace meets the 1909 trace. Fixing it means re-reading the splice on sheet 99 against the 1909 sheet (GIS lane); not attempted in this pass.
 - Related to B6, not changed: from 1938 to 1940 the header shows the year without the month (the month shows only in years with monthly events).
+
+## Third review (2026-12-14)
+
+Findings: `media/local/work/vr3/A/findings.md` (A1-A18, map views) and `media/local/work/vr3/B/findings.md` (B1-B36, panels and other views), with their screenshots. One fixer worked through them; every fixed item was re-shot at 1440×900 and 390×844 and looked at. The app source as tested is `media/local/work/vr3/fix.tgz`. New parity checks: `app/tests/vr3_checks.py` (named "VR3-D1 ...") and two more reader-text checks in `app/tests/reader_text_checks.py` (`run_more`: Day panel, depot boards, the simpler map). Results: see the end of this section.
+
+### Fixed
+- **A1** The Day legend (vehicle key, "Stop following") sat under the credit bar on desktop. Notes and the legend now stack at the map's lower left above the credit bar, whose height is measured (`--attrib-h`).
+- **A2** A followed vehicle that runs off the map now ends following with a visible notice over the map ("... has run off the edge of the map, so following stopped. The map is back where it was before following.") and the map returns to where it was before following.
+- **A5, A6** 1939 schematic: two routes drawn on the same points (Santa Fe and D&RGW south of town; Rock Island and D&RGW on the joint track) are now set apart by the snapshot's line gap with mitred, still octilinear offsets; the stop named after the pre-1917 Santa Fe "Union Depot" takes the name of the place in service within the label distance (the 1917 Santa Fe depot), and the duplicate depot-only stop is dropped, so the leader lines no longer cross (`scripts/build_app_data.py` `fix_schematic`).
+- **A9** Leaving a photo viewpoint restores the date and the map position from before it (level map).
+- **A10** The Ruxton Ave summary now says what the map draws: the drawn line follows today's street and stops about 160 m short of the depot (measured 161 m from the segment end to place:cog-depot; geometry unchanged).
+- **A14** The phone opening view starts right of the zoom buttons, so the Manitou end, cog depot and Incline are visible. (At the topo base's minimum zoom the box is wider than the screen allows, so the westmost cog line can still sit under the buttons there.)
+- **A15** 1925 schematic: a label must lie nearer its own stop than any other named stop or junction ("Spruce St north loop" no longer sits by the green and teal terminals); long names are set on two lines; an unnamed terminal of a streetcar diagram is named for its route ("Route 2 end"). One name (the Santa Fe undercrossing) is still listed under the diagram for lack of room (two before).
+- **A16, B29** With the phone sheet open, the map sliver no longer shows the cut-off "Photo viewpoints" box or the notes.
+- **A17** `step=99` is written back as the last step.
+- **A18** docs/PLAN.md: the app's Sanborn overlays are sheets 61, 63 and 99; sheet 57 is georeferenced from one control point and only positions the Santa Fe union depot (no overlay in `gis/georef/sanborn-1907-057.json`; there is no sheet 112 overlay).
+- **B1** Timeline overview: the histogram and year axis now start where the line bars' track starts, so a bar reads on the axis above it (the cog railway starts at 1891); the chosen years are marked across the bars too.
+- **B2** Year spans ("1890-1898", 13 events) were read as a year plus month "18". `scripts/build_atlas.py` `parse_date` now reads them as ranges, the app's `readDate` writes "1890 to 1898", and such an event is listed in every year of its span (Events tab and the simpler map).
+- **B3, B4, B6, B7, B35** Bookkeeping in reader text: citations shown to readers go through the reader-text cleaner (local copies, "phase 1 record", "via research/13", "OCR text, archive.org ...", "(checked)", "place row", photo numbers); a page whose last digit is illegible reads as a page range ("p.730–739"); entity ids in an estimated-date basis read as the line's or place's name; the Day panel's cog speed basis no longer cites a research file and Wikipedia (`gis/day-params.json`: "over the line's 14.1 km in the track model"). The cited event fields themselves (`source_page_or_table`) are unchanged because they are part of the event id. The deny-list (`READER_DENY`) also catches media/local, research/, phase N, via research, OCR text, raw seg:/place: ids, pass N and place row, and now scans the Day panel (3 dates, both sizes), four depot boards and the simpler map (every year's events and a sample of panels). The simpler map's events lead with their headlines and dates in words, and its sources and place text are cleaned the same way.
+- **B5** The Day "known, assumed" table wraps inside its columns at both sizes.
+- **B8** The garbled OCR quote of evt:55f4cefe is replaced by the reading already recorded from the page ("There is a double track electric road running through the city from east to west"; notes field in all-track-events.csv and 125-gazette-1890s.csv).
+- **B9, B10** Focus rings on text-style buttons and on the phone sheet handle (both reset every style).
+- **B11, B12** After "Show the N items" focus moves to the stretch's "Fold these years"; after the Timeline's "Map" link it moves to the header's Map link; the About dialog keeps focus when opened over the timeline.
+- **B13** A timetable's date is the month most of its rows carry (the Midland Terminal's March table inside the November 1939 Official Guide no longer moves it), and a gap of six to eleven months reads in months.
+- **B15** "Railroads using it" says "from ...; no end date recorded" instead of "to ?", with dates in words; "(checked)" is not shown.
+- **B16** Estimated place dates: "between Jan 1891 and 17 Jul 1895 (estimated)", no "about between"; the box says "No source gives the exact opening date" instead of "No source dates this place".
+- **B17** Segment and Ride meta lines give dates in words, and an opening known only between two dates reads "opened between ...; in use to ...".
+- **B18** The "all" toggle of a cut "Where:" line sits right after the text.
+- **B19** A link list's "·" ends the item before it in one unbreakable span, so a wrapped list never starts a line with "·".
+- **B20** Train times stay on one line in the route panel and the boards.
+- **B21** A highlighted timeline item no longer shifts its content.
+- **B22** A field label left at the start of an event body ("text:", "lines:") is dropped in display.
+- **B23, B25** No empty brackets, trailing ";" or "1 segments".
+- **B24** The gauge-changes event's text now says what the map marks: narrow gauge from 1880, three-rail from 1888, standard gauge from 1902, and the removal in two sections in 1939 and 1971 (notes field in all-track-events.csv and 120-penrose-field.csv).
+- **B26** Charts that go below zero always label the zero line; a minimum just under it is set a line lower.
+- **B27** The roster fits the desktop panel (Length column visible) and its box shows scroll shadows where it scrolls.
+- **B28** The phone header keeps one height across months (date box as wide as "May 1909", title a size smaller).
+- **B30** Inline links in running text on the phone keep a 44 px touch area (a pseudo-element) without pushing the lines apart.
+- **B32** A `sel=media:<id>` link opens that photo's viewpoint; the timeline's link for a photo without a camera position says "Open the map at YYYY (no camera position known)".
+- **B33** Page metadata and the simpler map's banner no longer offer the hidden 3D models.
+- **B36** A segment panel shows its streets under the name, which tells apart the two parts of a split line.
+
+### Decided by the run, owner may change
+- **A3** The topo edition on screen is named in the base control ("USGS topo 1909 (nearest edition)"), in the map credit ("Topo base: USGS 1:125,000 topographic map, 1909 edition") and in a note over the map; for any other date it adds "Map printed in 1893; lines drawn are for Jul 1871."
+- **A4** No fallback drawing: while the blank strip west of 105° W is in view on the 1909, 1942 or 1951 edition, a note says "No 1909 sheet covers the blank strip west of 105° W. The 1893 sheet is not shown there; the area is drawn on the 1893–94 map at dates up to 1901." (`layers.json` now carries each edition's sheets and uncovered strip.)
+- **A7** No new geometry for the Colorado & Southern south of town; listed in USER-TODO.md, Research queue item 9, with what would settle it.
+- **A8** A viewpoint whose camera lies outside the map box (Palmer Lake) does not fly to a blank map; the card says "This view is outside the atlas's map area", with the distance and direction from downtown and the recorded camera position, and the map stays where it was.
+- **B14** Rock Island in 1939: the board, the Day panel and the timeline item say the trains printed at "Rock Island station" were "probably the joint D&RG depot (inferred from the 1900 and 1907 Sanborn maps; the 1939 guide gives no address)" (`INFERRED_PLACE` in app/src/data/derive.ts); the crip-jt summary says the same.
+- **B31** The header's Map and Timeline links make one history entry per click (through `pushHash`, so within the hash helper's limits), and the Timeline opens at the map's year; Back returns to the view before.
+- **B34** Leaflet is bundled: `app/vite.config.ts` copies leaflet.js, leaflet.css, its images and licence from node_modules (leaflet 1.9.4, a new dev dependency) into dist/vendor/leaflet, and build_app_data.py points atlas-leaflet.html there. The smoke test now also checks that the page loads nothing from another host (11 checks).
+
+### Left
+- **A11** (knot in lake-1 at a modern roundabout), **A12** (30-50 m kink left in drg-manitou near -104.8645, 38.8470) and **A13** (35 m V in ppeast-1a west of the Santa Fe tracks): each is segment geometry from TIGER or the splice; changing geometry was outside this fixer's files (GIS lane). The 2% drawn-length test and the lint would need re-running after any change.
+
+### Results (2026-12-14)
+- Cloud (`app/tests/run_all.sh`, app source = `media/local/work/vr3/fix.tgz`, data from the device rebuild): build ok; check_types 0 problems; parity 185 of 185 (154 before, plus 29 "VR3-D1" checks and 2 reader-text checks); WebKit parity 185 of 185; axe 11 of 11 (Chromium; WebKit 11 of 11 on a rerun, after one "WebKit encountered an internal error" on a page reload in the first run); Leaflet smoke test 11 of 11 (adds "loads nothing from another host").
+- Device: build_atlas 0 errors (the 13 year spans now ranges; event ids unchanged, the date field is not edited), check_model 0 failures, build_site, build_app_data and check_types 0 problems.
+- Re-shot and looked at, 1440×900 and 390×844: Day legend and follow notice (1903, 1909, 1939), topo 1871/1909 with edition note and blank-strip note, 1903/1925/1939 schematics, timeline overview and highlighted item, Day "known, assumed" table, depot boards (D&RG 1939, Santa Fe 1939), place and segment panels (Bijou viaduct, west-1/west-1b, drg-manitou), Data charts and roster, Palmer Lake and Garden of the Gods viewpoints, phone opening view, Here list, simpler map (1907 events, D&RG depot).

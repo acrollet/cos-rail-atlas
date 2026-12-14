@@ -37,7 +37,58 @@ json.dump(_AD, open(f'{OUT}/data/atlas.json', 'w'), ensure_ascii=False, separato
 json.dump({'params': _DP, 'report': {k: v for k, v in _frep.items()}}, open(f'{OUT}/data/draw.json', 'w'), indent=0)
 print(f"rounded corners: {_frep['interior']} within streetcar segments, {_frep['pair']} between two segments, {_frep['branch']} branch junctions, "
       f"{_frep['other']} on steam/cog/incline lines; {len(_frep['skipped'])} junctions left square; {len(_frep['snapped'])} ends joined")
-if os.path.exists('atlas/dist/schematic.json'): shutil.copyfile('atlas/dist/schematic.json', f'{OUT}/data/schematic.json')  # GOAL-3 C2
+def fix_schematic(S, places):
+    """Third visual review (GOAL-4 D1, A5/A6), applied to the generated schematic on its way into the app:
+    - two routes drawn on exactly the same points (the Santa Fe and the D&RGW south of town in 1939) are set apart by the
+      snapshot's line_gap, as routes on one segment already are, so neither hides the other;
+    - a stop named after a place already closed at the snapshot date (the pre-1917 Santa Fe "Union Depot" in 1939) takes
+      the name of the place in service within the label distance (the 1917 Santa Fe depot), or loses its name; a
+      depot-only stop that then repeats a name on the line is dropped."""
+    import math as _m
+    strip = lambda n: re.sub(r'\s*\([^)]*\)\s*$', '', n or '').strip()
+    def life(p):
+        a = (p.get('valid_from') or {}).get('from') or '0000'; b = (p.get('valid_to') or {}).get('to') or '9999'
+        return a[:10], b[:10]
+    def to_m(lon, lat):
+        return (lon * 111320 * _m.cos(_m.radians(38.83)), lat * 110540)
+    for d in S:
+        snap = d['snapshot'][:10]; gap = float(d.get('params', {}).get('line_gap', 9))
+        groups = {}
+        for ln in d['lines']: groups.setdefault(json.dumps(ln['points']), []).append(ln)
+        for pts, lns in groups.items():
+            if len({x['route'] for x in lns}) < 2: continue
+            P = json.loads(pts); n = len(lns)
+            def nrm(a, b):
+                dx, dy = b[0] - a[0], b[1] - a[1]; L = _m.hypot(dx, dy) or 1
+                return (-dy / L, dx / L)
+            for k, ln in enumerate(lns):
+                off = (k - (n - 1) / 2) * gap; out = []
+                for i in range(len(P)):
+                    # a mitred offset: each leg moves along its own normal, so the legs stay parallel (octilinear)
+                    ns_ = ([nrm(P[i - 1], P[i])] if i > 0 else []) + ([nrm(P[i], P[i + 1])] if i < len(P) - 1 else [])
+                    mx, my = sum(q[0] for q in ns_), sum(q[1] for q in ns_); L = _m.hypot(mx, my) or 1
+                    mx, my = mx / L, my / L; c = mx * ns_[0][0] + my * ns_[0][1] or 1
+                    out.append([round(P[i][0] + mx * off / c, 1), round(P[i][1] + my * off / c, 1)])
+                ln['points'] = out
+        inserv = [p for p in places.values() if p.get('lat') not in (None, '') and life(p)[0] <= snap <= life(p)[1]]
+        for st in d['stops']:
+            if not st.get('label'): continue
+            named = [p for p in places.values() if strip(p.get('name')) == st['label'] or p.get('name') == st['label']]
+            # only a place already gone by the snapshot is renamed (a later first source does not mean it was not there)
+            if not named or any(snap <= life(p)[1] for p in named): continue
+            q = named[0]
+            if q.get('lat') in (None, ''): st['label'] = None; continue
+            qm = to_m(float(q['lon']), float(q['lat']))
+            near = sorted((_m.dist(qm, to_m(float(p['lon']), float(p['lat']))), strip(p['name'])) for p in inserv)
+            st['label'] = near[0][1] if near and near[0][0] < float(d.get('params', {}).get('label_m', 120)) else None
+        seen = {}
+        for st in d['stops']:
+            if st.get('label') and not st.get('depot'): seen[st['label']] = st
+        d['stops'] = [st for st in d['stops'] if not (st.get('depot') and st.get('label') in seen)]
+    return S
+
+if os.path.exists('atlas/dist/schematic.json'):  # GOAL-3 C2
+    json.dump(fix_schematic(json.load(open('atlas/dist/schematic.json')), A['places']), open(f'{OUT}/data/schematic.json', 'w'))
 
 # streets grouped by approximate first year (gis/street-years.json, from subdivision plat dates); y absent = undated
 SY = json.load(open('gis/street-years.json'))['years'] if os.path.exists('gis/street-years.json') else {}
@@ -154,7 +205,10 @@ def copy(src, rel):
 def topo_entry(m, copy=copy):
     """layers.json entry for one gis/topo/<id>.json: one image ('file') or, when warp_topo.py cut it 2 x 2, its tiles,
     each with its own bounds (app: overlayParts in src/map/MapView.tsx; test: app/tests/fixtures/topo-tiles)."""
-    e = {'id': m['id'], 'year': m['year'], 'scale': m['scale'], 'bounds': m['bounds']}
+    e = {'id': m['id'], 'year': m['year'], 'scale': m['scale'], 'bounds': m['bounds'],
+         # third visual review (A3, A4): the years of the sheets in the edition and the part of the box left blank
+         'sheets': sorted({int(q.split('-')[2]) for q in m.get('quads', []) if re.match(r'usgs-topo-\d{4}-', q)}) or [m['year']],
+         'uncovered': m.get('uncovered')}
     if m.get('tiles'):
         if not all(os.path.exists(t['file']) for t in m['tiles']): return None
         e['tiles'] = []
@@ -231,12 +285,88 @@ def preview_tags(html):
             f'<meta name="twitter:description" content="{e(PREVIEW_DESC)}">\n<meta name="twitter:image" content="{e(u)}preview-card.jpg">')
     return re.sub(r'<title>.*?</title>', lambda m: tags, html, count=1, flags=re.S)
 
+
+# third visual review (GOAL-4 D1, B35): the simpler map's text is cleaned as the app's is (app/src/data/derive.ts:
+# tidyCite, readerClean, readerBody); the same deny-list as tests/reader_text_checks.py READER_DENY applies to both
+_RESEARCH = re.compile(r"verification 20\d\d|page-checked|checked 20\d\d|\bpass ?\d\b|\bOCR\b|IMG_\d+|\b[\w.-]+\.(?:csv|py|jpe?g|png|json|geojson|md|pdf)\b"
+                       r"|scripts/|traced 20\d\d|202[5-9]-\d\d-\d\d|\bloops pass\b|theme[- ]mining|duplicate row|phase[- ]?\d\b|media/local|\bresearch/"
+                       r"|via research|\bplace row\b|\b(?:seg|place|evt|rt|media):[a-z0-9]", re.I)
+def _reader_cite(c):
+    c = re.sub(r'\s*\((?:theme [^)]*|[^)]*\bpass(?: \d+)?)\)', '', c or '')
+    c = re.sub(r',?\s*IMG_\d+', '', c); c = re.sub(r';\s*place row\b', '', c)
+    c = re.sub(r'\(OCR,\s*', '(', c); c = re.sub(r'\s*\(OCR\)|,\s*OCR\b', '', c)
+    c = re.sub(r'\s*\((?:[a-z]+-)+[a-z]?\d{4}\)', '', c)
+    c = re.sub(r'\bp\.(\d+)x\b', r'p.\g<1>0–\g<1>9', c)
+    c = re.sub(r'\s*\(checked\)', '', c); c = re.sub(r'\s*\(\s*\)', '', c)
+    return re.sub(r'[\s;,]+$', '', c).strip()
+def _reader_clean(t, names=None):
+    s = t or ''
+    if names: s = re.sub(r'\b(?:seg|place):[\w-]+', lambda m: names.get(m.group(0), 'a recorded line'), s)
+    s = _reader_cite(s)
+    s = re.sub(r'\(page-checked(?:[^:()]*)?:\s*', '(', s, flags=re.I); s = re.sub(r'\s*\(page-checked[^()]*\)', '', s, flags=re.I)
+    s = re.sub(r'\bpage-checked\s+(?=[a-z(])', '', s); s = re.sub(r',?\s*page-checked\b', '', s, flags=re.I)
+    s = re.sub(r'\s*\([^()]*\)', lambda m: '' if _RESEARCH.search(m.group(0)) else m.group(0), s)
+    parts = [' '.join(x for x in re.split(r'(?<=\.)\s+(?=[A-Z])', c) if not _RESEARCH.search(x)).strip() for c in re.split(r';\s+', s)]
+    return re.sub(r'\s{2,}', ' ', '; '.join(p for p in parts if p)).strip()
+def _reader_body(t, names=None):
+    b = re.sub(r'\s*\|\s*quote in OCR: [^;|]*;?\s*', ' ', t or '', flags=re.I)
+    b = re.sub(r';?\s*page-checked \d{4}-\d{2}-\d{2}(?:\s*(?:\([^)]*\)|against the scan(?: \([^)]*\))?))?\s*:?\s*', ' ', b, flags=re.I)
+    b = re.sub(r'(^|[.;|]\s*)checked p\.?\s*[\dx/]+\s*:\s*', r'\1', b, flags=re.I)
+    b = re.sub(r'\s*\(checked(?: [^)]*)?\)', '', b, flags=re.I); b = re.sub(r'\s*\|\s*checked:\s*', '; checked on the page: ', b, flags=re.I)
+    b = _reader_clean(b, names)
+    b = re.sub(r'^(?:text|lines?|notes?|quote)\s*:\s*', '', re.sub(r'^[\s;,.|]+|[\s;,|]+$', '', b), flags=re.I)
+    return (b[:1].upper() + b[1:]) if b else b
+_MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+def _iso_words(x):
+    m = re.match(r'^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$', x)
+    if not m or (m[2] and not 1 <= int(m[2]) <= 12): return x
+    return f"{int(m[3])} {_MON3[int(m[2]) - 1]} {m[1]}" if m[3] else f"{_MON3[int(m[2]) - 1]} {m[1]}" if m[2] else m[1]
+def _date_words(raw):
+    """as readDate in app/src/data/derive.ts"""
+    raw = (raw or '').strip()
+    if not raw: return ''
+    rx = r'\d{4}(?:-\d{2}(?!\d)){0,2}'
+    iso = re.findall(rx, raw)
+    if not iso: return raw
+    t = raw.lower()
+    rest = re.sub(r'[\s/–-]+', ' ', re.sub(r'^(by|c\.|ca\.?|circa|about)\s*', '', re.sub(rx, '', raw), flags=re.I)).strip()
+    if rest and not re.match(r'^(to|and)$', rest, re.I): return re.sub(rx, lambda m: _iso_words(m.group(0)), raw)
+    if t.startswith('by '): return 'by ' + _iso_words(iso[-1])
+    if re.match(r'^(c\.|ca\.?|circa|about)', t): return 'about ' + ' to '.join(_iso_words(x) for x in iso)
+    if len(iso) > 1: return f"between {_iso_words(iso[0])} and {_iso_words(iso[1])}" if '/' in raw else f"{_iso_words(iso[0])} to {_iso_words(iso[-1])}"
+    return _iso_words(iso[0])
+def leaflet_reader(D, A, cut=420):
+    names = {k: x.get('line_name') or x.get('name') for d in (A['segments'], A['places']) for k, x in d.items()}
+    def _cut(x):
+        if len(x) <= cut: return x
+        sp = x.rfind(' ', 0, cut); return x[:sp if sp > cut * 0.7 else cut].rstrip(' ,;:.(|-') + '…'
+    for k, e in D.get('ev', {}).items():
+        a = A['events'].get(k)
+        if not a: continue
+        e['h'] = a.get('headline') or e.get('v')
+        e['x'] = _cut(_reader_body(a.get('text') or '', names))
+        e['s'] = _reader_clean(a.get('cite') or '', names)
+        e['dt'] = _date_words(a['date'].get('raw'))
+        if isinstance(e.get('r'), str): e['r'] = re.sub(r';\s*rights review 20\d\d-\d\d-\d\d', '', e['r'])   # as the app's rights()
+        r = (a['date'].get('raw') or '').strip()
+        if re.match(r'^\d{4}\s*[-–]\s*\d{4}$', r):   # a span of years: listed in each of them (B2), as in the app
+            e['t1'] = int(r[-4:]) * 12 + 11
+    for k, p in D.get('pl', {}).items():
+        for f in ('loc', 'pc'): p[f] = _reader_clean(p.get(f), names)
+        for o in p.get('ops', []):
+            o['s'] = _reader_clean(o.get('s'), names); o['f'] = _date_words(o.get('f')); o['to'] = _date_words(o.get('to'))
+    for k, x in D.get('seg', {}).items():
+        x['ar'] = _date_words(x.get('ar')); x['br'] = _date_words(x.get('br'))
+    return D
+LEAFLET_LOCAL = (('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css', 'vendor/leaflet/leaflet.css'),
+                 ('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', 'vendor/leaflet/leaflet.js'))
+
 # the Leaflet prototype, as a fallback for browsers without WebGL (the app links to it and switches to it)
 if os.path.exists('site/atlas.html'):
     html = open('site/atlas.html').read().replace('../media/public/', 'media/public/')
     note = ('<div id="simpler" role="note" style="flex:1 1 100%;padding:6px 10px;background:#fff6dc;border:1px solid #d8d2c4;border-radius:6px;font:13px system-ui">'
             'This is the <b>simpler map</b> (Leaflet), for browsers without WebGL. It has the same track, streets and evidence, '
-            'but not the routes view, schematic, departure boards, ride the line, field mode (Here), the day at the depot or 3D models. <a href="index.html">Open the full atlas</a>.</div>')
+            'but not the routes view, schematic, departure boards, ride the line, field mode (Here) or the day at the depot. <a href="index.html">Open the full atlas</a>.</div>')
     html = html.replace('<header>', '<header>' + note, 1)
     # the same rounded track as the app (gis/fillet.py): replace each segment's line in the page's embedded data
     i0 = html.index('const D=') + len('const D=')
@@ -284,7 +414,14 @@ if os.path.exists('site/atlas.html'):
     _cr = "Overlays: USGS, Library of Congress (Sanborn).'"
     if _cr in html: html = html.replace(_cr, "Overlays: USGS, Library of Congress (Sanborn). Curve shapes at street corners are drawn to a nominal radius, not surveyed.'", 1)
     else: print('leaflet page: credit not found, curve disclosure not added')
+    leaflet_reader(D, A)
     html = html[:i0] + json.dumps(D, separators=(',', ':'), ensure_ascii=False) + html[i1:]
+    # third visual review (B34): Leaflet comes from the app itself (dist/vendor/leaflet, copied from node_modules by
+    # app/vite.config.ts at build time); the page loads nothing from another host (after the data is put back: the
+    # replacement moves the offsets i0 and i1)
+    for _cdn, _local in LEAFLET_LOCAL:
+        if _cdn in html: html = html.replace(_cdn, _local)
+        else: print('leaflet page: CDN reference not found:', _cdn)
     # GOAL-4 D7: the same link-preview tags as the app's index.html (app/vite.config.ts), SITE_URL from the environment or app/site.json
     html = preview_tags(html)
     open(f'{OUT}/atlas-leaflet.html', 'w').write(html)   # its clippings and photos are the media copied below

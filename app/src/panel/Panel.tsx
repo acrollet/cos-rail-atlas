@@ -1,5 +1,6 @@
+import { Fragment } from 'react';
 import type { View } from '../data/load';
-import { yearOf, nearestSnapshot, timetableT, rawDate, lifeText, readerClean, tidyCite, type EventView, type ChartView, type ChartGroup, type PlaceView, type Scope } from '../data/derive';
+import { yearOf, nearestSnapshot, timetableT, gapWords, rawWords, lifeText, readerClean, tidyCite, type EventView, type ChartView, type ChartGroup, type PlaceView, type Scope } from '../data/derive';
 import type { Schematic, Service } from '../data/types';
 import { RidePanel, FieldPanel, type Here } from './RideField';
 import { FEATURES } from '../features';
@@ -28,19 +29,21 @@ export function DepartureBoard({ services, t }: { services: Service[]; t: number
   const near = list.reduce((a, b) => (Math.abs(tt(b) - t) < Math.abs(tt(a) - t) ? b : a));
   const rows = near.filter(sv => sv.arr || sv.dep).sort((a, b) => clock(a.dep || a.arr) - clock(b.dep || b.arr));
   const other = near.filter(sv => !sv.arr && !sv.dep);
-  const gap = Math.round(Math.abs(tt(near) - t) / 12);
+  const gap = gapWords(tt(near) - t);
   return (
     <div className="board" data-board={near[0].timetable}>
       <h3>Trains at this depot</h3>
-      <p className="meta">From the timetable nearest to {monthLabel(t)}: <b>{near[0].timetable_url ? <a href={near[0].timetable_url} target="_blank" rel="noopener">{near[0].timetable}</a> : near[0].timetable}</b>{gap ? `, ${gap} year${gap > 1 ? 's' : ''} from the slider date` : ''}. Times are as printed; nothing is filled in between timetables.</p>
+      <p className="meta">From the timetable nearest to {monthLabel(t)}: <b>{near[0].timetable_url ? <a href={near[0].timetable_url} target="_blank" rel="noopener">{near[0].timetable}</a> : near[0].timetable}</b>{gap ? `, ${gap} from the slider date` : ''}. Times are as printed; nothing is filled in between timetables.</p>
       <table className="board-t">
         <thead><tr><th>Time</th><th>Train</th><th style={{ textAlign: 'left' }}>Railroad, direction</th></tr></thead>
         <tbody>{rows.map(sv => (
-          <tr key={sv.id}><td>{sv.dep ? `dep ${sv.dep}` : `arr ${sv.arr}`}</td><td>{sv.train}{sv.name ? ` ${sv.name}` : ''}</td>
+          <tr key={sv.id}><td className="tm">{sv.dep ? `dep ${sv.dep}` : `arr ${sv.arr}`}</td><td>{sv.train}{sv.name ? ` ${sv.name}` : ''}</td>
             <td style={{ textAlign: 'left' }}>{sv.operator_name}: {sv.direction}{sv.days ? ` · ${sv.days}` : ''}</td></tr>
         ))}</tbody>
       </table>
       {other.map(sv => <p className="meta" key={sv.id}>{sv.operator_name} {sv.train}: {sv.direction}. {sv.note}</p>)}
+      {[...new Map(near.filter(sv => sv.placeNote).map(sv => [sv.operator_name, sv])).values()].map(sv => (
+        <p className="meta board-inferred" key={'inf' + sv.operator_name}>{sv.operator_name} trains, printed at “{sv.station}”: {sv.placeNote}.</p>))}
       <p className="meta">Source tables: {[...new Set(near.map(sv => sv.cite))].join('; ')}.</p>
       {list.length > 1 && <p className="meta">Other timetables for this depot: {list.filter(x => x !== near).map(x => x[0].timetable).join('; ')}. Move the slider nearer their dates to see them.</p>}
     </div>
@@ -51,9 +54,30 @@ export function DepartureBoard({ services, t }: { services: Service[]; t: number
  *  leader line, whichever first clears the other labels and stops and stays inside the drawing. A label that fits
  *  nowhere is left out (its name stays on the stop's tooltip) and counted, so the view can say so. */
 type Box = [number, number, number, number];
-interface PlacedLabel { x: number; y: number; text: string; anchor: 'start' | 'end' | 'middle'; leader: [number, number, number, number] | null }
-function placeLabels(d: Schematic, k: number, right: number, bottom: number): { labels: PlacedLabel[]; dropped: string[] } {
-  const fs = 11 * k, w = (t: string) => t.length * fs * 0.6, h = fs;
+interface PlacedLabel { x: number; y: number; text: string; lines: string[]; anchor: 'start' | 'end' | 'middle'; leader: [number, number, number, number] | null }
+/** A long stop name set on two lines, split at the space nearest its middle (third visual review, A15). */
+function labelLines(t: string): string[] {
+  if (t.length <= 18) return [t];
+  const mid = t.length / 2; let best = -1;
+  for (let i = 0; i < t.length; i++) if (t[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+  return best > 0 ? [t.slice(0, best), t.slice(best + 1)] : [t];
+}
+/** A terminal the schematic leaves unnamed is named for the route that ends there ("Route 2 end"), so no line end on
+ *  the diagram is left without a name (third visual review, A15). */
+function nameTerminals(d: Schematic): Schematic['stops'] {
+  // a railroad diagram ends its lines at the edge ("to Denver"): an unnamed end there continues, it is not a terminus
+  if (d.stops.some(s => s.label?.startsWith('to '))) return d.stops;
+  return d.stops.map(s => {
+    if (s.label || !s.terminal) return s;
+    const ends = d.lines.filter(l => l.route && [l.points[0], l.points[l.points.length - 1]].some(p => Math.hypot(p[0] - s.x, p[1] - s.y) < 6));
+    const r = ends.length ? d.routes.find(x => x.id === ends[0].route) : null;
+    return r ? { ...s, label: `${r.name.split(':')[0]} end` } : s;
+  });
+}
+function placeLabels(d0: Schematic, k: number, right: number, bottom: number): { labels: PlacedLabel[]; dropped: string[] } {
+  const d = { ...d0, stops: nameTerminals(d0) };
+  const fs = 11 * k, w = (t: string) => Math.max(...labelLines(t).map(x => x.length)) * fs * 0.6, h = fs;
+  const nl = (t: string) => labelLines(t).length;
   const boxes: Box[] = d.stops.map(s => [s.x - 4 * k, s.y - 4 * k, s.x + 4 * k, s.y + 4 * k]);
   // the drawn lines are obstacles too (visual review 2, A12: a label lay across a route line): points every 2 units
   const linePts: [number, number][] = [];
@@ -66,12 +90,18 @@ function placeLabels(d: Schematic, k: number, right: number, bottom: number): { 
     || (avoidLines && linePts.some(([x, y]) => x > b[0] && x < b[2] && y > b[1] && y < b[3]));
   const out: PlacedLabel[] = [], dropped: string[] = [];
   // a box for text whose anchor point is (ax, ay): 'start' text runs right of ax, 'end' left of it, 'middle' centred
+  let lines = 1;
   const at = (ax: number, ay: number, an: 'start' | 'end' | 'middle', W: number): Box => {
     const x0 = an === 'start' ? ax : an === 'end' ? ax - W : ax - W / 2;
-    return [x0 - 1, ay - h, x0 + W + 1, ay + 3];
+    return [x0 - 1, ay - h, x0 + W + 1, ay + 3 + (lines - 1) * h * 1.1];
   };
+  // a label belongs to its own stop: no other named stop or junction may lie nearer to it (A15: "Spruce St north loop"
+  // was placed beside two other terminals)
+  const near = (b: Box, x: number, y: number) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]));
+  const owns = (b: Box, s: Schematic['stops'][number]) => d.stops.every(o => o === s || !(o.terminal || o.junction) || near(b, o.x, o.y) >= near(b, s.x, s.y));
   for (const s of d.stops) {
     if (!s.label) continue;
+    lines = nl(s.label);
     const W = w(s.label), g = 7 * k;
     const tries: [number, number, 'start' | 'end' | 'middle', boolean][] = [
       [s.x + g, s.y - g / 2, 'start', false], [s.x - g, s.y - g / 2, 'end', false],
@@ -81,15 +111,16 @@ function placeLabels(d: Schematic, k: number, right: number, bottom: number): { 
       const an = dx > 0 ? 'start' : dx < 0 ? 'end' : 'middle';
       tries.push([s.x + dx * r * 0.75, s.y + dy * r * 0.6 + (dy >= 0 ? h * 0.8 : 0), an, true]);
     }
-    const cands = tries.map(x => ({ x, b: at(x[0], x[1], x[2], W) }));
+    const all = tries.map(x => ({ x, b: at(x[0], x[1], x[2], W) })), cands = all.filter(c => owns(c.b, s));
     avoidLines = true;
     let t = cands.find(c => !hit(c.b));
     if (!t) { avoidLines = false; t = cands.find(c => !hit(c.b)); avoidLines = true; }   // clear of lines if it can be
+    if (!t) t = all.find(c => !hit(c.b));            // else anywhere it fits, with its leader line, rather than not at all
     if (!t) { dropped.push(s.label); continue; }
     const [ax, ay, an, lead] = t.x;
     // the leader runs from the stop's edge to the nearest point of the label's box
     const lx = Math.max(t.b[0], Math.min(s.x, t.b[2])), ly = Math.max(t.b[1], Math.min(s.y, t.b[3]));
-    out.push({ x: ax, y: ay, text: s.label, anchor: an, leader: lead ? [s.x, s.y, lx, ly] : null });
+    out.push({ x: ax, y: ay, text: s.label, lines: labelLines(s.label), anchor: an, leader: lead ? [s.x, s.y, lx, ly] : null });
     boxes.push(t.b);
   }
   return { labels: out, dropped };
@@ -116,7 +147,8 @@ export function SchematicView({ d, onLink }: { d: Schematic; onLink: (id: string
         {placed.labels.map((l, i) => (
           <g key={i}>
             {l.leader && <line x1={l.leader[0]} y1={l.leader[1]} x2={l.leader[2]} y2={l.leader[3]} stroke="#5b3a30" strokeWidth={0.8 * k} />}
-            <text x={l.x} y={l.y} fontSize={11 * k} textAnchor={l.anchor} fill="#22201c" stroke="#f7dccd" strokeWidth={3 * k} paintOrder="stroke">{l.text}</text>
+            <text x={l.x} y={l.y} fontSize={11 * k} textAnchor={l.anchor} fill="#22201c" stroke="#f7dccd" strokeWidth={3 * k} paintOrder="stroke" data-label={l.text}>
+              {l.lines.map((t, j) => <tspan key={j} x={l.x} dy={j ? 11 * k * 1.1 : 0}>{t}</tspan>)}</text>
           </g>
         ))}
       </svg>
@@ -143,12 +175,14 @@ function fmtAxis(v: number): string {
 export const NEAR_Y = 5;
 /** A place's dates; an end with no dated source is a best guess, marked "about ... (estimated)" with its basis (visual review 2, A5). */
 function PlaceDates({ p }: { p: PlaceView }) {
-  const end = (raw: string, k: 'from' | 'to') => p.estimated.includes(k)
-    ? <span className="est" data-est={k}>about {rawDate(raw)} <span className="est-tag">estimated</span></span> : <>{rawDate(raw) || (k === 'from' ? 'date unknown' : 'no end date recorded')}</>;
+  // dates in words; "about" is not put before a "between ... and ..." range (third visual review, B16)
+  const end = (raw: string, k: 'from' | 'to') => { const w = rawWords(raw); return p.estimated.includes(k)
+    ? <span className="est" data-est={k}>{/^between /.test(w) ? w : 'about ' + w} <span className="est-tag">estimated</span></span> : <>{w || (k === 'from' ? 'date unknown' : 'no end date recorded')}</>; };
+  const which = p.estimated.length > 1 ? 'dates' : p.estimated[0] === 'from' ? 'opening' : 'closing';
   return (
     <>
       <p className="meta" id="place-dates">In use: {end(p.fromRaw, 'from')} to {end(p.toRaw, 'to')}</p>
-      {p.estimated.length > 0 && <p className="note" id="place-est"><b>Estimated {p.estimated.length > 1 ? 'dates' : p.estimated[0] === 'from' ? 'start date' : 'end date'}.</b> No source dates {p.estimated.length > 1 ? 'this place' : p.estimated[0] === 'from' ? 'its opening' : 'its closing'}; the estimate rests on: {readerClean(p.dateBasis)}.</p>}
+      {p.estimated.length > 0 && <p className="note" id="place-est"><b>Estimated {p.estimated.length > 1 ? 'dates' : p.estimated[0] === 'from' ? 'start date' : 'end date'}.</b> No source gives the exact {which === 'dates' ? 'opening and closing dates' : which + ' date'}; the estimate rests on: {readerClean(p.dateBasis)}.</p>}
     </>
   );
 }
@@ -190,7 +224,10 @@ export function Chart({ c, y }: { c: ChartView; y: number }) {
   const inRange = y >= x0 && y <= x1;
   const gOf = (k: string) => c.groups.find(g => g.key === k);
   // min, max and zero; zero is left out where it would sit on top of the min label
-  const ticks = [...new Set([v0, ...(v0 < 0 && py(v0) - py(0) > 12 ? [0] : []), v1])];
+  // the zero line of a chart that goes below zero is always labelled; a minimum close under it is set a line lower
+  // (third visual review, B26: the dashed zero line read as the minimum)
+  const ticks = [...new Set([v0, ...(v0 < 0 ? [0] : []), v1])];
+  const tickY = (v: number) => (v === v0 && v0 < 0 && py(v0) - py(0) < 11 ? py(0) + 11 : py(v)) + 3.5;
   const nearText = grouped
     ? (gnear.some(x => x.p)
       ? <>Nearest to {y}: {gnear.filter(x => x.p).map((x, i) => <span key={x.g.key} data-group={x.g.key}>{i ? '; ' : ''}{x.g.label} <b>{(x.p as number[])[1].toLocaleString()}</b> ({(x.p as number[])[0]})</span>)}
@@ -206,7 +243,7 @@ export function Chart({ c, y }: { c: ChartView; y: number }) {
         <line x1={L - 3} x2={L - 3} y1={py(v1)} y2={py(v0)} stroke="#b98471" />
         {ticks.map(v => <g key={v} className="ytick">
           <line x1={L - 6} x2={L - 3} y1={py(v)} y2={py(v)} stroke="#b98471" />
-          <text x={L - 8} y={py(v) + 3.5} fontSize={10} fill="#5b3a30" textAnchor="end">{fmtAxis(v)}</text>
+          <text x={L - 8} y={tickY(v)} fontSize={10} fill="#5b3a30" textAnchor="end">{fmtAxis(v)}</text>
         </g>)}
         {v0 < 0 && <line x1={L} x2={W - 8} y1={py(0)} y2={py(0)} stroke="#c98d76" strokeDasharray="3 3" />}
         {inRange && <line x1={px(y)} x2={px(y)} y1={2} y2={H} stroke="#9e1c24" strokeWidth={1.5} />}
@@ -295,11 +332,11 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
         <p className="meta">Headway: {r.headway || 'not given'}</p>
         <p className="meta">Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${tidyCite(r.page)}` : ''}</p>
         {r.notes && <ResearchNotes label="How this was drawn" id="how-drawn"><p className="meta">{r.notes}</p></ResearchNotes>}
-        <h3>Track it used ({r.segs.length} segments)</h3>
-        {r.segs.map((x, i) => <span key={x}>{i ? ' · ' : ''}<button className="lnk" onClick={() => onLink(x)}>{view.segs[x]?.name ?? x}</button></span>)}
+        <h3>Track it used ({r.segs.length} segment{r.segs.length === 1 ? '' : 's'})</h3>
+        <div className="trk-list">{r.segs.map((x, i) => <Fragment key={x}><span><button className="lnk" onClick={() => onLink(x)}>{view.segs[x]?.name ?? x}</button>{i < r.segs.length - 1 ? '\u00a0·' : ''}</span>{' '}</Fragment>)}</div>
         {r.services.length > 0 && (<>
           <h3>Trains ({r.services.length})</h3>
-          <table className="board-t"><tbody>{r.services.map(sv => <tr key={sv.id}><td>{sv.train}</td><td style={{ textAlign: 'left' }}>{sv.direction}</td><td>{sv.dep ? `dep ${sv.dep}` : sv.arr ? `arr ${sv.arr}` : ''}</td></tr>)}</tbody></table>
+          <table className="board-t"><tbody>{r.services.map(sv => <tr key={sv.id}><td>{sv.train}</td><td style={{ textAlign: 'left' }}>{sv.direction}</td><td className="tm">{sv.dep ? `dep ${sv.dep}` : sv.arr ? `arr ${sv.arr}` : ''}</td></tr>)}</tbody></table>
         </>)}
       </div></aside>
     );
@@ -314,7 +351,8 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
         {s ? (
           <>
             <h2 id="sel-h">{s.name}</h2>
-            <p className="meta">{s.mode === 'streetcar' ? 'Streetcar' : s.mode[0].toUpperCase() + s.mode.slice(1)} segment · in use {lifeText(s.fromRaw, s.toRaw)} · <span className={`tag ${s.confidence}`}>{s.confidence}</span></p>
+            {s.where && <p className="meta" id="sel-where">{s.where}</p>}
+            <p className="meta">{s.mode === 'streetcar' ? 'Streetcar' : s.mode[0].toUpperCase() + s.mode.slice(1)} segment · {lifeText(s.fromRaw, s.toRaw)} · <span className={`tag ${s.confidence}`}>{s.confidence}</span></p>
             {s.operators.length > 0 && <p className="meta">Operator: {s.operators.join('; ')}</p>}
             {s.summary && <p className="sum" id="sel-sum">{s.summary}</p>}
             {s.basisShort && <p className="meta" id="sel-basis">Mainly from: {s.basisShort}</p>}
@@ -344,7 +382,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
             {p.operators.length > 0 && (
               <>
                 <h3>Railroads using it</h3>
-                {p.operators.map((o, i) => <p className="meta" key={i}><b>{o.name}</b> {o.from || '?'} to {o.to || '?'} · {readerClean(o.source)}</p>)}
+                {p.operators.map((o, i) => <p className="meta" key={i}><b>{o.name}</b> {o.to ? `${rawWords(o.from) || 'date unknown'} to ${rawWords(o.to)}` : `from ${rawWords(o.from) || 'an unknown date'}; no end date recorded`} · {readerClean(o.source)}</p>)}
               </>
             )}
           </>
@@ -387,7 +425,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
         {sn.routes.map(id => { const r = view.routes[id]; return (
           <div className="ev" key={id} data-route={id}>
             <button className="lnk" onClick={() => onLink(id)}><span className="swatch" style={{ background: r.color }} /> <b>{r.name}</b></button>
-            <div className="meta">Headway: {r.headway || 'not given'} · {r.segs.length} segments{r.services.length ? ` · ${r.services.length} trains listed` : ''}</div>
+            <div className="meta">Headway: {r.headway || 'not given'} · {r.segs.length} segment{r.segs.length === 1 ? '' : 's'}{r.services.length ? ` · ${r.services.length} trains listed` : ''}</div>
             <div className="meta">Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${tidyCite(r.page)}` : ''}</div>
             {(r.summary || r.notes) && <div className="meta">{r.summary || readerClean(r.notes)}</div>}
           </div>
@@ -416,7 +454,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
     );
   }
   const ids = Object.values(view.events)
-    .filter(e => e.t0 != null && yearOf(e.t0) === y && (scope === 'all' || e.scope === scope))
+    .filter(e => e.t0 != null && yearOf(e.t0) <= y && y <= yearOf(e.t1 ?? e.t0) && (scope === 'all' || e.scope === scope))
     .sort((a, b) => (a.t0 as number) - (b.t0 as number));
   return (
     <aside id="side" aria-label="Details">

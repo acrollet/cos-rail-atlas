@@ -970,6 +970,8 @@ with sync_playwright() as p:
     # ---- full timeline (view=timeline), About and disclaimer, 3D models switch: tests/timeline_checks.py ----
     import timeline_checks; timeline_checks.run(b, base, port, atlas, check, errors)
     import reader_text_checks; reader_text_checks.run(b, base, atlas, check, errors)   # GOAL-4 A1-A3
+    reader_text_checks.run_more(b, base, atlas, check, errors)   # third visual review: Day panel, boards, simpler map
+    os.environ['ATLAS_DIST'] = DIST; import vr3_checks; vr3_checks.run(b, base, atlas, check, errors)   # third visual review (GOAL-4 D1) fixes
     timeline_checks.run_about(b, base, port, check, errors, MODELS_ON)
     if not MODELS_ON: timeline_checks.run_models_off(b, base, port, check, errors)
     timeline_checks.run_credit(b, base, port, check, errors)

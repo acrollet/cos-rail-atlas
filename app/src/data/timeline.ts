@@ -25,6 +25,8 @@ export interface TItem {
   go: string; goLabel: string;
   /** the time map at the item's date with its (first) line selected */
   map: string;
+  /** the words of that link when they are not "Show on the map" */
+  mapLabel?: string;
   /** a photo's file, credit and rights */
   img?: string; full?: string; credit?: string | null; rights?: string | null; stated?: string;
   /** an event's linked segment ids (for the map link) */
@@ -233,7 +235,9 @@ export function buildTimeline(view: View, A: Atlas, labels: StreetLabel[]): Time
       headline: m.title, tag: 'photo', where: th?.place ?? '', body: '', source: title, modes: mode ? [mode] : [], lines: [], companies: [], checked: null,
       hay: fold([m.title, m.credit ?? '', title, stated, th?.place ?? ''].join(' | ')), img: th ? th.thumb : m.path, full: th ? th.full : m.path, credit: m.credit, rights,
       stated: stated && stated !== dt && !/^\d{4}(-\d\d){0,2}$/.test(stated) ? stated : undefined,
-      go: '', goLabel: '', map: `#date=${isoMonth(t)}&view=map${cam ? `&at=${cam.lat.toFixed(5)},${cam.lon.toFixed(5)},16.00` : ''}` });
+      // a photo with a camera position opens its viewpoint on the map; one without says the map only opens at its date
+      // (third visual review, B32)
+      go: '', goLabel: '', map: `#date=${isoMonth(t)}&view=map${cam ? `&sel=${m.id}` : ''}`, mapLabel: cam ? 'Show the view on the map' : `Open the map at ${yearOf(t)} (no camera position known)` });
   }
 
   // one item per timetable: trains listed at Colorado Springs (and at Manitou), linking to a day at the depot
@@ -252,7 +256,7 @@ export function buildTimeline(view: View, A: Atlas, labels: StreetLabel[]): Time
     const opIds = uniq<string>(Object.values(A.operators).filter(o => ops.some(x => opMatch(o.name, x))).map(o => o.id.replace(/^op:/, '')));
     const segs = Object.values(A.segments).filter(s => s.mode !== 'streetcar' && s.operators.some(o => opIds.includes(o.replace(/^op:/, '')))).map(s => s.id);
     items.push({ id: 'tt:' + fold(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), kind: 'timetable', t, year: yearOf(t), dateText: fmtIso(isoMonth(t).slice(0, 7)), precision: 'month',
-      headline: `${who}: ${n}`, tag: 'timetable', where: uniq<string>(trains.map(sv => sv.station)).join('; '),
+      headline: `${who}: ${n}`, tag: 'timetable', where: uniq<string>(trains.map(sv => sv.placeNote ? `${sv.station} (${sv.placeNote})` : sv.station)).join('; '),
       body: daily ? '' : 'Not every train runs every day; the timetable gives the days.', source: name, modes: ['steam'],
       lines: uniq<string>(segs.map(fam)), companies: opIds, checked: null,
       hay: fold([name, who, ops.join(' '), trains.map(sv => `${sv.station} ${sv.origin} ${sv.destination} ${sv.name}`).join(' ')].join(' | ')),

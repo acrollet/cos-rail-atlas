@@ -100,7 +100,7 @@ function draw(){document.getElementById('yr').textContent=label();sl.value=t;
   if(base==='topo')setBase();
   if(!sel)panel();hash()}
 function evHtml(id){const e=D.ev[id];
-  return `<div class="ev"><b>${esc(e.d||'undated')}</b> · ${esc(e.v)} <span class="tag ${e.c}">${e.c}</span><span class="tag ${e.k}">${e.k==='page'?'checked on page':e.k==='ocr'?'quote in OCR':'unchecked'}</span>
+  return `<div class="ev"><b>${esc(e.dt||e.d||'undated')}</b> · ${esc(e.h||e.v)} <span class="tag ${e.c}">${e.c}</span><span class="tag ${e.k}">${e.k==='page'?'checked on page':e.k==='ocr'?'quote in OCR':'unchecked'}</span>
   <div class="meta">${esc(e.l)}${e.w?' — '+esc(e.w):''}</div><p>${esc(e.x)}</p>
   <div class="meta">Source: ${e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.s||e.u)}</a>`:esc(e.s)}${e.r?` · rights: ${esc(e.r)}`:''}</div>
   ${e.clip?`<details><summary>Page clipping (public domain)</summary><img loading="lazy" src="${esc(e.clip)}" alt="Clipping from ${esc(e.s)}"></details>`:''}
@@ -119,7 +119,7 @@ function chartHtml(c){const y=yrOf(t),xs=c.p.map(p=>p[0]),vs=c.p.map(p=>p[1]);co
 function panel(){const y=yrOf(t);
   const tabs=`<div class="tabs" role="tablist"><button class="b" role="tab" data-tab="events" aria-selected="${tab==='events'}">Events</button><button class="b" role="tab" data-tab="data" aria-selected="${tab==='data'}">Data</button></div>`;
   if(tab==='data'){side.innerHTML=`<h2>${y}</h2>${tabs}<p class="meta">The red line marks ${y}. Each chart has a table with its sources.</p>${D.ch.map(chartHtml).join('')}`;return}
-  const ids=Object.keys(D.ev).filter(i=>D.ev[i].t0!=null&&yrOf(D.ev[i].t0)===y&&(scope==='all'||D.ev[i].sc===scope)).sort((a,b)=>D.ev[a].t0-D.ev[b].t0);
+  const ids=Object.keys(D.ev).filter(i=>D.ev[i].t0!=null&&yrOf(D.ev[i].t0)<=y&&y<=yrOf(D.ev[i].t1??D.ev[i].t0)&&(scope==='all'||D.ev[i].sc===scope)).sort((a,b)=>D.ev[a].t0-D.ev[b].t0);
   side.innerHTML=`<h2>${y}</h2>${tabs}<p class="meta">Click a line or a place to see the evidence behind it. Red lines are streetcars, blue are steam lines, green with cross-ticks the cog railway and inclines; dashed lines are low confidence; a ring marks where a drawn line ends. Track follows modern street centrelines or old grades and is approximate.</p>
   <label class="meta">Show <select id="scope"><option value="all">all events</option><option value="streetcar">streetcar</option><option value="steam">steam and other railways</option><option value="system">system-wide (fares, finance, people)</option></select></label>
   <h3>Events dated ${y} (${ids.length})</h3>${ids.map(evHtml).join('')||'<p class="meta">None recorded for this filter.</p>'}`;
@@ -127,10 +127,10 @@ function panel(){const y=yrOf(t);
 function show(id,fit){sel=id;const s=D.seg[id],p=D.pl[id];if(!s&&!p){sel=null;return draw()}
   if(fit){if(s)map.fitBounds(segL[id].getBounds().pad(.6));else if(p.lat!=null)map.setView([p.lat,p.lon],Math.max(map.getZoom(),15))}
   const ids=(evBy[id]||[]).sort((a,b)=>(D.ev[a].t0??0)-(D.ev[b].t0??0));
-  const head=s?`<h2>${esc(s.n)}</h2><p class="meta">${s.m==='streetcar'?'Streetcar':s.m[0].toUpperCase()+s.m.slice(1)} segment · in use ${esc(s.ar||'?')} to ${esc(s.br||'?')} · <span class="tag ${s.c}">${s.c}</span></p>
+  const head=s?`<h2>${esc(s.n)}</h2><p class="meta">${s.m==='streetcar'?'Streetcar':s.m[0].toUpperCase()+s.m.slice(1)} segment · in use ${s.br?esc(s.ar||'date unknown')+' to '+esc(s.br):'from '+esc(s.ar||'an unknown date')+'; no end date recorded'} · <span class="tag ${s.c}">${s.c}</span></p>
     ${s.o.length?`<p class="meta">Operator: ${esc(s.o.join('; '))}</p>`:''}<p class="meta">Basis: ${esc(s.src)}</p>${s.note?`<p class="meta">${esc(s.note)}</p>`:''}<p class="meta">Geometry: ${esc(s.gs)}</p>${s.bn?`<p class="meta">Check status: ${esc(s.bn)}</p>`:''}`
    :`<h2>${esc(p.n)}</h2><p class="meta">${esc(p.t)} · ${esc(p.loc)}</p>${p.lat==null?`<p class="note" id="no-position"><b>Position not known.</b> No source places this ${esc((p.t||'place').toLowerCase())} on the ground, so it is not on the map and the map has not moved.</p>`:`<p class="meta">Position: ${esc(p.pc||'not located')}</p>`}<p class="meta">Basis: ${esc(p.src)}</p>
-    ${p.ops.length?`<h3>Railroads using it</h3>${p.ops.map(o=>`<p class="meta"><b>${esc(o.n)}</b> ${esc(o.f||'?')} to ${esc(o.to||'?')} · ${esc(o.s)}</p>`).join('')}`:''}`;
+    ${p.ops.length?`<h3>Railroads using it</h3>${p.ops.map(o=>`<p class="meta"><b>${esc(o.n)}</b> ${o.to?esc(o.f||'date unknown')+' to '+esc(o.to):'from '+esc(o.f||'an unknown date')+'; no end date recorded'} · ${esc(o.s)}</p>`).join('')}`:''}`;
   side.innerHTML=head+`<p><button class="lnk" id="back">← Back to ${yrOf(t)}</button></p><h3>Linked events (${ids.length})</h3>${ids.map(evHtml).join('')||'<p class="meta">No events linked yet.</p>'}`;
   document.getElementById('back').onclick=()=>{sel=null;draw()};draw()}
 const side=document.getElementById('side');

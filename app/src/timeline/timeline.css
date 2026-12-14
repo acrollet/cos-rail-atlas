@@ -51,7 +51,7 @@
 .tl-axis span:first-child{transform:none;left:0!important}.tl-axis span:last-child{transform:none;left:auto!important;right:0}
 .tl-lines{margin-top:8px;border-top:var(--hair);padding-top:6px;font-size:13px}
 .tl-lines ul{list-style:none;margin:0;padding:0}
-.tl-line{all:unset;box-sizing:border-box;display:grid;grid-template-columns:220px 1fr;column-gap:10px;align-items:center;width:100%;min-height:24px;cursor:pointer}
+.tl-line{all:unset;box-sizing:border-box;display:grid;grid-template-columns:calc(var(--tl-label, 230px) - 10px) 1fr;column-gap:10px;align-items:center;width:100%;min-height:24px;cursor:pointer}
 .tl-line:hover{background:var(--stock-lo)}
 .tl-line:focus-visible{outline:3px solid var(--red);outline-offset:1px}
 .tl-line[aria-pressed=true]{font-weight:700}.tl-line[aria-pressed=true] .tl-line-n::before{content:'✓ '}
@@ -77,7 +77,7 @@
 .tl-item{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:18px;padding:14px 0;border-bottom:var(--hair);scroll-margin-top:64px}
 #tl .tl-item:focus{outline:none}
 #tl .tl-item:focus-visible{outline:none}
-.tl-item.tl-hit{background:var(--stock-hi);box-shadow:-12px 0 0 var(--stock-hi),12px 0 0 var(--stock-hi),inset 4px 0 0 var(--red);padding-left:14px}
+.tl-item.tl-hit{background:var(--stock-hi);box-shadow:-12px 0 0 var(--stock-hi),-16px 0 0 var(--red),12px 0 0 var(--stock-hi)}  /* no shift of the row's content (third visual review, B21) */
 .tl-date{font:400 21px/1.1 var(--gothic);letter-spacing:.02em}
 .tl-prec{display:block;font:400 12px/1.35 var(--news);color:var(--ink-2);letter-spacing:0;margin-top:3px}
 .tl-main{min-width:0}
@@ -119,13 +119,16 @@
 .tl-narrow .tl-list{flex:1;min-height:0;overflow-y:auto;padding:0 16px 32px;width:100%;margin:0}
 .tl-narrow .tl-year{font-size:32px;margin-top:0;padding:8px 0 2px}
 .tl-narrow .tl-item{grid-template-columns:minmax(0,1fr);gap:2px;padding:10px 0}
-.tl-narrow .tl-item.tl-hit{padding-left:10px;box-shadow:inset 4px 0 0 var(--red)}
+.tl-narrow .tl-item.tl-hit{box-shadow:-7px 0 0 var(--stock-hi),-10px 0 0 var(--red),7px 0 0 var(--stock-hi)}
 .tl-narrow .tl-date{font-size:17px;color:var(--ink-2);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
 .tl-narrow .tl-prec{display:inline;margin:0}
 .tl-narrow .tl-main .ev-h{font-size:16px}
 .tl-narrow .tl-main .ev p{font-size:15px}
 .tl-narrow .tl-acts a{min-height:44px;line-height:44px}
-.tl-narrow .tl-main .ev-links button.lnk,.tl-narrow .ev-where button.lnk,.tl-narrow .ev-more,.tl-narrow .ev-rights summary{display:inline-block;min-height:44px;line-height:44px}
+/* third visual review (B30): links in running text keep a 44 px touch height (padding) without pushing the lines apart */
+.tl-narrow .tl-main .ev-links button.lnk,.tl-narrow .ev-where button.lnk,.tl-narrow .ev-more{display:inline;min-height:0;line-height:inherit;padding:0;position:relative}
+.tl-narrow .tl-main .ev-links button.lnk::after,.tl-narrow .ev-where button.lnk::after,.tl-narrow .ev-more::after{content:'';position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px}
+.tl-narrow .ev-rights summary{display:inline-block;min-height:44px;line-height:44px}
 .tl-narrow .tl-pic{width:100%;max-width:240px;margin-top:6px}
 .tl-narrow .tl-thin{padding:10px 12px}
 .tl-narrow .tl-thin-y{font-size:24px}
@@ -137,3 +140,10 @@
 .tl-sheet .tl-menu-pop{position:static;box-shadow:none;max-width:none;margin-top:4px}
 .tl-sheet-done{width:100%;margin-top:14px;background:var(--ink);color:var(--stock)}
 @media(prefers-reduced-motion:reduce){#tl,#tl *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* third visual review (B1): the line bars, the histogram and the year axis share one scale: with the bars shown the
+   histogram and axis start after the label column (--tl-label: the label width plus the gap) */
+.tl-ov{--tl-label:230px}
+.tl-ov.has-lines .tl-hist,.tl-ov.has-lines .tl-axis{margin-left:var(--tl-label)}
+.tl-lines ul{position:relative}
+.tl-lines-brush{position:absolute;top:0;bottom:0;background:rgba(158,28,36,.09);border-left:2px solid var(--red);border-right:2px solid var(--red);pointer-events:none}

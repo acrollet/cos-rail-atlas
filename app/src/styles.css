@@ -269,3 +269,41 @@ details.rn > summary{color:var(--ink-2)}
 details.rn .rn-tag{font-size:12px;color:var(--ink-2)}
 details.rn .rn-body{border-left:2px solid var(--line);padding-left:8px;margin:4px 0 2px}
 details.rn .rn-body p{margin:4px 0}
+/* third visual review (GOAL-4 D1, 2026-12-14) */
+/* B5: the Day panel's known/assumed table wraps inside its columns (the board table's first column does not wrap) */
+.board-t.day-params td:first-child{white-space:normal}.day-params td,.day-params th{overflow-wrap:anywhere;word-break:normal}
+.day-params .ev-b,.day-params .as-b{display:inline-block;margin:0 4px 2px 0}
+/* B20: printed times stay on one line in the route panel's train table and on the boards */
+.board-t td.tm{white-space:nowrap}
+/* B9, B10: text-style buttons and the phone sheet handle reset every style (all:unset), so they get the focus ring back */
+button.lnk:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#sheet-handle:focus-visible{outline:3px solid var(--red);outline-offset:-4px}
+/* B18: the "all" toggle of a cut "Where:" line sits right after the text, not at the far edge of the row */
+.ev-where-t{flex:0 1 auto}
+/* A16, B29: with the phone sheet open, the sliver of map left shows no cut-off control boxes */
+@media(max-width:860px){#app.sheet-open #vp-list,#app.sheet-open .map-stack{visibility:hidden}}
+/* A1: notes and the Day legend stack at the map's lower left, above the credit bar (its height is measured: --attrib-h) */
+.map-stack{position:absolute;left:10px;bottom:calc(var(--attrib-h, 24px) + 8px);z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:min(420px,60%);pointer-events:none}
+.map-stack>*{pointer-events:auto}
+.map-stack .day-legend{position:static;max-width:100%}
+.map-note{background:var(--stock);border:var(--rule);padding:5px 9px;font-size:13px;line-height:1.35;margin:0}
+.map-note b{font-weight:700}.map-note button.lnk{margin-left:6px}
+@media(max-width:860px){.map-stack{left:6px;bottom:22px;max-width:calc(100% - 92px);gap:4px}.map-note{font-size:12px;padding:3px 6px}}
+/* B26: the zero line of a chart that goes below zero is labelled */
+/* B27: the roster box shows that it scrolls sideways (shadows at the edge that has more) */
+.roster-wrap{background:linear-gradient(to right,var(--stock) 30%,rgba(255,255,255,0)) left center/24px 100% no-repeat local,linear-gradient(to left,var(--stock) 30%,rgba(255,255,255,0)) right center/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(35,31,28,.28),rgba(0,0,0,0)) left center/10px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(35,31,28,.28),rgba(0,0,0,0)) right center/10px 100% no-repeat scroll}
+/* B30: inline links in running text keep a 44 px touch height without pushing the lines apart (inline, padded) */
+@media(max-width:860px){
+ .ev-links button.lnk,.field-list button.lnk{display:inline;min-height:0;line-height:inherit;padding:0;position:relative}
+ .ev-links button.lnk::after,.field-list button.lnk::after{content:'';position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px}
+}
+/* B19: a link and the "·" after it stay together, so a wrapped list never starts a line with "·" (a button is an atomic
+   box: a no-break space alone does not hold it) */
+.ev-links>span,.trk-list>span{white-space:nowrap}.ev-links>span>button,.trk-list>span>button{white-space:normal}
+/* B36: the streets of a segment, under its name, tell apart the parts of a split line */
+#sel-where{margin-top:-2px}
+#base{max-width:100%}.ctl>label{max-width:100%;min-width:0}
+/* B28: the phone header keeps one height across months: the date box is as wide as the widest "Nº May 1909", and the
+   title is set a size smaller so it stays on one line beside it */
+@media(max-width:860px){h1{font-size:18.5px}#yr{font-size:32px;text-align:right}.serial{min-width:100px}}
+@media(min-width:861px){.roster td:nth-child(2),.roster td:nth-child(4){min-width:5.6em}}  /* B27: the Length column fits the desktop panel */

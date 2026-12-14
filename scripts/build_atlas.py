@@ -12,7 +12,8 @@ def parse_date(raw):
     if not s: return d
     t = s.lower()
     by = t.startswith('by '); circa = bool(re.match(r'^(c\.|ca\.?|circa|about)\s*', t)) or '(c.' in t
-    iso = re.findall(r'(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?', t)
+    # (?!\d): a year range "1890-1898" is two years, not 1890 with month "18" (third visual review, B2)
+    iso = re.findall(r'(\d{4})(?:-(\d{2})(?!\d))?(?:-(\d{2})(?!\d))?', t)
     iso = [(int(y), int(m) if m and 1 <= int(m) <= 12 else None, int(dd) if dd and m and 1 <= int(m) <= 12 and 1 <= int(dd) <= 31 else None) for y, m, dd in iso if 1860 <= int(y) <= 1980]
     if not iso: return d
     def lo(x): y, m, dd = x; return f"{y:04d}-{m or 1:02d}-{dd or 1:02d}"

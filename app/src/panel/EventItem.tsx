@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 /** Optional text marker (the full timeline wraps search matches in <mark>); identity elsewhere. */
 type Mark = (s: string) => ReactNode;
 const plain: Mark = s => s;
@@ -81,8 +81,9 @@ function LinkRow({ label, items, onLink }: { label: string; items: { id: string;
   const shown = all ? items : items.slice(0, 4);
   return (
     <div className="meta ev-links"><span className="lbl">{label}</span>{' '}
-      {shown.map((x, i) => <span key={x.id}>{i ? ' · ' : ''}<button className="lnk" onClick={() => onLink(x.id)}>{x.label}</button></span>)}
-      {items.length > 4 && <> · <button className="lnk more" aria-expanded={all} onClick={() => setAll(a => !a)}>{all ? 'fewer' : `+${items.length - 4} more`}</button></>}
+      {/* the separator ends the item before it, in one unbreakable span, so a wrapped list never starts a line with "·" (B19) */}
+      {shown.map((x, i) => <Fragment key={x.id}><span><button className="lnk" onClick={() => onLink(x.id)}>{x.label}</button>{i < shown.length - 1 || items.length > 4 ? '\u00a0·' : ''}</span>{' '}</Fragment>)}
+      {items.length > 4 && <><button className="lnk more" aria-expanded={all} onClick={() => setAll(a => !a)}>{all ? 'fewer' : `+${items.length - 4} more`}</button></>}
     </div>
   );
 }

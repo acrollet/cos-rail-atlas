@@ -46,7 +46,9 @@ export interface PlaceView {
   summary: string; basisShort: string;
 }
 export interface EventView {
-  id: string; dateRaw: string; t0: number | null; line: string; where: string; verb: string;
+  id: string; dateRaw: string; t0: number | null;
+  /** last month of a span written "1919-1925" (the event held through those years); t0 otherwise (third visual review, B2) */
+  t1: number | null; line: string; where: string; verb: string;
   confidence: string; checked: string; url: string | null; cite: string; rights: string | null;
   text: string; segments: string[]; places: string[]; scope: Scope; clip: string | null;
   /** reader-facing parts (owner feedback 2026-12-13): headline, plain-language type tag, readable date with its
@@ -185,7 +187,9 @@ function passengersChart(s: Series, title: string, place: string): ChartView | n
 }
 
 export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollection, models: ModelInfo[], schematics: Schematic[] = [], labels: StreetLabel[] = [], ends: OpenEnd[] = []): View {
-  A = { ...A, services: (A.services || []).map(sv => ({ ...sv, cite: tidyCite(sv.cite), days: tidyDays(sv.days) })) };
+  A = { ...A, services: (A.services || []).map(sv => ({ ...sv, cite: readerClean(sv.cite), days: tidyDays(sv.days), placeNote: INFERRED_PLACE[`${sv.operator_name}|${sv.place}`] })) };
+  // an entity id in reader text ("seg:drg-manitou") reads as the name of the line or place (third visual review, B7)
+  const nameIds = (t: string | null | undefined) => (t || '').replace(/\b(seg|place):[\w-]+/g, id => A.segments[id]?.line_name ?? A.places[id]?.name ?? 'a recorded line');
   const opName = (id: string) => A.operators[id]?.name ?? id;
   // the catalogue's review date is bookkeeping (GOAL-4 A1)
   const rights = (id: string | null) => (id ? (A.sources[id]?.rights ?? null)?.replace(/;\s*rights review 20\d\d-\d\d-\d\d/g, '') ?? null : null);
@@ -214,7 +218,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       positionConfidence: p.position_confidence, location: p.location_text, source: p.source_note,
       operators: (p.operators || []).map(o => ({ name: opName(o.id), from: o.from, to: o.to, source: tidyCite(o.source) })),
       footprint: p.footprint ?? null,
-      fromRaw: p.valid_from.raw, toRaw: p.valid_to.raw, estimated: p.date_estimated ?? [], dateBasis: p.date_basis ?? '',
+      fromRaw: p.valid_from.raw, toRaw: p.valid_to.raw, estimated: p.date_estimated ?? [], dateBasis: nameIds(p.date_basis),
       loopUnknown: LOOP_UNKNOWN.test([p.position_confidence, p.location_text, p.source_note].join(' ')),
       summary: p.summary ?? '', basisShort: p.basis_short ?? '',
     };
@@ -229,8 +233,8 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
     let sc: string = e.scope || (g.length ? (g.every(x => steam.has(x)) ? 'steam' : 'streetcar') : p.length ? (p.every(railPlace) ? 'steam' : 'streetcar') : 'other');
     sc = ({ 'system-wide': 'system', 'steam-other': 'steam', unresolved: 'streetcar' } as Record<string, string>)[sc] ?? sc;
     events[e.id] = {
-      id: e.id, dateRaw: e.date.raw, t0: mon(e.date), line: e.line_name, where: tidyList(e.where), verb: tidyVerb(e.verb),
-      confidence: e.confidence, checked: e.checked, url: e.source_url, cite: tidyCite(e.cite), rights: rights(e.source),
+      id: e.id, dateRaw: e.date.raw, t0: mon(e.date), t1: /^\d{4}\s*[-–]\s*\d{4}$/.test((e.date.raw || '').trim()) ? mon(e.date, true) : mon(e.date), line: e.line_name, where: tidyList(e.where), verb: tidyVerb(e.verb),
+      confidence: e.confidence, checked: e.checked, url: e.source_url, cite: readerClean(nameIds(e.cite)), rights: rights(e.source),
       text: tidyText(e.text), segments: g, places: p, scope: sc as Scope, clip: clip[e.id] ?? null,
       headline: e.headline || `${e.line_name}: ${tidyVerb(e.verb)}`, tag: eventTag(e.verb), dateText: readDate(e.date), ...withCheck(readerBody(tidyText(e.text)), e),
       researchNote: e.research_note ?? '',
@@ -279,7 +283,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
     const sn = (snaps[r.snapshot] ??= { snapshot: r.snapshot, t: mon({ from: r.snapshot, to: r.snapshot, precision: 'day', raw: r.snapshot }) ?? 0, label: r.snapshot_label, routes: [] });
     routes[r.id] = {
       id: r.id, name: r.name, mode: r.mode, snap: sn.t, snapshot: r.snapshot, label: r.snapshot_label, headway: r.headway,
-      source: r.source, url: r.source_url, page: r.page, notes: r.notes, segs: r.segments.map(l => l.id),
+      source: tidyCite(r.source), url: r.source_url, page: r.page ? tidyCite(r.page) : r.page, notes: r.notes, segs: r.segments.map(l => l.id),
       color: ROUTE_COLORS[sn.routes.length % ROUTE_COLORS.length], services: r.services.map(id => svcById[id]).filter(Boolean),
       summary: r.summary ?? '', basisShort: r.basis_short ?? '',
     };
@@ -305,12 +309,34 @@ export function nearestSnapshot(v: View, t: number): Snapshot | null {
   return n && Math.abs(n.t - t) <= SNAPSHOT_WINDOW ? n : null;
 }
 
+/** How far a timetable lies from the slider date, in words: "" within half a year, "8 months", "2 years". */
+export function gapWords(months: number): string {
+  const m = Math.abs(months);
+  if (m < 6) return '';                 // within half a year: the timetable of that season (visual review 2, B6)
+  if (m < 12) return `${m} months`;
+  const y = Math.round(m / 12);
+  return `${y} year${y > 1 ? 's' : ''}`;
+}
+/** Timetable rows placed at a depot the timetable does not name (third visual review, B14; wording decided by the
+ *  overnight run of 2026-12-14, the owner may change it): the 1939 Official Guide prints "Rock Island station" with no
+ *  address; the row is drawn at the joint Rio Grande depot. */
+export const INFERRED_PLACE: Record<string, string> = {
+  'CRI&P|place:drg-depot': 'probably the joint D&RG depot (inferred from the 1900 and 1907 Sanborn maps; the 1939 guide gives no address)',
+};
 /** Month index of a service's timetable date. */
 /** A raw date as read: a range written "1910-07-21/1910-07-28" reads "between 1910-07-21 and 1910-07-28" (visual review 2, B28). */
 export const rawDate = (r: string | null | undefined) => (r || '').replace(/(\d{4}(?:-\d\d){0,2})\/(\d{4}(?:-\d\d){0,2})/g, 'between $1 and $2');
 /** "in use" text for a segment: a missing end says that no end date is recorded, not "to ?". */
-export const lifeText = (from: string | null | undefined, to: string | null | undefined) =>
-  to ? `${rawDate(from) || 'date unknown'} to ${rawDate(to)}` : `from ${rawDate(from) || 'an unknown date'}; no end date recorded`;
+/** A raw date as words ("1890-06-22/1890-10" reads "between 22 Jun 1890 and Oct 1890"); empty for none (third visual review, B17). */
+export const rawWords = (r: string | null | undefined) => ((r || '').trim() ? readDate({ raw: (r || '').trim() } as AtlasDate) : '');
+/** The whole "in use" phrase: dates in words; an opening known only between two dates is not stacked onto the
+ *  closing ("between ... and ... to ..." read as one range, third visual review B17). */
+export const lifeText = (from: string | null | undefined, to: string | null | undefined) => {
+  const f = rawWords(from), t = rawWords(to);
+  if (!t) return `in use from ${f || 'an unknown date'}; no end date recorded`;
+  if (/^between /.test(f)) return `opened ${f}; in use to ${t}`;
+  return `in use ${f || 'from an unknown date'} to ${t}`;
+};
 /** Plain words for the public-domain basis codes of the media manifest. */
 export const PD_LABEL: Record<string, string> = {
   'published-before-1931': 'public domain (published before 1931)',
@@ -324,10 +350,12 @@ export const tidyCite = (c: string | null | undefined) => (c || '')
   .replace(/,?\s*IMG_\d+/g, '').replace(/;\s*place row\b/g, '')
   .replace(/\(OCR,\s*/g, '(').replace(/\s*\(OCR\)|,\s*OCR\b/g, '')
   .replace(/\s*\((?:[a-z]+-)+[a-z]?\d{4}\)/g, '')   // catalogue ids such as (route-photos-0017), GOAL-4 A1
-  .replace(/\bp\.(\d+)x\b/g, 'p.$1? (last digit not legible)').trim();
+  .replace(/\bp\.(\d+)x\b/g, 'p.$10–$19')        // a page whose last digit is not legible: the range it lies in
+  .replace(/\s*\(checked\)/g, '').replace(/\s*\(\s*\)/g, '')   // a check mark and empty brackets (third visual review, B15, B23)
+  .replace(/[\s;,]+$/, '').trim();
 /** GOAL-4 A1: research-process text (check dates, OCR, photo file numbers, file and script names, research passes).
  *  The same list is the deny-list of the parity check (tests/parity.py, READER_DENY). */
-export const RESEARCH_RE = /verification 20\d\d|page-checked|checked 20\d\d|\bpass ?\d\b|\bOCR\b|IMG_\d+|\b[\w.-]+\.(?:csv|py|jpe?g|png|json|geojson|md)\b|scripts\/|traced 20\d\d|202[5-9]-\d\d-\d\d|\bloops pass\b|theme[- ]mining|duplicate row|phase-?[12]\b/i;
+export const RESEARCH_RE = /verification 20\d\d|page-checked|checked 20\d\d|\bpass ?\d\b|\bOCR\b|IMG_\d+|\b[\w.-]+\.(?:csv|py|jpe?g|png|json|geojson|md|pdf)\b|scripts\/|traced 20\d\d|202[5-9]-\d\d-\d\d|\bloops pass\b|theme[- ]mining|duplicate row|phase[- ]?\d\b|media\/local|\bresearch\/|via research|\bplace row\b|\b(?:seg|place|evt|rt|media):[a-z0-9]/i;
 /** Text a reader sees in a panel outside the research-notes disclosure, with research bookkeeping taken out: "page-checked"
  *  as a word goes, a bracket or sentence that still carries bookkeeping is dropped. The full text stays behind the disclosure. */
 export function readerClean(t: string | null | undefined): string {
@@ -348,7 +376,11 @@ export const serviceT = (sv: Service) => mon(sv.effective) ?? 0;
 export function timetableT(g: Service[]): number {
   const rank = (sv: Service) => ({ day: 3, month: 2, range: 1, year: 0 } as Record<string, number>)[sv.effective?.precision ?? ''] ?? 0;
   const best = Math.max(...g.map(rank));
-  return Math.min(...g.filter(sv => rank(sv) === best).map(serviceT));
+  // the month most of those rows carry (a branch table of March in a November Official Guide does not move it to March;
+  // third visual review, B13); the earliest such month on a tie
+  const ms = g.filter(sv => rank(sv) === best).map(serviceT), n = new Map<number, number>();
+  for (const m of ms) n.set(m, (n.get(m) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
 }
 
 /** The name a street label shows in year y: a historic name whose dates include y, else today's name. */
@@ -362,7 +394,7 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 /** "1891-12-31" -> "31 Dec 1891", "1902-03" -> "Mar 1902", "1888" -> "1888". */
 export function fmtIso(iso: string): string {
   const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(iso.trim());
-  if (!m) return iso;
+  if (!m || (m[2] && !(Number(m[2]) >= 1 && Number(m[2]) <= 12))) return iso;
   const mo = m[2] ? MON[Number(m[2]) - 1] : '';
   return m[3] ? `${Number(m[3])} ${mo} ${m[1]}` : mo ? `${mo} ${m[1]}` : m[1];
 }
@@ -370,11 +402,12 @@ export function fmtIso(iso: string): string {
 export function readDate(d: AtlasDate): string {
   const raw = (d.raw || '').trim();
   if (!raw) return 'undated';
-  const iso: string[] = raw.match(/\d{4}(?:-\d{2}){0,2}/g) ?? [];
+  // (?!\d): "1890-1898" is a span of two years, not 1890 with a month "18" (third visual review, B2)
+  const iso: string[] = raw.match(/\d{4}(?:-\d{2}(?!\d)){0,2}/g) ?? [];
   if (!iso.length) return raw;
   const t = raw.toLowerCase();
-  const rest = raw.replace(/\d{4}(?:-\d{2}){0,2}/g, '').replace(/^(by|c\.|ca\.?|circa|about)\s*/i, '').replace(/[\s/–-]+/g, ' ').trim();
-  if (rest && !/^(to|and)$/i.test(rest)) return raw.replace(/\d{4}(?:-\d{2}){0,2}/g, x => fmtIso(x));   // free text such as "Dec 23 (c.1926-27)"
+  const rest = raw.replace(/\d{4}(?:-\d{2}(?!\d)){0,2}/g, '').replace(/^(by|c\.|ca\.?|circa|about)\s*/i, '').replace(/[\s/–-]+/g, ' ').trim();
+  if (rest && !/^(to|and)$/i.test(rest)) return raw.replace(/\d{4}(?:-\d{2}(?!\d)){0,2}/g, x => fmtIso(x));   // free text such as "Dec 23 (c.1926-27)"
   if (t.startsWith('by ')) return 'by ' + fmtIso(iso[iso.length - 1]);
   if (/^(c\.|ca\.?|circa|about)/.test(t)) return 'about ' + iso.map(fmtIso).join(' to ');
   if (iso.length > 1) return raw.includes('/') ? `between ${fmtIso(iso[0])} and ${fmtIso(iso[1])}` : `${fmtIso(iso[0])} to ${fmtIso(iso[iso.length - 1])}`;
@@ -416,6 +449,8 @@ export function readerBody(text: string): { body: string; dateNote: string; chec
   body = body.replace(/(?:^|(?<=[.;]\s))Stated as ([^.;]*?)(?:\s*\(([^)]*)\))?(?:[.;]|$)/g, (_m, a: string, b: string) => { dateNote = `stated as ${a.trim()}${b ? ' (' + b.trim() + ')' : ''}`; return ''; });
   body = body.replace(/(?:^|(?<=[.;]\s))[^.;]*\b(?:event (?:'[^']*' )?(?:used|recorded as)|outside the schema list|event outside the schema)[^.;]*[.;]?/gi, '');
   body = body.replace(/\s{2,}/g, ' ').replace(/^[\s;,.|]+|[\s;,|]+$/g, '').trim();
+  body = body.replace(/^(?:text|lines?|notes?|quote)\s*:\s*/i, '');   // a field label left at the start (third visual review, B22)
+  body = body ? body[0].toUpperCase() + body.slice(1) : body;
   return { body, dateNote, checkedOn, checkedHow };
 }
 /** One short phrase for a source's rights. */

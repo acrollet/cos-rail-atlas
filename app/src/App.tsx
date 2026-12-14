@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { loadView, type View } from './data/load';
 import { T0, T1, yearOf, hasMonthlyEvents, nearestSnapshot, type Scope } from './data/derive';
-import { MapView, legacyHash, type Base, type MapPos } from './map/MapView';
+import { MapView, legacyHash, nearestTopo, topoEdition, type Base, type MapPos } from './map/MapView';
 
 /** Decade cells of the punch strip (the timeline), 1871 to 1971. */
 const DECADES = [1870, 1880, 1890, 1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970];
@@ -32,6 +32,19 @@ export const intoLife = (x: number, o: { a: number; b: number }) =>
   x < o.a ? Math.min(Math.max(o.a, T0), T1) : x > o.b ? Math.min(Math.max(o.b, T0), T1) : x;
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+/** A photo's camera position outside the atlas's map box, in words (distance and direction from downtown Colorado
+ *  Springs, Tejon and Pikes Peak); null when it is inside (third visual review, A8). */
+function outsideWords(view: View, p: { lat: number; lon: number; confidence: string }): string | null {
+  const bx = view.layers.box;
+  if (!bx || (p.lon >= bx[0][0] && p.lon <= bx[1][0] && p.lat >= bx[0][1] && p.lat <= bx[1][1])) return null;
+  const c: [number, number] = [-104.8235, 38.83381];
+  const km = distM(c, [p.lon, p.lat]) / 1000;
+  const dx = (p.lon - c[0]) * Math.cos((c[1] * Math.PI) / 180), dy = p.lat - c[1];
+  const brg = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
+  const dir = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(brg / 45) % 8];
+  return `about ${Math.round(km)} km ${dir} of downtown Colorado Springs`;
+}
+
 export function App() {
   const init = useMemo(() => readHash(location.hash), []);
   const [view, setView] = useState<View | null>(null);
@@ -39,7 +52,9 @@ export function App() {
   const [t, setT] = useState(init.t ?? 1907 * 12 + 6);
   const [base, setBase] = useState<Base>(init.base ?? 'roads');
   const rideInit = init.view === 'ride' && init.sel?.startsWith('rt:') ? init.sel : null;
-  const [sel, setSel] = useState<string | null>(rideInit ? null : init.sel ?? null);
+  // a photo named in the link (sel=media:...) opens its viewpoint once the data is loaded (third visual review, B32)
+  const vpInit = init.sel?.startsWith('media:') ? init.sel : null;
+  const [sel, setSel] = useState<string | null>(rideInit || vpInit ? null : init.sel ?? null);
   const [tab, setTab] = useState<Tab>(tabOf(init.view));
   const [rideRoute, setRideRoute] = useState<string | null>(rideInit);
   const [rideStep, setRideStep] = useState((init.step ?? 1) - 1);
@@ -59,6 +74,13 @@ export function App() {
   const [jump, setJump] = useState<MapPos | null>(null);
   const [vp, setVp] = useState<string | null>(null);   // photo viewpoint: the photo whose camera position the map stands at
   const vpOpener = useRef<HTMLElement | null>(null);
+  const [vpAsk, setVpAsk] = useState<string | null>(vpInit);   // a photo named in a link, opened once the data is loaded
+  // the date and map position before a viewpoint opened, restored when it is left (third visual review, A9)
+  const vpBack = useRef<{ t: number; pos: MapPos | null } | null>(null);
+  const tNow = useRef(t), posNow = useRef<MapPos | null>(pos);
+  tNow.current = t; posNow.current = pos;
+  // a short notice over the map (a followed vehicle that left the map, A2)
+  const [mapNote, setMapNote] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
   // a day at the depot: the clock (minutes after midnight; null = the first printed time), its play state and live text
   const [clock, setClock] = useState<number | null>(init.clock ?? null);
@@ -72,6 +94,8 @@ export function App() {
   // selection history (owner feedback 2026-12-13 21:11): the current selection, and whether the next link write pushes
   const selRef = useRef(sel); selRef.current = sel;
   const pushSel = useRef(false);
+  // a click on the header's Map or Timeline link makes its own history entry, so Back returns to the view before (B31)
+  const pushNav = useRef(false);
   const clearSel = useCallback(() => {
     setSel(null);
     requestAnimationFrame(() => (document.querySelector('#side [role=tab][aria-selected=true]') as HTMLElement | null)?.focus());
@@ -100,7 +124,9 @@ export function App() {
       if (h.t != null) setT(h.t);
       if (h.base) setBase(h.base);
       const rr = h.view === 'ride' && h.sel?.startsWith('rt:') ? h.sel : null;
-      setSel(rr ? null : h.sel ?? null);
+      const mv = h.sel?.startsWith('media:') ? h.sel : null;
+      setSel(rr || mv ? null : h.sel ?? null);
+      if (mv) setVpAsk(mv);
       setTab(tabOf(h.view));
       if (rr) { setRideRoute(rr); setRideStep((h.step ?? 1) - 1); }
       if (h.view === 'field' && h.pt) setHere({ lat: h.pt[0], lon: h.pt[1], source: 'link' });
@@ -133,7 +159,9 @@ export function App() {
     const continuous = !!prev && prev.rest === lastHash.current.rest && !played.current;
     played.current = false;
     // a selection opened by a click from no selection gets its own history entry, so Back undoes it
-    if (pushSel.current && sel) { pushSel.current = false; pushHash(h); } else setHash(h, continuous);
+    if (pushSel.current && sel) { pushSel.current = false; pushHash(h); }
+    else if (pushNav.current) { pushNav.current = false; pushHash(h); }
+    else setHash(h, continuous);
   }, [t, tab, pos, sel, base, model, routeMode, rideRoute, rideStep, here, clock, day, ck, playing, dayPlaying, tlOpen, tl]);
 
   // a day at the depot plays continuously at the chosen speed (clock minutes a second), drawn every frame from a
@@ -185,11 +213,19 @@ export function App() {
       if (id && dayScene) {
         const r = dayScene.runs.find(x => x.id === id);
         if (r && kit) setDaySaid(`Following ${kit.kindWord[r.kind].toLowerCase()} ${r.label}. Press Escape or Stop following to leave.`);
-      } else if (prev) setDaySaid(why === 'gone' ? 'The followed vehicle has left the map; following stopped.' : 'Stopped following.');
+        setMapNote(null);
+      } else if (prev) {
+        setDaySaid(why === 'gone' ? 'The followed vehicle has left the map; following stopped.' : 'Stopped following.');
+        // a vehicle that runs off the map ends following with a visible notice; the map goes back to where it was (A2)
+        if (why === 'gone') {
+          const r = dayScene?.runs.find(x => x.id === prev);
+          setMapNote(`${r && kit ? `${kit.kindWord[r.kind]} ${r.label}` : 'The followed vehicle'} has run off the edge of the map, so following stopped. The map is back where it was before following.`);
+        }
+      }
       return id;
     });
   }, [dayScene, kit]);
-  useEffect(() => { if (!dayScene) setFollow(null); }, [dayScene]);
+  useEffect(() => { if (!dayScene) { setFollow(null); setMapNote(null); } }, [dayScene]);
   useEffect(() => {
     if (!follow) return;
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onFollow(null); } };
@@ -274,16 +310,28 @@ export function App() {
     if (!p) return;
     vpOpener.current = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
     setPlaying(false);
+    if (!vpBack.current) vpBack.current = { t: tNow.current, pos: posNow.current };
     // move the date into the photograph's years so its pin is drawn
     setT(x => (x < p.a * 12 || x > p.b * 12 + 11 ? Math.min(Math.max((p.a + 5) * 12 + 6, T0), T1) : x));
     setVp(id);
   }, [view]);
   const closeVp = useCallback(() => {
     setVp(null);
+    // back to the date and the map position from before the viewpoint (third visual review, A9)
+    const b = vpBack.current; vpBack.current = null;
+    if (b) { setT(b.t); if (b.pos) setJump({ ...b.pos }); }
     const o = vpOpener.current; vpOpener.current = null;
     if (o && document.contains(o) && o.offsetParent) o.focus(); else (document.querySelector('#vp-list summary') as HTMLElement | null)?.focus();
   }, []);
 
+  // a photo named in the link opens its viewpoint (B32); one without a camera position leaves the map at the link's date
+  useEffect(() => { if (view && vpAsk) { if (view.photos.some(p => p.id === vpAsk)) openVp(vpAsk); setVpAsk(null); } }, [view, vpAsk, openVp]);
+  // a ride link's step past the last step is written back as the last step (third visual review, A17)
+  useEffect(() => {
+    if (!view || !rideRoute) return;
+    const n = rideSteps(view, rideRoute).length;
+    if (n && rideStep > n - 1) setRideStep(n - 1);
+  }, [view, rideRoute, rideStep]);
   if (err) return <p className="meta" style={{ padding: 20 }}>Could not load the atlas data: {err}</p>;
   if (!view) return <p className="meta" style={{ padding: 20 }}>Loading the atlas…</p>;
 
@@ -295,7 +343,11 @@ export function App() {
   const goodOn = sel ? (view.segs[sel]?.name ?? view.places[sel]?.name ?? view.routes[sel]?.name ?? null) : null;
   return (<>
     {tlOpen && <Suspense fallback={<div id="tl" className="tl"><p className="meta" style={{ padding: 20 }} role="status">Loading the timeline…</p></div>}>
-      <Timeline view={view} state={tl} onState={onTl} onMap={() => setTlOpen(false)} /></Suspense>}
+      <Timeline view={view} state={tl} onState={onTl} onMap={() => {
+        // back to the map in a history entry of its own; focus goes to the header's Map link, not the page (B11, B31)
+        pushNav.current = true; setTlOpen(false);
+        requestAnimationFrame(() => (document.querySelector('#app nav.views a[aria-current]') as HTMLElement | null)?.focus());
+      }} /></Suspense>}
     <AboutHost />
     <div id="app" className={[sheetOpen ? 'sheet-open' : '', vp ? 'vp-open' : ''].join(' ').trim() || undefined}
       style={tlOpen ? { visibility: 'hidden' } : undefined} aria-hidden={tlOpen || undefined}>
@@ -304,13 +356,15 @@ export function App() {
           <div className="band-title">
             <h1>Colorado Springs passenger rail atlas<small>Streetcars, steam, cog and incline · 1871–1971</small></h1>
             <div className="band-links">
-              <nav className="views" aria-label="Views"><a href="#view=map" aria-current="page" onClick={e => e.preventDefault()}>Map</a><a href="#view=timeline" onClick={e => { e.preventDefault(); setTlOpen(true); }}>Timeline</a></nav>
+              <nav className="views" aria-label="Views"><a href="#view=map" aria-current="page" onClick={e => e.preventDefault()}>Map</a><a href="#view=timeline" onClick={e => {
+                // the timeline opens at the map's year, in its own history entry (third visual review, B31)
+                e.preventDefault(); pushNav.current = true; setTl(x => ({ ...x, id: `year:${y}` })); setTlOpen(true); }}>Timeline</a></nav>
               <AboutButton />
             </div>
           </div>
           <div className="ctl">
             <label>Base <select id="base" aria-label="Base layer" value={base} onChange={e => setBase(e.target.value as Base)}>
-              <option value="roads">Modern streets</option><option value="topo">USGS topo (nearest edition)</option><option value="sanborn">Sanborn 1907 sheets</option>
+              <option value="roads">Modern streets</option><option value="topo">{view.layers.topo.length ? `USGS topo ${topoEdition(nearestTopo(view, t))} (nearest edition)` : 'USGS topo (nearest edition)'}</option><option value="sanborn">Sanborn 1907 sheets</option>
             </select></label>
             {routeColours
               ? <span className="leg" id="leg-routes"><i className="rt" />lines in route colours (key in the panel); other track faded</span>
@@ -333,10 +387,11 @@ export function App() {
         onPick={(lat, lon) => { setHere({ lat, lon, source: 'map' }); setPicking(false); }}
         onFail={() => { if (new URLSearchParams(location.search).get('nofallback') === null) setTimeout(() => location.replace('atlas-leaflet.html' + legacyHash()), 1200); }}
         viewpoint={vp ? view.photos.find(p => p.id === vp) ?? null : null} onViewpoint={openVp} dayMarks={dayMarks}
-        day={dayScene && kit ? { kit, scene: dayScene, clock: clockF, animate: dayPlaying && !reducedMotion(), minute: ck, follow, onFollow } : null}>
+        day={dayScene && kit ? { kit, scene: dayScene, clock: clockF, animate: dayPlaying && !reducedMotion(), minute: ck, follow, onFollow } : null}
+        notes={mapNote ? <p className="map-note" id="follow-gone" role="status">{mapNote} <button type="button" className="lnk" onClick={() => setMapNote(null)}>Close this notice</button></p> : null}
+        legend={dayScene && kit ? <kit.DayLegend scene={dayScene} follow={follow ? dayScene.runs.find(r => r.id === follow)?.label ?? null : null} onStop={() => onFollow(null)} /> : null}>
         <ViewpointList photos={view.photos} onPick={openVp} />
-        {dayScene && kit && <kit.DayLegend scene={dayScene} follow={follow ? dayScene.runs.find(r => r.id === follow)?.label ?? null : null} onStop={() => onFollow(null)} />}
-        {vp && view.photos.find(p => p.id === vp) && <ViewpointCard photo={view.photos.find(p => p.id === vp)!} onClose={closeVp} />}
+        {vp && view.photos.find(p => p.id === vp) && <ViewpointCard photo={view.photos.find(p => p.id === vp)!} onClose={closeVp} outside={outsideWords(view, view.photos.find(p => p.id === vp)!)} />}
       </MapView>
       <div id="sheet" className={sheetOpen ? 'open' : ''}>
       <button id="sheet-handle" aria-expanded={sheetOpen} aria-controls="side" onClick={() => setSheetOpen(o => !o)}>{sheetOpen ? 'Show more map' : 'Show more of the panel'}</button>

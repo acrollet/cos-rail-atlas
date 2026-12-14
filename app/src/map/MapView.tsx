@@ -18,6 +18,7 @@ function sheetCover(m: MLMap): number {
 }
 /** Route casing: every route colour is drawn on a white edge, so it keeps at least 3:1 contrast on any base layer. */
 export const CASING = '#fff6f0';
+const CREDIT = 'Roads: US Census TIGER 2024, shown from their subdivision plat year (City of Colorado Springs; approximate). Overlays: USGS, Library of Congress (Sanborn). Curve shapes at street corners are drawn to a nominal radius, not surveyed.';
 
 export type Base = 'roads' | 'topo' | 'sanborn';
 export interface MapPos { lat: number; lon: number; zoom: number }
@@ -50,6 +51,9 @@ interface Props {
   day?: { kit: DayKit; scene: DayScene; clock: { current: number }; animate: boolean; minute: number; follow: string | null;
     onFollow: (id: string | null, why?: string) => void } | null;
   children?: ReactNode;   // overlays drawn over the map (viewpoint card)
+  /** notices and the Day legend, stacked at the map's lower left above the credit bar (third visual review, A1) */
+  notes?: ReactNode;
+  legend?: ReactNode;
 }
 /** A depot with activity at the day view's clock minute; drawn at the depot only, never between depots. */
 export interface DayMark { id: string; lon: number; lat: number; name: string; kind: 'arrives' | 'departs' | 'stands' | 'mixed'; label: string }
@@ -87,9 +91,24 @@ function showOverlay(m: MLMap, o: Overlay, on: boolean) {
 }
 const inTime = (t: number): ExpressionSpecification => ['all', ['<=', ['get', 'a'], t], ['>=', ['get', 'b'], t]];
 
-function nearestTopo(view: View, t: number) {
+export function nearestTopo(view: View, t: number) {
   const y = yearOf(t);
   return view.layers.topo.reduce((a, b) => (Math.abs(b.year - y) < Math.abs(a.year - y) ? b : a), view.layers.topo[0]);
+}
+const MO3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** The topo edition's name for readers: "1909", or "1893–94" where a later sheet fills part of it (third visual review, A3). */
+export function topoEdition(o: { year: number; sheets?: number[] }): string {
+  const more = (o.sheets ?? []).filter(y => y !== o.year);
+  return more.length ? `${o.year}–${String(Math.max(...more)).slice(2)}` : String(o.year);
+}
+/** What the topo base shows at date t, for the credit and the note over the map. */
+export function topoCredit(view: View, t: number): { short: string; long: string } | null {
+  if (!view.layers.topo.length) return null;
+  const o = nearestTopo(view, t), ed = topoEdition(o), y = yearOf(t);
+  const more = (o.sheets ?? []).filter(x => x !== o.year);
+  const base = `USGS 1:${o.scale.toLocaleString('en-US')} topographic map, ${ed} edition${more.length ? ` (the ${more.join(', ')} Pikes Peak sheet west of 105° W)` : ''}`;
+  const when = y !== o.year ? ` Map printed in ${o.year}; lines drawn are for ${MO3[t % 12]} ${y}.` : '';
+  return { short: `Base: USGS topo, ${ed} edition.${when}`, long: `Topo base: ${base}.${when}` };
 }
 
 /** The prototype's hash form (#y=&m=&sel=&layer=), for the Leaflet fallback page. */
@@ -102,7 +121,11 @@ export function legacyHash(): string {
   return parts.length ? '#' + parts.join('&') : '';
 }
 
-export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onEmpty, onFail, routesSnap = null, rideRoute = null, focusSeg = null, here = null, picking = false, onPick, viewpoint = null, onViewpoint, dayMarks = null, day = null, children }: Props) {
+export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onEmpty, onFail, routesSnap = null, rideRoute = null, focusSeg = null, here = null, picking = false, onPick, viewpoint = null, onViewpoint, dayMarks = null, day = null, children, notes = null, legend = null }: Props) {
+  const attrib = useRef<maplibregl.AttributionControl | null>(null);
+  const preFollow = useRef<{ center: [number, number]; zoom: number } | null>(null);
+  // the left edge of the map is in view while a topo edition with a blank strip there is shown (A4)
+  const [westGap, setWestGap] = useState(false);
   const div = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const ready = useRef(false);
@@ -237,7 +260,13 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     m.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-left');
     const tilt = () => { if (m.getLayer('footprints-3d')) m.setLayoutProperty('footprints-3d', 'visibility', m.getPitch() > 10 ? 'visible' : 'none'); };
     m.on('pitchend', tilt); m.on('load', tilt);
-    m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Roads: US Census TIGER 2024, shown from their subdivision plat year (City of Colorado Springs; approximate). Overlays: USGS, Library of Congress (Sanborn). Curve shapes at street corners are drawn to a nominal radius, not surveyed.' }));
+    attrib.current = new maplibregl.AttributionControl({ compact: true, customAttribution: CREDIT });
+    m.addControl(attrib.current);
+    // the notes and the Day legend sit above the credit bar, whose height depends on the window width (A1)
+    const br = m.getContainer().querySelector('.maplibregl-ctrl-bottom-right');
+    const meas = () => { const h = br?.getBoundingClientRect().height ?? 0; m.getContainer().style.setProperty('--attrib-h', `${Math.ceil(h)}px`); };
+    if (br && typeof ResizeObserver === 'function') new ResizeObserver(meas).observe(br);
+    meas();
     // on a phone the credit starts folded behind its button, so it does not cover the strip of map above the punch strip
     if (window.matchMedia('(max-width: 860px)').matches) m.once('load', () => m.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
     const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
@@ -318,7 +347,10 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
         m.resize();
         // on a phone the panel is a sheet over the lower part of the map: keep the network above it
         const under = sheetCover(m);
-        m.fitBounds(HOME, { padding: { top: 20, left: 20, right: 20, bottom: 20 + under }, duration: 0 });
+        // the zoom and compass buttons cover the map's left edge: the opening view starts right of them (A14)
+        const tl = m.getContainer().querySelector('.maplibregl-ctrl-top-left')?.getBoundingClientRect(), cr = m.getContainer().getBoundingClientRect();
+        const left = tl && tl.width ? Math.max(20, Math.round(tl.right - cr.left) + 8) : 20;
+        m.fitBounds(HOME, { padding: { top: 20, left, right: 20, bottom: 20 + under }, duration: 0 });
       }
       // overlays are added when their base layer is first shown (GOAL-4 D4: no overlay image is requested at first load)
       ready.current = true;
@@ -361,11 +393,29 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       const topo = view.layers.topo.length ? nearestTopo(view, t) : null;
       for (const o of view.layers.topo) showOverlay(m, o, base === 'topo' && topo?.id === o.id);
       for (const o of view.layers.sanborn) showOverlay(m, o, base === 'sanborn');
+      // the credit names the topo edition on screen and the date the lines are drawn for (third visual review, A3)
+      const ac = attrib.current as unknown as { options: { customAttribution?: string }; _updateAttributions?: () => void } | null;
+      const tc = base === 'topo' ? topoCredit(view, t) : null;
+      if (ac) { const want = tc ? `${tc.long} ${CREDIT}` : CREDIT; if (ac.options.customAttribution !== want) { ac.options.customAttribution = want; ac._updateAttributions?.(); } }
       m.setPaintProperty('roads', 'line-opacity', base === 'topo' ? 0.3 : 1);   // modern streets fade over the old topo
       m.setPaintProperty('roads-undated', 'line-opacity', base === 'topo' ? 0.3 : 1);
     };
     if (ready.current) apply(); else m.once('atlas:ready', apply);
   }, [t, base, sel, view, routesSnap, rideRoute, focusSeg]);
+
+  // a topo edition that leaves a strip west of 105° W blank says so while that strip is in view (third visual review, A4)
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const check = () => {
+      const o = base === 'topo' && view.layers.topo.length ? nearestTopo(view, t) : null;
+      const u = o?.uncovered;
+      setWestGap(!!u && m.getBounds().getWest() < u[2] && m.getBounds().getSouth() < u[3] && m.getBounds().getNorth() > u[1]);
+    };
+    if (ready.current) check(); else m.once('atlas:ready', check);
+    m.on('moveend', check);
+    return () => { m.off('moveend', check); };
+  }, [t, base, view]);
 
   // ride the line: bring the current segment into view (no animation when the user asks for reduced motion)
   useEffect(() => {
@@ -409,7 +459,12 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     const f = followRef.current;
     if (f) {
       const v = L.find(f);
-      if (!v) { followRef.current = null; d.onFollow(null, 'gone'); m.fire('moveend'); }
+      if (!v) {
+        // the vehicle ran off the map: following stops with a notice (App), and the map goes back to where it was (A2)
+        followRef.current = null; d.onFollow(null, 'gone');
+        const b = preFollow.current; preFollow.current = null;
+        if (b) m.easeTo({ center: b.center, zoom: b.zoom, duration: reduced() ? 0 : 600 }); else m.fire('moveend');
+      }
       else {
         const p = m.project([v.lon, v.lat]), cv = m.getContainer(), under = sheetCover(m);
         const dx = p.x - cv.clientWidth / 2, dy = p.y - (cv.clientHeight - under) / 2;
@@ -505,10 +560,11 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     followRef.current = follow;
     if (!m) return;
     if (follow) {
+      if (!was) { const c = m.getCenter(); preFollow.current = { center: [c.lng, c.lat], zoom: m.getZoom() }; }
       const v = layer.current?.find(follow);
       if (v && m.getZoom() < 14.5) m.jumpTo({ zoom: 14.5 });
       frame();
-    } else if (was) m.fire('moveend');   // write the position once following stops
+    } else if (was) { preFollow.current = null; m.fire('moveend'); }   // write the position once following stops
   }, [follow, frame]);
   useEffect(() => () => { layer.current?.destroy(); layer.current = null; }, []);
 
@@ -552,6 +608,9 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
         vpWas.current = false;
         return;
       }
+      const bx = view.layers.box;
+      // a camera outside the map box: no fly to a blank edge; the card says where it is (third visual review, A8)
+      if (bx && (v.lon < bx[0][0] || v.lon > bx[1][0] || v.lat < bx[0][1] || v.lat > bx[1][1])) { src?.setData({ type: 'FeatureCollection', features: [] }); return; }
       vpWas.current = true;
       const cam: LonLat = [v.lon, v.lat];
       const fs: GeoJSON.Feature[] = [{ type: 'Feature', geometry: { type: 'Point', coordinates: cam }, properties: {} }];
@@ -664,7 +723,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
 
   useEffect(() => {
     const m = map.current;
-    if (jump && m) m.easeTo({ center: [jump.lon, jump.lat], zoom: jump.zoom, offset: [0, -sheetCover(m) / 2], duration: 0 });
+    if (jump && m) m.easeTo({ center: [jump.lon, jump.lat], zoom: jump.zoom, bearing: 0, pitch: 0, offset: [0, -sheetCover(m) / 2], duration: 0 });
   }, [jump]);
 
   // fit to the selection when asked (only when fitKey changes, not on every selection)
@@ -708,12 +767,29 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
   return (
     <div ref={div} id="map" role="region" aria-label="Map of rail lines for the chosen date. When the map has focus, arrow keys pan and plus and minus zoom; lines and places are also listed in the panel.">
       {children}
+      <MapStack view={view} t={t} base={base} westGap={westGap} notes={notes} legend={legend} />
       {failed && (
         <div className="nomap" role="status">
           <p><b>The map cannot draw here.</b> This browser did not start WebGL, which the map needs.</p>
           <p className="meta">The timeline, events, evidence, charts and roster still work. <a href={'atlas-leaflet.html' + legacyHash()}>Open the simpler map</a>, which does not need WebGL.</p>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Notes over the map's lower left, above the credit bar: the topo edition on screen and its blank strip (A3, A4), a
+ *  notice from the App (A2) and the Day legend (A1). */
+function MapStack({ view, t, base, westGap, notes, legend }: { view: View; t: number; base: Base; westGap: boolean; notes: ReactNode; legend: ReactNode }) {
+  const tc = base === 'topo' ? topoCredit(view, t) : null;
+  const o = base === 'topo' && view.layers.topo.length ? nearestTopo(view, t) : null;
+  if (!tc && !notes && !legend) return null;
+  return (
+    <div className="map-stack">
+      {tc && <p className="map-note" id="topo-note" data-edition={o?.year}>{tc.short}</p>}
+      {westGap && o && <p className="map-note" id="topo-gap"><b>No {o.year} sheet covers the blank strip west of 105° W.</b> The 1893 sheet is not shown there; the area is drawn on the 1893–94 map at dates up to 1901.</p>}
+      {notes}
+      {legend}
     </div>
   );
 }

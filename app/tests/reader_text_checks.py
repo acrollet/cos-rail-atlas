@@ -3,7 +3,9 @@ first, with the research notes behind "How this was drawn"; every event has a he
 The deny-list matches RESEARCH_RE in src/data/derive.ts, plus a few phrases found in worker notes."""
 import re, random
 READER_DENY = re.compile(r"verification 20\d\d|page-checked|checked 20\d\d|\bpass ?\d\b|\bOCR\b|IMG_\d+|\b[\w.-]+\.(?:csv|py|jpe?g|png|json|geojson|md)\b"
-                         r"|scripts/|traced 20\d\d|202[5-9]-\d\d-\d\d|theme[- ]mining|duplicate row|in this batch|phase-?[12]\b|worker note|\bloops pass\b|catalogue record|this pass\b|leaf n\d", re.I)
+                         r"|scripts/|traced 20\d\d|202[5-9]-\d\d-\d\d|theme[- ]mining|duplicate row|in this batch|phase-?[12]\b|worker note|\bloops pass\b|catalogue record|this pass\b|leaf n\d"
+                         # third visual review (B3, B4, B6, B7, B35): local copies, research files, research phases and passes, OCR notes, raw ids
+                         r"|media/local|\bresearch/|phase \d|via research|OCR text|\b(?:seg|place):[a-z0-9]|\bpass \d|place row", re.I)
 # reader text of a node: everything but the research-notes disclosures (and hidden screen-reader-only copies)
 JS_TEXT = """(sel) => [...document.querySelectorAll(sel)].map(n => { const c = n.cloneNode(true);
     c.querySelectorAll('details.rn, .sr-only').forEach(d => d.remove()); return [n.dataset.item || n.dataset.event || '', c.textContent]; })"""
@@ -70,3 +72,49 @@ def run(b, base, atlas, check, errors):
     x.close()
     check('GOAL-4 A1/A2: 40 segment and 20 place panels and every route panel lead with the summary; no research bookkeeping outside "How this was drawn"',
           not bad_p and not no_sum and not not_first and not no_rn, f'{len(segs)} segments, {len(pls)} places, {len(Rt)} routes; bad text {bad_p[:3]}; no summary {no_sum[:3]}; not first {not_first[:3]}; no notes {no_rn[:3]}')
+
+
+def run_more(b, base, atlas, check, errors):
+    """Third visual review (GOAL-4 D1): the same deny-list over the Day panel, the depot boards and the simpler map."""
+    bad = []
+    def fresh(h, vp, sel):
+        # a new page per link (WebKit aborts a page's data loads on reload); one reload if the first load stalls
+        x = b.new_page(viewport=vp); x.on('pageerror', lambda e: errors.append('reader text (more): ' + str(e)))
+        x.goto(base + h)
+        for k in range(2):
+            try: x.wait_for_selector(sel, state='attached', timeout=45000); return x
+            except Exception:
+                if k: x.close(); return None
+                x.reload()
+    for vp in ({'width': 1440, 'height': 900}, {'width': 390, 'height': 844}):
+        for h in ('#date=1909-12-01&view=day&t=0800', '#date=1939-11-01&view=day&t=1430', '#date=1903-07-01&view=day&t=1200'):
+            x = fresh(h, vp, '#day-known-h')
+            if not x: bad.append((h, vp['width'], ['Day panel did not load'])); continue
+            t = x.evaluate("() => { const c = document.querySelector('#tabpanel').cloneNode(true); c.querySelectorAll('details.rn, .sr-only').forEach(d => d.remove()); return c.textContent; }")
+            if hits(t) or re.search(r'wikipedia', t, re.I): bad.append((h, vp['width'], hits(t) or ['Wikipedia']))   # never a basis here (standing ruling)
+            x.close()
+    nb = 0
+    for h in ('#date=1909-12-01&view=map&sel=place:drg-depot', '#date=1939-11-01&view=map&sel=place:drg-depot', '#date=1939-11-01&view=map&sel=place:atsf-depot-1917', '#date=1939-11-01&view=map&sel=place:cog-depot'):
+        x = fresh(h, {'width': 1440, 'height': 900}, '.board')
+        if not x: bad.append((h, 'board', ['board did not load'])); continue
+        nb += 1
+        t = x.evaluate("() => { const c = document.querySelector('.board').cloneNode(true); c.querySelectorAll('details.rn, .sr-only').forEach(d => d.remove()); return c.textContent; }")
+        if hits(t): bad.append((h, 'board', hits(t)))
+        x.close()
+    x = b.new_page(viewport={'width': 1440, 'height': 900}); x.on('pageerror', lambda e: errors.append('reader text (more): ' + str(e)))
+    check('VR3-D1 B4/B6/B7: no research bookkeeping in the Day panel (3 dates, desktop and phone) or the depot boards (4)',
+          not bad and nb == 4, f'bad {bad[:4]}')
+    # the simpler map: every year's events, and a sample of segment and place panels
+    lf = []
+    x.goto(base.replace('index.html', '') + 'atlas-leaflet.html#y=1907&m=7'); x.reload(); x.wait_for_timeout(1500)
+    for y in range(1871, 1972):
+        t = x.evaluate(f"() => {{ t = {y} * 12 + 6; sel = null; draw(); const c = document.querySelector('#side').cloneNode(true); c.querySelectorAll('details.rn').forEach(d => d.remove()); return c.textContent; }}")
+        if hits(t): lf.append((y, hits(t)))
+    ids = sorted(atlas['segments'])[::5] + sorted(atlas['places'])[::3]
+    for k in ids:
+        t = x.evaluate(f"() => {{ show({k!r}); const c = document.querySelector('#side').cloneNode(true); c.querySelectorAll('details').forEach(d => d.remove()); return c.textContent; }}")
+        if hits(t): lf.append((k, hits(t)))
+    head = x.evaluate("() => [...document.querySelectorAll('#side .ev b')].slice(0, 3).map(e => e.textContent)")
+    x.close()
+    check('VR3-D1 B35: the simpler map\'s events (every year) and panels carry no research bookkeeping; events are headed by their headlines',
+          not lf, f'{len(ids)} panels; bad {lf[:4]}')

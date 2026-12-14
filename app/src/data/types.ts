@@ -158,6 +158,8 @@ export interface Service {
   arr: string | null; dep: string | null; origin: string; origin_time: string; destination: string; dest_time: string;
   days: string; effective: AtlasDate; cite: string; note: string; place: string | null;
   timetable: string; timetable_url: string | null;
+  /** set by the app where the depot a row is placed at is inferred, not printed (third visual review, B14) */
+  placeNote?: string;
 }
 
 export interface RouteLink { id: string; source: string; note: string | null }
@@ -190,7 +192,11 @@ export interface Atlas {
 
 export interface Layers {
   /** one image (url) or, for an edition over warp_topo.py's size limit, 2 x 2 tiles in row order (north-west first), each with its bounds */
-  topo: { id: string; year: number; scale: number; bounds: [[number, number], [number, number]]; url?: string; tiles?: { url: string; bounds: [[number, number], [number, number]] }[] }[];
+  topo: { id: string; year: number; scale: number; bounds: [[number, number], [number, number]]; url?: string; tiles?: { url: string; bounds: [[number, number], [number, number]] }[];
+    /** the years of the sheets the edition is made of (the 1893 edition takes the 1894 Pikes Peak sheet west of 105° W) */
+    sheets?: number[];
+    /** [west, south, east, north] of the part of the box no sheet of this edition covers (blank on the map), or null */
+    uncovered?: [number, number, number, number] | null }[];
   sanborn: { id: string; bounds: [[number, number], [number, number]]; url: string }[];
   /** [[west, south], [east, north]]: the area every topo edition covers; the map is limited to it (owner request 2026-12-13) */
   box?: [[number, number], [number, number]];

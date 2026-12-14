@@ -64,7 +64,9 @@ export function Overview({ counts, from, to, lines, items, narrow, onRange, onJu
   const range = from === to ? `${from}` : `${from}–${to}`;
   const peak = counts.indexOf(max);
   return (
-    <section className="tl-ov" aria-labelledby="tl-ov-h">
+    // with the line bars shown, the histogram and the year axis start where the bars' track starts, so a bar reads on the
+    // axis above it (third visual review, B1); the chosen years are marked across the bars too
+    <section className={'tl-ov' + (narrow ? '' : ' has-lines')} aria-labelledby="tl-ov-h">
       <div className="tl-ov-head">
         <h2 id="tl-ov-h" className="tl-ov-t">{narrow ? 'Items per year' : 'Items per year (your filters) · drag to choose years'}</h2>
         <span className="tl-ov-r">Showing {range}</span>
@@ -86,6 +88,7 @@ export function Overview({ counts, from, to, lines, items, narrow, onRange, onJu
         <div className="tl-lines">
           <h3 className="sr-only">Each line's years in service; choose one to show only its items</h3>
           <ul>
+            {!(from === Y0 && to === Y1) && <li className="tl-lines-brush" aria-hidden="true" style={{ left: `calc(var(--tl-label) + (100% - var(--tl-label)) * ${(from - Y0) / N})`, width: `calc((100% - var(--tl-label)) * ${(to - from + 1) / N})` }} />}
             {top.map(l => {
               const fa = l.fuzzyA, fb = l.fuzzyB;
               const mask = fa || fb ? `linear-gradient(90deg, ${fa ? 'rgba(0,0,0,.25), #000 24px' : '#000, #000'}, ${fb ? '#000 calc(100% - 24px), rgba(0,0,0,.25)' : '#000'})` : undefined;

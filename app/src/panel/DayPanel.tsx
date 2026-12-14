@@ -133,7 +133,7 @@ export function DayPanel({ view, t, d, clock, playing, said, onClock, onPlay, on
                 <ul className="day-trains">{dp.trains.map(({ tr, act }) => (
                   <li key={tr.sv.id} data-train={tr.sv.id} data-act={act}>
                     <span className={`act act-${act.split(' ')[0]}`}>{ACT_WORD[act]}</span> <b>{trainLabel(tr)}</b>, {tr.sv.operator_name}: {whither(tr)}
-                    <div className="meta">Printed: {printed(tr)}{tr.overnight ? ' (over midnight)' : ''}{tr.sv.days ? ` · ${tr.sv.days}` : ''} · {tr.sv.cite}{tr.sv.note ? ` · ${tr.sv.note}` : ''}</div>
+                    <div className="meta">Printed: {printed(tr)}{tr.overnight ? ' (over midnight)' : ''}{tr.sv.days ? ` · ${tr.sv.days}` : ''} · {tr.sv.cite}{tr.sv.note ? ` · ${tr.sv.note}` : ''}{tr.sv.placeNote ? ` · printed at “${tr.sv.station}”: ${tr.sv.placeNote}` : ''}</div>
                   </li>))}
                 </ul>
               </div>

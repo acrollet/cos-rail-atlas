@@ -11,6 +11,8 @@ show the year, and draw at least one segment; the street base must grow with the
 GOAL-4 C5 (parity with the main map): the credit carries the nominal-curve disclosure (when the page draws the rounded
 track, i.e. app/dist/atlas-leaflet.html), the cog railway and inclines are drawn in the cog ink with rack teeth, open line
 ends carry rings, and the About dialog has the same sections as the main app's (read from index.html#about when served).
+Third visual review (B34): app/dist/atlas-leaflet.html loads nothing from another host (Leaflet is served from
+dist/vendor/leaflet); every request the page makes over the five years is recorded and checked.
 Exit status 1 on any failure.
 """
 import functools, http.server, os, socketserver, sys, threading
@@ -37,8 +39,9 @@ with sync_playwright() as p:
     if leaflet:
         pg.route('**/leaflet.min.js', lambda r: r.fulfill(path=f'{leaflet}/leaflet.js', content_type='application/javascript'))
         pg.route('**/leaflet.min.css', lambda r: r.fulfill(path=f'{leaflet}/leaflet.css', content_type='text/css'))
-    errs, streets = [], {}
+    errs, streets, outside = [], {}, []
     pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('request', lambda r: outside.append(r.url) if not r.url.startswith(('http://127.0.0.1:', 'data:', 'blob:', 'about:')) else None)
     for y in [1890, 1903, 1917, 1928, 1932]:
         errs.clear()
         pg.goto(f'{base}#y={y}&m=7')
@@ -90,5 +93,10 @@ if streets.get(1890, 0) >= streets.get(1932, 0):
     bad += 1; print('FAIL streets do not grow with the date', streets)
 else:
     print('PASS streets follow their plat year:', streets)
-print(f'{10 - bad} of 10 checks passed (5 years, 5 C5 parity checks)')
+n = 10
+if 'atlas-leaflet' in page:   # the app's simpler map: nothing from another host (B34)
+    n += 1
+    if outside: bad += 1; print('FAIL the simpler map loads from other hosts:', sorted(set(outside))[:3])
+    else: print('PASS the simpler map loads nothing from another host (Leaflet from vendor/leaflet)')
+print(f'{n - bad} of {n} checks passed (5 years, 5 C5 parity checks{", no outside hosts" if n > 10 else ""})')
 sys.exit(1 if bad else 0)

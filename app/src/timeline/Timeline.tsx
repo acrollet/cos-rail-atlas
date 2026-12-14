@@ -10,7 +10,7 @@ import {
 import { Overview } from './Overview';
 import { MultiMenu } from './MultiMenu';
 import './timeline.css';
-import { AboutButton } from '../about/About';
+import { AboutButton, linkAsksAbout } from '../about/About';
 
 /* The full timeline (owner's pick "A · Reading list with overview strip", design canvas Main and Phone artboards):
  * search, filter chips, an overview strip (items per year with a year-range brush, each line's life), and the list by
@@ -135,7 +135,8 @@ export function Timeline({ view, state, onState, onMap }: {
   const [sheet, setSheet] = useState(false);
   const sheetBtn = useRef<HTMLButtonElement>(null);
   const h1 = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (!state.id) h1.current?.focus({ preventScroll: true }); }, []);
+  // the page heading takes focus, unless the link opens the About dialog over the timeline (third visual review, B12)
+  useEffect(() => { if ((!state.id || /^year:/.test(state.id)) && !linkAsksAbout(location.hash) && !document.querySelector('[role=dialog], .about-back')) h1.current?.focus({ preventScroll: true }); }, []);
 
   if (!data) return <div id="tl" className="tl"><p className="meta" style={{ padding: 20 }}>Loading the timeline…</p></div>;
 
@@ -201,7 +202,9 @@ export function Timeline({ view, state, onState, onMap }: {
           if (!isOpen) return (
             <div key={key} className="tl-thin" data-stretch={key}>
               <div><span className="tl-thin-y">{span}</span> <span>{r.n} item{r.n === 1 ? '' : 's'}. {why}</span></div>
-              <button className="tl-btn" aria-label={`Show the ${r.n} items, ${span}`} onClick={() => { setOpen(o => new Set(o).add(key)); want.current = `year:${r.years[0].y}`; }}>Show the {r.n} items</button>
+              <button className="tl-btn" aria-label={`Show the ${r.n} items, ${span}`} onClick={() => { setOpen(o => new Set(o).add(key)); want.current = `year:${r.years[0].y}`;
+                // the clicked button is replaced: focus goes to the stretch's "Fold these years" (third visual review, B11)
+                requestAnimationFrame(() => document.querySelector<HTMLElement>(`#tl [data-stretch="${key}"] button`)?.focus({ preventScroll: true })); }}>Show the {r.n} items</button>
             </div>
           );
           return (
@@ -268,7 +271,7 @@ function ItemRow({ it, view, mark, hl, eager }: { it: TItem; view: View; mark: (
         )}
         <div className="tl-acts">
           {it.kind === 'timetable' || it.kind === 'route' ? <a href={it.go}>{it.goLabel}</a> : null}
-          <a href={it.map} data-go="map">Show on the map</a>
+          <a href={it.map} data-go="map">{it.mapLabel ?? 'Show on the map'}</a>
         </div>
       </div>
       {it.img && (

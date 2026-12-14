@@ -320,7 +320,7 @@
         "kind": "cog",
         "line_km": 14.1,
         "speed": "printed",
-        "speed_basis": "derived: printed Manitou and Summit times (Official Guide, Nov 1939) over the line's about 8.9 miles (research/04-cog-and-inclines.md, from Wikipedia; secondary); uniform speed assumed"
+        "speed_basis": "derived: printed Manitou and Summit times (Official Guide, Nov 1939) over the line's 14.1 km in the track model; uniform speed assumed"
       },
       "Midland Terminal": {
         "operator": "op:mt",

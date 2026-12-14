@@ -31,7 +31,8 @@ def run_topo_tiles(b, base, check, errors):
     _idle(pg); pg.wait_for_timeout(600)
     # hide everything drawn above the overlay so the pixels are the tiles' own (opacity 0.88 over the map ground)
     pg.evaluate("""() => { const m = window.__atlasMap; for (const l of m.getStyle().layers) if (!l.id.startsWith('ov-') && l.type !== 'background') m.setLayoutProperty(l.id, 'visibility', 'none');
-        m.setPaintProperty(m.getStyle().layers.find(l => l.id.startsWith('ov-')).id, 'raster-opacity', 0.88); }""")
+        m.setPaintProperty(m.getStyle().layers.find(l => l.id.startsWith('ov-')).id, 'raster-opacity', 0.88);
+        document.querySelectorAll('.map-stack').forEach(e => { e.style.display = 'none'; }); }""")   # the notes over the map (topo edition) too
     pg.evaluate("(b) => window.__atlasMap.fitBounds([[b[0][1], b[0][0]], [b[1][1], b[1][0]]], {padding: 60, duration: 0})", entry['bounds'])
     _idle(pg)
     on_canvas = "(xy) => document.elementFromPoint(xy[0], xy[1]) === window.__atlasMap.getCanvas()"

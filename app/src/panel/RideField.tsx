@@ -77,7 +77,7 @@ export function RidePanel({ view, route, step, onRoute, onStep, onLink, tabs }: 
               aria-label={`Step ${i + 1} of ${steps.length}: ${s.name}. Arrow keys move along the route.`}>
               <h3>Step {i + 1} of {steps.length}</h3>
               <p className="ride-name"><b>{s.name}</b> <span className={`tag ${s.confidence}`}>{s.confidence}</span></p>
-              <p className="meta" id="ride-dist">About {fmtRange(cur.startM, cur.startM + cur.lengthM)} from the start ({fmtM(cur.lengthM)} of track) · in use {lifeText(s.fromRaw, s.toRaw)}</p>
+              <p className="meta" id="ride-dist">About {fmtRange(cur.startM, cur.startM + cur.lengthM)} from the start ({fmtM(cur.lengthM)} of track) · {lifeText(s.fromRaw, s.toRaw)}</p>
               {cur.gapM != null && <p className="note ride-gap"><b>Gap of about {fmtM(cur.gapM)} before this piece.</b> The track model does not join it to the previous segment; the route is known to have used both, but not how they connected.</p>}
               {s.summary && <p className="sum">{s.summary}</p>}
               <ResearchNotes label="How this was drawn">
