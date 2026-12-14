@@ -13,7 +13,11 @@ Parts, west to east:
   1. west of S 24th St (old S 4th St): drg-manitou-west-guide.json, points read by eye on the USGS 1948 1:24,000
      Colorado Springs quadrangle (scan 400772): a railroad symbol along the north bank of Fountain Creek from about
      26th St, then a dashed line to the Midland line near 31st St. Low confidence (the branch west of Colorado City
-     was removed in 1939, so the 1948 sheet shows at most its grade).
+     was removed in 1939, so the 1948 sheet shows at most its grade). Re-read 2026-12-13 (GOAL-4 C1): one guide point
+     (-104.866594, 38.847412, near W Vermijo Ave and S 28th St) lay on the creek bank about 62 m south of the line the
+     other points follow and made the 70 m jog; dropped. The Sanborn sheet 99 track enters the sheet at S 4th (24th) St
+     dead straight (pixel column 3048-3062 over 1500 px), and that bearing carried west passes within 23 m of every
+     remaining guide point to about 29th St, so the splice now runs straight on the Sanborn bearing.
   2. S 24th St to S 22nd St (old 4th to 2nd), past the D&RG Colorado City freight and passenger depot: the track
      centreline drawn on Sanborn 1907 sheet 99 (labelled "D.&R.G. R.R."), pixels in sanborn-1907-099-track-px.json
      (main track; midpoint of the two rail lines), converted with the sheet's affine fit (gis/georef/sanborn-1907-099.json,

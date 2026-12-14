@@ -2626,10 +2626,6 @@
 38.849162
 ],
 [
--104.866594,
-38.847412
-],
-[
 -104.865066,
 38.847168
 ],
@@ -24740,6 +24736,416 @@
 [
 -104.921507,
 38.851794
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "mt-sfe",
+"line": "Midland Terminal link to the Santa Fe depot",
+"operators": "op:mt",
+"mode": "steam",
+"geom": "file:gis/rails/mt-santa-fe-link-1948-trace.geojson",
+"valid_from": "1939-03",
+"valid_to": "1949-02-20",
+"confidence": "M",
+"sources": "USGS 1:24,000 Colorado Springs 1948 (traced); Official Guide 1939, Midland Terminal table (MT table dated March 1939, p.1166, IMG_5716: motor cars to and from the Santa Fe depot); drgw.net (last revenue train 1949-02-20)",
+"notes": "The track by which Midland Terminal trains reached the Santa Fe depot: from the D&RG crossing at the east end of mt-1 it runs east-south-east, then east along a street south of downtown, then curves north-east into the Santa Fe yard and runs up the yard to the depot building. Drawn from the 1948 1:24,000 sheet, the only sheet in hand that resolves it (the 1909 1:125,000 sheet draws the area as a street grid). Start date is the first dated source for trains using it (the 1939 Midland Terminal table); whether the Colorado Midland used the same track before 1918 is not established, so it is not drawn for the Midland.",
+"basis": "Traced on the 1948 1:24,000 topo; dates from the 1939 Official Guide and drgw.net",
+"path_from": null,
+"path_to": null,
+"bridge_m": null,
+"geometry_source": "traced: USGS 1:24,000 Colorado Springs 1948 (scan 400772; public domain): railroad symbol from the D&RG crossing south of the D&RG yard east along the street-running track, then the curve north-east into the Santa Fe yard and up the yard to the Santa Fe depot building; points read by eye on 0.8 m crops (media/local/work/g4/geo/t48-linkW.png, t48-linkE.png), about 10-20 m"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.831071,
+38.827081
+],
+[
+-104.830892,
+38.826492
+],
+[
+-104.830662,
+38.826384
+],
+[
+-104.829925,
+38.826022
+],
+[
+-104.829373,
+38.825733
+],
+[
+-104.829097,
+38.825589
+],
+[
+-104.827899,
+38.825551
+],
+[
+-104.826701,
+38.825549
+],
+[
+-104.826056,
+38.82549
+],
+[
+-104.82495,
+38.825474
+],
+[
+-104.82366,
+38.825451
+],
+[
+-104.821255,
+38.825351
+],
+[
+-104.819873,
+38.825327
+],
+[
+-104.819227,
+38.825471
+],
+[
+-104.818674,
+38.825664
+],
+[
+-104.81812,
+38.825952
+],
+[
+-104.817659,
+38.826297
+],
+[
+-104.817381,
+38.826657
+],
+[
+-104.817103,
+38.827162
+],
+[
+-104.816871,
+38.827738
+],
+[
+-104.81664,
+38.828314
+],
+[
+-104.816408,
+38.828891
+],
+[
+-104.816129,
+38.829539
+],
+[
+-104.815805,
+38.830187
+],
+[
+-104.815435,
+38.830908
+],
+[
+-104.815065,
+38.831484
+],
+[
+-104.814741,
+38.831988
+],
+[
+-104.814463,
+38.83242
+],
+[
+-104.814324,
+38.832694
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "crip-jt",
+"line": "Rock Island over the D&RG from Roswell to the D&RG depot",
+"operators": "op:crip",
+"mode": "steam",
+"geom": "file:gis/rails/crip-drg-joint.geojson",
+"valid_from": "1888",
+"valid_to": "1966",
+"confidence": "M",
+"sources": "Sanborn 1900 sheet 12 (C.R.I.&P. R.R. track beside the D&RG at the D&RG passenger depot); Sanborn 1907 index (D&RG and Rock Island passenger station, sheet 77); Official Guide Nov 1939, Rock Island Table M and Table 1 (Colorado Springs, R.I. Sta.; IMG_5712, IMG_5713); chicagorailfan.com Colorado Springs timetables 1942 and 1956 (Rock Island trains at the Rio Grande station; secondary)",
+"notes": "The last 3 km of the Rock Island into town: from the junction with the Rock Island line at Roswell (west end of crip-1) south along the D&RG main line to the D&RG passenger depot, which the Rock Island shared. Drawn on the D&RG line; it shares drg-main-n (same corridor, the Sanborn 1900 sheet draws a separate Rock Island track beside the D&RG at the depot). Dates are the Rock Island line's.",
+"basis": "Geometry is the D&RG line; use from the Sanborn sheets and the timetables",
+"path_from": null,
+"path_to": null,
+"bridge_m": null,
+"geometry_source": "traced: Geometry: the D&RG main line (drg-main-n, TIGER 2024 rails) from abreast of the D&RG depot north to the Rock Island junction at Roswell (west end of crip-1). Use: Sanborn 1900 sheet 12 (C.R.I.&P. R.R. track beside the D&RG at the D&RG passenger depot); Sanborn 1907 index (D&RG and Rock Island passenger station, sheet 77)"
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-104.828909,
+38.834974
+],
+[
+-104.828726,
+38.835626
+],
+[
+-104.828645,
+38.83601
+],
+[
+-104.828641,
+38.836039
+],
+[
+-104.8286,
+38.83641
+],
+[
+-104.828573,
+38.836711
+],
+[
+-104.828566,
+38.836916
+],
+[
+-104.82858,
+38.837108
+],
+[
+-104.828608,
+38.837488
+],
+[
+-104.82863,
+38.837686
+],
+[
+-104.828652,
+38.837879
+],
+[
+-104.82868,
+38.837999
+],
+[
+-104.828732,
+38.838224
+],
+[
+-104.828752,
+38.838365
+],
+[
+-104.82877,
+38.838488
+],
+[
+-104.828774,
+38.838515
+],
+[
+-104.829219,
+38.840955
+],
+[
+-104.829639,
+38.843251
+],
+[
+-104.829746,
+38.843811
+],
+[
+-104.829921,
+38.844723
+],
+[
+-104.830012,
+38.845293
+],
+[
+-104.830111,
+38.845911
+],
+[
+-104.830147,
+38.846099
+],
+[
+-104.830351,
+38.847159
+],
+[
+-104.83044,
+38.847733
+],
+[
+-104.830556,
+38.848358
+],
+[
+-104.830748,
+38.849382
+],
+[
+-104.830823,
+38.84975
+],
+[
+-104.831001,
+38.850755
+],
+[
+-104.831014,
+38.850824
+],
+[
+-104.831027,
+38.850897
+],
+[
+-104.83106,
+38.851082
+],
+[
+-104.831228,
+38.851938
+],
+[
+-104.831246,
+38.852039
+],
+[
+-104.83138,
+38.852762
+],
+[
+-104.831425,
+38.853069
+],
+[
+-104.83147,
+38.853375
+],
+[
+-104.83153,
+38.853695
+],
+[
+-104.831689,
+38.854141
+],
+[
+-104.83197,
+38.854763
+],
+[
+-104.832366,
+38.855545
+],
+[
+-104.832461,
+38.855731
+],
+[
+-104.832926,
+38.856649
+],
+[
+-104.833079,
+38.856951
+],
+[
+-104.833224,
+38.857429
+],
+[
+-104.833304,
+38.857689
+],
+[
+-104.833326,
+38.857996
+],
+[
+-104.833344,
+38.858385
+],
+[
+-104.833317,
+38.858884
+],
+[
+-104.833265,
+38.859243
+],
+[
+-104.833115,
+38.859911
+],
+[
+-104.83303,
+38.860295
+],
+[
+-104.832948,
+38.860733
+],
+[
+-104.83282,
+38.86141
+],
+[
+-104.832814,
+38.861433
+],
+[
+-104.832537,
+38.862652
+],
+[
+-104.832501,
+38.862803
+],
+[
+-104.832329,
+38.863514
+],
+[
+-104.83225,
+38.863843
+],
+[
+-104.832224,
+38.864014
+],
+[
+-104.832195,
+38.864211
 ]
 ]
 }

@@ -26,7 +26,7 @@ Published version 1797223827-7d36 (21:50; full timeline, About and disclaimer, 3
 <!-- goal4-table -->
 ## Current state: GOAL-4 checks
 
-Brief: [GOAL-4.md](GOAL-4.md). 0 met, 0 blocked, 31 open.
+Brief: [GOAL-4.md](GOAL-4.md). 2 met, 2 blocked, 27 open.
 
 | Check | State | Evidence or reason | Unblock with |
 |---|---|---|---|
@@ -34,15 +34,15 @@ Brief: [GOAL-4.md](GOAL-4.md). 0 met, 0 blocked, 31 open.
 | A2 plain summaries for segments and places | open |  |  |
 | A3 headlines for all events | open |  |  |
 | B1 cog railway opening 1891 | open |  |  |
-| B2 Rock Island station 1939 | open |  |  |
+| B2 Rock Island station 1939 | met | Official Guide Nov 1939 (IMG_5712 Table M, IMG_5713 Table 1, read on the image) prints "Colorado Springs (R.I. Sta.)" with no address; the station is the D&RG depot (place:drg-depot) by Sanborn 1900 sheet 12 (C.R.I.&P. track at the D&RG passenger depot) and the 1907 Sanborn index (D&RG and Rock Island passenger station, sheet 77), corroborated by chicagorailfan 1942/1956 (Rock Island trains at the Rio Grande station; secondary). No 1939 page names the building, so the 1939 use is inferred from 1900/1907 and 1942. atlas/links/station-place.csv row added; new seg:crip-jt (Rock Island over the D&RG from Roswell to the depot) in rt:1939-crip; gis/day-params.json: CRI&P railroad added, depot_only entry removed. Lint 0 faults, check_model 0 failures |  |
 | B3 Red Mountain Incline company and dates | open |  |  |
 | B4 check the new cog and incline events | open |  |  |
 | B5 secondary-only events: primary sources | open |  |  |
 | B6 loose ends from the verification run | open |  |  |
 | B7 streetcar headways and first/last cars | open |  |  |
-| B8 Midland stations and Santa Fe link | open |  |  |
-| C1 Sanborn sheet 99 splice jog | open |  |  |
-| C2 1925 routes join up | open |  |  |
+| B8 Midland stations and Santa Fe link | blocked | Link placed: seg:mt-sfe (2.0 km) traced on USGS 1:24,000 Colorado Springs 1948 from the east end of mt-1 at the D&RG crossing along the street-running track and up the Santa Fe yard to the depot building; place:atsf-depot-1917 moved to that building (identified by position: the only building at the depot site, 35 m from the 1907 union depot); rt:1939-mt gets mt-sfe; depot_only entry for Midland Terminal removed, so the motor cars run. Stations not placed: 1907 Sanborn Colorado City sheets 92-106 show no Midland passenger depot; topo sheets do not label stations; the Colorado City depot burned in 1931 | Colorado City Sanborn 1890-1902 sets (LOC sanborn00975), the 1907 Manitou sheets read for the Midland depot, or an ICC valuation station map; USER-TODO.md "GOAL-4 geometry worker" |
+| C1 Sanborn sheet 99 splice jog | met | The 70 m jog was one guide point (-104.866594, 38.847412) read on the creek bank about 62 m off the line; the Sanborn sheet 99 track enters the sheet at S 4th (24th) St dead straight and its bearing carried west passes within 23 m of every other guide point, so the point was dropped (gis/rails/drg-manitou-west-guide.json; build_colorado_city.py re-run; drg-manitou 6564 -> 6541 m in the splice). Crops looked at: media/local/work/g4/geo/s99-all.jpg, t48-ccity.png. Lint 0 faults, check_model 0 failures |  |
+| C2 1925 routes join up | blocked | Checked every route 2, 3, 4 segment end on 1925-06-06 against the ERJ 65:23 p.885 map. No ends miss (all joins 0-18 m) and no track is missing; the breaks are four junctions that fall part-way along a segment: broadmoor-cutoff on cheyenne-1 (route 2 has two southern termini), spruce-1 on west-1 at Spruce St (route 3), tejon-s1 on loop-pp at Tejon St and costilla-1 on tejon-s1 at Costilla St (route 4). Not fixed: adding duplicate pieces would double-count track miles | Split loop-pp, tejon-s1, west-1 and cheyenne-1 at those junctions (carrying event links), or let the app route path use part of a segment; USER-TODO.md "GOAL-4 geometry worker" |
 | C3 Santa Fe south and Short Line west | open |  |  |
 | C4 topo tiles tested | open |  |  |
 | C5 Leaflet fallback parity | open |  |  |
@@ -96,14 +96,14 @@ Brief: [GOAL-3.md](GOAL-3.md). 21 met, 1 blocked, 0 open.
 ### Headline numbers
 
 - media: 971 (284 publishable)
-- segments: 101 (86 streetcar, 15 steam/cog/incline)
-- segments with a page-checked event or a basis note: 101 of 101
+- segments: 103 (86 streetcar, 17 steam/cog/incline)
+- segments with a page-checked event or a basis note: 103 of 103
 - places: 40 (5 without coordinates; 25 with estimated dates)
 - events: 329 (high 83, medium 181, low 65; page-checked 258, quote in OCR 0, secondary only 53, unreachable 5, not checked 13)
 - events linked to a segment or place: 250 of 329
 - events linked or scoped (system-wide / steam-other): 316 of 329; unresolved: 13
 - services: 34
-- routes as operated: 13 (3 snapshots; 61 segment links)
+- routes as operated: 13 (3 snapshots; 63 segment links)
 - claims: 16
 - positioned public-domain photos inside the map area: 12
 - street labels: 3742 (66 with a historic name)
@@ -120,7 +120,7 @@ Length and geometry checks (scripts/check_model.py, run by every rebuild):
 - GOAL-2 A1: PUC road operated 1930-01-01: 21.87 (target 22.4 ±5%)
 - GOAL-2 B3: Cañon line, 1891: 5.06 (target 5.0 ±15%)
 - GOAL-2 B3: Austin Bluffs line, 1891: 4.69 (target 5.0 ±15%)
-- routes: 13 routes, 61 links checked against their snapshot dates
+- routes: 13 routes, 63 links checked against their snapshot dates
 - geometry lint: 0 fault(s); 4 listed exception(s)
 - network islands: none unlisted (1871-1971, 0 listed)
 

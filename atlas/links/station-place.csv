@@ -3,3 +3,4 @@ Rio Grande depot,place:drg-depot,,,timetable station name; the D&RG depot (place
 Santa Fe depot,place:atsf-depot-old,,1916-12-31,the pre-1917 Santa Fe depot (places.csv)
 Santa Fe depot,place:atsf-depot-1917,1917-01-01,,the 1917 Santa Fe depot (places.csv)
 Manitou depot,place:cog-depot,,,the Manitou & Pike's Peak depot (places.csv)
+Rock Island station,place:drg-depot,,,"the D&RG depot, shared by the Rock Island: Sanborn 1900 sheet 12 (C.R.I.&P. track at the D&RG passenger depot) and 1907 index (D&RG and Rock Island passenger station, sheet 77); the Official Guide of Nov 1939 prints ""Colorado Springs (R.I. Sta.)"" without an address; chicagorailfan 1942 and 1956 timetables list Rock Island trains at the Rio Grande station (secondary)"

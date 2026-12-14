@@ -12,21 +12,21 @@
 },
 {
 "from": 18,
-"to": 25,
+"to": 24,
 "basis": "1948 1:24,000 topo, read by eye (railroad symbol, then dashed grade); low"
 },
 {
-"from": 25,
-"to": 47,
+"from": 24,
+"to": 46,
 "basis": "Sanborn 1907 sheet 99 track centreline"
 },
 {
-"from": 47,
-"to": 61,
+"from": 46,
+"to": 60,
 "basis": "1948 1:24,000 topo, D&RGW railroad symbol (DP trace)"
 }
 ],
-"length_m": 6564
+"length_m": 6541
 },
 "geometry": {
 "type": "LineString",
@@ -118,10 +118,6 @@
 [
 -104.868211,
 38.849162
-],
-[
--104.866594,
-38.847412
 ],
 [
 -104.865066,

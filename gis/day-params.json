@@ -59,12 +59,11 @@
       "C&S (in Santa Fe table)": { "operator": "op:atsf", "kind": "steam", "note": "C&S trains run over the Santa Fe line in the Santa Fe table" },
       "Manitou & Pike's Peak": { "operator": "op:mpp", "kind": "cog", "line_km": 14.1,
         "speed": "printed", "speed_basis": "derived: printed Manitou and Summit times (Official Guide, Nov 1939) over the line's about 8.9 miles (research/04-cog-and-inclines.md, from Wikipedia; secondary); uniform speed assumed" },
-      "Midland Terminal": { "operator": "op:mt", "kind": "motor" }
+      "Midland Terminal": { "operator": "op:mt", "kind": "motor" },
+      "CRI&P": { "operator": "op:crip", "kind": "steam", "note": "Rock Island trains reached the shared D&RG depot over the D&RG from Roswell (seg:crip-jt; station mapping in atlas/links/station-place.csv)" }
     },
     "motive_power_basis": "drawn as a steam train; the timetable does not state the motive power (assumed)",
     "depot_only": {
-      "Midland Terminal": "the link from the Santa Fe depot to the Midland Terminal line is not drawn, so the line the motor cars took out of the depot is not known in the model",
-      "CRI&P": "the Rock Island station has no position"
     }
   },
   "sun": {

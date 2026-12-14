@@ -60,3 +60,5 @@ rt:1939-cs,seg:atsf-1,Official Guide Nov 1939 (operator and depot; geometry is t
 rt:1939-crip,seg:crip-1,Official Guide Nov 1939 (operator and depot; geometry is the operator's line),
 rt:1939-mt,seg:mt-1,Official Guide Nov 1939 (operator and depot; geometry is the operator's line),
 rt:1939-mpp,seg:mpp-1,Official Guide Nov 1939 (operator and depot; geometry is the operator's line),
+rt:1939-crip,seg:crip-jt,Sanborn 1900 sheet 12 and 1907 index (Rock Island at the D&RG depot); Official Guide Nov 1939,Rock Island trains reached the shared D&RG depot over the D&RG from Roswell
+rt:1939-mt,seg:mt-sfe,"USGS 1:24,000 Colorado Springs 1948; Official Guide 1939 MT table (from the Santa Fe depot)",link from the Santa Fe depot to the Midland line
