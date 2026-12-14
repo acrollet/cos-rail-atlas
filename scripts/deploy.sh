@@ -20,5 +20,13 @@ echo "building $REV in $WT"
 ( cd "$WT" && sh scripts/rebuild.sh >"$WT.log" 2>&1 ) || true
 [ -f "$WT/app/dist/index.html" ] || { echo "app build failed; see $WT.log"; exit 1; }
 echo "built $(find "$WT/app/dist" -type f | wc -l | tr -d ' ') files"
+# link-preview check: the card must be in the build and the preview tags must use absolute URLs
+D="$WT/app/dist"
+[ -s "$D/preview-card.jpg" ] || { echo "preview-card.jpg missing from the build"; exit 1; }
+OGI="$(grep -o '<meta property="og:image" content="[^"]*"' "$D/index.html" | sed 's/.*content="//; s/"$//')"
+OGU="$(grep -o '<meta property="og:url" content="[^"]*"' "$D/index.html" | sed 's/.*content="//; s/"$//')"
+case "$OGI" in https://*/preview-card.jpg) ;; *) echo "og:image is not an absolute URL to preview-card.jpg: '$OGI' (set SITE_URL in app/site.json)"; exit 1;; esac
+case "$OGU" in https://*) ;; *) echo "og:url is not absolute: '$OGU' (set SITE_URL in app/site.json)"; exit 1;; esac
+echo "preview tags ok: $OGI"
 [ "$1" = "--dry-run" ] && { echo "dry run: not deploying"; exit 0; }
 cd "$WT/app" && npx -y wrangler@4 deploy --message "$REV"
