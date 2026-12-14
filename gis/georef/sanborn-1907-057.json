@@ -10,5 +10,13 @@
    ],
    "label": "Union Depot for AT&SF, C&S, Colo. Mid. and CS&CCD (Short Line), SW of E Pikes Peak Ave and the tracks"
   }
+ },
+ "c2_fit": {
+  "n_control": 1,
+  "rms_m": null,
+  "max_m": null,
+  "shipped": false,
+  "reason": "one surviving intersection in the Union Depot panel (N El Paso x E Kiowa); N El Paso is cut by the panel boundary and realigned at Pikes Peak Ave in TIGER, the A.T.&S.F. tracks are gone from TIGER 2024 (no railroad crossing to use), and Shook's Run is not in TIGER (no bridge ends). The earlier one-point placement (scale from sheet 63) stands for the depot only.",
+  "checked": "2026-12-14"
  }
 }

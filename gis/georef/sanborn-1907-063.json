@@ -1,10 +1,11 @@
 {
  "sheet": "sanborn-1907-063",
  "image": "media/public/sanborn/sanborn-colorado-springs-1907-0063.jpg",
- "method": "affine; control pixels read from a 1282-px thumbnail (about 2-3 m)",
- "m_per_px": 0.06877912405897643,
- "rms_m": 2.8183144005045486,
- "max_m": 4.820865108211972,
+ "method": "similarity (least squares); control pixels read on a 1282-px thumbnail (about 2-3 m)",
+ "m_per_px": 0.07153473130766216,
+ "rms_m": 4.7196563205567585,
+ "max_m": 7.563671413928297,
+ "rotation_deg": -1.75,
  "gcps": [
   {
    "pixel": [
@@ -15,7 +16,8 @@
     -104.823949,
     38.825471
    ],
-   "at": "S Tejon St x E Moreno Ave|W Moreno Ave"
+   "at": "S Tejon St x E Moreno Ave|W Moreno Ave",
+   "residual_m": 3.39
   },
   {
    "pixel": [
@@ -26,7 +28,8 @@
     -104.823883,
     38.826861
    ],
-   "at": "S Tejon St x E Cimarron St|W Cimarron St"
+   "at": "S Tejon St x E Cimarron St|W Cimarron St",
+   "residual_m": 4.56
   },
   {
    "pixel": [
@@ -37,7 +40,8 @@
     -104.824004,
     38.824481
    ],
-   "at": "S Tejon St x E Rio Grande St|W Rio Grande St"
+   "at": "S Tejon St x E Rio Grande St|W Rio Grande St",
+   "residual_m": 1.99
   },
   {
    "pixel": [
@@ -48,7 +52,8 @@
     -104.824085,
     38.823094
    ],
-   "at": "S Tejon St x E Las Animas St|W Las Animas St"
+   "at": "S Tejon St x E Las Animas St|W Las Animas St",
+   "residual_m": 7.04
   },
   {
    "pixel": [
@@ -59,7 +64,8 @@
     -104.822133,
     38.825418
    ],
-   "at": "S Nevada Ave x E Moreno Ave"
+   "at": "S Nevada Ave x E Moreno Ave",
+   "residual_m": 3.16
   },
   {
    "pixel": [
@@ -70,7 +76,8 @@
     -104.822195,
     38.824485
    ],
-   "at": "S Nevada Ave x E Rio Grande St"
+   "at": "S Nevada Ave x E Rio Grande St",
+   "residual_m": 7.56
   },
   {
    "pixel": [
@@ -81,43 +88,76 @@
     -104.822058,
     38.826817
    ],
-   "at": "S Nevada Ave x E Cimarron St"
+   "at": "S Nevada Ave x E Cimarron St",
+   "residual_m": 1.73
   }
  ],
  "features": {
   "car_sheds_1_4": {
    "latlon": [
-    38.825934,
-    -104.824467
+    38.825947,
+    -104.824531
    ],
    "label": "Car Shed No. 1-4, NW corner E Moreno and S Tejon"
   },
   "shops": {
    "latlon": [
-    38.826107,
-    -104.825226
+    38.826128,
+    -104.825322
    ],
    "label": "Paint, woodworking, machine and blacksmith shops"
   },
   "old_power_house": {
    "latlon": [
-    38.825745,
-    -104.825436
+    38.825772,
+    -104.825534
    ],
    "label": "Old Power Ho. (vacant)"
   }
+ },
+ "c2_fit": {
+  "n_control": 7,
+  "rms_m": 4.72,
+  "max_m": 7.56,
+  "thresholds_m": {
+   "rms": 8.0,
+   "max": 15.0
+  },
+  "shipped": true,
+  "reason": "passes",
+  "checked": "2026-12-14"
  },
  "overlay": {
   "file": "site/overlays/sanborn-1907-063.webp",
   "bounds": [
    [
-    38.823027,
-    -104.826107
+    38.823029,
+    -104.826182
    ],
    [
-    38.826973,
-    -104.821827
+    38.826997,
+    -104.821804
    ]
-  ]
+  ],
+  "outline": [
+   [
+    38.826997,
+    -104.826031
+   ],
+   [
+    38.826896,
+    -104.821804
+   ],
+   [
+    38.823029,
+    -104.821955
+   ],
+   [
+    38.82313,
+    -104.826182
+   ]
+  ],
+  "webp_quality": 78,
+  "bytes": 155812
  }
 }

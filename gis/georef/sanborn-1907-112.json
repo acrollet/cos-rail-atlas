@@ -1,0 +1,84 @@
+{
+ "sheet": "sanborn-1907-112",
+ "image": "media/public/sanborn/sanborn-colorado-springs-1907-0112.jpg",
+ "method": "similarity (least squares); control pixels read on full-size crops; Manitou Ave centre between the drawn lot lines (printed width 80 ft at Pawnee)",
+ "m_per_px": 0.06343758987538888,
+ "rms_m": 9.934381063811072,
+ "max_m": 12.393557401265985,
+ "rotation_deg": -8.81,
+ "gcps": [
+  {
+   "pixel": [
+    1990.0,
+    2850.0
+   ],
+   "lonlat": [
+    -104.916368,
+    38.857629
+   ],
+   "at": "Otoe Pl x Manitou Ave",
+   "residual_m": 4.4
+  },
+  {
+   "pixel": [
+    1745.0,
+    4150.0
+   ],
+   "lonlat": [
+    -104.916747,
+    38.857013
+   ],
+   "at": "Otoe Pl x Duclo Ave",
+   "residual_m": 11.83
+  },
+  {
+   "pixel": [
+    4947.0,
+    3072.0
+   ],
+   "lonlat": [
+    -104.914408,
+    38.857158
+   ],
+   "at": "Pawnee Ave x Manitou Ave",
+   "residual_m": 12.39
+  },
+  {
+   "pixel": [
+    4947.0,
+    4546.0
+   ],
+   "lonlat": [
+    -104.914337,
+    38.856384
+   ],
+   "at": "Pawnee Ave x Duclo Ave",
+   "residual_m": 11.7
+  },
+  {
+   "pixel": [
+    765.0,
+    490.0
+   ],
+   "lonlat": [
+    -104.91711,
+    38.85904
+   ],
+   "at": "Canon Ave x Washington Ave",
+   "residual_m": 6.62
+  }
+ ],
+ "features": {},
+ "c2_fit": {
+  "n_control": 5,
+  "rms_m": 9.93,
+  "max_m": 12.39,
+  "thresholds_m": {
+   "rms": 8.0,
+   "max": 15.0
+  },
+  "shipped": false,
+  "reason": "RMS 9.9 m > 8 m",
+  "checked": "2026-12-14"
+ }
+}

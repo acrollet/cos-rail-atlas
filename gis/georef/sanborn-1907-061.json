@@ -1,72 +1,140 @@
 {
  "sheet": "sanborn-1907-061",
  "image": "media/public/sanborn/sanborn-colorado-springs-1907-0061.jpg",
- "method": "similarity (collinear control points); control pixels read from a 1282-px thumbnail (about 2-3 m)",
- "m_per_px": 0.0638445265879809,
- "rms_m": 2.849608477550358,
- "max_m": 4.935666664796216,
+ "method": "similarity (least squares); control pixels read on full-size crops (about 1-3 m); S Sierra Madre centre = west lot line + 50 ft (printed width 100 ft)",
+ "m_per_px": 0.06508913492856216,
+ "rms_m": 4.569812028112086,
+ "max_m": 5.97198553139357,
+ "rotation_deg": -1.88,
  "gcps": [
   {
    "pixel": [
-    2240.0,
-    380.0
+    2326.0,
+    395.0
    ],
    "lonlat": [
     -104.829347,
     38.825621
    ],
-   "at": "S Sierra Madre St x W Moreno Ave"
+   "at": "S Sierra Madre St x W Moreno Ave",
+   "residual_m": 5.97
   },
   {
    "pixel": [
-    2240.0,
-    2500.0
+    2326.0,
+    2479.0
    ],
    "lonlat": [
     -104.829422,
     38.824447
    ],
-   "at": "S Sierra Madre St x W Rio Grande St"
+   "at": "S Sierra Madre St x W Rio Grande St",
+   "residual_m": 3.95
   },
   {
    "pixel": [
-    2240.0,
+    2326.0,
     4460.0
    ],
    "lonlat": [
     -104.829493,
     38.823276
    ],
-   "at": "S Sierra Madre St x W Las Animas St"
+   "at": "S Sierra Madre St x W Las Animas St",
+   "residual_m": 1.81
+  },
+  {
+   "pixel": [
+    1130.0,
+    393.0
+   ],
+   "lonlat": [
+    -104.830347,
+    38.82566
+   ],
+   "at": "Baltic St x W Moreno Ave",
+   "residual_m": 3.93
+  },
+  {
+   "pixel": [
+    1130.0,
+    2526.0
+   ],
+   "lonlat": [
+    -104.830424,
+    38.824425
+   ],
+   "at": "Baltic St x W Rio Grande St",
+   "residual_m": 5.87
   }
  ],
  "features": {
   "power_house": {
    "latlon": [
-    38.824036,
-    -104.830074
+    38.824032,
+    -104.830179
    ],
    "label": "Colorado Springs Inter Urban Ry Co. Power House (fireproof; generator room)"
   },
   "rail_tie_yard": {
    "latlon": [
-    38.822828,
-    -104.83014
+    38.822801,
+    -104.830222
    ],
    "label": "CS&I rail and tie yard, south of W Las Animas"
   }
+ },
+ "c2_fit": {
+  "n_control": 5,
+  "rms_m": 4.57,
+  "max_m": 5.97,
+  "thresholds_m": {
+   "rms": 8.0,
+   "max": 15.0
+  },
+  "shipped": true,
+  "reason": "passes",
+  "checked": "2026-12-14"
  },
  "overlay": {
   "file": "site/overlays/sanborn-1907-061.webp",
   "bounds": [
    [
-    38.822388,
-    -104.831195
+    38.82236,
+    -104.83129
    ],
    [
-    38.825902,
-    -104.829245
+    38.825924,
+    -104.829372
    ]
-  ]
+  ],
+  "outline": [
+   [
+    38.825924,
+    -104.831142
+   ],
+   [
+    38.825878,
+    -104.829372
+   ],
+   [
+    38.82321,
+    -104.829484
+   ],
+   [
+    38.823214,
+    -104.829641
+   ],
+   [
+    38.822364,
+    -104.829677
+   ],
+   [
+    38.822406,
+    -104.83129
+   ]
+  ],
+  "webp_quality": 78,
+  "bytes": 62738
  }
 }

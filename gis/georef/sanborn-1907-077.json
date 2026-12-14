@@ -1,0 +1,62 @@
+{
+ "sheet": "sanborn-1907-077",
+ "image": "media/public/sanborn/sanborn-colorado-springs-1907-0077.jpg",
+ "method": "similarity (least squares); control pixels read on full-size crops",
+ "m_per_px": 0.06173283581021064,
+ "rms_m": 6.827776784439256,
+ "max_m": 9.155648751506863,
+ "rotation_deg": -2.51,
+ "gcps": [
+  {
+   "pixel": [
+    1633.0,
+    3645.0
+   ],
+   "lonlat": [
+    -104.831173,
+    38.832697
+   ],
+   "at": "Conejos St x W Colorado Ave",
+   "residual_m": 1.92
+  },
+  {
+   "pixel": [
+    4175.0,
+    3645.0
+   ],
+   "lonlat": [
+    -104.829493,
+    38.832636
+   ],
+   "at": "railroad crossing: centre of the 1907 track band under the Huerfano viaduct x TIGER 2024 rails 21/45 under W Colorado Ave (about 15 m; lower accuracy)",
+   "residual_m": 9.16
+  },
+  {
+   "pixel": [
+    4850.0,
+    3645.0
+   ],
+   "lonlat": [
+    -104.828824,
+    38.832618
+   ],
+   "at": "S Sierra Madre St x W Colorado Ave",
+   "residual_m": 7.23
+  }
+ ],
+ "features": {},
+ "c2_fit": {
+  "n_control": 3,
+  "rms_m": 6.83,
+  "max_m": 9.16,
+  "thresholds_m": {
+   "rms": 8.0,
+   "max": 15.0
+  },
+  "shipped": false,
+  "reason": "held: all control on one line (W Huerfano/Colorado Ave), so the residuals say nothing across it; the independent check, the surviving 1887 D&RG depot (10 S Sierra Madre; 38.83407, -104.828945), lands 22 m from its drawn stone building (2026-12-13); fitted scale 7% off the printed scale bar",
+  "checked": "2026-12-14"
+ },
+ "accuracy": "lower: 3 collinear control points on Huerfano/Colorado Ave (owner ruling 2026-12-13)",
+ "scale_bar_m_per_px": 0.06607
+}

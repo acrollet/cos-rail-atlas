@@ -1,0 +1,12 @@
+{
+ "sheet": "sanborn-1907-107",
+ "image": "media/public/sanborn/sanborn-colorado-springs-1907-0107.jpg",
+ "c2_fit": {
+  "n_control": 1,
+  "rms_m": null,
+  "max_m": null,
+  "shipped": false,
+  "reason": "one intersection (Ruxton Ave x High St, now Hydro St); Ruxton Ave is curved and the cog depot panel is drawn not to scale (\"not in scale 615 ft\"); the M&PP track in TIGER is a line, not a point, and crosses no street on the sheet.",
+  "checked": "2026-12-14"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "sheet": "sanborn-1907-078",
+ "image": "media/public/sanborn/sanborn-colorado-springs-1907-0078.jpg",
+ "c2_fit": {
+  "n_control": 0,
+  "rms_m": null,
+  "max_m": null,
+  "shipped": false,
+  "reason": "no surviving control: the Conejos/Vermijo/Costilla/Cucharras grid west of the yards is under I-25 and the realigned Conejos St, S Sierra Madre has no cross street drawn on this sheet (its east side is sheets 49 and 54), and no 1907 track crosses a street that is still in TIGER.",
+  "checked": "2026-12-14"
+ }
+}

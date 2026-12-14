@@ -1,0 +1,10 @@
+sheet,n_control,rms_m,max_m,shipped,reason
+sanborn-1907-061,5,4.57,5.97,yes,passes; 3 points on S Sierra Madre plus 2 on Baltic St (refit 2026-12-14 from full-size crops; was 3 collinear points); right-hand panel masked
+sanborn-1907-063,7,4.72,7.56,yes,passes; similarity (was affine 2.8/4.8 on the same 7 points)
+sanborn-1907-099,5,3.72,6.49,yes,passes; similarity (was affine 3.7/6.7 on the same 5 points); sheet drawn with west at the top
+sanborn-1907-077,3,6.83,9.16,no,"held: all 3 points on W Huerfano/Colorado Ave (one a railroad crossing), so nothing constrains the fit across that line; surviving 1887 D&RG depot lands 22 m from its drawn building; fitted scale 7% off the scale bar; no other surviving intersection or crossing on the sheet"
+sanborn-1907-112,5,9.9,12.4,no,"RMS over 8 m (first attempt 9.3/12.8; one fix); curved, partly renamed Manitou streets; Pawnee Ave on the sheet edge; the D&RG depot is in a framed inset that is not in place (about 390 m east)"
+sanborn-1907-057,1,,,no,not fitted: only N El Paso x E Kiowa survives in the Union Depot panel; A.T.&S.F. tracks gone from TIGER; Shook's Run not in TIGER
+sanborn-1907-078,0,,,no,not fitted: no surviving intersection (grid under I-25 / realigned Conejos; no cross street drawn at S Sierra Madre); no 1907 track crosses a street still in TIGER
+sanborn-1907-107,1,,,no,not fitted: only Ruxton Ave x High (Hydro) St; cog depot panel not to scale
+sanborn-1907-037,0,,,no,"not in C2 scope (no streetcar track or depot drawn: Broadmoor casino inset has no loop); no railroad crossing, so the crossing rule does not help"

@@ -1,10 +1,11 @@
 {
  "sheet": "sanborn-1907-099",
  "image": "media/public/sanborn/sanborn-colorado-springs-1907-0099.jpg",
- "method": "affine; control pixels read from a 1282-px thumbnail (about 2-3 m)",
- "m_per_px": 0.06436529564680225,
- "rms_m": 3.7062357944946274,
- "max_m": 6.681709600169883,
+ "method": "similarity (least squares); control pixels read on full-size crops",
+ "m_per_px": 0.06463894959855587,
+ "rms_m": 3.720503422598661,
+ "max_m": 6.491295837023783,
+ "rotation_deg": 52.12,
  "gcps": [
   {
    "pixel": [
@@ -15,7 +16,8 @@
     -104.861174,
     38.846252
    ],
-   "at": "W Colorado Ave x S 24th St"
+   "at": "W Colorado Ave x S 24th St",
+   "residual_m": 3.67
   },
   {
    "pixel": [
@@ -26,7 +28,8 @@
     -104.859763,
     38.845405
    ],
-   "at": "W Colorado Ave x S 23rd St"
+   "at": "W Colorado Ave x S 23rd St",
+   "residual_m": 6.49
   },
   {
    "pixel": [
@@ -37,7 +40,8 @@
     -104.858175,
     38.844449
    ],
-   "at": "W Colorado Ave x S 22nd St"
+   "at": "W Colorado Ave x S 22nd St",
+   "residual_m": 3.52
   },
   {
    "pixel": [
@@ -48,7 +52,8 @@
     -104.861914,
     38.845547
    ],
-   "at": "W Cucharras St x S 24th St"
+   "at": "W Cucharras St x S 24th St",
+   "residual_m": 0.95
   },
   {
    "pixel": [
@@ -59,21 +64,54 @@
     -104.86043,
     38.84464
    ],
-   "at": "W Cucharras St x S 23rd St"
+   "at": "W Cucharras St x S 23rd St",
+   "residual_m": 0.54
   }
  ],
  "features": {},
+ "c2_fit": {
+  "n_control": 5,
+  "rms_m": 3.72,
+  "max_m": 6.49,
+  "thresholds_m": {
+   "rms": 8.0,
+   "max": 15.0
+  },
+  "shipped": true,
+  "reason": "passes",
+  "checked": "2026-12-14"
+ },
  "overlay": {
   "file": "site/overlays/sanborn-1907-099.webp",
   "bounds": [
    [
-    38.84217,
-    -104.863567
+    38.842153,
+    -104.863562
    ],
    [
-    38.84666,
-    -104.857674
+    38.846666,
+    -104.857677
    ]
-  ]
+  ],
+  "outline": [
+   [
+    38.844299,
+    -104.863562
+   ],
+   [
+    38.846666,
+    -104.861207
+   ],
+   [
+    38.844519,
+    -104.857677
+   ],
+   [
+    38.842153,
+    -104.860033
+   ]
+  ],
+  "webp_quality": 78,
+  "bytes": 99626
  }
 }
