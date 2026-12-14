@@ -374,7 +374,6 @@ evt:6cb1581a,seg:drg-manitou,mentions,Manitou branch passenger service ended
 evt:cf02cd07,seg:drg-main-n,mentions,valuation map series Denver to Colorado Springs
 evt:cf02cd07,seg:drg-manitou,mentions,valuation map series Manitou branch
 evt:99d25d42,seg:cs-1,opens,Manitou Junction to Colorado Springs built by the Denver & New Orleans
-evt:49234874,seg:mpp-1,opens,cog railway main track finished June 1891
 evt:72e942e6,seg:mpp-1,mentions,valuation map series Manitou to summit
 evt:f9016c41,seg:atsf-1,mentions,Santa Fe track extensions and crossing on Costilla St
 evt:788f2676,seg:nevada-s1,proposed,under-crossing on S Nevada Ave for the Rapid Transit line; exact spot not located
@@ -430,16 +429,23 @@ evt:6990850e,seg:mpp-1,mentions,Cog railway and its stations on the 1948 and 195
 evt:9b31f208,seg:mpp-1,mentions,Cog railway on the 1893 and 1894 maps
 evt:dd017974,seg:cs-1,mentions,Gulf road track to its Colorado Springs depot on the 1895 map
 evt:dd017974,seg:cs-2,mentions,Gulf road track to its Colorado Springs depot on the 1895 map
-evt:d68a5e93,seg:mpp-1,mentions,"Cog railway photograph: Cog railway station, Manitou Springs (W. H. Jackson)"
-evt:f4368dfd,seg:mpp-1,mentions,Cog railway photograph: Manitou and Pike's Peak Railway station at Iron Springs (Jac
+evt:8a6f231d,seg:mpp-1,mentions,"Cog railway photograph: Cog railway station, Manitou Springs (W. H. Jackson)"
+evt:072c5d2e,seg:mpp-1,mentions,Cog railway photograph: Manitou and Pike's Peak Railway station at Iron Springs (Jac
 evt:8bbe49c7,seg:mpp-1,mentions,"Cog railway photograph: Iron Springs Station, Manitou & Pike's Peak Railway"
 evt:74ce1ad4,seg:mpp-1,mentions,"Cog railway photograph: Iron Springs Station, Manitou & Pike's Peak Railway"
-evt:5fc5691f,seg:mpp-1,mentions,"Cog railway photograph: Pikes Peak Railroad (cog depot and uphill train, W. E. Hook)"
-evt:a8655749,seg:mpp-1,mentions,Cog railway photograph: Engine on the Pikes Peak R.R. near the Manitou Springs depot
-evt:82fdfdf3,seg:mpp-1,mentions,Cog railway photograph: The first train to summit Pike's Peak (cog train at the ston
+evt:7faf70da,seg:mpp-1,mentions,"Cog railway photograph: Pikes Peak Railroad (cog depot and uphill train, W. E. Hook)"
+evt:d54d2b4c,seg:mpp-1,mentions,Cog railway photograph: Engine on the Pikes Peak R.R. near the Manitou Springs depot
+evt:76a153c7,seg:mpp-1,mentions,Cog railway photograph: The first train to summit Pike's Peak (cog train at the ston
 evt:15dede8f,seg:mpp-1,mentions,Cog railway photograph: Summit of Pikes Peak (cog locomotive and passenger car)
-evt:b4464cdc,seg:mpp-1,mentions,"Cog railway photograph: Summit of Pike's Peak (cog rail car, depot and tracks)"
+evt:8646c887,seg:mpp-1,mentions,"Cog railway photograph: Summit of Pike's Peak (cog rail car, depot and tracks)"
 evt:06577b14,seg:mpp-1,mentions,"Cog railway photograph: Summit, cog wheel train, Manitou and Pike's Peak Railway"
 evt:5217e1b1,seg:mpp-1,mentions,Cog railway photograph: Cog wheel train on Summit of Pike's Peak
-evt:b18defc3,seg:mpp-1,mentions,"Cog railway photograph: Windy Point, Pikes Peak (cog tracks above timberline)"
+evt:0e929698,seg:mpp-1,mentions,"Cog railway photograph: Windy Point, Pikes Peak (cog tracks above timberline)"
 evt:bf97e7a0,seg:mpp-1,mentions,"Cog railway photograph: Manitou & Pike's Peak Railway grade, Ruxton Park (under cons"
+evt:27b0c19c,seg:mpp-1,mentions,"first excursion over the cog railway announced for June 30, 1891"
+evt:27961671,seg:mpp-1,opens,"first passenger train over the whole line to the summit, 1891-06-30"
+evt:756ddf5b,seg:incline-2,construction,construction of the Red Mountain incline begun
+evt:aa4637c9,seg:incline-2,mentions,lien filed against the Red Mountain incline company
+evt:50d4a436,seg:incline-2,mentions,builder's lien on the Red Mountain incline
+evt:a91ac6a1,seg:incline-2,mentions,Red Mountain incline company in receivership
+evt:6e874ef3,seg:incline-2,mentions,Red Mountain incline offered at receiver's sale

@@ -93,7 +93,6 @@ evt:aa53225a,place:central-loop,mentions,Tejon Huerfano Pikes Peak and loop fran
 evt:08df9306,place:tejon-pikes-peak,mentions,switch at Tejon and Pikes Peak
 evt:adb243de,place:central-loop,mentions,franchise names Pikes Peak Ave loop
 evt:640b4231,place:drg-depot,mentions,projected Denver electric railway; D&RG depot named in the council item
-evt:49234874,place:cog-depot,mentions,Manitou end of the cog railway
 evt:fe3524f4,place:broadmoor-casino,mentions,concert at the Broadmoor Casino
 evt:9351cab2,place:huerfano-viaduct,mentions,D&RG would help only with a Huerfano St viaduct; Rapid Transit to cross it
 evt:5f62a35c,place:printers-home-loop,mentions,extension lines to the Printers Home to begin about 1909-07-01
@@ -114,16 +113,21 @@ evt:6990850e,place:cog-mountain-view,mentions,Cog railway and its stations on th
 evt:6990850e,place:cog-windy-point,mentions,Cog railway and its stations on the 1948 and 1951 maps
 evt:6990850e,place:cog-summit,mentions,Cog railway and its stations on the 1948 and 1951 maps
 evt:dd017974,place:gulf-depot,mentions,Gulf road track to its Colorado Springs depot on the 1895 map
-evt:d68a5e93,place:cog-depot,mentions,"Cog railway photograph: Cog railway station, Manitou Springs (W. H. Jackson)"
-evt:f4368dfd,place:cog-depot,mentions,Cog railway photograph: Manitou and Pike's Peak Railway station at Iron Springs (Jac
+evt:8a6f231d,place:cog-depot,mentions,"Cog railway photograph: Cog railway station, Manitou Springs (W. H. Jackson)"
+evt:072c5d2e,place:cog-depot,mentions,Cog railway photograph: Manitou and Pike's Peak Railway station at Iron Springs (Jac
 evt:8bbe49c7,place:cog-depot,mentions,"Cog railway photograph: Iron Springs Station, Manitou & Pike's Peak Railway"
 evt:74ce1ad4,place:cog-depot,mentions,"Cog railway photograph: Iron Springs Station, Manitou & Pike's Peak Railway"
-evt:5fc5691f,place:cog-depot,mentions,"Cog railway photograph: Pikes Peak Railroad (cog depot and uphill train, W. E. Hook)"
-evt:a8655749,place:cog-depot,mentions,Cog railway photograph: Engine on the Pikes Peak R.R. near the Manitou Springs depot
-evt:82fdfdf3,place:cog-summit,mentions,Cog railway photograph: The first train to summit Pike's Peak (cog train at the ston
+evt:7faf70da,place:cog-depot,mentions,"Cog railway photograph: Pikes Peak Railroad (cog depot and uphill train, W. E. Hook)"
+evt:d54d2b4c,place:cog-depot,mentions,Cog railway photograph: Engine on the Pikes Peak R.R. near the Manitou Springs depot
+evt:76a153c7,place:cog-summit,mentions,Cog railway photograph: The first train to summit Pike's Peak (cog train at the ston
 evt:15dede8f,place:cog-summit,mentions,Cog railway photograph: Summit of Pikes Peak (cog locomotive and passenger car)
-evt:b4464cdc,place:cog-summit,mentions,"Cog railway photograph: Summit of Pike's Peak (cog rail car, depot and tracks)"
+evt:8646c887,place:cog-summit,mentions,"Cog railway photograph: Summit of Pike's Peak (cog rail car, depot and tracks)"
 evt:06577b14,place:cog-summit,mentions,"Cog railway photograph: Summit, cog wheel train, Manitou and Pike's Peak Railway"
 evt:5217e1b1,place:cog-summit,mentions,Cog railway photograph: Cog wheel train on Summit of Pike's Peak
-evt:b18defc3,place:cog-windy-point,mentions,"Cog railway photograph: Windy Point, Pikes Peak (cog tracks above timberline)"
+evt:0e929698,place:cog-windy-point,mentions,"Cog railway photograph: Windy Point, Pikes Peak (cog tracks above timberline)"
 evt:bf97e7a0,place:cog-halfway,mentions,"Cog railway photograph: Manitou & Pike's Peak Railway grade, Ruxton Park (under cons"
+evt:27961671,place:cog-summit,opens,"first passenger train reaches the summit, 1891-06-30"
+evt:27961671,place:cog-depot,mentions,first passenger train over the whole line from Manitou
+evt:91fb9c2d,place:cog-summit,mentions,governor's party at the summit (how they went up not stated)
+evt:756ddf5b,place:redmt-incline-base,construction,lower station to be opposite the Catholic church on Ruxton Ave
+evt:756ddf5b,place:redmt-incline-summit,construction,incline to the summit of Red Mountain
