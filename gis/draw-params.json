@@ -1,0 +1,15 @@
+{
+  "about": "Figures for drawing the track only (gis/fillet.py, called by scripts/build_app_data.py). They change how corners look on the maps and where the Day view's cars run through them, never the research geometry or any length figure. Each figure has a basis.",
+  "streetcar_curve_radius_m": 15,
+  "streetcar_curve_radius_basis": "assumed: a typical city street-corner curve of about 50 ft. No radius for Colorado Springs is stated in the repo's sources: the Street Railway Journal 1903 article on the Colorado Springs & Interurban (SRJ 22:647-652, 22:803; media/local/work/ia-text/srj22.txt) gives rail, loop and line lengths but no curve radius (the 35 ft and 50 ft city curves it mentions are other cities'), and the georeferenced Sanborn 1907 sheets 61, 63 and 99 draw no streetcar curve at a street corner (checked 2026-12-13).",
+  "other_curve_radius_m": 120,
+  "other_curve_radius_basis": "assumed: only for artefact corners of steam, cog and incline lines sharper than other_turn_min_deg (a light smoothing, not a survey of the railroads' curves)",
+  "turn_min_deg": 25,
+  "other_turn_min_deg": 60,
+  "through_max_deg": 25,
+  "arc_step_deg": 10,
+  "max_leg_fraction": 0.45,
+  "max_length_change": 0.02,
+  "rules_basis": "owner request 2026-12-13 ('can we add radius to the sharp turns?'): arcs tangent to both legs, tangent length at most 45% of the shorter leg, a point every 10 degrees; a segment's drawn length within 2% of its research length",
+  "disclosure": "Curve shapes at street corners are drawn to a nominal radius, not surveyed."
+}

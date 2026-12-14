@@ -156,6 +156,25 @@ for i, f in enumerate(feats):
         cs[:] = new
         g['properties']['geometry_source'] += f"; end joined to {f['properties']['id']} at the shared cross street ({d:.0f} m)"
         print('junction snap:', g['properties']['id'], '->', f['properties']['id'], f'{d:.0f} m')
+# Loop corner snap (owner request 2026-12-13, loops depicted): the sides of a drawn loop are cut from different
+# streets, and where a street is a divided boulevard (Nevada Ave) the corners miss by about 10 m. Segments with the
+# same `line` whose name contains "loop" have an end moved onto the nearest end of another side of that loop when the
+# two lie 1-25 m apart, so the ring closes. Each snapped end is recorded in the geometry source.
+_loops = {}
+for f in feats:
+    ln = (f['properties'].get('line') or '')
+    if 'loop' in ln.lower() and f['geometry']['type'] == 'LineString': _loops.setdefault(ln, []).append(f)
+for ln, fs in _loops.items():
+    for i, f in enumerate(fs):
+        for g in fs[i+1:]:
+            fe, ge = _ends(f), _ends(g)
+            d, pi, qi = min((_m(p, q), pi, qi) for pi, p in enumerate(fe) for qi, q in enumerate(ge))
+            if not 1 <= d <= 25: continue
+            cs = g['geometry']['coordinates'] = [list(c) for c in g['geometry']['coordinates']]
+            if qi == 0: cs[0] = list(fe[pi])
+            else: cs[-1] = list(fe[pi])
+            g['properties']['geometry_source'] += f"; loop corner joined to {f['properties']['id']} ({d:.0f} m)"
+            print('loop corner snap:', g['properties']['id'], '->', f['properties']['id'], f'{d:.0f} m')
 json.dump({'type': 'FeatureCollection', 'features': feats}, open('gis/streetcar-segments.geojson', 'w'), indent=0)
 
 def piece_path(geom, a_txt, b_txt, bridge_m):

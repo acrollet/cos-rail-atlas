@@ -193,18 +193,18 @@
 "tracks_from": null,
 "scope": "street",
 "basis": null,
-"geometry_source": "TIGER 2024 centreline (approximate)"
+"geometry_source": "TIGER 2024 centreline (approximate); loop corner joined to loop-pp (10 m); loop corner joined to loop-huerfano (9 m)"
 },
 "geometry": {
 "type": "LineString",
 "coordinates": [
 [
--104.821856,
-38.832401
+-104.821754,
+38.832397
 ],
 [
--104.821785,
-38.833759
+-104.821674,
+38.833754
 ]
 ]
 }

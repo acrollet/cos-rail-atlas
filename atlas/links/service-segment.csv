@@ -1,4 +1,8 @@
 route_id,segment_id,source,note
+rt:1903-manitou,seg:loop-huerfano,SRJ 22:647 (route lengths from the central loop),"town terminal: the central loop, run round as a ring (gis/day-params.json terminals); running direction assumed"
+rt:1903-manitou,seg:loop-nevada,SRJ 22:647 (route lengths from the central loop),"town terminal: the central loop, run round as a ring (gis/day-params.json terminals); running direction assumed"
+rt:1903-manitou,seg:loop-pp,SRJ 22:647 (route lengths from the central loop),"town terminal: the central loop, run round as a ring (gis/day-params.json terminals); running direction assumed"
+rt:1903-manitou,seg:loop-cascade,SRJ 22:647 (route lengths from the central loop),"town terminal: the central loop, run round as a ring (gis/day-params.json terminals); running direction assumed"
 rt:1903-manitou,seg:west-1,SRJ 22:647 (route lengths from the central loop),
 rt:1903-manitou,seg:manitou-1,SRJ 22:647 (route lengths from the central loop),
 rt:1903-canon,seg:tejon-s1,SRJ 22:647 (route lengths from the central loop),
@@ -6,6 +10,10 @@ rt:1903-canon,seg:tejon-s2,SRJ 22:647 (route lengths from the central loop),
 rt:1903-canon,seg:tejon-s3,SRJ 22:647 (route lengths from the central loop),
 rt:1903-canon,seg:tejon-cheyenne,SRJ 22:647 (route lengths from the central loop),
 rt:1903-canon,seg:cheyenne-1,SRJ 22:647 (route lengths from the central loop),
+rt:1925-1,seg:loop-huerfano,ERJ 65:23 p.885 route map (read 2026-12-13),"town terminal: the central loop, run round as a ring (gis/day-params.json terminals); running direction assumed"
+rt:1925-1,seg:loop-nevada,ERJ 65:23 p.885 route map (read 2026-12-13),"town terminal: the central loop, run round as a ring (gis/day-params.json terminals); running direction assumed"
+rt:1925-1,seg:loop-pp,ERJ 65:23 p.885 route map (read 2026-12-13),"town terminal: the central loop, run round as a ring (gis/day-params.json terminals); running direction assumed"
+rt:1925-1,seg:loop-cascade,ERJ 65:23 p.885 route map (read 2026-12-13),"town terminal: the central loop, run round as a ring (gis/day-params.json terminals); running direction assumed"
 rt:1925-1,seg:west-1,ERJ 65:23 p.885 route map (read 2026-12-13),
 rt:1925-1,seg:manitou-1,ERJ 65:23 p.885 route map (read 2026-12-13),
 rt:1925-2,seg:tejon-n1,ERJ 65:23 p.885 route map (read 2026-12-13),
