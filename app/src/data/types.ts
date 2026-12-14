@@ -55,6 +55,10 @@ export interface Segment {
   geometry_source: string;
   notes: string;
   basis: string | null;
+  /** plain-language summary (GOAL-4 A2), shown first in the panel (atlas/entities/summaries.csv, at most 300 characters) */
+  summary: string;
+  /** a short phrase naming what the summary rests on */
+  basis_short: string | null;
   geometry: GeoJSON.LineString | GeoJSON.MultiLineString;
   /** the research geometry, where the drawn one has its corners rounded (gis/fillet.py); length figures use it */
   geometry_research?: GeoJSON.LineString | GeoJSON.MultiLineString;
@@ -91,6 +95,10 @@ export interface Place {
   date_basis: string;
   operators?: PlaceOperator[];
   footprint?: { coordinates: [number, number][]; source: string; label: string; note: string };
+  /** plain-language summary (GOAL-4 A2), shown first in the panel (atlas/entities/summaries.csv, at most 300 characters) */
+  summary: string;
+  /** a short phrase naming what the summary rests on */
+  basis_short: string | null;
 }
 
 export interface EventLink { id: string; role: string; why?: string }
@@ -118,6 +126,8 @@ export interface AtlasEvent {
   scope_note?: string;
   /** a plain sentence, subject first, at most 80 characters, from the event's own fields (owner feedback 2026-12-13) */
   headline: string;
+  /** research bookkeeping (GOAL-4 A1), moved out of the reader's text; shown only under the Research notes disclosure */
+  research_note: string | null;
 }
 
 export interface SeriesPoint {
@@ -157,6 +167,10 @@ export interface Route {
   id: string; name: string; mode: string; operator: string; snapshot: string; snapshot_label: string;
   headway: string | null; source: string; source_url: string | null; page: string | null; notes: string | null;
   services: string[]; segments: RouteLink[];
+  /** plain-language summary (GOAL-4 A2), shown first in the panel (atlas/entities/summaries.csv, at most 300 characters) */
+  summary: string;
+  /** a short phrase naming what the summary rests on */
+  basis_short: string | null;
 }
 
 export interface Atlas {

@@ -2,8 +2,8 @@
 // segments a dated source lists for a route; field mode lists what the track model puts near a point.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { View } from '../data/load';
-import { yearOf, lifeText, type EventView } from '../data/derive';
-import { EventItem } from './EventItem';
+import { yearOf, lifeText, tidyCite, type EventView } from '../data/derive';
+import { EventItem, ResearchNotes } from './EventItem';
 import { rideSteps, nearestOn, distM, bearingDeg, compass, type LonLat } from '../data/geo';
 
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -60,7 +60,7 @@ export function RidePanel({ view, route, step, onRoute, onStep, onLink, tabs }: 
       {!r && <p className="meta">Pick a route as operated on the date of one of its sources ({view.snapshots.map(x => x.snapshot.slice(0, 4)).join(', ')}). The ride steps through the track it used, one segment at a time, with the photographs, events and evidence for each.</p>}
       {r && (
         <>
-          <p className="meta"><span className="swatch" style={{ background: r.color }} /> {r.label}. Headway: {r.headway || 'not given'}. Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${r.page}` : ''}.</p>
+          <p className="meta"><span className="swatch" style={{ background: r.color }} /> {r.label}. Headway: {r.headway || 'not given'}. Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${tidyCite(r.page)}` : ''}.</p>
           <p className="meta" id="ride-note">{r.services.some(sv => sv.arr || sv.dep)
             ? <>The source prints depot times for these trains ({r.services.length} listed; see the Day tab), but no stops or times along the track between depots, so none are shown here.</>
             : <>The source lists the track, not stops or times, so none are shown.</>} The order of the segments, and the distances (about {fmtM(total)} in all), come from the track model, which follows modern centrelines and is approximate.</p>
@@ -79,9 +79,12 @@ export function RidePanel({ view, route, step, onRoute, onStep, onLink, tabs }: 
               <p className="ride-name"><b>{s.name}</b> <span className={`tag ${s.confidence}`}>{s.confidence}</span></p>
               <p className="meta" id="ride-dist">About {fmtRange(cur.startM, cur.startM + cur.lengthM)} from the start ({fmtM(cur.lengthM)} of track) · in use {lifeText(s.fromRaw, s.toRaw)}</p>
               {cur.gapM != null && <p className="note ride-gap"><b>Gap of about {fmtM(cur.gapM)} before this piece.</b> The track model does not join it to the previous segment; the route is known to have used both, but not how they connected.</p>}
-              <p className="meta">Basis: {s.sources}</p>
-              {s.basis && <p className="meta">Check status: {s.basis}</p>}
-              <p className="meta">Geometry: {s.geometrySource}</p>
+              {s.summary && <p className="sum">{s.summary}</p>}
+              <ResearchNotes label="How this was drawn">
+                <p className="meta">Basis: {s.sources}</p>
+                {s.basis && <p className="meta">Check status: {s.basis}</p>}
+                <p className="meta">Geometry: {s.geometrySource}</p>
+              </ResearchNotes>
               <p><button className="lnk" onClick={() => onLink(s.id)}>Open the full evidence for this segment</button></p>
               <h3>Photographs within {PHOTO_NEAR_M} m ({photos.length})</h3>
               {photos.length ? (

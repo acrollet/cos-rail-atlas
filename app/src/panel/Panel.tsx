@@ -1,10 +1,10 @@
 import type { View } from '../data/load';
-import { yearOf, nearestSnapshot, timetableT, rawDate, lifeText, type EventView, type ChartView, type ChartGroup, type PlaceView, type Scope } from '../data/derive';
+import { yearOf, nearestSnapshot, timetableT, rawDate, lifeText, readerClean, tidyCite, type EventView, type ChartView, type ChartGroup, type PlaceView, type Scope } from '../data/derive';
 import type { Schematic, Service } from '../data/types';
 import { RidePanel, FieldPanel, type Here } from './RideField';
 import { DayPanel } from './DayPanel';
 import { FEATURES } from '../features';
-import { EventItem } from './EventItem';
+import { EventItem, ResearchNotes } from './EventItem';
 import type { DayTable } from '../data/day';
 import type { DayScene } from '../data/dayscene';
 
@@ -148,7 +148,7 @@ function PlaceDates({ p }: { p: PlaceView }) {
   return (
     <>
       <p className="meta" id="place-dates">In use: {end(p.fromRaw, 'from')} to {end(p.toRaw, 'to')}</p>
-      {p.estimated.length > 0 && <p className="note" id="place-est"><b>Estimated {p.estimated.length > 1 ? 'dates' : p.estimated[0] === 'from' ? 'start date' : 'end date'}.</b> No source dates {p.estimated.length > 1 ? 'this place' : p.estimated[0] === 'from' ? 'its opening' : 'its closing'}; the estimate rests on: {p.dateBasis}.</p>}
+      {p.estimated.length > 0 && <p className="note" id="place-est"><b>Estimated {p.estimated.length > 1 ? 'dates' : p.estimated[0] === 'from' ? 'start date' : 'end date'}.</b> No source dates {p.estimated.length > 1 ? 'this place' : p.estimated[0] === 'from' ? 'its opening' : 'its closing'}; the estimate rests on: {readerClean(p.dateBasis)}.</p>}
     </>
   );
 }
@@ -291,9 +291,10 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
         {tabs}{selBar}<div id="tabpanel" className="sel-state" role="region" aria-labelledby="sel-h">
         <h2 id="sel-h"><span className="swatch" style={{ background: r.color }} /> {r.name}</h2>
         <p className="meta">Route as operated · {r.label}</p>
+        {r.summary && <p className="sum" id="sel-sum">{r.summary}</p>}
         <p className="meta">Headway: {r.headway || 'not given'}</p>
-        <p className="meta">Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${r.page}` : ''}</p>
-        {r.notes && <p className="meta">{r.notes}</p>}
+        <p className="meta">Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${tidyCite(r.page)}` : ''}</p>
+        {r.notes && <ResearchNotes label="How this was drawn" id="how-drawn"><p className="meta">{r.notes}</p></ResearchNotes>}
         <h3>Track it used ({r.segs.length} segments)</h3>
         {r.segs.map((x, i) => <span key={x}>{i ? ' · ' : ''}<button className="lnk" onClick={() => onLink(x)}>{view.segs[x]?.name ?? x}</button></span>)}
         {r.services.length > 0 && (<>
@@ -315,26 +316,35 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
             <h2 id="sel-h">{s.name}</h2>
             <p className="meta">{s.mode === 'streetcar' ? 'Streetcar' : s.mode[0].toUpperCase() + s.mode.slice(1)} segment · in use {lifeText(s.fromRaw, s.toRaw)} · <span className={`tag ${s.confidence}`}>{s.confidence}</span></p>
             {s.operators.length > 0 && <p className="meta">Operator: {s.operators.join('; ')}</p>}
-            <p className="meta">Basis: {s.sources}</p>
-            {s.notes && <p className="meta">{s.notes}</p>}
-            <p className="meta">Geometry: {s.geometrySource}</p>
-            {s.basis && <p className="meta">Check status: {s.basis}</p>}
+            {s.summary && <p className="sum" id="sel-sum">{s.summary}</p>}
+            {s.basisShort && <p className="meta" id="sel-basis">Mainly from: {s.basisShort}</p>}
+            <ResearchNotes label="How this was drawn" id="how-drawn">
+              <p className="meta">Basis: {s.sources}</p>
+              {s.notes && <p className="meta">{s.notes}</p>}
+              <p className="meta">Geometry: {s.geometrySource}</p>
+              {s.basis && <p className="meta">Check status: {s.basis}</p>}
+            </ResearchNotes>
           </>
         ) : (
           <>
             <h2 id="sel-h">{p.name}</h2>
-            <p className="meta">{p.type} · {p.location}</p>
+            <p className="meta">{p.type} · {readerClean(p.location)}</p>
+            {p.summary && <p className="sum" id="sel-sum">{p.summary}</p>}
             <PlaceDates p={p} />
             {p.loopUnknown && <p className="note" id="loop-unknown">Turning loop here; shape not known. A source records a loop, but not its track, so no loop track is drawn (the ring on the map marks the place).</p>}
             {p.lat == null || p.lon == null
-              ? <p className="note" id="no-position"><b>Position not known.</b> No source places this {p.type.toLowerCase() || 'place'} on the ground, so it is not on the map and the map has not moved. {p.location ? `The sources say: ${p.location}.` : ''}</p>
-              : <p className="meta">Position: {p.positionConfidence || 'not located'}</p>}
-            {p.footprint && <p className="meta">Footprint: "{p.footprint.label}", traced on {p.footprint.source}. {p.footprint.note}</p>}
-            <p className="meta">Basis: {p.source}</p>
+              ? <p className="note" id="no-position"><b>Position not known.</b> No source places this {p.type.toLowerCase() || 'place'} on the ground, so it is not on the map and the map has not moved. {p.location ? `The sources say: ${readerClean(p.location)}.` : ''}</p>
+              : <p className="meta">Position: {readerClean(p.positionConfidence) || 'not located'}</p>}
+            {p.basisShort && <p className="meta" id="sel-basis">Mainly from: {p.basisShort}</p>}
+            <ResearchNotes label="How this was drawn" id="how-drawn">
+              {p.footprint && <p className="meta">Footprint: "{p.footprint.label}", traced on {p.footprint.source}. {p.footprint.note}</p>}
+              <p className="meta">Basis: {p.source}</p>
+              {p.estimated.length > 0 && <p className="meta">Date estimate: {p.dateBasis}</p>}
+            </ResearchNotes>
             {p.operators.length > 0 && (
               <>
                 <h3>Railroads using it</h3>
-                {p.operators.map((o, i) => <p className="meta" key={i}><b>{o.name}</b> {o.from || '?'} to {o.to || '?'} · {o.source}</p>)}
+                {p.operators.map((o, i) => <p className="meta" key={i}><b>{o.name}</b> {o.from || '?'} to {o.to || '?'} · {readerClean(o.source)}</p>)}
               </>
             )}
           </>
@@ -374,8 +384,8 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
           <div className="ev" key={id} data-route={id}>
             <button className="lnk" onClick={() => onLink(id)}><span className="swatch" style={{ background: r.color }} /> <b>{r.name}</b></button>
             <div className="meta">Headway: {r.headway || 'not given'} · {r.segs.length} segments{r.services.length ? ` · ${r.services.length} trains listed` : ''}</div>
-            <div className="meta">Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${r.page}` : ''}</div>
-            {r.notes && <div className="meta">{r.notes}</div>}
+            <div className="meta">Source: {r.url ? <a href={r.url} target="_blank" rel="noopener">{r.source}</a> : r.source}{r.page ? `, ${tidyCite(r.page)}` : ''}</div>
+            {(r.summary || r.notes) && <div className="meta">{r.summary || readerClean(r.notes)}</div>}
           </div>
         ); })}
       </div></aside>

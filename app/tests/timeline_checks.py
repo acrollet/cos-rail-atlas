@@ -194,7 +194,8 @@ def run_about(b, base, port, check, errors, models_on=True):
         trapped = x.evaluate("() => { const d = document.querySelector('[role=dialog][aria-labelledby=about-h]'); return !!d && d.contains(document.activeElement); }")
         x.keyboard.press('Escape'); x.wait_for_timeout(300)
         after = x.evaluate(f"() => [!document.querySelector('[aria-labelledby=about-h]'), document.activeElement === document.querySelector('{btn}'), !!document.querySelector('.modal')]")
-        res[name] = bool(d and d['heads'] == ABOUT_H and d['modal'] == 'true' and d['inside'] and trapped and after[0] and after[1] and (h is not None or after[2]))
+        # the "Free to reuse." paragraph was added at the owner's request (commit 3fc3bdc); the app dialog carries it
+        res[name] = bool(d and d['heads'] in (ABOUT_H, ABOUT_H + ['Free to reuse.']) and d['modal'] == 'true' and d['inside'] and trapped and after[0] and after[1] and (h is not None or after[2]))
         if not res[name]: res[name] = f'{d} trapped {trapped} after {after}'
         x.close()
     check(f'ABOUT: the About and disclaimer control opens the dialog (aria-modal, labelled, the three headings verbatim) on map, timeline, day{' and model' if models_on else ''} views, desktop and phone; Tab stays inside; Escape closes and returns focus (and leaves the 3D viewer open)',

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { PhotoView } from '../data/derive';
+import { readerClean, type PhotoView } from '../data/derive';
 import { compass } from '../data/geo';
 
 /** The photograph beside the map while the map stands at its camera position (photo viewpoints, docs/PLAN.md). */
@@ -26,7 +26,7 @@ export function ViewpointCard({ photo, onClose }: { photo: PhotoView; onClose: (
         : <p className="meta" id="vp-dir"><b>Direction of view not known.</b> The map shows the camera position only, north up and untilted.</p>}
       <details className="vp-more" open={!phone}>
         <summary>Camera position and sources</summary>
-        <p className="meta">Camera position: {photo.confidence}. Basis: {photo.basis}.</p>
+        <p className="meta">Camera position: {photo.confidence}. Basis: {readerClean(photo.basis)}.</p>
         <p className="meta" id="vp-rights">Rights: {photo.rights ?? 'not recorded'}{photo.credit ? ` · credit: ${photo.credit}` : ''}{photo.holder ? ` · held by ${photo.holder}` : ''}.{' '}
           Source: {photo.sourceUrl ? <a href={photo.sourceUrl} target="_blank" rel="noopener">{photo.sourceTitle || photo.sourceUrl}</a> : photo.sourceTitle ?? 'not recorded'}.</p>
         <p className="meta">The map shows the lines and today's streets, not the landscape. No then-and-now comparison: no modern photograph from this spot is publishable.</p>

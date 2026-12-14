@@ -141,6 +141,7 @@ json.dump(_ends, open(f'{OUT}/data/ends.json', 'w'), indent=0)
 def _tidy_cite(c):
     """as tidyCite in app/src/data/derive.ts: photo file numbers and catalogue ids are not for readers"""
     c = re.sub(r',?\s*IMG_\d+', '', c or '')
+    c = re.sub(r'\(OCR,\s*', '(', c); c = re.sub(r'\s*\(OCR\)|,\s*OCR\b', '', c)
     c = re.sub(r'\s*\((?:[a-z]+-)+[a-z]?\d{4}\)', '', c)
     return c.strip()
 

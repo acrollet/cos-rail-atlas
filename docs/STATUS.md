@@ -26,13 +26,13 @@ Published version 1797223827-7d36 (21:50; full timeline, About and disclaimer, 3
 <!-- goal4-table -->
 ## Current state: GOAL-4 checks
 
-Brief: [GOAL-4.md](GOAL-4.md). 3 met, 2 blocked, 26 open.
+Brief: [GOAL-4.md](GOAL-4.md). 6 met, 2 blocked, 23 open.
 
 | Check | State | Evidence or reason | Unblock with |
 |---|---|---|---|
-| A1 no bookkeeping in reader text | open |  |  |
-| A2 plain summaries for segments and places | open |  |  |
-| A3 headlines for all events | open |  |  |
+| A1 no bookkeeping in reader text | met | Event notes split: 319 of 329 events had research text moved from notes to a new research_note column in all-track-events.csv and its 19 origin files (media/local/work/goal4-a/split_notes.py; 5 hashed fields unchanged, CRLF kept; event ids unchanged). App shows segment/place/route notes, basis and geometry, and event check details, only under a 'How this was drawn' / 'How this was checked' (research notes) disclosure; citations drop photo file numbers, catalogue ids and OCR tags; Leaflet page likewise (build_app_data.py). Check: app/tests/reader_text_checks.py (deny-list) over all 351 timeline items, all 322 dated events in the Events tab (55 years), 40 segment + 20 place + all 13 route panels: 0 hits. Cloud: parity 148/148, smoke 5/5. |  |
+| A2 plain summaries for segments and places | met | atlas/entities/summaries.csv (id, summary, basis_short): 161 rows, one per segment (108), place (40) and route (13), each <=300 characters, written from the entity's own record; build_atlas.py merges it and errors on a missing, over-long or unknown-id summary (0 errors). Panels (segment, place, route, Ride) show the summary first with 'Mainly from' and the research notes behind the disclosure; parity 'GOAL-4 A2' and 'A1/A2' checks pass. |  |
+| A3 headlines for all events | met | All 329 events have a headline <=80 characters; 7 rewritten (6 cut off mid-word, 1 carrying research history), the 24 cog/incline events checked. build_atlas.py errors on a missing or over-long headline (0 errors); parity 'GOAL-4 A3' (also no unbalanced brackets) passes. |  |
 | B1 cog railway opening 1891 | open |  |  |
 | B2 Rock Island station 1939 | met | Official Guide Nov 1939 (IMG_5712 Table M, IMG_5713 Table 1, read on the image) prints "Colorado Springs (R.I. Sta.)" with no address; the station is the D&RG depot (place:drg-depot) by Sanborn 1900 sheet 12 (C.R.I.&P. track at the D&RG passenger depot) and the 1907 Sanborn index (D&RG and Rock Island passenger station, sheet 77), corroborated by chicagorailfan 1942/1956 (Rock Island trains at the Rio Grande station; secondary). No 1939 page names the building, so the 1939 use is inferred from 1900/1907 and 1942. atlas/links/station-place.csv row added; new seg:crip-jt (Rock Island over the D&RG from Roswell to the depot) in rt:1939-crip; gis/day-params.json: CRI&P railroad added, depot_only entry removed. Lint 0 faults, check_model 0 failures |  |
 | B3 Red Mountain Incline company and dates | open |  |  |

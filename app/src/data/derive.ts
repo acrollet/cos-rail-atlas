@@ -31,6 +31,8 @@ export interface SegView {
   geometrySource: string; basis: string | null; geometry: GeoJSON.Geometry; where: string;
   /** the research geometry (corners not rounded): what lengths are measured on */
   researchGeometry: GeoJSON.Geometry;
+  /** GOAL-4 A2: the plain-language summary shown first; sources, notes, basis and geometry sit behind "How this was drawn" */
+  summary: string; basisShort: string;
 }
 export interface PlaceView {
   id: string; name: string; type: string; lat: number | null; lon: number | null; a: number; b: number;
@@ -40,6 +42,8 @@ export interface PlaceView {
   fromRaw: string; toRaw: string; estimated: ('from' | 'to')[]; dateBasis: string;
   /** a source records a turning loop here but not its track: marked with a loop glyph, no track drawn */
   loopUnknown: boolean;
+  /** GOAL-4 A2: plain-language summary, shown first */
+  summary: string; basisShort: string;
 }
 export interface EventView {
   id: string; dateRaw: string; t0: number | null; line: string; where: string; verb: string;
@@ -48,6 +52,8 @@ export interface EventView {
   /** reader-facing parts (owner feedback 2026-12-13): headline, plain-language type tag, readable date with its
    *  exactness, body without research bookkeeping, and the check details moved out of the body */
   headline: string; tag: string; dateText: string; dateNote: string; body: string; checkedOn: string; checkedHow: string;
+  /** GOAL-4 A1: research bookkeeping, shown only under the item's "Research notes" disclosure */
+  researchNote: string;
 }
 /** A chart series drawn in its own colour and marker shape (visual review 2, B4 and B19). */
 export interface ChartGroup { key: string; label: string; color: string; shape: 'circle' | 'square' | 'triangle' | 'diamond' }
@@ -70,6 +76,8 @@ export interface RouteView {
   id: string; name: string; mode: string; snap: number; snapshot: string; label: string; headway: string | null;
   source: string; url: string | null; page: string | null; notes: string | null; segs: string[]; color: string;
   services: Service[];
+  /** GOAL-4 A2: plain-language summary, shown first */
+  summary: string; basisShort: string;
 }
 export interface Snapshot { snapshot: string; t: number; label: string; routes: string[] }
 
@@ -176,7 +184,8 @@ function passengersChart(s: Series, title: string, place: string): ChartView | n
 export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollection, models: ModelInfo[], schematics: Schematic[] = [], labels: StreetLabel[] = [], ends: OpenEnd[] = []): View {
   A = { ...A, services: (A.services || []).map(sv => ({ ...sv, cite: tidyCite(sv.cite), days: tidyDays(sv.days) })) };
   const opName = (id: string) => A.operators[id]?.name ?? id;
-  const rights = (id: string | null) => (id ? A.sources[id]?.rights ?? null : null);
+  // the catalogue's review date is bookkeeping (GOAL-4 A1)
+  const rights = (id: string | null) => (id ? (A.sources[id]?.rights ?? null)?.replace(/;\s*rights review 20\d\d-\d\d-\d\d/g, '') ?? null : null);
   const clip: Record<string, string> = {};
   for (const m of Object.values(A.media)) if (m.event && m.path) clip[m.event] = m.path;
   const steam = new Set(Object.values(A.segments).filter(s => s.mode !== 'streetcar').map(s => s.id));
@@ -191,6 +200,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       fromRaw: s.valid_from.raw, toRaw: s.valid_to.raw, confidence: s.confidence, sources: s.sources_text,
       notes: s.notes, geometrySource: s.geometry_source, basis: s.basis, geometry: s.geometry, where: s.where ?? '',
       researchGeometry: s.geometry_research ?? s.geometry,
+      summary: s.summary ?? '', basisShort: s.basis_short ?? '',
     };
   }
   const places: Record<string, PlaceView> = {};
@@ -203,6 +213,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       footprint: p.footprint ?? null,
       fromRaw: p.valid_from.raw, toRaw: p.valid_to.raw, estimated: p.date_estimated ?? [], dateBasis: p.date_basis ?? '',
       loopUnknown: LOOP_UNKNOWN.test([p.position_confidence, p.location_text, p.source_note].join(' ')),
+      summary: p.summary ?? '', basisShort: p.basis_short ?? '',
     };
   }
   const events: Record<string, EventView> = {};
@@ -219,6 +230,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       confidence: e.confidence, checked: e.checked, url: e.source_url, cite: tidyCite(e.cite), rights: rights(e.source),
       text: tidyText(e.text), segments: g, places: p, scope: sc as Scope, clip: clip[e.id] ?? null,
       headline: e.headline || `${e.line_name}: ${tidyVerb(e.verb)}`, tag: eventTag(e.verb), dateText: readDate(e.date), ...withCheck(readerBody(tidyText(e.text)), e),
+      researchNote: e.research_note ?? '',
     };
     for (const x of [...g, ...p]) (eventsBy[x] ??= []).push(e.id);
   }
@@ -248,7 +260,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
     photos.push({ id: m.id, name: m.title, lat: m.camera.lat, lon: m.camera.lon, a: Math.min(...ys) - 5, b: Math.max(...ys) + 5, url: m.path, confidence: m.camera.confidence,
       bearing: m.camera.bearing ?? null, basis: m.camera.basis,
       // visual review 2, B16: the rights basis, credit and source travel with the photograph
-      rights: PD_LABEL[m.pd_basis ?? ''] ?? m.pd_basis ?? (m.source ? A.sources[m.source]?.rights ?? null : null), credit: m.credit,
+      rights: PD_LABEL[m.pd_basis ?? ''] ?? m.pd_basis ?? (m.source ? rights(m.source) : null), credit: m.credit,
       sourceTitle: m.source ? A.sources[m.source]?.title ?? null : null, sourceUrl: m.source ? (A.sources[m.source] as { url?: string })?.url ?? null : null,
       holder: m.source ? (A.sources[m.source] as { holder?: string })?.holder ?? null : null });
   }
@@ -266,6 +278,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       id: r.id, name: r.name, mode: r.mode, snap: sn.t, snapshot: r.snapshot, label: r.snapshot_label, headway: r.headway,
       source: r.source, url: r.source_url, page: r.page, notes: r.notes, segs: r.segments.map(l => l.id),
       color: ROUTE_COLORS[sn.routes.length % ROUTE_COLORS.length], services: r.services.map(id => svcById[id]).filter(Boolean),
+      summary: r.summary ?? '', basisShort: r.basis_short ?? '',
     };
     sn.routes.push(r.id);
   }
@@ -306,7 +319,22 @@ export const PD_LABEL: Record<string, string> = {
 export const tidyCite = (c: string | null | undefined) => (c || '')
   .replace(/\s*\((?:theme [^)]*|[^)]*\bpass(?: \d+)?)\)/g, '')
   .replace(/,?\s*IMG_\d+/g, '').replace(/;\s*place row\b/g, '')
+  .replace(/\(OCR,\s*/g, '(').replace(/\s*\(OCR\)|,\s*OCR\b/g, '')
+  .replace(/\s*\((?:[a-z]+-)+[a-z]?\d{4}\)/g, '')   // catalogue ids such as (route-photos-0017), GOAL-4 A1
   .replace(/\bp\.(\d+)x\b/g, 'p.$1? (last digit not legible)').trim();
+/** GOAL-4 A1: research-process text (check dates, OCR, photo file numbers, file and script names, research passes).
+ *  The same list is the deny-list of the parity check (tests/parity.py, READER_DENY). */
+export const RESEARCH_RE = /verification 20\d\d|page-checked|checked 20\d\d|\bpass ?\d\b|\bOCR\b|IMG_\d+|\b[\w.-]+\.(?:csv|py|jpe?g|png|json|geojson|md)\b|scripts\/|traced 20\d\d|202[5-9]-\d\d-\d\d|\bloops pass\b|theme[- ]mining|duplicate row|phase-?[12]\b/i;
+/** Text a reader sees in a panel outside the research-notes disclosure, with research bookkeeping taken out: "page-checked"
+ *  as a word goes, a bracket or sentence that still carries bookkeeping is dropped. The full text stays behind the disclosure. */
+export function readerClean(t: string | null | undefined): string {
+  let s = tidyCite(t || '')
+    .replace(/\(page-checked(?:[^:()]*)?:\s*/gi, '(').replace(/\s*\(page-checked[^()]*\)/gi, '').replace(/\bpage-checked\s+(?=[a-z(])/g, '')
+    .replace(/,?\s*page-checked\b/gi, '');
+  s = s.replace(/\s*\([^()]*\)/g, m => (RESEARCH_RE.test(m) ? '' : m));
+  s = s.split(/;\s+/).map(c => c.split(/(?<=\.)\s+(?=[A-Z])/).filter(x => !RESEARCH_RE.test(x)).join(' ').trim()).filter(Boolean).join('; ');
+  return s.replace(/\s{2,}/g, ' ').trim();
+}
 export const tidyText = (t: string | null | undefined) => (t || '').replace(/\s*\|\s*quote in OCR: [^;|]*;?\s*/gi, ' ').trim();
 export const tidyVerb = (v: string | null | undefined) => (v || '').replace(/_/g, ' ');
 export const tidyList = (v: string | null | undefined) => (v || '').replace(/;(?=\S)/g, '; ');

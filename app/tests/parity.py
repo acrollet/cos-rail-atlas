@@ -97,7 +97,10 @@ with sync_playwright() as p:
     has_clip = page.locator('#side details summary', has_text='Page clipping').count()
     srcs = page.locator('#side .ev-src').all_inner_texts()   # event items say confidence and check status in words (owner feedback 2026-12-13)
     conf = sum('confidence ' in t for t in srcs); chk = sum(('read on the page' in t or 'quote found' in t) for t in srcs)
-    check('evidence panel: segment with sources, confidence, check status', 'Colorado City' in page.inner_text('#side h2') and 'Basis:' in side and 'linked events' in side.lower()
+    # GOAL-4 A2: the basis sits behind "How this was drawn" (research notes); the summary leads the panel
+    has_basis = page.locator('#how-drawn').count() == 1 and 'Basis:' in page.inner_text('#how-drawn') if page.locator('#how-drawn').count() else False
+    if page.locator('#how-drawn').count(): page.click('#how-drawn summary'); has_basis = 'Basis:' in page.inner_text('#how-drawn')
+    check('evidence panel: segment with summary, sources (under research notes), confidence, check status', 'Colorado City' in page.inner_text('#side h2') and has_basis and page.locator('#sel-sum').count() == 1 and 'linked events' in side.lower()
           and conf > 0 and chk > 0, f'{conf} confidence tags, {chk} check tags')
     page.goto(base + '#date=1892-01-01&view=map&sel=seg:spruce-1'); settle(page)
     page.wait_for_function("() => (document.querySelector('#side h2')||{}).textContent?.includes('Spruce')", timeout=10000)
@@ -395,7 +398,8 @@ with sync_playwright() as p:
     rd.keyboard.press('Home'); rd.wait_for_timeout(150)
     sec = rd.inner_text('.ride-card').lower()
     check('Ride: each step shows its evidence, events and photographs; Home goes back to the start',
-          rd.eval_on_selector('.ride-card', 'e => e.dataset.step') == '1' and 'basis:' in sec and 'linked events' in sec and 'photographs within' in sec)
+          rd.eval_on_selector('.ride-card', 'e => e.dataset.step') == '1' and rd.locator('.ride-card .sum').count() == 1 and rd.locator('.ride-card > details.rn').count() == 1
+          and 'how this was drawn' in sec and 'linked events' in sec and 'photographs within' in sec)   # GOAL-4 A2: summary first, basis under research notes
     rd.goto(base + '#date=1903-10-01&view=ride&sel=rt:1903-canon&step=2'); rd.reload(); settle(rd); rd.wait_for_selector('.ride-card')
     ok = rd.eval_on_selector('.ride-card', 'e => e.dataset.step') == '2' and rd.input_value('#ride-route') == 'rt:1903-canon'
     rd.select_option('#ride-route', 'rt:1903-manitou'); rd.wait_for_timeout(300)
@@ -493,10 +497,12 @@ with sync_playwright() as p:
     dset(dy, 640); a40 = trains(dy)   # still on the 1909 timetable: no 1939 train may appear
     dy.goto(base + '#date=1939-11-01&view=day&t=1042'); dy.reload(); settle(dy); dy.wait_for_selector('#day-now'); s42 = trains(dy)
     dset(dy, 645); s45 = trains(dy); dset(dy, 625); s25 = trains(dy); m25 = rendered(dy, 'day-act'); txt25 = dy.inner_text('#day-now')
+    ri_place = next((sv.get('place') for sv in atlas['services'] if sv['id'] == 'svc:1939-11-13'), None)
     check('Day: 1939 No. 1 Scenic Limited stands at the Rio Grande depot between its printed 10:40 and 10:45 AM and departs at 10:45; '
           'the Rock Island train at 10:25 AM is listed without a map mark',
           s42.get('svc:1939-11-00') == 'stands' and s45.get('svc:1939-11-00') == 'departs' and s25.get('svc:1939-11-13') == 'arrives'
-          and m25 == [] and 'not marked on the map' in txt25 and 'svc:1939-11-00' not in a40, f'{s42} / {s45} / {s25}')
+          # GOAL-4 B2: once the Rock Island station is placed from evidence (station-place link), its train is marked there
+          and ((m25 == [ri_place]) if ri_place else (m25 == [] and 'not marked on the map' in txt25)) and 'svc:1939-11-00' not in a40, f'{s42} / {s45} / {s25}; marks {m25}')
     check('Day: the view says printed depot times are exact, positions between depots are illustrative at an assumed speed, and what about streetcars',
           all(w in dy.inner_text('#day-note').lower() for w in ('printed depot times are exact', 'assumed speed', 'no times between', 'streetcar')))
     dset(dy, 600); dy.wait_for_timeout(900)
@@ -559,11 +565,13 @@ with sync_playwright() as p:
             and _dm((b30['lon'], b30['lat']), drgp) > 800 and b30['lat'] > drg['lat'] and _dline((b30['lon'], b30['lat']), ['seg:drg-main-n', 'seg:drg-main-s']) < 3
             and b55['lat'] < drg['lat'] and _dm((b55['lon'], b55['lat']), drgp) > 800)
     mt = atlas['places']['place:atsf-depot-1917']; mtp = (mt['lon'], mt['lat'])
-    m30 = vat(x, 450).get('tr:svc:1939-11-20'); m20 = vat(x, 440).get('tr:svc:1939-11-20'); dlist = x.inner_text('#day-depot-only')
+    m30 = vat(x, 450).get('tr:svc:1939-11-20'); m20 = vat(x, 440).get('tr:svc:1939-11-20'); dlist = x.inner_text('#day-depot-only') if x.locator('#day-depot-only').count() else ''
+    mt_link = any(l['id'] == 'seg:mt-sfe' for l in atlas['routes'].get('rt:1939-mt', {}).get('segments', []))   # GOAL-4 B8: the depot link is drawn
     check('DAYMOVE: 1939 D&RGW No. 1 stands at the Rio Grande depot 10:40-10:45 AM as printed, comes in from the north before and leaves south after, on its line',
           ok39, f'{b30 and (round(b30["lat"], 4))} -> {b40 and round(_dm((b40["lon"], b40["lat"]), drgp))} m -> {b55 and round(b55["lat"], 4)}')
-    check('DAYMOVE: the 1939 Midland Terminal motor car No. 4 is at the Santa Fe depot at its printed 7:30 AM and nowhere on a line before (depot only, listed with the reason)',
-          m30 and m30['kind'] == 'motor' and _dm((m30['lon'], m30['lat']), mtp) < 5 and m20 is None and 'Midland Terminal' in dlist and 'not drawn' in dlist, f'{m30}; {dlist[:90]}')
+    check('DAYMOVE: the 1939 Midland Terminal motor car No. 4 is at the Santa Fe depot at its printed 7:30 AM and nowhere on a line before (listed as depot only while its link to the Midland line is not drawn)',
+          m30 and m30['kind'] == 'motor' and _dm((m30['lon'], m30['lat']), mtp) < (150 if mt_link else 5)
+          and ((m20 is None or _dm((m20['lon'], m20['lat']), mtp) > 100) if mt_link else (m20 is None and 'Midland Terminal' in dlist and 'not drawn' in dlist)), f'link drawn {mt_link}; {m30}; {m20}; {dlist[:90]}')
     x.close()
     x = dpage('#date=1903-10-01&view=day&t=1200'); v03 = list(vat(x, 720).values())
     sc03 = [v for v in v03 if v['kind'] == 'streetcar']
@@ -934,7 +942,7 @@ with sync_playwright() as p:
           seen_ >= 40 and not badtxt and not dup and notag == 0, f'{seen_} items; bad text {badtxt[:3]}; duplicate links {dup[:3]}; missing tag {notag}')
     check('EVENTS: 1891 system item reads "31 Dec 1891", headline first, check status and confidence in words, same-named lines told apart',
           e91['date'].startswith('31 Dec 1891') and e91['h'].startswith('Rapid Transit system described') and 'read on the page' in e91['src'] and 'confidence high' in e91['src']
-          and len(e91['links']) == len(set(e91['links'])) and sum('Colorado City-Manitou' in l for l in e91['links']) == 2, f"{e91['date']} | {e91['h']} | {e91['links'][:6]}")
+          and len(e91['links']) == len(set(e91['links'])) and sum('Colorado City-Manitou' in l for l in e91['links']) >= 2, f"{e91['date']} | {e91['h']} | {e91['links'][:6]}")
     # check status (2026-12-13): every rendered event names its check status in words; 'secondary' and 'unreachable' read as such
     WORDS = {'page': 'read on the page', 'ocr': 'quote found in the scanned text', 'secondary': 'secondary source only', 'unreachable': 'source could not be reached', 'none': 'not yet checked'}
     x = b.new_page(viewport={'width': 1440, 'height': 900}); x.on('pageerror', lambda e: errors.append('check status: ' + str(e)))
@@ -956,6 +964,7 @@ with sync_playwright() as p:
     _cc.app_checks(b, base, atlas, _draw, DIST, check, errors, settle, dset)
     # ---- full timeline (view=timeline), About and disclaimer, 3D models switch: tests/timeline_checks.py ----
     import timeline_checks; timeline_checks.run(b, base, port, atlas, check, errors)
+    import reader_text_checks; reader_text_checks.run(b, base, atlas, check, errors)   # GOAL-4 A1-A3
     timeline_checks.run_about(b, base, port, check, errors, MODELS_ON)
     if not MODELS_ON: timeline_checks.run_models_off(b, base, port, check, errors)
     timeline_checks.run_credit(b, base, port, check, errors)

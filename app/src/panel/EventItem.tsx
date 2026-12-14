@@ -19,12 +19,30 @@ export function EventText({ text, cut = CUT, mark = plain }: { text: string; cut
   return <p className="ev-body">{mark(head)}… <button className="lnk more ev-more" aria-label="Show the whole text" aria-expanded={false} onClick={() => setAll(true)}>more</button></p>;
 }
 
+/** The check status in words. How and when the check was made is research bookkeeping (GOAL-4 A1): it sits in the
+ *  item's "Research notes" disclosure, not on the source line. */
 export function checkWords(e: EventView): string {
-  if (e.checked === 'page') return 'read on the page' + (e.checkedOn || e.checkedHow ? ` (${[e.checkedHow, e.checkedOn && 'checked ' + e.checkedOn].filter(Boolean).join(', ')})` : '');
+  if (e.checked === 'page') return 'read on the page';
   if (e.checked === 'ocr') return 'quote found in the scanned text, not yet read on the page';
-  if (e.checked === 'secondary') return 'secondary source only' + (e.checkedHow ? ` (rests on ${e.checkedHow})` : '');
-  if (e.checked === 'unreachable') return 'source could not be reached' + (e.checkedHow ? ` (${e.checkedHow})` : '');
+  if (e.checked === 'secondary') return 'secondary source only';
+  if (e.checked === 'unreachable') return 'source could not be reached';
   return 'not yet checked against the page';
+}
+/** How the check was made, in the research notes. */
+export function checkDetail(e: EventView): string {
+  const how = e.checkedHow ? (e.checked === 'secondary' ? 'rests on ' + e.checkedHow : e.checkedHow) : '';
+  return [how, e.checkedOn && 'checked ' + e.checkedOn].filter(Boolean).join('; ');
+}
+
+/** GOAL-4 A1/A2: research notes (check details, basis, geometry, worker notes) behind a disclosure the reader can open.
+ *  Its text is outside the reader's text, so the parity deny-list skips it. */
+export function ResearchNotes({ label, id, className = '', children }: { label: string; id?: string; className?: string; children: ReactNode }) {
+  return (
+    <details className={`rn ${className}`} id={id}>
+      <summary>{label} <span className="rn-tag">(research notes)</span></summary>
+      <div className="rn-body">{children}</div>
+    </details>
+  );
 }
 
 function Where({ text, mark = plain }: { text: string; mark?: Mark }) {
@@ -84,6 +102,12 @@ export function EventItem({ e, view, sel, onLink, cut, as = 'div', mark = plain,
         Source: {e.url ? <a href={e.url} target="_blank" rel="noopener">{e.cite || e.url}</a> : e.cite || 'not recorded'}
         {' · '}<span className="ev-check" data-checked={e.checked || 'none'}>{checkWords(e)}</span>{' · '}confidence {e.confidence}
       </div>
+      {(e.checkedHow || e.checkedOn || e.researchNote) && (
+        <ResearchNotes label="How this was checked" className="ev-rn">
+          {checkDetail(e) && <p className="meta">Check: {checkDetail(e)}</p>}
+          {e.researchNote && <p className="meta">{e.researchNote}</p>}
+        </ResearchNotes>
+      )}
       {rs && <details className="meta ev-rights"><summary>Rights: {rs}</summary>{e.rights}</details>}
       {e.clip && (
         <details>

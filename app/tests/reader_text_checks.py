@@ -1,0 +1,72 @@
+"""GOAL-4 A1-A3: reader text carries no research bookkeeping; every segment, place and route has a short summary shown
+first, with the research notes behind "How this was drawn"; every event has a headline. Called from tests/parity.py.
+The deny-list matches RESEARCH_RE in src/data/derive.ts, plus a few phrases found in worker notes."""
+import re, random
+READER_DENY = re.compile(r"verification 20\d\d|page-checked|checked 20\d\d|\bpass ?\d\b|\bOCR\b|IMG_\d+|\b[\w.-]+\.(?:csv|py|jpe?g|png|json|geojson|md)\b"
+                         r"|scripts/|traced 20\d\d|202[5-9]-\d\d-\d\d|theme[- ]mining|duplicate row|in this batch|phase-?[12]\b|worker note|\bloops pass\b|catalogue record|this pass\b|leaf n\d", re.I)
+# reader text of a node: everything but the research-notes disclosures (and hidden screen-reader-only copies)
+JS_TEXT = """(sel) => [...document.querySelectorAll(sel)].map(n => { const c = n.cloneNode(true);
+    c.querySelectorAll('details.rn, .sr-only').forEach(d => d.remove()); return [n.dataset.item || n.dataset.event || '', c.textContent]; })"""
+
+def hits(t):
+    return sorted({m.group(0) for m in READER_DENY.finditer(t)})
+
+def run(b, base, atlas, check, errors):
+    S, P, Rt, E = atlas['segments'], atlas['places'], atlas['routes'], atlas['events']
+    # A2 (data): every segment, place and route has a summary of at most 300 characters
+    nos = [k for d in (S, P, Rt) for k, x in d.items() if not (x.get('summary') or '').strip()]
+    longs = [k for d in (S, P, Rt) for k, x in d.items() if len(x.get('summary') or '') > 300]
+    check('GOAL-4 A2: every segment, place and route has a summary of 300 characters or fewer',
+          not nos and not longs and len(S) >= 90 and len(P) >= 30, f'{len(S)} segments, {len(P)} places, {len(Rt)} routes; missing {nos[:3]}; too long {longs[:3]}')
+    # A3: every event has a headline of at most 80 characters, none cut off mid-word in a bracket
+    bad_h = [k for k, e in E.items() if not (e.get('headline') or '').strip() or len(e['headline']) > 80 or e['headline'].count('(') != e['headline'].count(')')]
+    check('GOAL-4 A3: every event has a headline of 80 characters or fewer, none cut off', not bad_h, f'{len(E)} events; bad {bad_h[:3]}')
+    # A1: bundle text the reader sees (headline, body) holds no bookkeeping
+    dirty = [k for k, e in E.items() if hits((e.get('headline') or '') + ' ' + (e.get('text') or ''))]
+    check('GOAL-4 A1: no event headline or body in the bundle carries research bookkeeping', not dirty, f'{len(dirty)} events, e.g. {dirty[:3]}')
+
+    x = b.new_page(viewport={'width': 1440, 'height': 900}); x.on('pageerror', lambda e: errors.append('reader text: ' + str(e)))
+    # A1: every rendered event item, on the full timeline (all stretches unfolded)
+    x.goto(base + '#view=timeline'); x.reload(); x.wait_for_selector('.tl-item')
+    for _ in range(40):
+        bt = x.locator('.tl-thin button.tl-btn', has_text='Show the')
+        if not bt.count(): break
+        bt.first.click(); x.wait_for_timeout(60)
+    x.wait_for_timeout(300)
+    items = x.evaluate(JS_TEXT, '.tl-item')
+    n_ev = x.locator('.tl-item[data-kind="event"]').count()
+    bad_tl = [(i, hits(t)) for i, t in items if hits(t)]
+    n_dated = sum(1 for e in E.values() if (e['date'].get('from') or e['date'].get('to')))
+    check('GOAL-4 A1: no rendered timeline item (events, photos, timetables, routes) carries research bookkeeping outside its research notes',
+          not bad_tl and n_ev >= n_dated - 2 and len(items) >= 300, f'{len(items)} items ({n_ev} events of {len(E)}, {n_dated} dated); bad {bad_tl[:4]}')
+    # A1: the Events tab, every year that has an event
+    yrs = sorted({int((e['date'].get('from') or e['date'].get('to'))[:4]) for e in E.values() if (e['date'].get('from') or e['date'].get('to'))})
+    seen, bad_ev = 0, []
+    for y in yrs:
+        x.goto(base + f'#date={y}-07-01&view=events'); x.reload(); x.wait_for_selector('#tabpanel h3')
+        for i, t in x.evaluate(JS_TEXT, '#tabpanel .ev'):
+            seen += 1
+            if hits(t): bad_ev.append((i, hits(t)))
+    check('GOAL-4 A1: no item in the Events tab (every year with an event) carries research bookkeeping outside its research notes',
+          not bad_ev and seen >= len(E) - 20, f'{seen} items over {len(yrs)} years; bad {bad_ev[:4]}')
+    # A1/A2: a sample of 40 segment and 20 place panels (and every route): summary first, research notes behind the disclosure
+    rnd = random.Random(4)
+    segs = rnd.sample(sorted(S), min(40, len(S))); pls = rnd.sample(sorted(P), min(20, len(P)))
+    bad_p, no_sum, not_first, no_rn = [], [], [], []
+    for k in segs + pls + sorted(Rt):
+        x.goto(base + f'#view=map&sel={k}'); x.reload()
+        try: x.wait_for_selector('#sel-h', timeout=15000)
+        except Exception: no_sum.append(k); continue
+        t = x.evaluate("""() => { const c = document.querySelector('#tabpanel').cloneNode(true);
+            c.querySelectorAll('details.rn, .sr-only, .ev').forEach(d => d.remove()); return c.textContent; }""")
+        if hits(t): bad_p.append((k, hits(t)))
+        sm = x.locator('#sel-sum')
+        if not sm.count() or sm.inner_text().strip() != (S.get(k) or P.get(k) or Rt.get(k))['summary']: no_sum.append(k); continue
+        # the summary comes before the research notes and before the linked events
+        order = x.evaluate("""() => { const s = document.querySelector('#sel-sum'), r = document.querySelector('#how-drawn'), e = document.querySelector('#tabpanel .ev');
+            const before = (a, b) => !b || !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); return before(s, r) && before(s, e); }""")
+        if not order: not_first.append(k)
+        if k in S and not x.locator('#how-drawn').count(): no_rn.append(k)
+    x.close()
+    check('GOAL-4 A1/A2: 40 segment and 20 place panels and every route panel lead with the summary; no research bookkeeping outside "How this was drawn"',
+          not bad_p and not no_sum and not not_first and not no_rn, f'{len(segs)} segments, {len(pls)} places, {len(Rt)} routes; bad text {bad_p[:3]}; no summary {no_sum[:3]}; not first {not_first[:3]}; no notes {no_rn[:3]}')

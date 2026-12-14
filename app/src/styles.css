@@ -261,3 +261,10 @@ table.prov{width:100%;table-layout:fixed}table.prov td{overflow-wrap:anywhere}ta
  .day-legend{left:6px;bottom:22px;max-width:calc(100% - 60px);font-size:12px;padding:3px 6px}.leg-kinds{gap:0 8px}.day-legend .leg-long{display:none}.day-legend .leg-short{display:inline}.veh-ico{width:26px;height:10px}
  .day-speed button.b,.day-follow button.b,.leg-follow button.b{min-height:44px}.day-follow-row select{min-height:44px}
 }
+/* GOAL-4 A1/A2: the plain summary leads a panel; research notes sit behind a quiet disclosure */
+.sum{margin:6px 0 8px;font-size:15px;line-height:1.45;max-width:62ch}
+details.rn{margin:6px 0;font-size:13px}
+details.rn > summary{color:var(--ink-2)}
+details.rn .rn-tag{font-size:12px;color:var(--ink-2)}
+details.rn .rn-body{border-left:2px solid var(--line);padding-left:8px;margin:4px 0 2px}
+details.rn .rn-body p{margin:4px 0}
