@@ -98,3 +98,32 @@ evt:fe3524f4,place:broadmoor-casino,mentions,concert at the Broadmoor Casino
 evt:9351cab2,place:huerfano-viaduct,mentions,D&RG would help only with a Huerfano St viaduct; Rapid Transit to cross it
 evt:5f62a35c,place:printers-home-loop,mentions,extension lines to the Printers Home to begin about 1909-07-01
 evt:8509c5df,place:atsf-depot-1917,mentions,Midland Terminal joint use of the Santa Fe passenger station from 1919-01-01
+evt:87439563,place:incline-base,mentions,Mount Manitou Incline to open this week
+evt:87439563,place:incline-summit,mentions,Mount Manitou Incline to open this week
+evt:dd5f5a01,place:redmt-incline-base,mentions,Red Mountain incline announced
+evt:dd5f5a01,place:redmt-incline-summit,mentions,Red Mountain incline announced
+evt:36b4710b,place:redmt-incline-base,mentions,Red Mountain Incline station opposite 210 Ruxton Ave
+evt:de07d417,place:redmt-incline-base,mentions,Red Mountain incline on the 1948 map (abandoned)
+evt:de07d417,place:redmt-incline-summit,mentions,Red Mountain incline on the 1948 map (abandoned)
+evt:581f3eb7,place:incline-base,mentions,Mount Manitou Incline on the 1948 map
+evt:581f3eb7,place:incline-summit,mentions,Mount Manitou Incline on the 1948 map
+evt:6990850e,place:cog-depot,mentions,Cog railway and its stations on the 1948 and 1951 maps
+evt:6990850e,place:cog-minnehaha,mentions,Cog railway and its stations on the 1948 and 1951 maps
+evt:6990850e,place:cog-halfway,mentions,Cog railway and its stations on the 1948 and 1951 maps
+evt:6990850e,place:cog-mountain-view,mentions,Cog railway and its stations on the 1948 and 1951 maps
+evt:6990850e,place:cog-windy-point,mentions,Cog railway and its stations on the 1948 and 1951 maps
+evt:6990850e,place:cog-summit,mentions,Cog railway and its stations on the 1948 and 1951 maps
+evt:dd017974,place:gulf-depot,mentions,Gulf road track to its Colorado Springs depot on the 1895 map
+evt:d68a5e93,place:cog-depot,mentions,"Cog railway photograph: Cog railway station, Manitou Springs (W. H. Jackson)"
+evt:f4368dfd,place:cog-depot,mentions,Cog railway photograph: Manitou and Pike's Peak Railway station at Iron Springs (Jac
+evt:8bbe49c7,place:cog-depot,mentions,"Cog railway photograph: Iron Springs Station, Manitou & Pike's Peak Railway"
+evt:74ce1ad4,place:cog-depot,mentions,"Cog railway photograph: Iron Springs Station, Manitou & Pike's Peak Railway"
+evt:5fc5691f,place:cog-depot,mentions,"Cog railway photograph: Pikes Peak Railroad (cog depot and uphill train, W. E. Hook)"
+evt:a8655749,place:cog-depot,mentions,Cog railway photograph: Engine on the Pikes Peak R.R. near the Manitou Springs depot
+evt:82fdfdf3,place:cog-summit,mentions,Cog railway photograph: The first train to summit Pike's Peak (cog train at the ston
+evt:15dede8f,place:cog-summit,mentions,Cog railway photograph: Summit of Pikes Peak (cog locomotive and passenger car)
+evt:b4464cdc,place:cog-summit,mentions,"Cog railway photograph: Summit of Pike's Peak (cog rail car, depot and tracks)"
+evt:06577b14,place:cog-summit,mentions,"Cog railway photograph: Summit, cog wheel train, Manitou and Pike's Peak Railway"
+evt:5217e1b1,place:cog-summit,mentions,Cog railway photograph: Cog wheel train on Summit of Pike's Peak
+evt:b18defc3,place:cog-windy-point,mentions,"Cog railway photograph: Windy Point, Pikes Peak (cog tracks above timberline)"
+evt:bf97e7a0,place:cog-halfway,mentions,"Cog railway photograph: Manitou & Pike's Peak Railway grade, Ruxton Park (under cons"

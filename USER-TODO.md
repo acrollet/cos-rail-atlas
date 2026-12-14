@@ -175,3 +175,10 @@ Checked the two tables behind the depot departure board (research/timetables/190
 Questions the owner asked Claude to research (not owner tasks; listed here so they are not lost).
 
 1. **Which Colorado Springs station did the Rock Island use in 1939?** (visual review 2, finding B7; owner asked Claude to research it, 2026-12-13.) The Day view and the depot board list the 1939 Rock Island trains, but they have no map mark because atlas/links/station-place.csv has no depot for them. What the repo already has: the Rock Island shared the D&RG station about 1900 (research note on the 1900 bird's-eye/Sanborn), the Gazette of 1906-08-04 reports plans for a joint "Rio Grande-Rock Island station", and the 1942 and 1956 station timetable summaries list Rock Island trains at the Colorado Springs Rio Grande station. Sources to try, in order: the Official Guide of November 1939 (Rock Island table: station name or footnote for Colorado Springs; the station index at the front lists the depot); a 1939 Rock Island public timetable (Rocky Mountain Rocket era, 1939-41); the 1938-40 R. L. Polk Colorado Springs city directory (railroad and depot listings); the Gazette-Telegraph for 1939 via PPLD NewspaperArchive; D&RGW or Rock Island trackage-rights agreements (ICC Finance Docket records). Once found, add a dated row to atlas/links/station-place.csv with its source.
+
+## From the cog, incline and wider-map run (2026-12-13)
+- [ ] Cog railway opening (1891): no primary source found; Gazette late June / early July 1891 OCR is illegible on archive.org. A clean read of the page images, or PPLD microfilm.
+- [ ] Red Mountain Incline: Gazette 1912-01-28 contract item not found; the operating company's name is not yet read on a page.
+- [ ] Santa Fe south of town and the Short Line west of -105.0 are not drawn: no same-edition topo covers them.
+- [ ] Confirm whether the 1894 Pikes Peak 1:125,000 sheet may stand in for the 1893 edition west of -105.0 (1909, 1942, 1951 are transparent there).
+- [ ] gis/overrides/incline-1 and cs-1 are now unused: delete when convenient.

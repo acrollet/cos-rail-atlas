@@ -221,7 +221,7 @@ def piece_path(geom, a_txt, b_txt, bridge_m):
     if 0.5 < gap(b, path[-1]) < 150: path.append(b)
     return LineString(path)
 # Steam, cog and incline lines: gis/steam-segments.csv, geometry from TIGER rails ('rail:i+j'), TIGER roads on old
-# grades ('road:Name'), or gis/overrides/<id>.geojson ('ovr'); parts joined with '+'. With path_from and path_to
+# grades ('road:Name'), traced lines ('file:gis/rails/<name>.geojson') or gis/overrides/<id>.geojson ('ovr'); parts joined with '+'. With path_from and path_to
 # ('lon lat') the line is the single path between them through those parts (see piece_path).
 RAILS = json.load(open('gis/base/tiger2024-rails-cos.geojson'))['features']
 sfeats = []
@@ -237,7 +237,7 @@ def splice_in(line, piece):
     tail = list(substring(line, db, line.length).coords) if db < line.length else [line.coords[-1]]
     return LineString(head + pc + tail)
 for r in csv.DictReader(open('gis/steam-segments.csv')):
-    parts = []; spec = r['geom']; splices = []; extends = []
+    parts = []; spec = r['geom']; splices = []; extends = []; files = []
     if spec == 'ovr':
         parts.append(shape(json.load(open(f"gis/overrides/{r['id']}.geojson"))['geometry']))
     else:
@@ -247,6 +247,8 @@ for r in csv.DictReader(open('gis/steam-segments.csv')):
             if kind == 'splice': splices.append(tok); continue
             if kind == 'extend': extends.append(tok); continue
             if kind == 'rail': parts.append(shape(RAILS[int(tok)]['geometry']))
+            elif kind == 'file':   # a traced line (gis/rails/*.geojson, one Feature with a 'sources' property)
+                parts.append(shape(json.load(open(tok))['geometry'])); files.append(tok)
             elif kind == 'road':
                 g = street(tok)
                 if g is None: problems.append((r['id'], 'road not found: ' + tok))
@@ -275,6 +277,7 @@ for r in csv.DictReader(open('gis/steam-segments.csv')):
             m = LineString(list(substring(m, 0, d).coords) + pc)
     props = {k: (v or None) for k, v in r.items()}
     props['geometry_source'] = 'TIGER 2024 rails/roads on the old grade (approximate)' if spec != 'ovr' else 'hand-placed override'
+    if files: props['geometry_source'] = ('traced: ' if len(files) == len(parts) else props['geometry_source'] + '; traced: ') + '; '.join(json.load(open(f))['properties'].get('sources', f) for f in files)
     if splices: props['geometry_source'] += '; spliced: ' + ', '.join(json.load(open(sp))['properties'].get('sources', sp) for sp in splices)
     if extends: props['geometry_source'] += '; extended: ' + ', '.join(json.load(open(ex))['properties'].get('sources', ex) for ex in extends)
     sfeats.append({'type': 'Feature', 'properties': props, 'geometry': mapping(m)})

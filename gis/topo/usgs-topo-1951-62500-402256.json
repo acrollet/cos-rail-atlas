@@ -5,29 +5,39 @@
  "bounds": [
   [
    38.6,
-   -104.99
+   -105.055
   ],
   [
    38.96,
    -104.71
   ]
  ],
- "file": "site/overlays/usgs-topo-1951-62500-402256.webp",
  "source_crs": "PROJCS[\"unnamed\",GEOGCS[\"NAD27\",DATUM[\"North_American_Datum_1927\",SPHEROID[\"Clarke 1866\",6378206.4,294.978698213898,AUTHORITY[\"EPSG\",\"7008\"]],AUTHORITY[\"EPSG\",\"6267\"]],PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4267\"]],PROJECTION[\"Polyconic\"],PARAMETER[\"latitude_of_origin\",0],PARAMETER[\"central_meridian\",-104.875],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]",
  "res_m": 10.0,
  "size": [
-  3116,
+  3840,
   5140
  ],
- "bytes": 1872880,
- "webp_quality": 62,
  "quads": [
   "usgs-topo-1951-62500-402256",
   "usgs-topo-1951-62500-402898",
   "usgs-topo-1951-62500-402714",
   "usgs-topo-1951-62500-466932"
  ],
- "short_sides": [],
- "empty_fraction": 0.0,
- "source": "USGS Historical Topographic Map Collection, usgs-topo-1951-62500-402256, usgs-topo-1951-62500-402898, usgs-topo-1951-62500-402714, usgs-topo-1951-62500-466932"
+ "short_sides": [
+  "north",
+  "south",
+  "west"
+ ],
+ "empty_fraction": 0.1576,
+ "uncovered": [
+  -105.055,
+  38.6,
+  -105.0006,
+  38.96
+ ],
+ "source": "USGS Historical Topographic Map Collection, usgs-topo-1951-62500-402256, usgs-topo-1951-62500-402898, usgs-topo-1951-62500-402714, usgs-topo-1951-62500-466932",
+ "file": "site/overlays/usgs-topo-1951-62500-402256.webp",
+ "bytes": 1887234,
+ "webp_quality": 62
 }

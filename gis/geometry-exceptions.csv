@@ -1,8 +1,5 @@
 segment_id,fault,reason,source,other
-cm-2,loose-end,West end: the line continues up Ute Pass beyond the drawn part (Midland Ave ends here),USGS topo 1909; CSPM Colorado Midland history,
-mt-1,loose-end,"West end: the Midland Terminal continued up Ute Pass to Divide (leased from 1919) beyond the drawn part (Midland Ave ends here); the map does not draw it",ICC Valuation vol. 110 summary; USGS topo 1909,
 cscc-1,loose-end,East end: the Short Line reached Colorado Springs over other roads' track (Ormes); that link is not drawn,Ormes p.90; USGS topo 1909,
-atsf-1,loose-end,"North end: north of the surviving Shooks Run Trail the Santa Fe grade toward Denver has no surviving road or rail to follow, so it is not drawn",USGS topo 1909,
-incline-1,loose-end,Base station: about 130 m from the cog depot place; neither is placed to the building (Ormes gives no position),Ormes p.90,
-cs-1,loose-end,West end: the in-town link to the Gulf depot on West Huerfano St is not drawn; by 1905 C&S trains used the Santa Fe depot (Gazette 1905-03-13),Gazette 1905-03-13; USGS topo 1909,
 drg-manitou,overlap,"East Manitou (about -104.914 to -104.903): the extension to the Manitou depot is traced on the 1909 1:125,000 band, where the sheet draws the D&RG, Manitou Ave and the street railway (manitou-1) as one symbol, so the two lines lie within about 15 m of each other for some 650 m. They ran side by side, not on shared track; positions here are good to about 60 m. Excuses only the overlap with manitou-1 (other column)",USGS topo 1909; Sanborn 1907 sheet 112,manitou-1
+cscc-2,loose-end,"West end: the Short Line went on west to Cripple Creek; not drawn west of -105.0 (the west edge of the 1909 sheet), as no sheet in hand shows it there (the Pikes Peak sheets of 1894 and 1901 predate or omit it)","USGS topo 1909; USGS Pikes Peak 1894, 1901",
+atsf-1,loose-end,"South end: south of town the Santa Fe ran beside the D&RG along Fountain Creek; the 1:125,000 sheets draw the two as lines 50-100 m apart that could not be told apart, so the Santa Fe is not drawn there",USGS topo 1909; Davis & Hennigar 1895,

@@ -389,3 +389,28 @@ evt:78e55199,seg:kiowa-1,proposed,"1909 Printers Home route: Kiowa from Wahsatch
 evt:78e55199,seg:kiowa-2,proposed,"1909 Printers Home route: Kiowa from Wahsatch to Institute, north on Institute"
 evt:78e55199,seg:institute-0,proposed,"1909 Printers Home route: Kiowa from Wahsatch to Institute, north on Institute"
 evt:41d6207d,seg:west-1,mentions,"Colorado Ave in Colorado City: sprinkling stopped; speed over 8 mph, gravel trains"
+evt:87439563,seg:incline-1,mentions,Mount Manitou Incline to open this week
+evt:a95522bd,seg:incline-1,opens,Mount Manitou Incline opens
+evt:dd5f5a01,seg:incline-2,proposed,Red Mountain incline announced
+evt:1cd2b54e,seg:incline-2,mentions,Red Mountain incline in receivership
+evt:1e57a8fa,seg:incline-2,mentions,Red Mountain Incline advertised
+evt:36b4710b,seg:incline-2,mentions,Red Mountain Incline station opposite 210 Ruxton Ave
+evt:de07d417,seg:incline-2,mentions,Red Mountain incline on the 1948 map (abandoned)
+evt:581f3eb7,seg:incline-1,mentions,Mount Manitou Incline on the 1948 map
+evt:6990850e,seg:mpp-1,mentions,Cog railway and its stations on the 1948 and 1951 maps
+evt:9b31f208,seg:mpp-1,mentions,Cog railway on the 1893 and 1894 maps
+evt:dd017974,seg:cs-1,mentions,Gulf road track to its Colorado Springs depot on the 1895 map
+evt:dd017974,seg:cs-2,mentions,Gulf road track to its Colorado Springs depot on the 1895 map
+evt:d68a5e93,seg:mpp-1,mentions,"Cog railway photograph: Cog railway station, Manitou Springs (W. H. Jackson)"
+evt:f4368dfd,seg:mpp-1,mentions,Cog railway photograph: Manitou and Pike's Peak Railway station at Iron Springs (Jac
+evt:8bbe49c7,seg:mpp-1,mentions,"Cog railway photograph: Iron Springs Station, Manitou & Pike's Peak Railway"
+evt:74ce1ad4,seg:mpp-1,mentions,"Cog railway photograph: Iron Springs Station, Manitou & Pike's Peak Railway"
+evt:5fc5691f,seg:mpp-1,mentions,"Cog railway photograph: Pikes Peak Railroad (cog depot and uphill train, W. E. Hook)"
+evt:a8655749,seg:mpp-1,mentions,Cog railway photograph: Engine on the Pikes Peak R.R. near the Manitou Springs depot
+evt:82fdfdf3,seg:mpp-1,mentions,Cog railway photograph: The first train to summit Pike's Peak (cog train at the ston
+evt:15dede8f,seg:mpp-1,mentions,Cog railway photograph: Summit of Pikes Peak (cog locomotive and passenger car)
+evt:b4464cdc,seg:mpp-1,mentions,"Cog railway photograph: Summit of Pike's Peak (cog rail car, depot and tracks)"
+evt:06577b14,seg:mpp-1,mentions,"Cog railway photograph: Summit, cog wheel train, Manitou and Pike's Peak Railway"
+evt:5217e1b1,seg:mpp-1,mentions,Cog railway photograph: Cog wheel train on Summit of Pike's Peak
+evt:b18defc3,seg:mpp-1,mentions,"Cog railway photograph: Windy Point, Pikes Peak (cog tracks above timberline)"
+evt:bf97e7a0,seg:mpp-1,mentions,"Cog railway photograph: Manitou & Pike's Peak Railway grade, Ruxton Park (under cons"

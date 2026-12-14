@@ -7,8 +7,13 @@ nominal quad cell in its NAD27 coordinates, so the collar of one never covers th
 Mercator over BBOX at RES metres per pixel. Writes
   site/overlays/<asset_id>.webp  (the overlay; must stay under MAX_BYTES)
   gis/topo/<asset_id>.json       (bounds in lat/lon, edition, scale, sources, and any side of BBOX the quads do not reach)
-BBOX (owner request 2026-12-13): the bounding box of every mapped segment and every placed place at any date (atlas/dist/
-atlas.json), plus MARGIN degrees, rounded outward to 0.005 degree, and south to PHONE_SOUTH. The app limits the map to this box (layers.json 'box').
+BBOX (owner requests 2026-12-13, 20:43 "wider map"): fixed, so that lines drawn "to the edge of the map area" do not grow it on
+every run. It is the bounding box of every mapped segment and placed place after the cog railway was drawn to the summit and
+the inclines were traced (atlas/dist/atlas.json without the intercity extensions to the edge), plus MARGIN degrees, rounded
+outward to 0.005 degree, south to PHONE_SOUTH, and never smaller than the earlier box (BOX_MIN) on any side. `--box` prints
+the box mapped_box() gives today, to check it still lies inside BBOX. The app limits the map to this box (layers.json 'box').
+Where no quad of the same edition and scale exists for part of BBOX, that part is left transparent and named in
+'short_sides'. An overlay over TILE_BYTES is split into 2 x 2 tiles, each with its own bounds ('tiles' in the JSON).
 The GeoTIFFs' own georeferencing is used as is (USGS neatline registration)."""
 import sys, json, os, math
 import numpy as np, rasterio
@@ -22,10 +27,13 @@ MARGIN = 0.01
 # opening view fits inside it and the map limit does not crop it.
 PHONE_SOUTH = 38.60
 RES = 10.0            # m/px in Web Mercator; no finer than the earlier 9 m/px overlays
-MAX_BYTES = 2_500_000
+MAX_BYTES = 3_000_000    # one image (or one tile) at most this; over it at quality 62 the overlay is tiled 2 x 2
+BOX_MIN = (-104.99, 38.60, -104.71, 38.96)   # the box before 2026-12-13 20:43
+BBOX = (-105.055, 38.60, -104.71, 38.96)      # west: cog summit (-105.0424) - MARGIN, rounded out
 # quad cells (lon0, lat0, lon1, lat1; NAD27) from the USGS TNM API (boundingBox), and the adjacent quads of the same edition
 CELL = {
     'usgs-topo-1893-125000-232598': (-105.0, 38.5, -104.5, 39.0),     # Colorado Springs 30'
+    'usgs-topo-1894-125000-234096': (-105.5, 38.5, -105.0, 39.0),     # Pikes Peak 30', 1894 (west; first edition, as 1893)
     'usgs-topo-1909-125000-402962': (-105.0, 38.5, -104.5, 39.0),
     'usgs-topo-1942-125000-466822': (-105.0, 38.5, -104.5, 39.0),
     'usgs-topo-1951-62500-402256': (-105.0, 38.75, -104.75, 39.0),    # Colorado Springs 15'
@@ -33,7 +41,11 @@ CELL = {
     'usgs-topo-1951-62500-402714': (-105.0, 38.5, -104.75, 38.75),    # Mount Big Chief 15', 1951 (south)
     'usgs-topo-1951-62500-466932': (-104.75, 38.5, -104.5, 38.75),    # Fountain 15', 1951 (south-east)
 }
-ADJACENT = {'usgs-topo-1951-62500-402256': ['usgs-topo-1951-62500-402898', 'usgs-topo-1951-62500-402714', 'usgs-topo-1951-62500-466932']}
+# No Pikes Peak 30' sheet of 1909 or 1942 and no Pikes Peak 15' 1:62,500 of 1951 is in the TNM collection (TNM API,
+# 2026-12-13: Pikes Peak 1:125,000 1894 and 1901 only; 1:62,500 1901 only, and its registration is off by about 0.15 deg),
+# so those editions stay uncovered west of -105.0.
+ADJACENT = {'usgs-topo-1893-125000-232598': ['usgs-topo-1894-125000-234096'],
+            'usgs-topo-1951-62500-402256': ['usgs-topo-1951-62500-402898', 'usgs-topo-1951-62500-402714', 'usgs-topo-1951-62500-466932']}
 
 def mapped_box(path='atlas/dist/atlas.json'):
     A = json.load(open(path)); xs, ys = [], []
@@ -73,8 +85,22 @@ def warp_one(aid, dst_tr, w, h):
                 reproject(rasterio.band(src, i + 1), out[i], src_transform=src.transform, src_crs=src.crs, dst_transform=dst_tr, dst_crs='EPSG:3857', resampling=Resampling.bilinear)
         return out, msk.astype(bool), str(src.crs)
 
+def uncovered(have, tr):
+    """Bounding box [west, south, east, north] (lon/lat) of the part of BBOX no quad covers, or None."""
+    if have.all(): return None
+    rows = np.where((~have).any(1))[0]; cols = np.where((~have).any(0))[0]
+    inv = Transformer.from_crs('EPSG:3857', 'EPSG:4326', always_xy=True).transform
+    (w, s), (e, n) = inv(*(tr * (cols[0], rows[-1] + 1))), inv(*(tr * (cols[-1] + 1, rows[0])))
+    return [round(w, 4), round(s, 4), round(e, 4), round(n, 4)]
+
+def save_webp(arr, dst):
+    for q in (62, 55, 48, 40):
+        Image.fromarray(arr).save(dst, 'WEBP', quality=q, method=6)
+        if os.path.getsize(dst) <= MAX_BYTES: return q
+    return q
+
 def main(aid):
-    BBOX = mapped_box()
+    assert all(BBOX[i] <= BOX_MIN[i] for i in (0, 1)) and all(BBOX[i] >= BOX_MIN[i] for i in (2, 3)), 'BBOX smaller than BOX_MIN'
     l, b, r, t = transform_bounds('EPSG:4326', 'EPSG:3857', *BBOX)
     w, h = int((r - l) / RES), int((t - b) / RES)
     dst_tr = from_bounds(l, b, r, t, w, h)
@@ -86,24 +112,43 @@ def main(aid):
         if put.any(): rgb[:, put] = out[:, put]; have |= put; used.append(q)
         outs.append((out, msk))
     # hairline seams left by the neatline masks: fill from whichever quad has image there (its collar edge)
+    near = have.copy()                     # only pixels within 2 px of the mapped area (the seams), never the sheet collars
+    for _ in range(2):
+        n2 = near.copy(); n2[1:] |= near[:-1]; n2[:-1] |= near[1:]; n2[:, 1:] |= near[:, :-1]; n2[:, :-1] |= near[:, 1:]; near = n2
     for out, msk in outs:
-        put = ~have & (out.max(0) > 0)
+        put = ~have & near & (out.max(0) > 0)
         rgb[:, put] = out[:, put]; have |= put
     # sides of the box the quads do not reach (a side counts as short where more than 1% of its edge pixels are empty)
     short = [side for side, edge in (('north', have[0]), ('south', have[-1]), ('west', have[:, 0]), ('east', have[:, -1])) if (~edge).mean() > 0.01]
-    os.makedirs('site/overlays', exist_ok=True)
-    dst = f'site/overlays/{aid}.webp'
-    for q in (62, 55, 48, 40):
-        Image.fromarray(rgb.transpose(1, 2, 0)).save(dst, 'WEBP', quality=q, method=6)
-        if os.path.getsize(dst) <= MAX_BYTES: break
-    size = os.path.getsize(dst)
-    assert size <= MAX_BYTES, f'{dst} is {size} bytes, over {MAX_BYTES}'
+    os.makedirs('site/overlays', exist_ok=True); os.makedirs('app/public/overlays', exist_ok=True)
+    img = rgb.transpose(1, 2, 0)
+    if (~have).any(): img = np.dstack([img, np.where(have, 255, 0).astype(np.uint8)])    # uncovered parts transparent
     year, scale = aid.split('-')[2], aid.split('-')[3]
-    json.dump({'id': aid, 'year': int(year), 'scale': int(scale), 'bounds': [[BBOX[1], BBOX[0]], [BBOX[3], BBOX[2]]],
-               'file': dst, 'source_crs': crs, 'res_m': RES, 'size': [w, h], 'bytes': size, 'webp_quality': q,
-               'quads': used, 'short_sides': short, 'empty_fraction': round(float((~have).mean()), 4),
-               'source': f'USGS Historical Topographic Map Collection, {", ".join(used)}'}, open(f'gis/topo/{aid}.json', 'w'), indent=1)
-    print(aid, BBOX, w, h, size, 'q', q, 'quads', used, 'short', short, 'empty', round(float((~have).mean()), 4))
+    meta = {'id': aid, 'year': int(year), 'scale': int(scale), 'bounds': [[BBOX[1], BBOX[0]], [BBOX[3], BBOX[2]]],
+            'source_crs': crs, 'res_m': RES, 'size': [w, h], 'quads': used, 'short_sides': short,
+            'empty_fraction': round(float((~have).mean()), 4), 'uncovered': uncovered(have, dst_tr),
+            'source': f'USGS Historical Topographic Map Collection, {", ".join(used)}'}
+    dst = f'site/overlays/{aid}.webp'
+    Image.fromarray(img).save(dst, 'WEBP', quality=62, method=6)
+    if os.path.getsize(dst) <= MAX_BYTES:
+        meta.update({'file': dst, 'bytes': os.path.getsize(dst), 'webp_quality': 62})
+    else:   # 2 x 2 tiles, cut on pixel rows/columns; each tile's bounds from the Web Mercator transform
+        os.remove(dst) if os.path.exists(dst) else None
+        tiles = []; inv = Transformer.from_crs('EPSG:3857', 'EPSG:4326', always_xy=True).transform
+        for ty, (r0, r1) in enumerate(((0, h // 2), (h // 2, h))):
+            for tx, (c0, c1) in enumerate(((0, w // 2), (w // 2, w))):
+                tdst = f'site/overlays/{aid}-t{ty}{tx}.webp'; q = save_webp(np.ascontiguousarray(img[r0:r1, c0:c1]), tdst)
+                assert os.path.getsize(tdst) <= MAX_BYTES, f'{tdst} over {MAX_BYTES}'
+                x0, y0 = dst_tr * (c0, r1); x1, y1 = dst_tr * (c1, r0)
+                (W_, S_), (E_, N_) = inv(x0, y0), inv(x1, y1)
+                tiles.append({'file': tdst, 'bounds': [[round(S_, 6), round(W_, 6)], [round(N_, 6), round(E_, 6)]], 'size': [c1 - c0, r1 - r0],
+                              'bytes': os.path.getsize(tdst), 'webp_quality': q})
+        meta.update({'tiles': tiles, 'bytes': sum(t['bytes'] for t in tiles)})
+    for f in [meta['file']] if 'file' in meta else [t['file'] for t in meta['tiles']]:
+        with open(f, 'rb') as a, open('app/public/overlays/' + os.path.basename(f), 'wb') as o: o.write(a.read())
+    json.dump(meta, open(f'gis/topo/{aid}.json', 'w'), indent=1)
+    print(aid, BBOX, w, h, meta['bytes'], 'tiles' if 'tiles' in meta else 'one', 'quads', used, 'short', short, 'empty', meta['empty_fraction'])
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    if sys.argv[1] == '--box': print('mapped', mapped_box(), 'fixed', BBOX)
+    else: main(sys.argv[1])
