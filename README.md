@@ -66,7 +66,14 @@ The order is `merge_candidates` → (`fetch_assets` → `make_derivatives`) → 
 
 ## Licence
 
-**Not chosen yet.** This is the owner's decision before the repo is published. Committed media are public domain and the manifest records the basis for each. The open question is the licence for the research notes, data tables and code. See `USER-TODO.md`.
+The licence depends on the kind of file. `LICENSE` has the details, and the full texts are in `LICENSES/`.
+
+| What | Licence | Why |
+|---|---|---|
+| Code (`.py`, `.ts`/`.tsx`, `.js`, `.css`, `.html`, `.sh`, build config) | MIT | Standard and permissive |
+| Data (`.csv`, `.json`, `.jsonl`, `.geojson`: geometry, dates, timetables, catalog, manifest, model definitions) | CC0 1.0 | So OpenHistoricalMap and Wikidata, which accept only CC0, can take the routes and dates |
+| Writing and images (`.md` notes, screenshots, renders) | CC BY 4.0 | Free reuse with credit |
+| Historical media in `media/public/` | Public domain | The basis for each file is in `assets/manifest.jsonl` |
 
 ## Media: what gets committed
 

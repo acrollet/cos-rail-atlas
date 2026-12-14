@@ -57,7 +57,7 @@ Ask whether Cafky & Haney, *Pikes Peak Trolleys*, is available for reading at th
 - **Family stories:** if you know anyone whose family worked for the CS&I, the cog railway or the Midland Terminal, a recorded conversation is the one source no archive has.
 
 ## Before publishing the repo
-- **Choose licences.** A common split: code (scripts/, gis/*.py) under MIT; research notes and data tables under CC BY 4.0; media/public remains public domain as recorded per file. Tell Claude which, and it will add LICENSE files.
+- [x] **Choose licences** (done 2026-12-13): code MIT, data CC0, writing and images CC BY 4.0. See `LICENSE`.
 - **Rights review queue:** `catalog/rights-review.csv` lists records whose usage tier looks inconsistent with their date or rights statement. Skim it before publishing anything derived from them.
 - **Repo size:** about 830 MB of history, mostly Sanborn and report derivatives. That's under GitHub's limits. If you'd rather have a lighter repo, the full-sheet Sanborn derivatives could move to Git LFS or a release asset.
 

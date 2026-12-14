@@ -1,0 +1,33 @@
+Colorado Springs Passenger Rail History
+Copyright (c) 2026 Adrian Rollett
+
+This repository is under three licences, chosen by the kind of file.
+The full texts are in LICENSES/.
+
+1. Code: MIT (LICENSES/MIT.txt)
+   Program source and build files, wherever they sit: .py, .ts, .tsx, .js,
+   .css, .html and .sh files, and build configuration (package.json,
+   vite.config.ts, tsconfig.json, .githooks/).
+
+2. Data: CC0 1.0, public domain dedication (LICENSES/CC0-1.0.txt)
+   Structured data, wherever it sits: .csv, .json, .jsonl and .geojson
+   files, including the route and place geometry, dates, timetables,
+   catalog and manifest records, 3D model definitions, and the generated
+   atlas data. Notes and quotations stored in data fields go with the data.
+   No attribution is required, though a link back is appreciated.
+
+3. Writing and images: CC BY 4.0 (LICENSES/CC-BY-4.0.txt)
+   The research notes and other Markdown (.md) files, and images made for
+   this project (screenshots, renders, diagrams). Credit
+   "Adrian Rollett, Colorado Springs Passenger Rail History" with a link to
+   the project.
+
+Not covered by these licences:
+
+- Historical media in media/public/ are in the public domain. The basis for
+  each file is recorded in assets/manifest.jsonl (pd_basis, pd_evidence).
+  Crediting the holding institution is a courtesy, not a requirement.
+- Quotations from third-party sources in the notes remain the property of
+  their rights holders and are quoted for research and criticism.
+- Files in media/local/ are not distributed with this repository.
+- Bundled third-party software (node_modules, fonts) keeps its own licence.
