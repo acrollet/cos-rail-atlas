@@ -25,7 +25,7 @@ Published version 1797223827-7d36 (21:50; full timeline, About and disclaimer, 3
 
 ## GOAL-4 run log (2026-12-14)
 - Published 1797245181-70e9 (03:46 local): reader text, research merges, app checks C4-D7, third visual review fixes, Leaflet bundled. Cloud: parity 185/185, axe 11/11, Leaflet smoke 11/11. WebKit run is flaky in headless: two runs each failed one different timing check (Ride card wait; Field location list) and the fixer's run passed 185/185; treated as test flakiness, not an app fault, and noted here.
-- Not yet published: geometry kink fixes (commit ae4bc74); they go out with the next publish.
+- Published 1797247793-3e55 (04:29 local): geometry kink fixes and the rebuilt 3D models (flag off). Cloud: parity 185/185, Leaflet smoke 11/11. GOAL-4 complete: 28 met, 3 blocked (B3 Red Mountain closing date, B8 Midland stations, C3 Short Line west of -105.0), 0 open.
 
 <!-- goal4-table -->
 ## Current state: GOAL-4 checks
