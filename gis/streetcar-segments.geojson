@@ -6486,7 +6486,7 @@
 "tracks_from": null,
 "scope": "street",
 "basis": "1891 Broadmoor plat shows the railway on Lake Ave from Seventh St to the Casino",
-"geometry_source": "TIGER 2024 centreline (approximate); at Lake Ave and Berthe Cir (about -104.8395, 38.7934) the TIGER line runs through a modern roundabout (a 60 m knot); that stretch is replaced by a straight line between the street's straight alignment either side, about 180 m (third visual review A11, 2026-12-14)"
+"geometry_source": "TIGER 2024 centreline (approximate); at Lake Ave and Berthe Cir (about -104.8395, 38.7934) the TIGER line runs through a modern roundabout (a 60 m knot); that stretch is replaced by a straight line between the street's straight alignment either side, about 170 m (third visual review A11, 2026-12-14)"
 },
 "geometry": {
 "type": "LineString",
