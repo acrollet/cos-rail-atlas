@@ -10,7 +10,9 @@ export interface AtlasDate {
 }
 
 export type Confidence = 'high' | 'medium' | 'low';
-export type CheckStatus = 'page' | 'ocr' | 'none';
+/** page: read on the page; ocr: quote found in the scanned text; secondary: rests on a secondary source only;
+ *  unreachable: the source could not be reached; none: not yet checked */
+export type CheckStatus = 'page' | 'ocr' | 'secondary' | 'unreachable' | 'none';
 
 export interface Source {
   id: string;
@@ -99,6 +101,10 @@ export interface AtlasEvent {
   verb: string;
   confidence: Confidence;
   checked: CheckStatus;
+  /** how the check was made, or what a secondary-only event rests on (optional; older bundles lack it) */
+  checkedHow?: string;
+  /** when it was checked (optional) */
+  checkedOn?: string;
   source_url: string | null;
   source: string | null;
   cite: string;

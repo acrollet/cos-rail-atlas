@@ -1,6 +1,7 @@
 // The one place the app reads data. Files are written by scripts/build_app_data.py into public/data/.
 import type { Atlas, Layers, OpenEnd, Schematic, StreetLabel } from './types';
 import { derive, type View, type ModelInfo } from './derive';
+import type { DayParams } from './dayscene';
 
 async function json<T>(path: string): Promise<T> {
   const r = await fetch(path);
@@ -9,7 +10,7 @@ async function json<T>(path: string): Promise<T> {
 }
 
 export async function loadView(): Promise<View> {
-  const [atlas, layers, roads, models, schematics, labels, ends] = await Promise.all([
+  const [atlas, layers, roads, models, schematics, labels, ends, dayParams] = await Promise.all([
     json<Atlas>('data/atlas.json'),
     json<Layers>('data/layers.json'),
     json<GeoJSON.FeatureCollection>('data/roads.json'),
@@ -17,8 +18,11 @@ export async function loadView(): Promise<View> {
     json<Schematic[]>('data/schematic.json').catch(() => [] as Schematic[]),
     json<StreetLabel[]>('data/labels.json').catch(() => [] as StreetLabel[]),
     json<OpenEnd[]>('data/ends.json').catch(() => [] as OpenEnd[]),
+    // the Day view's assumed and evidenced figures (gis/day-params.json); without it no vehicle is moved
+    json<DayParams>('data/day-params.json').catch(() => null),
   ]);
-  return derive(atlas, layers, roads, models.models, schematics, labels, ends);
+  return { ...derive(atlas, layers, roads, models.models, schematics, labels, ends), dayParams,
+    operatorNames: Object.fromEntries(Object.entries(atlas.operators || {}).map(([k, o]) => [k, o.name])) };
 }
 
 export type { View } from './derive';

@@ -44,6 +44,10 @@ req, opt = fields('Claim')
 for c in A['claims'][:50]:
     if set(c) - req - opt or req - set(c):
         bad.append(f'claims: extra {sorted(set(c) - req - opt)}, missing {sorted(req - set(c))}'); break
+# check status: one of the values CheckStatus declares (page, ocr, secondary, unreachable, none)
+_cs = set(re.findall(r"'(\w+)'", re.search(r'export type CheckStatus = ([^;]+);', src).group(1)))
+_badcs = sorted({str(e.get('checked')) for e in A['events'].values() if e.get('checked') not in _cs})
+if _badcs: bad.append(f'events: checked values not in CheckStatus {sorted(_cs)}: {_badcs}')
 # visual review 2, A5: estimated place dates carry a flag per end and a basis; every place has both ends
 for k, p in A['places'].items():
     est = p.get('date_estimated')

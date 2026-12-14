@@ -88,6 +88,10 @@ export interface View {
   allServices: Service[];
   labels: StreetLabel[];
   ends: OpenEnd[];
+  /** the Day view's parameters (data/day-params.json), when present */
+  dayParams?: import('./dayscene').DayParams | null;
+  /** operator id -> name (segments carry operator names) */
+  operatorNames?: Record<string, string>;
 }
 
 const CHARTS: [string, string, string][] = [
@@ -205,7 +209,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       id: e.id, dateRaw: e.date.raw, t0: mon(e.date), line: e.line_name, where: tidyList(e.where), verb: tidyVerb(e.verb),
       confidence: e.confidence, checked: e.checked, url: e.source_url, cite: tidyCite(e.cite), rights: rights(e.source),
       text: tidyText(e.text), segments: g, places: p, scope: sc as Scope, clip: clip[e.id] ?? null,
-      headline: e.headline || `${e.line_name}: ${tidyVerb(e.verb)}`, tag: eventTag(e.verb), dateText: readDate(e.date), ...readerBody(tidyText(e.text)),
+      headline: e.headline || `${e.line_name}: ${tidyVerb(e.verb)}`, tag: eventTag(e.verb), dateText: readDate(e.date), ...withCheck(readerBody(tidyText(e.text)), e),
     };
     for (const x of [...g, ...p]) (eventsBy[x] ??= []).push(e.id);
   }
@@ -355,6 +359,11 @@ export function eventTag(verb: string): string {
 }
 /** Research bookkeeping moved out of the reader's text: the page-check date goes with the check status, "Stated as ..."
  *  notes about an inexact date go with the date, and notes about the type code are dropped. */
+/** The bundle's own checkedHow and checkedOn (when present) win over what is read out of the event text. */
+function withCheck(rb: ReturnType<typeof readerBody>, e: { checkedHow?: string; checkedOn?: string }) {
+  const on = (e.checkedOn || '').trim(), how = (e.checkedHow || '').trim();
+  return { ...rb, checkedOn: on ? (/^\d{4}-\d{2}-\d{2}$/.test(on) ? fmtIso(on) : on) : rb.checkedOn, checkedHow: how || rb.checkedHow };
+}
 export function readerBody(text: string): { body: string; dateNote: string; checkedOn: string; checkedHow: string } {
   let body = text, dateNote = '', checkedOn = '', checkedHow = '';
   body = body.replace(/;?\s*page-checked (\d{4}-\d{2}-\d{2})(?:\s*(\([^)]*\)|against the scan(?: \([^)]*\))?))?\s*:?\s*/gi, (_m, d: string, how: string) => {

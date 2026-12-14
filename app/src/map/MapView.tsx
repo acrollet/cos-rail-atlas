@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import maplibregl, { type Map as MLMap, type ExpressionSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { View } from '../data/load';
 import { yearOf, labelName } from '../data/derive';
 import { boundsOf, circle, along, homeBounds, type LonLat } from '../data/geo';
 import type { PhotoView } from '../data/derive';
+import { DayLayer } from './DayLayer';
+import { kindWord, type DayScene, type VehicleNow } from '../data/dayscene';
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Height of the phone's panel sheet over the map's lower edge, so a fit keeps its subject above the sheet. */
@@ -39,6 +41,10 @@ interface Props {
   viewpoint?: PhotoView | null; // photo viewpoint: fly to the camera position (and, where stated, turn to its bearing)
   onViewpoint?: (id: string) => void;
   dayMarks?: DayMark[] | null; // a day at the depot: depots with a train arriving, standing or departing at the clock minute
+  /** a day at the depot: the moving scene, the clock (fractional minutes, read every frame), whether it runs smoothly
+   *  (playing without reduced motion), the whole clock minute (redraw when it changes) and the vehicle followed */
+  day?: { scene: DayScene; clock: { current: number }; animate: boolean; minute: number; follow: string | null;
+    onFollow: (id: string | null, why?: string) => void } | null;
   children?: ReactNode;   // overlays drawn over the map (viewpoint card)
 }
 /** A depot with activity at the day view's clock minute; drawn at the depot only, never between depots. */
@@ -71,13 +77,17 @@ export function legacyHash(): string {
   return parts.length ? '#' + parts.join('&') : '';
 }
 
-export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onFail, routesSnap = null, rideRoute = null, focusSeg = null, here = null, picking = false, onPick, viewpoint = null, onViewpoint, dayMarks = null, children }: Props) {
+export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect, onMove, onModel, onFail, routesSnap = null, rideRoute = null, focusSeg = null, here = null, picking = false, onPick, viewpoint = null, onViewpoint, dayMarks = null, day = null, children }: Props) {
   const div = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const ready = useRef(false);
   const [failed, setFailed] = useState<string | null>(null);
   const cb = useRef({ onSelect, onMove, onModel, onPick, picking, onViewpoint });
   cb.current = { onSelect, onMove, onModel, onPick, picking, onViewpoint };
+  const layer = useRef<DayLayer | null>(null);
+  const vehicleAt = useRef<(p: { x: number; y: number }) => VehicleNow | null>(() => null);
+  const followRef = useRef<string | null>(null);
+  const dayRef = useRef(day); dayRef.current = day;
 
   useEffect(() => {
     const segFeatures: GeoJSON.Feature[] = Object.values(view.segs).map(s => ({
@@ -203,6 +213,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     const hoverable = ['seg-solid', 'seg-low', 'routes', 'places', 'photos', 'footprints', 'ends', 'day-act'];
     for (const l of hoverable) {
       m.on('mousemove', l, e => {
+        if (vehicleAt.current(e.point)) { tip.remove(); return; }   // a vehicle on top wins (day view)
         m.getCanvas().style.cursor = 'pointer';
         const f = e.features?.[0];
         if (f) tip.setLngLat(e.lngLat).setText((l === 'photos' ? 'Photo: ' : '') + f.properties.name).addTo(m);
@@ -212,18 +223,18 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     // field mode: a click picks the point (and does nothing else)
     m.on('click', e => { if (cb.current.picking) cb.current.onPick?.(e.lngLat.lat, e.lngLat.lng); });
     for (const l of ['seg-solid', 'seg-low', 'places', 'ends']) m.on('click', l, e => {
-      if (cb.current.picking) return;
+      if (cb.current.picking || vehicleAt.current(e.point)) return;
       if (e.features?.length && m.queryRenderedFeatures(e.point, { layers: ['routes'] }).length) return; // a route line on top wins
       const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id);
     });
-    m.on('click', 'routes', e => { if (cb.current.picking) return; const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id); });
+    m.on('click', 'routes', e => { if (cb.current.picking || vehicleAt.current(e.point)) return; const id = e.features?.[0]?.properties.id; if (id) cb.current.onSelect(id); });
     m.on('click', 'footprints', e => {
-      if (cb.current.picking) return;
+      if (cb.current.picking || vehicleAt.current(e.point)) return;
       const f = e.features?.[0]; if (!f) return;
       if (f.properties.place) cb.current.onSelect(f.properties.id); else cb.current.onModel(f.properties.id);
     });
     m.on('click', 'photos', e => {
-      if (cb.current.picking) return;
+      if (cb.current.picking || vehicleAt.current(e.point)) return;
       const f = e.features?.[0];
       if (!f) return;
       const el = document.createElement('div');
@@ -244,6 +255,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     // sheet covers the lower part, so that is the centre above the sheet (visual review 2, A13); an at= link is
     // opened the same way, so a link opens where it was taken
     m.on('moveend', () => {
+      if (followRef.current) return;      // following a vehicle: the link is written once following stops
       const under = sheetCover(m), cv = m.getContainer();
       const c = under ? m.unproject([cv.clientWidth / 2, (cv.clientHeight - under) / 2]) : m.getCenter();
       cb.current.onMove({ lat: c.lat, lon: c.lng, zoom: m.getZoom() });
@@ -350,6 +362,108 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     };
     if (ready.current) go(); else m.once('atlas:ready', go);
   }, [dayKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // a day at the depot: the vehicles on a canvas over the map, the night shading, hover and tap details, and the camera
+  // that follows a chosen vehicle (left by the panel button, Esc, or dragging the map)
+  const pop = useRef<maplibregl.Popup | null>(null);
+  const popFor = useRef<{ id: string; pinned: boolean } | null>(null);
+  const frame = useCallback(() => {
+    const m = map.current, L = layer.current, d = dayRef.current;
+    if (!m || !L || !d) return;
+    L.draw(d.clock.current);
+    const f = followRef.current;
+    if (f) {
+      const v = L.find(f);
+      if (!v) { followRef.current = null; d.onFollow(null, 'gone'); m.fire('moveend'); }
+      else {
+        const p = m.project([v.lon, v.lat]), cv = m.getContainer(), under = sheetCover(m);
+        const dx = p.x - cv.clientWidth / 2, dy = p.y - (cv.clientHeight - under) / 2;
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) m.panBy([dx, dy], { animate: false });
+      }
+    }
+    if (popFor.current && pop.current) {
+      const v = L.find(popFor.current.id);
+      if (v) pop.current.setLngLat([v.lon, v.lat]); else { pop.current.remove(); pop.current = null; popFor.current = null; }
+    }
+  }, []);
+  const showPop = useCallback((v: VehicleNow, pinned: boolean) => {
+    const m = map.current; if (!m) return;
+    if (popFor.current?.id === v.id && popFor.current.pinned === pinned) return;
+    pop.current?.remove();
+    const el = document.createElement('div'); el.className = 'veh-pop'; el.dataset.vehicle = v.id;
+    const add = (tag: string, text: string, cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; el.appendChild(e); return e; };
+    add('b', `${kindWord[v.kind]}: ${v.label}`);
+    add('p', v.kind === 'streetcar' || v.kind === 'incline'
+      ? 'Illustrative: the route is from the source below; this car, its timing and its position are assumed.'
+      : v.svc && v.path.len > 0 ? 'At its depot at the printed minute. Away from the depot its position is illustrative (assumed speed).'
+      : 'Shown at its depot only, at its printed time.', 'meta veh-what');
+    add('h4', 'Evidenced');
+    const ue = document.createElement('ul'); ue.className = 'veh-evidenced'; for (const x of v.info.evidenced) { const li = document.createElement('li'); li.textContent = x; ue.appendChild(li); } el.appendChild(ue);
+    add('h4', 'Assumed');
+    const ua = document.createElement('ul'); ua.className = 'veh-assumed'; for (const x of v.info.assumed) { const li = document.createElement('li'); li.textContent = x; ua.appendChild(li); } el.appendChild(ua);
+    if (pinned && v.path.len > 0) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'b veh-follow'; b.textContent = v.kind === 'streetcar' || v.kind === 'incline' ? 'Follow this car' : 'Follow this train';
+      b.addEventListener('click', () => { pop.current?.remove(); dayRef.current?.onFollow(v.id); });
+      el.appendChild(b);
+    }
+    const pp = new maplibregl.Popup({ closeButton: pinned, closeOnClick: false, maxWidth: '320px', offset: 14, className: 'veh-popup' }).setLngLat([v.lon, v.lat]).setDOMContent(el).addTo(m);
+    pp.on('close', () => { if (pop.current === pp) { pop.current = null; popFor.current = null; } });
+    pop.current = pp; popFor.current = { id: v.id, pinned };
+    if (pinned) (el.querySelector('button.veh-follow') as HTMLElement | null)?.focus({ preventScroll: true });
+  }, []);
+  const scene = day?.scene ?? null;
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    if (!scene) {
+      if (layer.current) { layer.current.destroy(); layer.current = null; }
+      vehicleAt.current = () => null; pop.current?.remove(); pop.current = null; popFor.current = null;
+      return;
+    }
+    let on = true;
+    const move = (e: maplibregl.MapMouseEvent) => {
+      const L = layer.current; if (!L || popFor.current?.pinned) return;
+      const v = L.hit(e.point.x, e.point.y);
+      if (v) { m.getCanvas().style.cursor = 'pointer'; showPop(v, false); }
+      else if (popFor.current) { pop.current?.remove(); pop.current = null; popFor.current = null; m.getCanvas().style.cursor = ''; }
+    };
+    const click = (e: maplibregl.MapMouseEvent) => { const v = layer.current?.hit(e.point.x, e.point.y); if (v) showPop(v, true); };
+    const drag = () => { if (followRef.current) { followRef.current = null; dayRef.current?.onFollow(null, 'moved'); } };
+    const go = () => {
+      if (!on) return;
+      if (!layer.current) layer.current = new DayLayer(m);
+      layer.current.setScene(scene);
+      (window as unknown as { __dayLayer?: DayLayer }).__dayLayer = layer.current;
+      vehicleAt.current = p => layer.current?.hit(p.x, p.y) ?? null;
+      m.on('render', frame); m.on('mousemove', move); m.on('click', click); m.on('dragstart', drag);
+      frame();
+    };
+    if (ready.current) go(); else m.once('atlas:ready', go);
+    return () => { on = false; m.off('render', frame); m.off('mousemove', move); m.off('click', click); m.off('dragstart', drag); };
+  }, [scene, frame, showPop]);
+  // the clock minute changed (or play stepped): draw; while playing smoothly, draw every frame
+  useEffect(() => { frame(); }, [day?.minute, frame]);
+  const animate = !!day?.animate;
+  useEffect(() => {
+    if (!animate) return;
+    let raf = 0;
+    const loop = () => { frame(); raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [animate, frame]);
+  const follow = day?.follow ?? null;
+  useEffect(() => {
+    const m = map.current;
+    const was = followRef.current;
+    followRef.current = follow;
+    if (!m) return;
+    if (follow) {
+      const v = layer.current?.find(follow);
+      if (v && m.getZoom() < 14.5) m.jumpTo({ zoom: 14.5 });
+      frame();
+    } else if (was) m.fire('moveend');   // write the position once following stops
+  }, [follow, frame]);
+  useEffect(() => () => { layer.current?.destroy(); layer.current = null; }, []);
 
   // field mode: the point and its ring
   useEffect(() => {

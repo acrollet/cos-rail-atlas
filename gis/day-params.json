@@ -1,0 +1,68 @@
+{
+  "about": "Every assumption the Day view ('A day at the depot', view=day) makes in order to move vehicles. Read by scripts/build_app_data.py, copied to app/public/data/day-params.json. Each figure carries a basis: 'assumed', or a citation where a source gives it ('evidenced'). Times are HH:MM, 24-hour, local time as printed. Nothing here is a fact about the railway unless its basis cites a source.",
+  "streetcars": {
+    "note": "No streetcar schedule is known for any year. Routes come from the route snapshots (SRJ 1903, ERJ June 1925); cars are run on each route of the snapshot nearest the slider date (the Routes view's 10-year window), at the headway, speed, layover and service day below. Where a route's track does not join in the model, cars run only on its longest joined part.",
+    "snapshots": {
+      "1903-10-01": {
+        "headway_min": 15, "headway_basis": "assumed, within the 7.5 to 30 minute system-wide range in SRJ 22:652 (1903)",
+        "speed_kmh": 13, "speed_basis": "assumed (no running time found)",
+        "layover_min": 4, "layover_basis": "assumed",
+        "first": "06:00", "last": "22:30", "service_basis": "assumed; the 1900 city directory prints 6 a.m. to 10:30 p.m. for the Rapid Transit's Cheyenne Park-Roswell cars",
+        "routes": {
+          "rt:1903-manitou": {
+            "headway_periods": [["06:04", "08:04", 10], ["08:04", "20:04", 8], ["20:04", "23:04", 10]],
+            "headway_basis": "evidenced: 8 minutes, 10 minutes 6:04-8:04 a.m. and after 8:04 p.m. (1907 Information Guide p.11, in Cafky & Haney 1983 p.34); four years after the route snapshot",
+            "first": "06:04", "last": "23:04", "service_basis": "evidenced: last car 11:04 p.m. (same source); which terminal it left from is not stated, so cars leave both ends (assumed)"
+          },
+          "rt:1903-canon": {
+            "headway_min": 15,
+            "headway_basis": "evidenced: Tejon St. cars to Cheyenne Canon every fifteen minutes, leaving Pike's Peak Ave. five minutes before the quarter hours (Colorado Springs Gazette ad, July 10-26, 1901); two years before the route snapshot; the departure minutes at the termini are assumed"
+          }
+        }
+      },
+      "1925-06-06": {
+        "headway_min": 20, "headway_basis": "assumed (no headway found for the 1920s)",
+        "speed_kmh": 14, "speed_basis": "assumed (no running time found)",
+        "layover_min": 4, "layover_basis": "assumed",
+        "first": "06:00", "last": "23:30", "service_basis": "assumed",
+        "routes": {
+          "rt:1925-1": { "headway_min": 15, "headway_basis": "assumed (ERJ 1925 calls it one of the two principal lines, but gives no headway)" },
+          "rt:1925-2": { "headway_min": 15, "headway_basis": "assumed (ERJ 1925 calls it one of the two principal lines, but gives no headway)" }
+        }
+      }
+    }
+  },
+  "extras": [
+    {
+      "id": "incline", "kind": "incline", "name": "Mount Manitou Incline", "seg": "seg:incline-1",
+      "evidence_date": "1912-06-05", "window_years": 10,
+      "headway_min": 30, "first": "07:00", "last": "22:00",
+      "headway_basis": "evidenced: Incline cars every 30 minutes each way, 7 a.m. to 10 p.m. (Colorado Springs Gazette 1912-06-05, Pikes Peak Region Day program; a special-day schedule)",
+      "trip_min": 12, "trip_basis": "assumed (no running time found)",
+      "layover_min": 6, "layover_basis": "assumed"
+    }
+  ],
+  "trains": {
+    "note": "Printed times exist only at the depots. A train runs from the edge of the map, or the end of the drawn line, to its depot at an assumed speed, is at the depot at the printed minute, and leaves on its line in its printed direction.",
+    "approach_speed_kmh": 40, "approach_speed_basis": "assumed (no times are printed between depots)",
+    "stop_min": 5, "stop_basis": "assumed where only one time is printed; the Official Guide (Nov 1939) prints 4 to 10 minute stops at Colorado Springs",
+    "railroads": {
+      "D&RG": { "operator": "op:drg", "kind": "steam" },
+      "D&RGW": { "operator": "op:drg", "kind": "steam" },
+      "AT&SF": { "operator": "op:atsf", "kind": "steam" },
+      "C&S (in Santa Fe table)": { "operator": "op:atsf", "kind": "steam", "note": "C&S trains run over the Santa Fe line in the Santa Fe table" },
+      "Manitou & Pike's Peak": { "operator": "op:mpp", "kind": "cog", "line_km": 14.3,
+        "speed": "printed", "speed_basis": "derived: printed Manitou and Summit times (Official Guide, Nov 1939) over the line's about 8.9 miles (research/04-cog-and-inclines.md, from Wikipedia; secondary); uniform speed assumed" },
+      "Midland Terminal": { "operator": "op:mt", "kind": "motor" }
+    },
+    "motive_power_basis": "drawn as a steam train; the timetable does not state the motive power (assumed)",
+    "depot_only": {
+      "Midland Terminal": "the link from the Santa Fe depot to the Midland Terminal line is not drawn, so the line the motor cars took out of the depot is not known in the model",
+      "CRI&P": "the Rock Island station has no position"
+    }
+  },
+  "sun": {
+    "latitude": 38.834, "longitude": -104.821,
+    "basis": "sunrise and sunset for Colorado Springs on the 15th of the slider month, computed from latitude, longitude and date (NOAA solar-position formulas), in Mountain Standard Time; daylight saving time is not applied"
+  }
+}

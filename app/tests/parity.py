@@ -488,12 +488,12 @@ with sync_playwright() as p:
           'the Rock Island train at 10:25 AM is listed without a map mark',
           s42.get('svc:1939-11-00') == 'stands' and s45.get('svc:1939-11-00') == 'departs' and s25.get('svc:1939-11-13') == 'arrives'
           and m25 == [] and 'not marked on the map' in txt25 and 'svc:1939-11-00' not in a40, f'{s42} / {s45} / {s25}')
-    check('Day: the view says only depot times are shown and why; streetcars are not shown',
-          all(w in dy.inner_text('#day-note').lower() for w in ('only depot times', 'not moved along the lines', 'stations between', 'streetcar')))
+    check('Day: the view says printed depot times are exact, positions between depots are illustrative at an assumed speed, and what about streetcars',
+          all(w in dy.inner_text('#day-note').lower() for w in ('printed depot times are exact', 'assumed speed', 'no times between', 'streetcar')))
     dset(dy, 600); dy.wait_for_timeout(900)
     live = dy.eval_on_selector('#day-live', 'e => [e.getAttribute("aria-live"), e.textContent]')
     dy.focus('#day-play'); dy.keyboard.press('Space'); dy.wait_for_timeout(150); on = dy.get_attribute('#day-play', 'aria-pressed')
-    dy.wait_for_timeout(1200); dy.keyboard.press('Space'); off = dy.get_attribute('#day-play', 'aria-pressed'); c1 = dclock(dy)
+    dy.wait_for_timeout(2000); dy.keyboard.press('Space'); off = dy.get_attribute('#day-play', 'aria-pressed'); c1 = dclock(dy)
     dy.wait_for_timeout(400); c2 = dclock(dy)
     dy.focus('#day-clock'); dy.keyboard.press('PageUp'); c3 = dclock(dy)
     check('Day: keyboard play and pause (Space on the button), Page Up moves an hour; a polite live region gives the clock',
@@ -514,6 +514,116 @@ with sync_playwright() as p:
     check('Day: phone layout (390x844): 44 px targets, no sideways scroll, clock and play inside the open sheet',
           not small and wide <= 392 and 0 < pb[0] and pb[1] < 844 and dclock(ph) == 645, f'small {small[:3]}, width {wide}, play {pb}')
     ph.close()
+
+    # ---- the Day view's moving scene (owner decisions 2026-12-13): trains on their lines, illustrative streetcars ----
+    import math as _m
+    def _dm(a, b):
+        kx = 111320 * _m.cos(_m.radians(a[1])); return _m.hypot((a[0] - b[0]) * kx, (a[1] - b[1]) * 110574)
+    def _dline(p, ids):
+        best = 1e12
+        for sid in ids:
+            g = atlas['segments'][sid]['geometry']; ls = [g['coordinates']] if g['type'] == 'LineString' else g['coordinates']
+            for ln in ls:
+                for a, c in zip(ln, ln[1:]):
+                    kx = 111320 * _m.cos(_m.radians(p[1])); ax, ay = (a[0] - p[0]) * kx, (a[1] - p[1]) * 110574; cx, cy = (c[0] - p[0]) * kx, (c[1] - p[1]) * 110574
+                    dx, dy_ = cx - ax, cy - ay; L = dx * dx + dy_ * dy_; f = max(0, min(1, -(ax * dx + ay * dy_) / L)) if L else 0
+                    best = min(best, _m.hypot(ax + f * dx, ay + f * dy_))
+        return best
+    VEH = "() => (window.__dayLayer ? window.__dayLayer.vehicles : []).map(v => ({ id: v.id, kind: v.kind, svc: v.svc || null, route: v.route || null, lon: v.lon, lat: v.lat, resting: v.resting }))"
+    def dpage(h, vp_=None, mob=False, rmo='no-preference'):
+        x = b.new_context(viewport=vp_ or {'width': 1400, 'height': 900}, is_mobile=mob, has_touch=mob, reduced_motion=rmo).new_page()
+        x.on('pageerror', lambda e: errors.append('daymove: ' + str(e)))
+        x.goto(base + h); settle(x); x.wait_for_selector('#day-play'); x.wait_for_timeout(300); return x
+    def vat(x, m):
+        dset(x, m); x.wait_for_timeout(150); return {v['id']: v for v in x.evaluate(VEH)}
+    drg = atlas['places']['place:drg-depot']; drgp = (drg['lon'], drg['lat'])
+    x = dpage('#date=1909-12-01&view=day&t=1157')
+    a57 = vat(x, 717).get('tr:svc:1909-12-00'); a45 = vat(x, 705).get('tr:svc:1909-12-00')
+    on57 = a57 and _dm((a57['lon'], a57['lat']), drgp) < 150
+    on45 = a45 and _dm((a45['lon'], a45['lat']), drgp) > 800 and _dline((a45['lon'], a45['lat']), ['seg:drg-main-n', 'seg:drg-main-s']) < 3 and a45['lat'] > drg['lat']
+    check('DAYMOVE: 1909 D&RG No. 5 is at the Rio Grande depot at its printed 11:57 AM, and 12 minutes before is on the D&RG line north of it (southbound from Denver)',
+          on57 and on45, f"11:57 {a57 and round(_dm((a57['lon'], a57['lat']), drgp))} m from depot; 11:45 {a45 and round(_dm((a45['lon'], a45['lat']), drgp))} m, {a45 and round(_dline((a45['lon'], a45['lat']), ['seg:drg-main-n', 'seg:drg-main-s']), 1)} m off the line")
+    x.close()
+    x = dpage('#date=1939-11-01&view=day&t=1040')
+    b40 = vat(x, 640).get('tr:svc:1939-11-00'); b44 = vat(x, 644).get('tr:svc:1939-11-00'); b30 = vat(x, 630).get('tr:svc:1939-11-00'); b55 = vat(x, 655).get('tr:svc:1939-11-00')
+    ok39 = (b40 and b44 and _dm((b40['lon'], b40['lat']), drgp) < 150 and (b40['lon'], b40['lat']) == (b44['lon'], b44['lat']) and b30 and b55
+            and _dm((b30['lon'], b30['lat']), drgp) > 800 and b30['lat'] > drg['lat'] and _dline((b30['lon'], b30['lat']), ['seg:drg-main-n', 'seg:drg-main-s']) < 3
+            and b55['lat'] < drg['lat'] and _dm((b55['lon'], b55['lat']), drgp) > 800)
+    mt = atlas['places']['place:atsf-depot-1917']; mtp = (mt['lon'], mt['lat'])
+    m30 = vat(x, 450).get('tr:svc:1939-11-20'); m20 = vat(x, 440).get('tr:svc:1939-11-20'); dlist = x.inner_text('#day-depot-only')
+    check('DAYMOVE: 1939 D&RGW No. 1 stands at the Rio Grande depot 10:40-10:45 AM as printed, comes in from the north before and leaves south after, on its line',
+          ok39, f'{b30 and (round(b30["lat"], 4))} -> {b40 and round(_dm((b40["lon"], b40["lat"]), drgp))} m -> {b55 and round(b55["lat"], 4)}')
+    check('DAYMOVE: the 1939 Midland Terminal motor car No. 4 is at the Santa Fe depot at its printed 7:30 AM and nowhere on a line before (depot only, listed with the reason)',
+          m30 and m30['kind'] == 'motor' and _dm((m30['lon'], m30['lat']), mtp) < 5 and m20 is None and 'Midland Terminal' in dlist and 'not drawn' in dlist, f'{m30}; {dlist[:90]}')
+    x.close()
+    x = dpage('#date=1903-10-01&view=day&t=1200'); v03 = list(vat(x, 720).values())
+    sc03 = [v for v in v03 if v['kind'] == 'streetcar']
+    far = [(v['id'], round(_dline((v['lon'], v['lat']), [l['id'] for l in atlas['routes'][v['route']]['segments']]), 1)) for v in sc03]
+    far = [f for f in far if f[1] > 3]
+    leg = x.inner_text('#day-legend') if x.locator('#day-legend').count() else ''
+    known = x.inner_text('#day-known') if x.locator('#day-known').count() else ''
+    x.evaluate("() => { location.hash = '#date=1939-11-01&view=day&t=1200'; }"); x.wait_for_timeout(400); settle(x)
+    sc39 = [v for v in x.evaluate(VEH) if v['kind'] == 'streetcar']; leg39 = x.inner_text('#day-legend') if x.locator('#day-legend').count() else ''
+    x.evaluate("() => { location.hash = '#date=1914-07-01&view=day&t=1200'; }"); x.wait_for_timeout(400); settle(x)
+    sc14 = [v for v in x.evaluate(VEH) if v['kind'] == 'streetcar']
+    check('DAYMOVE: streetcars run in 1903 (SRJ snapshot) and lie on their route (under 3 m); none in 1914 (no snapshot within 10 years) or 1939',
+          len(sc03) >= 6 and not far and not sc14 and not sc39, f'{len(sc03)} cars in 1903, off-route {far[:3]}; 1914 {len(sc14)}; 1939 {len(sc39)}')
+    check('DAYMOVE: with illustrative streetcars on the map the legend says so (routes from the source, timing assumed) and the panel has a known / assumed block with each basis',
+          'illustrative' in leg.lower() and 'assumed' in leg.lower() and 'Street Railway Journal' in leg and 'known' in known.lower() and 'assumed' in known.lower()
+          and '1907 Information Guide' in known and 'illustrative' not in leg39.lower(), f'{leg[:80]} | {known[:60]}')
+    x.close()
+    # popup and follow mode
+    x = dpage('#date=1925-06-06&view=day&t=1200')
+    tgt = x.evaluate("() => { const L = window.__dayLayer, m = window.__atlasMap; const c = m.getCanvas().getBoundingClientRect(); for (const v of L.vehicles) { if (v.kind !== 'streetcar') continue; const p = m.project([v.lon, v.lat]); if (p.x > 60 && p.y > 60 && p.x < c.width - 400 && p.y < c.height - 150) return [p.x + c.left, p.y + c.top, v.id]; } return null; }")
+    pop_ok = False; pin_ok = False
+    if tgt:
+        x.mouse.move(tgt[0] + 1, tgt[1] + 1); x.wait_for_timeout(300)
+        pop = x.evaluate("() => { const e = document.querySelector('.veh-pop'); return e ? [e.dataset.vehicle, e.querySelectorAll('.veh-assumed li').length, e.querySelectorAll('.veh-evidenced li').length, e.textContent] : null; }")
+        pop_ok = bool(pop) and pop[1] >= 3 and pop[2] >= 1 and 'Illustrative' in pop[3] and 'assumed' in pop[3]
+        x.mouse.click(tgt[0] + 1, tgt[1] + 1); x.wait_for_timeout(300); pin_ok = x.locator('.veh-pop button.veh-follow').count() == 1
+    check('DAYMOVE: hovering a streetcar shows what it is, what is evidenced and what is assumed; a click pins it with a follow button', pop_ok and pin_ok, f'{tgt and tgt[2]}: {pop_ok}/{pin_ok}')
+    x.keyboard.press('Escape'); x.wait_for_timeout(100)
+    x.focus('#day-follow-pick'); x.keyboard.press('Tab'); x.keyboard.press('Enter'); x.wait_for_timeout(500)
+    fol = x.locator('#day-unfollow').count() == 1
+    near_ = x.evaluate("() => { const m = window.__atlasMap, L = window.__dayLayer, c = m.getContainer(); const id = document.getElementById('day-legend-stop') ? true : false; const v = L.vehicles.find(v => v.id === (window.__fid || '')); return id; }")
+    centred = x.evaluate("() => { const m = window.__atlasMap, L = window.__dayLayer; const c = m.getContainer(); return L.vehicles.some(v => { const p = m.project([v.lon, v.lat]); return Math.abs(p.x - c.clientWidth / 2) < 4 && Math.abs(p.y - c.clientHeight / 2) < 4; }); }")
+    said_ = x.inner_text('#day-live')
+    x.keyboard.press('Escape'); x.wait_for_timeout(300); left1 = x.locator('#day-unfollow').count() == 0 and x.locator('#day-follow').count() == 1
+    x.focus('#day-follow'); x.keyboard.press('Enter'); x.wait_for_timeout(300); x.focus('#day-unfollow'); x.keyboard.press('Enter'); x.wait_for_timeout(300)
+    left2 = x.locator('#day-unfollow').count() == 0
+    check('DAYMOVE: follow mode is entered from the keyboard (Follow button), keeps the vehicle centred, is announced, and is left by Esc or the Stop following button',
+          fol and near_ and centred and 'Following' in said_ and left1 and left2, f'follow {fol}, chip {near_}, centred {centred}, said {said_[:50]!r}, esc {left1}, button {left2}')
+    x.close()
+    # smooth play moves vehicles between frames; reduced motion moves them only at the printed-time steps
+    x = dpage('#date=1903-10-01&view=day&t=1200')
+    x.click('#day-play'); pos = []
+    for _ in range(6): pos.append(json.dumps(x.evaluate(VEH)[:3])); x.wait_for_timeout(120)
+    x.click('#day-play'); x.close()
+    rmx = dpage('#date=1903-10-01&view=day&t=1150', rmo='reduce')
+    f0 = rmx.evaluate("() => window.__dayLayer.frames"); rmx.click('#day-play'); rpos = []
+    for _ in range(10): rpos.append(json.dumps(rmx.evaluate(VEH))); rmx.wait_for_timeout(150)
+    f1 = rmx.evaluate("() => window.__dayLayer.frames"); rmx.click('#day-play'); rmx.close()
+    check('DAYMOVE: play moves vehicles smoothly; with reduced motion nothing moves between printed-time steps (no animation loop)',
+          len(set(pos)) >= 4 and len(set(rpos)) <= 2 and f1 - f0 <= 6, f'{len(set(pos))} distinct of 6 frames; reduced: {len(set(rpos))} distinct of 10 samples, {f1 - f0} redraws in 1.5 s')
+    # history writes at the fastest speed; night shading by the clock
+    HC2 = "window.__hc = []; for (const k of ['replaceState', 'pushState']) { const f = history[k].bind(history); history[k] = (...a) => { window.__hc.push(performance.now()); return f(...a); }; }"
+    x = b.new_page(viewport={'width': 1440, 'height': 900}); x.add_init_script(HC2); x.goto(base + '#date=1925-06-06&view=day&t=0600'); settle(x); x.wait_for_selector('#day-play')
+    x.click('#day-speed-15'); x.evaluate("() => { window.__hc = []; }"); x.click('#day-play'); x.wait_for_timeout(10500); x.click('#day-play'); x.wait_for_timeout(800)
+    hc = x.evaluate("() => window.__hc"); ts_ = sorted(hc); pk = max([sum(1 for u in ts_ if t0 <= u < t0 + 10000) for t0 in ts_] or [0]); c15 = dclock(x)
+    dset(x, 1380); x.wait_for_timeout(100); n23 = x.evaluate("() => { const s = document.getElementById('day-shade'); return [s.dataset.night, +getComputedStyle(s).opacity]; }")
+    dset(x, 720); x.wait_for_timeout(100); n12 = x.evaluate("() => { const s = document.getElementById('day-shade'); return [s.dataset.night, +getComputedStyle(s).opacity]; }")
+    x.close()
+    check('DAYMOVE: 10 s of play at 15 min/s makes under 40 history writes per 10 s and covers over two hours of clock', pk < 40 and c15 > 360 + 120, f'{len(hc)} writes, peak {pk}; clock 6:00 -> {c15 // 60}:{c15 % 60:02d}')
+    check('DAYMOVE: night shading is on at 11:00 PM and off at 12:00 noon (sun computed for the date)', n23[0] == '1' and n23[1] > 0.3 and n12[0] == '0' and n12[1] == 0, f'23:00 {n23}; 12:00 {n12}')
+    # phone layout
+    ph = dpage('#date=1903-10-01&view=day&t=1200', {'width': 390, 'height': 844}, True)
+    lg = ph.eval_on_selector('#day-legend', "e => { const r = e.getBoundingClientRect(), m = document.getElementById('map').getBoundingClientRect(); return [r.top >= m.top, r.bottom <= m.bottom + 1, r.height, m.height, e.innerText]; }")
+    ph.click('#sheet-handle'); ph.wait_for_timeout(400)
+    small = ph.eval_on_selector_all('.day-speed button.b, #day-follow, #day-follow-pick, #day-play', 'els => els.filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.id || e.textContent)')
+    wide = ph.evaluate('() => Math.max(document.documentElement.scrollWidth, document.getElementById("side").scrollWidth)')
+    ph.context.close()
+    check('DAYMOVE: phone (390x844): the key sits inside the map and says positions are illustrative; speed and follow controls are 44 px; no sideways scroll',
+          lg[0] and lg[1] and lg[2] < lg[3] * 0.4 and 'illustrative' in lg[4].lower() and not small and wide <= 392, f'legend {lg[2]:.0f}/{lg[3]:.0f} px; small {small}; width {wide}')
 
     # ---- visual review 2 (2026-12-13) ----
     VIS = """pts => { const m = window.__atlasMap, cv = m.getContainer(), sh = document.getElementById('sheet');
@@ -622,14 +732,15 @@ with sync_playwright() as p:
     check('VR3 B12: no research-pass tags, photo file numbers, raw types or OCR flags in reader text', not bad, f'{bad}')
     # B13: badge contrast; B25: board times on one line
     x = pg('#date=1941-07-01&view=map')
-    bg = x.evaluate("() => { const e = [...document.querySelectorAll('.ev-src')].find(e => e.textContent.includes('not yet checked')); return e ? getComputedStyle(e).color : null; }")   # the words that replaced the badge, on the panel background
+    x.wait_for_selector('.ev-src')
+    bg, pbg = x.evaluate("() => { const e = document.querySelector('.ev-src'); if (!e) return [null, null]; let n = e, b = 'rgba(0, 0, 0, 0)'; while (n && /rgba\\(0, 0, 0, 0\\)|transparent/.test(b = getComputedStyle(n).backgroundColor)) n = n.parentElement; return [getComputedStyle(e).color, n ? b : 'rgb(255,255,255)']; }")   # the check-status words (every event is checked now, so any status line), on its real background
     def lum(c):
         v = [int(q) / 255 for q in c[c.index('(') + 1:c.index(')')].split(',')[:3]]
         v = [q / 12.92 if q <= 0.03928 else ((q + 0.055) / 1.055) ** 2.4 for q in v]; return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
-    cr_ = (lum('rgb(244,241,234)') + 0.05) / (lum(bg) + 0.05) if bg else 0
+    cr_ = (max(lum(pbg), lum(bg)) + 0.05) / (min(lum(pbg), lum(bg)) + 0.05) if bg else 0
     x.goto(base + '#date=1909-07-01&view=map&sel=place:drg-depot'); x.reload(); x.wait_for_selector('.board')
     ws = x.evaluate("() => [...document.querySelectorAll('.board-t tbody td:first-child')].every(td => getComputedStyle(td).whiteSpace === 'nowrap' && td.scrollWidth <= td.clientWidth + 1)"); x.close()
-    check('VR3 B13/B25: "not yet checked" text at least 4.5:1; board times do not wrap', cr_ >= 4.5 and ws, f'{bg} {cr_:.2f}:1, one line {ws}')
+    check('VR3 B13/B25: check-status text at least 4.5:1; board times do not wrap', cr_ >= 4.5 and ws, f'{bg} {cr_:.2f}:1, one line {ws}')
     # A9/B14 and B22: phone targets of 44 px; the Base select is hidden while the sheet is open
     x = pg('#date=1909-07-01&view=map', PHONE, True)
     small = x.evaluate("""() => [...document.querySelectorAll('.maplibregl-ctrl-group button, .maplibregl-ctrl-attrib-button, #vp-list summary')]
@@ -803,6 +914,19 @@ with sync_playwright() as p:
     check('EVENTS: 1891 system item reads "31 Dec 1891", headline first, check status and confidence in words, same-named lines told apart',
           e91['date'].startswith('31 Dec 1891') and e91['h'].startswith('Rapid Transit system described') and 'read on the page' in e91['src'] and 'confidence high' in e91['src']
           and len(e91['links']) == len(set(e91['links'])) and sum('Colorado City-Manitou' in l for l in e91['links']) == 2, f"{e91['date']} | {e91['h']} | {e91['links'][:6]}")
+    # check status (2026-12-13): every rendered event names its check status in words; 'secondary' and 'unreachable' read as such
+    WORDS = {'page': 'read on the page', 'ocr': 'quote found in the scanned text', 'secondary': 'secondary source only', 'unreachable': 'source could not be reached', 'none': 'not yet checked'}
+    x = b.new_page(viewport={'width': 1440, 'height': 900}); x.on('pageerror', lambda e: errors.append('check status: ' + str(e)))
+    seen_cs, empty_cs, wrong_cs, kinds_cs = 0, [], [], set()
+    for yr in (1871, 1880, 1890, 1895, 1901, 1907, 1912, 1925, 1932, 1939, 1971):
+        x.goto(base + f'#date={yr}-07-01&view=map'); x.reload(); x.wait_for_selector('#side h2'); x.wait_for_timeout(200)
+        for it in x.evaluate("() => [...document.querySelectorAll('#tabpanel .ev .ev-check')].map(e => [e.closest('.ev').dataset.event, e.dataset.checked, e.textContent.trim()])"):
+            seen_cs += 1; kinds_cs.add(it[1])
+            if not it[2]: empty_cs.append(it[0])
+            elif it[1] in WORDS and not it[2].startswith(WORDS[it[1]]): wrong_cs.append(it[:2])
+    x.close()
+    check('EVENTS: no event renders an empty check status; each status reads as its value (page, ocr, secondary, unreachable, none)',
+          seen_cs >= 40 and not empty_cs and not wrong_cs, f'{seen_cs} items, values {sorted(kinds_cs)}; empty {empty_cs[:3]}; wrong {wrong_cs[:3]}')
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'last-run.png'))
     check('no page errors or external requests', not errors, '; '.join(errors[:5]))
     b.close()

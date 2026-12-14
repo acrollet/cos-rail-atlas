@@ -19,6 +19,8 @@ export function EventText({ text, cut = CUT }: { text: string; cut?: number }) {
 export function checkWords(e: EventView): string {
   if (e.checked === 'page') return 'read on the page' + (e.checkedOn || e.checkedHow ? ` (${[e.checkedHow, e.checkedOn && 'checked ' + e.checkedOn].filter(Boolean).join(', ')})` : '');
   if (e.checked === 'ocr') return 'quote found in the scanned text, not yet read on the page';
+  if (e.checked === 'secondary') return 'secondary source only' + (e.checkedHow ? ` (rests on ${e.checkedHow})` : '');
+  if (e.checked === 'unreachable') return 'source could not be reached' + (e.checkedHow ? ` (${e.checkedHow})` : '');
   return 'not yet checked against the page';
 }
 
@@ -77,7 +79,7 @@ export function EventItem({ e, view, sel, onLink, cut, as = 'div' }: { e: EventV
       {e.body && <EventText text={e.body} cut={cut} />}
       <div className="meta ev-src">
         Source: {e.url ? <a href={e.url} target="_blank" rel="noopener">{e.cite || e.url}</a> : e.cite || 'not recorded'}
-        {' · '}{checkWords(e)}{' · '}confidence {e.confidence}
+        {' · '}<span className="ev-check" data-checked={e.checked || 'none'}>{checkWords(e)}</span>{' · '}confidence {e.confidence}
       </div>
       {rs && <details className="meta ev-rights"><summary>Rights: {rs}</summary>{e.rights}</details>}
       {e.clip && (

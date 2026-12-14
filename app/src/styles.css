@@ -244,3 +244,20 @@ table.prov{width:100%;table-layout:fixed}table.prov td{overflow-wrap:anywhere}ta
 .ev-src{font-size:13px}.ev-rights{font-size:13px}.ev-rights summary{cursor:pointer;color:var(--ink-2)}
 .ev-links{line-height:1.6}
 @media(prefers-reduced-motion:reduce){#sheet,.punch{transition:none}button.b{transition:none}*{scroll-behavior:auto}}
+/* a day at the depot, moving: the vehicles' canvas and night shading over the map, the key, popups and controls */
+#day-canvas{position:absolute;left:0;top:0;pointer-events:none}
+#day-shade{position:absolute;inset:0;background:#1c2350;mix-blend-mode:multiply;pointer-events:none;opacity:0}
+.day-legend{position:absolute;left:10px;bottom:28px;z-index:3;background:var(--stock);border:var(--rule);padding:6px 10px;font-size:13px;line-height:1.35;max-width:min(380px,60%)}
+.day-legend p{margin:0 0 4px}.leg-kinds{list-style:none;padding:0;margin:2px 0 0;display:flex;flex-wrap:wrap;gap:2px 12px}.leg-kinds li{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.veh-ico{flex:none}.leg-short{display:none}
+.leg-follow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px!important}.leg-follow button.b{font-size:16px;padding:4px 8px 3px}
+.day-speed{display:flex;align-items:center;gap:6px;margin:4px 0}.day-speed button.b{font-size:16px;padding:5px 8px 4px}.day-speed button.b[aria-pressed=true]{background:var(--ink);color:var(--stock)}
+.day-follow{margin:8px 0;padding:6px 0;border-top:var(--hair);border-bottom:var(--hair)}.day-follow-row{display:flex;gap:8px;align-items:center;margin-top:4px}.day-follow-row select{flex:1;min-width:0;font:14px var(--news);padding:4px}
+.day-params{font-size:13px;margin:6px 0;width:100%;table-layout:fixed;overflow-wrap:anywhere}.day-params th:nth-child(1){width:34%}.day-params th:nth-child(2){width:22%}.day-params td,.day-params th{text-align:left;vertical-align:top;padding:3px 4px}
+.ev-b,.as-b{display:inline-block;font:400 13px/1.2 var(--gothic);letter-spacing:.04em;padding:1px 4px;border:1px solid var(--ink);margin-right:3px}.ev-b{background:var(--ink);color:var(--stock)}.as-b{border-style:dashed}
+.veh-popup .maplibregl-popup-content{background:var(--stock);border:2px solid var(--ink);border-radius:0;padding:8px 10px;max-height:300px;overflow:auto;font-size:13px;line-height:1.35;color:var(--ink)}
+.veh-pop h4{font:400 15px/1.2 var(--gothic);letter-spacing:.04em;margin:6px 0 2px}.veh-pop ul{margin:0;padding-left:16px}.veh-pop .veh-assumed li{list-style:circle}.veh-pop button.b{margin-top:6px;font-size:16px}
+@media(max-width:860px){
+ .day-legend{left:6px;bottom:22px;max-width:calc(100% - 60px);font-size:12px;padding:3px 6px}.leg-kinds{gap:0 8px}.day-legend .leg-long{display:none}.day-legend .leg-short{display:inline}.veh-ico{width:26px;height:10px}
+ .day-speed button.b,.day-follow button.b,.leg-follow button.b{min-height:44px}.day-follow-row select{min-height:44px}
+}

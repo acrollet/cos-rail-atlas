@@ -5,6 +5,7 @@ import { RidePanel, FieldPanel, type Here } from './RideField';
 import { DayPanel } from './DayPanel';
 import { EventItem } from './EventItem';
 import type { DayTable } from '../data/day';
+import type { DayScene } from '../data/dayscene';
 
 export type Tab = 'events' | 'data' | 'routes' | 'ride' | 'field' | 'day';
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -242,7 +243,8 @@ interface Props {
   routeMode?: 'map' | 'schematic'; onRouteMode?: (m: 'map' | 'schematic') => void;
   ride?: { route: string | null; step: number; onRoute: (id: string) => void; onStep: (i: number) => void };
   field?: { here: Here | null; picking: boolean; onPicking: (on: boolean) => void; onHere: (h: Here) => void };
-  day?: { d: DayTable | null; clock: number; playing: boolean; said: string; onClock: (m: number) => void; onPlay: () => void };
+  day?: { d: DayTable | null; clock: number; playing: boolean; said: string; onClock: (m: number) => void; onPlay: () => void;
+    scene: DayScene | null; speed: number; onSpeed: (s: number) => void; follow: string | null; onFollow: (id: string | null) => void };
 }
 
 const TABS: [Tab, string][] = [['events', 'Events'], ['data', 'Data'], ['routes', 'Routes'], ['ride', 'Ride'], ['field', 'Here'], ['day', 'Day']];

@@ -4,6 +4,7 @@
   app/public/data/atlas.json   copy of atlas/dist/atlas.json (run build_atlas first)
   app/public/data/roads.json   simplified TIGER 2024 road centrelines, one feature per plat year (property y; none = undated)
   app/public/data/layers.json  topo editions and Sanborn sheets with their bounds and image paths
+  app/public/data/day-params.json  the Day view's assumed and evidenced headways, speeds and stops (gis/day-params.json)
   app/public/overlays/...      the warped overlay images (from site/overlays/)
   app/public/media/public/...  public-domain media the app links to (clippings, located photos, models)
 
@@ -143,6 +144,29 @@ if _tb:
     layers['box'] = [[_w, _s], [_e, _n]]          # [[west, south], [east, north]]: the area every topo edition covers
     layers['topo_gaps'] = {m['id']: m.get('short_sides', []) for m in _tb}
 json.dump(layers, open(f'{OUT}/data/layers.json', 'w'), indent=1)
+
+# the Day view's parameters (owner decision 2026-12-13): every figure that moves a vehicle, each with its basis
+# ("assumed" or a citation). A figure without a basis is refused, so no unstated assumption reaches the app.
+def _day_params():
+    P = json.load(open('gis/day-params.json'))
+    bad = []
+    for sn, d in P['streetcars']['snapshots'].items():
+        for k, b in (('headway_min', 'headway_basis'), ('speed_kmh', 'speed_basis'), ('layover_min', 'layover_basis'), ('first', 'service_basis')):
+            if not str(d.get(b, '')).strip(): bad.append(f'{sn}: {k} has no {b}')
+        for rid, r in d.get('routes', {}).items():
+            if ('headway_min' in r or 'headway_periods' in r) and not r.get('headway_basis'): bad.append(f'{rid}: headway has no basis')
+            if ('first' in r or 'last' in r) and not r.get('service_basis'): bad.append(f'{rid}: service day has no basis')
+            if 'speed_kmh' in r and not r.get('speed_basis'): bad.append(f'{rid}: speed has no basis')
+    for x in P.get('extras', []):
+        for b in ('headway_basis', 'trip_basis', 'layover_basis'):
+            if not x.get(b): bad.append(f"{x['id']}: no {b}")
+    T = P['trains']
+    for b in ('approach_speed_basis', 'stop_basis'):
+        if not T.get(b): bad.append(f'trains: no {b}')
+    if bad: raise SystemExit('gis/day-params.json: ' + '; '.join(bad))
+    return P
+if os.path.exists('gis/day-params.json'):
+    json.dump(_day_params(), open(f'{OUT}/data/day-params.json', 'w'), indent=1)
 
 # the Leaflet prototype, as a fallback for browsers without WebGL (the app links to it and switches to it)
 if os.path.exists('site/atlas.html'):

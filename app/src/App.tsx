@@ -14,6 +14,8 @@ import { ViewpointCard, ViewpointList } from './map/Viewpoint';
 import { DAY_MIN, dayTable, depotsAt, fmtClock, nextPrinted, printedMinutes } from './data/day';
 import { trainLabel } from './panel/DayPanel';
 import type { DayMark } from './map/MapView';
+import { buildScene, kindWord } from './data/dayscene';
+import { DayLegend } from './panel/DayPanel';
 
 /** The user's motion preference, read when used (it can change while the page is open). */
 export const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -110,19 +112,58 @@ export function App() {
     setHash(h, continuous);
   }, [t, tab, pos, sel, base, model, routeMode, rideRoute, rideStep, here, clock, day, ck, playing, dayPlaying]);
 
-  // a day at the depot plays minute by minute; with reduced motion it steps from one printed time to the next instead
+  // a day at the depot plays continuously at the chosen speed (clock minutes a second), drawn every frame from a
+  // fractional clock; the whole minute goes into state (and the link once play stops). With reduced motion it steps from
+  // one printed time to the next instead, and nothing moves between steps. Play pauses while the tab is hidden.
   useEffect(() => { if (tab !== 'day' || sel) setDayPlaying(false); }, [tab, sel]);
+  const [daySpeed, setDaySpeed] = useState(5);
+  const clockF = useRef(ck);
+  if (Math.floor(clockF.current) !== ck) clockF.current = ck;
   useEffect(() => {
     if (!dayPlaying || !day) return;
-    const rm = reducedMotion();
-    const id = window.setInterval(() => {
-      const c = ckRef.current;
-      const n = rm ? nextPrinted(day, c, 1) : c + 1;
-      if (n == null || n <= c || n >= DAY_MIN) { setDayPlaying(false); return; }
-      setClock(n);
-    }, rm ? 2000 : 80);
-    return () => clearInterval(id);
-  }, [dayPlaying, day]);
+    if (reducedMotion()) {
+      const id = window.setInterval(() => {
+        const c = ckRef.current, n = nextPrinted(day, c, 1);
+        if (n == null || n <= c || n >= DAY_MIN) { setDayPlaying(false); return; }
+        clockF.current = n; setClock(n);
+      }, 2000);
+      return () => clearInterval(id);
+    }
+    let raf = 0, last = performance.now(), live = true;
+    const tick = (now: number) => {
+      if (!live) return;
+      if (document.hidden) { raf = 0; return; }
+      const dt = Math.min(250, Math.max(0, now - last)); last = now;
+      let c = clockF.current + daySpeed * dt / 1000;
+      if (c >= DAY_MIN - 1) { c = DAY_MIN - 1; clockF.current = c; setClock(c); setDayPlaying(false); return; }
+      clockF.current = c;
+      if (Math.floor(c) !== ckRef.current) { ckRef.current = Math.floor(c); setClock(Math.floor(c)); }
+      raf = requestAnimationFrame(tick);
+    };
+    const vis = () => { if (!document.hidden && live && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    document.addEventListener('visibilitychange', vis);
+    raf = requestAnimationFrame(tick);
+    return () => { live = false; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', vis); };
+  }, [dayPlaying, day, daySpeed]);
+  // the moving scene: streetcars of the nearest route snapshot (illustrative) and the trains of the nearest timetable
+  const dayScene = useMemo(() => (view && day && tab === 'day' && !sel ? buildScene(view, t, day, view.dayParams) : null), [view, t, day, tab, sel]);
+  const [follow, setFollow] = useState<string | null>(null);
+  const onFollow = useCallback((id: string | null, why?: string) => {
+    setFollow(prev => {
+      if (id && dayScene) {
+        const r = dayScene.runs.find(x => x.id === id);
+        if (r) setDaySaid(`Following ${kindWord[r.kind].toLowerCase()} ${r.label}. Press Escape or Stop following to leave.`);
+      } else if (prev) setDaySaid(why === 'gone' ? 'The followed vehicle has left the map; following stopped.' : 'Stopped following.');
+      return id;
+    });
+  }, [dayScene]);
+  useEffect(() => { if (!dayScene) setFollow(null); }, [dayScene]);
+  useEffect(() => {
+    if (!follow) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onFollow(null); } };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [follow, onFollow]);
   // the clock, for screen readers: while playing only when a train arrives or departs; when stopped, once it settles
   useEffect(() => {
     if (tab !== 'day' || !day) return;
@@ -237,8 +278,10 @@ export function App() {
         here={tab === 'field' && here ? [here.lon, here.lat] : null} picking={tab === 'field' && picking}
         onPick={(lat, lon) => { setHere({ lat, lon, source: 'map' }); setPicking(false); }}
         onFail={() => { if (new URLSearchParams(location.search).get('nofallback') === null) setTimeout(() => location.replace('atlas-leaflet.html' + legacyHash()), 1200); }}
-        viewpoint={vp ? view.photos.find(p => p.id === vp) ?? null : null} onViewpoint={openVp} dayMarks={dayMarks}>
+        viewpoint={vp ? view.photos.find(p => p.id === vp) ?? null : null} onViewpoint={openVp} dayMarks={dayMarks}
+        day={dayScene ? { scene: dayScene, clock: clockF, animate: dayPlaying && !reducedMotion(), minute: ck, follow, onFollow } : null}>
         <ViewpointList photos={view.photos} onPick={openVp} />
+        {dayScene && <DayLegend scene={dayScene} follow={follow ? dayScene.runs.find(r => r.id === follow)?.label ?? null : null} onStop={() => onFollow(null)} />}
         {vp && view.photos.find(p => p.id === vp) && <ViewpointCard photo={view.photos.find(p => p.id === vp)!} onClose={closeVp} />}
       </MapView>
       <div id="sheet" className={sheetOpen ? 'open' : ''}>
@@ -249,7 +292,8 @@ export function App() {
         routeMode={routeMode} onRouteMode={setRouteMode}
         ride={{ route: rideRoute, step: rideStep, onRoute: chooseRide, onStep: setRideStep }}
         field={{ here, picking, onPicking: setPicking, onHere: setHere }}
-        day={{ d: day, clock: ck, playing: dayPlaying, said: daySaid, onClock: setClock,
+        day={{ d: day, clock: ck, playing: dayPlaying, said: daySaid, onClock: c => { clockF.current = c; setClock(c); },
+          scene: dayScene, speed: daySpeed, onSpeed: setDaySpeed, follow, onFollow,
           onPlay: () => {
             setPlaying(false);
             // at the end of the day (or, stepping, past the last printed time) play starts again from midnight
