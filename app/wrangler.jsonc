@@ -1,0 +1,11 @@
+// Cloudflare Workers static-assets site for the atlas app (no server code).
+// Deploy with scripts/deploy.sh, which builds from the last commit in a clean worktree.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cos-rail-atlas",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "dist",
+    "not_found_handling": "404-page"
+  }
+}
