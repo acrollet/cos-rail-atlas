@@ -1,0 +1,12 @@
+{
+ "note": "Proposed gis/day-params.json additions (GOAL-4 D3), each end's printed service in the 1903 time schedule (Giles City Directory 1903, p.29, read on the page; the Polk 1904 directory p.64 prints the same schedule). tests/goal4_checks.py serves these in place of the data only when the data has no by_end for the route.",
+ "rt:1903-manitou": {
+  "by_end": {"town": {"first": "06:00", "last": "23:02", "headway_periods": [["06:00", "20:11", 10], ["20:11", "23:03", 14]]},
+             "outer": {"first": "06:47", "last": "23:39", "headway_periods": [["06:47", "20:37", 10], ["20:37", "23:40", 14]]}},
+  "by_end_basis": "evidenced: cars leave Pikes Peak Ave and Tejon (town) every 10 minutes from 6:00 a.m. until 8:10 p.m., then every 14 minutes until 11:02 p.m., and leave Manitou every 10 minutes from 6:47 a.m. until 8:37 p.m., then every 14 minutes until 11:39 p.m. (Giles City Directory 1903, p.29, Street Railways, Time Schedule (read on the page; the Polk 1904 directory p.64 prints the same schedule)); the 14-minute steps from 8:10 p.m. do not land on the printed 11:02 p.m., so the last town car is drawn at the printed minute in place of the step before it"
+ },
+ "rt:1903-canon": {
+  "by_end": {"town": {"first": "06:10", "last": "22:40", "headway_min": 30}, "outer": {"first": "07:12", "last": "23:12", "headway_min": 30}},
+  "by_end_basis": "evidenced: cars leave Pikes Peak Ave and Tejon for the cañon every 30 minutes from 6:10 a.m. until 10:40 p.m., and leave the cañon every 30 minutes from 7:12 a.m. until 11:12 p.m. (Giles City Directory 1903, p.29, Street Railways, Time Schedule (read on the page; the Polk 1904 directory p.64 prints the same schedule))"
+ }
+}

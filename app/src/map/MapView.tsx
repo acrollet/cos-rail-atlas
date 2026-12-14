@@ -6,8 +6,9 @@ import type { View } from '../data/load';
 import { yearOf, labelName } from '../data/derive';
 import { boundsOf, circle, along, homeBounds, type LonLat } from '../data/geo';
 import type { PhotoView } from '../data/derive';
-import { DayLayer } from './DayLayer';
-import { kindWord, headingAt, pointAt, type DayScene, type VehicleNow } from '../data/dayscene';
+import type { DayLayer } from './DayLayer';
+import type { DayScene, VehicleNow } from '../data/dayscene';
+import type { DayKit } from '../data/dayKit';
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Height of the phone's panel sheet over the map's lower edge, so a fit keeps its subject above the sheet. */
@@ -46,7 +47,7 @@ interface Props {
   dayMarks?: DayMark[] | null; // a day at the depot: depots with a train arriving, standing or departing at the clock minute
   /** a day at the depot: the moving scene, the clock (fractional minutes, read every frame), whether it runs smoothly
    *  (playing without reduced motion), the whole clock minute (redraw when it changes) and the vehicle followed */
-  day?: { scene: DayScene; clock: { current: number }; animate: boolean; minute: number; follow: string | null;
+  day?: { kit: DayKit; scene: DayScene; clock: { current: number }; animate: boolean; minute: number; follow: string | null;
     onFollow: (id: string | null, why?: string) => void } | null;
   children?: ReactNode;   // overlays drawn over the map (viewpoint card)
 }
@@ -65,6 +66,25 @@ const corners = (b: [[number, number], [number, number]]): [[number, number], [n
   const [[s, w], [n, e]] = b;
   return [[w, n], [e, n], [e, s], [w, s]];
 };
+type Bounds = [[number, number], [number, number]];
+type Overlay = { id: string; bounds: Bounds; url?: string; tiles?: { url: string; bounds: Bounds }[] };
+/** One image source per overlay, or one per tile when the overlay was cut 2 x 2 (gis/topo/warp_topo.py, 'tiles'):
+ * each tile is drawn at its own bounds. Layer ids: 'ov-<id>' or 'ov-<id>-t<row><col>' in tile order. */
+export function overlayParts(o: Overlay): { id: string; url: string; bounds: Bounds }[] {
+  if (o.tiles?.length) return o.tiles.map((t, i) => ({ id: `ov-${o.id}-t${Math.floor(i / 2)}${i % 2}`, url: t.url, bounds: t.bounds }));
+  return o.url ? [{ id: 'ov-' + o.id, url: o.url, bounds: o.bounds }] : [];
+}
+/** Show or hide an overlay; its image is fetched only the first time it is shown (GOAL-4 D4: overlays on demand). */
+function showOverlay(m: MLMap, o: Overlay, on: boolean) {
+  for (const p of overlayParts(o)) {
+    if (!m.getLayer(p.id)) {
+      if (!on) continue;
+      m.addSource(p.id, { type: 'image', url: p.url, coordinates: corners(p.bounds) });
+      m.addLayer({ id: p.id, type: 'raster', source: p.id, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.88 } }, 'roads-undated');
+    }
+    m.setLayoutProperty(p.id, 'visibility', on ? 'visible' : 'none');
+  }
+}
 const inTime = (t: number): ExpressionSpecification => ['all', ['<=', ['get', 'a'], t], ['>=', ['get', 'b'], t]];
 
 function nearestTopo(view: View, t: number) {
@@ -300,10 +320,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
         const under = sheetCover(m);
         m.fitBounds(HOME, { padding: { top: 20, left: 20, right: 20, bottom: 20 + under }, duration: 0 });
       }
-      for (const o of [...view.layers.topo, ...view.layers.sanborn]) {
-        m.addSource('ov-' + o.id, { type: 'image', url: o.url, coordinates: corners(o.bounds) });
-        m.addLayer({ id: 'ov-' + o.id, type: 'raster', source: 'ov-' + o.id, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.88 } }, 'roads-undated');
-      }
+      // overlays are added when their base layer is first shown (GOAL-4 D4: no overlay image is requested at first load)
       ready.current = true;
       m.fire('atlas:ready');
     });
@@ -342,8 +359,8 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       for (const l of ['seg-solid', 'seg-low', 'seg-rack']) m.setPaintProperty(l, 'line-opacity', routesSnap ? 0.22 : 1);
       m.setPaintProperty('places', 'circle-color', ['case', ['==', ['get', 'id'], sel ?? ''], RED, '#fff']);
       const topo = view.layers.topo.length ? nearestTopo(view, t) : null;
-      for (const o of view.layers.topo) m.setLayoutProperty('ov-' + o.id, 'visibility', base === 'topo' && topo?.id === o.id ? 'visible' : 'none');
-      for (const o of view.layers.sanborn) m.setLayoutProperty('ov-' + o.id, 'visibility', base === 'sanborn' ? 'visible' : 'none');
+      for (const o of view.layers.topo) showOverlay(m, o, base === 'topo' && topo?.id === o.id);
+      for (const o of view.layers.sanborn) showOverlay(m, o, base === 'sanborn');
       m.setPaintProperty('roads', 'line-opacity', base === 'topo' ? 0.3 : 1);   // modern streets fade over the old topo
       m.setPaintProperty('roads-undated', 'line-opacity', base === 'topo' ? 0.3 : 1);
     };
@@ -410,11 +427,21 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     pop.current?.remove();
     const el = document.createElement('div'); el.className = 'veh-pop'; el.dataset.vehicle = v.id;
     const add = (tag: string, text: string, cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; el.appendChild(e); return e; };
-    add('b', `${kindWord[v.kind]}: ${v.label}`);
+    const kindWord = dayRef.current?.kit.kindWord;
+    add('b', `${kindWord ? kindWord[v.kind] : v.kind}: ${v.label}`);
     add('p', v.kind === 'streetcar' || v.kind === 'incline'
       ? 'Illustrative: the route is from the source below; this car, its timing and its position are assumed.'
       : v.svc && v.path.len > 0 ? 'At its depot at the printed minute. Away from the depot its position is illustrative (assumed speed).'
       : 'Shown at its depot only, at its printed time.', 'meta veh-what');
+    // GOAL-4 D3: a visible scale of what is evidenced for this route or train: one solid cell per evidenced item, one open
+    // cell per assumed item (the stamp convention: solid is sourced, outlined is not)
+    const ne = v.info.evidenced.length, na = v.info.assumed.length;
+    const sc = document.createElement('div'); sc.className = 'veh-scale'; sc.setAttribute('role', 'img');
+    sc.setAttribute('aria-label', `What is evidenced: ${ne} of ${ne + na} items; ${na} assumed`);
+    const cells = document.createElement('span'); cells.className = 'veh-cells'; cells.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < ne + na; i++) { const c = document.createElement('i'); c.className = i < ne ? 'ev' : 'as'; cells.appendChild(c); }
+    const st = document.createElement('span'); st.className = 'veh-scale-t'; st.setAttribute('aria-hidden', 'true'); st.textContent = `Evidenced ${ne} of ${ne + na}`;
+    sc.append(cells, st); el.appendChild(sc);
     add('h4', 'Evidenced');
     const ue = document.createElement('ul'); ue.className = 'veh-evidenced'; for (const x of v.info.evidenced) { const li = document.createElement('li'); li.textContent = x; ue.appendChild(li); } el.appendChild(ue);
     add('h4', 'Assumed');
@@ -449,10 +476,11 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     const drag = () => { if (followRef.current) { followRef.current = null; dayRef.current?.onFollow(null, 'moved'); } };
     const go = () => {
       if (!on) return;
-      if (!layer.current) layer.current = new DayLayer(m);
+      const kit = dayRef.current?.kit; if (!kit) return;
+      if (!layer.current) layer.current = new kit.DayLayer(m);
       layer.current.setScene(scene);
       (window as unknown as { __dayLayer?: DayLayer }).__dayLayer = layer.current;
-      (window as unknown as { __dayGeo?: unknown }).__dayGeo = { headingAt, pointAt };   // tests read headings along a car's path
+      (window as unknown as { __dayGeo?: unknown }).__dayGeo = { headingAt: kit.headingAt, pointAt: kit.pointAt };   // tests read headings along a car's path
       vehicleAt.current = p => layer.current?.hit(p.x, p.y) ?? null;
       m.on('render', frame); m.on('mousemove', move); m.on('click', click); m.on('dragstart', drag);
       frame();

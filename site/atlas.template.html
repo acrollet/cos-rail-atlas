@@ -12,7 +12,8 @@ h1{font-size:16px;margin:0;max-width:210px;line-height:1.2}#yr{font:700 28px/1 G
 #sl{flex:1;min-width:200px;accent-color:var(--acc)}
 button.b{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 9px;cursor:pointer}
 .ctl{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mut);flex-wrap:wrap}
-.leg i{display:inline-block;width:24px;border-top:3px solid var(--acc);vertical-align:middle;margin-right:4px}.leg i.d{border-top-style:dashed}.leg i.s{border-top-color:var(--steam)}
+.leg i{display:inline-block;width:24px;border-top:3px solid var(--acc);vertical-align:middle;margin-right:4px}.leg i.d{border-top-style:dashed}.leg i.s{border-top-color:var(--steam)}.leg i.c{border-top:2px solid #2f6b3f;height:8px;background:repeating-linear-gradient(90deg,#2f6b3f 0 2px,transparent 2px 7px) center/100% 8px no-repeat}
+.leg b.ring{display:inline-block;width:9px;height:9px;border:2px solid #24467a;border-radius:50%;background:#f5d6c6;vertical-align:middle;margin-right:4px}
 #map{background:#ebe6da}#side{border-left:1px solid var(--line);overflow:auto;padding:12px 16px}
 #side h2{font-size:16px;margin:0 0 4px}#side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 6px}
 .meta{color:var(--mut);font-size:13px;margin:2px 0}.ev{border-top:1px solid var(--line);padding:8px 0}.ev b{font-weight:600}
@@ -38,7 +39,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:12.5px}table{font-size
 <div id="yr" aria-live="polite">1907</div>
 <input id="sl" type="range" step="1" aria-label="Date (month steps; Page Up and Page Down move a year)">
 <div class="ctl"><label>Base <select id="base" aria-label="Base layer"><option value="roads">Modern streets</option><option value="topo">USGS topo (nearest edition)</option><option value="sanborn">Sanborn 1907 sheets</option></select></label>
-<span class="leg"><i></i>streetcar</span><span class="leg"><i class="s"></i>steam, cog, incline</span><span class="leg"><i class="d"></i>low confidence</span><span>● place</span><span style="color:#b07a12">● photo</span></div></header>
+<span class="leg"><i></i>streetcar</span><span class="leg"><i class="s"></i>steam</span><span class="leg"><i class="c"></i>cog, incline</span><span class="leg"><b class="ring"></b>line ends here</span><span class="leg"><i class="d"></i>low confidence</span><span>● place</span><span style="color:#b07a12">● photo</span></div></header>
 <div id="map" role="application" aria-label="Map of rail lines for the chosen date"></div>
 <aside id="side" aria-live="polite"></aside></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -65,7 +66,8 @@ if(BOX){map.options.maxBoundsViscosity=1;limitMap();map.on('resize',limitMap)}
 map.attributionControl.addAttribution('Roads: US Census TIGER 2024, shown from their subdivision plat year (City of Colorado Springs; approximate). Overlays: USGS, Library of Congress (Sanborn).');
 const roadG={};for(const[y,cs]of Object.entries(D.roads))roadG[y]=L.polyline(cs.map(r=>r.map(c=>[c[1],c[0]])),{color:y==='u'?'#d6cfbf':'#c9c1b0',weight:1,dashArray:y==='u'?'3 2':null,interactive:false});
 const sanL=L.layerGroup(D.ov.map(o=>L.imageOverlay(o.u,o.b,{opacity:.85,alt:'Sanborn 1907 sheet '+o.n})));
-const topoL={};for(const o of D.topo)topoL[o.id]=L.imageOverlay(o.u,o.b,{opacity:.9,alt:'USGS topographic map '+o.y});
+// an edition cut 2 x 2 by gis/topo/warp_topo.py carries its tiles (t: [{u, b}]), each drawn at its own bounds
+const topoL={};for(const o of D.topo){const a={opacity:.9,alt:'USGS topographic map '+o.y};topoL[o.id]=o.t?L.featureGroup(o.t.map(x=>L.imageOverlay(x.u,x.b,a))):L.imageOverlay(o.u,o.b,a)}
 let curTopo=null;
 function setBase(){if(base==='topo'&&curTopo&&D.topo.length){const y=yrOf(t);const o=D.topo.reduce((a,b)=>Math.abs(b.y-y)<Math.abs(a.y-y)?b:a);if(topoL[o.id]===curTopo)return}
   sanL.remove();if(curTopo){curTopo.remove();curTopo=null}
@@ -73,9 +75,16 @@ function setBase(){if(base==='topo'&&curTopo&&D.topo.length){const y=yrOf(t);con
   if(base==='topo'&&D.topo.length){const y=yrOf(t);const o=D.topo.reduce((a,b)=>Math.abs(b.y-y)<Math.abs(a.y-y)?b:a);curTopo=topoL[o.id].addTo(map);curTopo.bringToBack();
     document.getElementById('base').title='Showing the '+o.y+' edition (1:'+o.s.toLocaleString()+')'}}
 const segL={},plL={};const evBy={};for(const[id,e]of Object.entries(D.ev)){for(const x of[...e.g,...e.p])(evBy[x]??=[]).push(id)}
-const col=s=>s.m==='streetcar'?'#a8321d':'#1f4e8c';
-for(const[id,s]of Object.entries(D.seg)){const l=L.geoJSON(s.geo,{style:{color:col(s),weight:s.m==='streetcar'?4:3.5,dashArray:s.c==='low'?'6 7':null}});
-  l.bindTooltip(s.n,{sticky:true});l.on('click',()=>show(id));segL[id]=l}
+// cog railway and inclines in their own ink with rack teeth across the line, as on the main map (GOAL-4 C5)
+const COG='#2f6b3f',isCog=s=>s.m==='cog'||s.m==='incline';
+const col=s=>isCog(s)?COG:s.m==='streetcar'?'#a8321d':'#1f4e8c',wt=s=>isCog(s)?2.5:s.m==='streetcar'?4:3.5;
+const rackL={};
+for(const[id,s]of Object.entries(D.seg)){const l=L.geoJSON(s.geo,{style:{color:col(s),weight:wt(s),dashArray:s.c==='low'?'6 7':null}});
+  l.bindTooltip(s.n,{sticky:true});l.on('click',()=>show(id));segL[id]=l;
+  if(isCog(s))rackL[id]=L.geoJSON(s.geo,{interactive:false,style:{color:COG,weight:8,dashArray:'2 7',lineCap:'butt'}})}
+// open line ends: a ring where a line stops short for a stated reason or runs on beyond the map's edge (as the app)
+const endL=(D.ends||[]).map(e=>{const m=L.circleMarker([e.lat,e.lon],{radius:4,color:'#24467a',weight:2,fillColor:'#f5d6c6',fillOpacity:1,className:'end-ring'});
+  m.bindTooltip(e.r);m.on('click',()=>show(e.s));return [e.s,m]});
 for(const[id,p]of Object.entries(D.pl)){if(p.lat==null)continue;
   const m=L.circleMarker([p.lat,p.lon],{radius:6,color:'#22201c',weight:1.5,fillColor:'#fff',fillOpacity:1});m.bindTooltip(p.n);m.on('click',()=>show(id));plL[id]=m}
 const phL=L.layerGroup().addTo(map);
@@ -84,7 +93,8 @@ function stepMonths(){const y=yrOf(t);return Object.values(D.ev).some(e=>e.t0!=n
 function draw(){document.getElementById('yr').textContent=label();sl.value=t;
   for(const[y,l]of Object.entries(roadG))(y==='u'||+y<=yrOf(t))?l.addTo(map):l.remove(); // streets from their plat year
   for(const[id,l]of Object.entries(segL)){const s=D.seg[id],on=t>=s.a&&t<=s.b;on?l.addTo(map):l.remove();
-    l.setStyle({weight:id===sel?7:(s.m==='streetcar'?4:3.5),color:id===sel?'#22201c':col(s)})}
+    l.setStyle({weight:id===sel?7:wt(s),color:id===sel?'#22201c':col(s)});if(rackL[id])on?rackL[id].addTo(map):rackL[id].remove()}
+  for(const[sid,m]of endL){const s=D.seg[sid];(s&&t>=s.a&&t<=s.b)?m.addTo(map):m.remove()}
   for(const[id,m]of Object.entries(plL)){const p=D.pl[id];(t>=p.a&&t<=p.b)?m.addTo(map):m.remove();m.setStyle({fillColor:id===sel?'#a8321d':'#fff'})}
   phL.clearLayers();for(const p of D.ph)if(yrOf(t)>=p.a&&yrOf(t)<=p.b)L.circleMarker([p.lat,p.lon],{radius:7,color:'#22201c',weight:2,fillColor:'#e8b04a',fillOpacity:1}).bindTooltip('Photo: '+p.n).bindPopup(`<b>${esc(p.n)}</b><br><img src="${esc(p.u)}" alt="${esc(p.n)}" style="max-width:220px">`).addTo(phL);
   if(base==='topo')setBase();
@@ -110,7 +120,7 @@ function panel(){const y=yrOf(t);
   const tabs=`<div class="tabs" role="tablist"><button class="b" role="tab" data-tab="events" aria-selected="${tab==='events'}">Events</button><button class="b" role="tab" data-tab="data" aria-selected="${tab==='data'}">Data</button></div>`;
   if(tab==='data'){side.innerHTML=`<h2>${y}</h2>${tabs}<p class="meta">The red line marks ${y}. Each chart has a table with its sources.</p>${D.ch.map(chartHtml).join('')}`;return}
   const ids=Object.keys(D.ev).filter(i=>D.ev[i].t0!=null&&yrOf(D.ev[i].t0)===y&&(scope==='all'||D.ev[i].sc===scope)).sort((a,b)=>D.ev[a].t0-D.ev[b].t0);
-  side.innerHTML=`<h2>${y}</h2>${tabs}<p class="meta">Click a line or a place to see the evidence behind it. Red lines are streetcars, blue are steam, cog and incline lines; dashed lines are low confidence. Track follows modern street centrelines or old grades and is approximate.</p>
+  side.innerHTML=`<h2>${y}</h2>${tabs}<p class="meta">Click a line or a place to see the evidence behind it. Red lines are streetcars, blue are steam lines, green with cross-ticks the cog railway and inclines; dashed lines are low confidence; a ring marks where a drawn line ends. Track follows modern street centrelines or old grades and is approximate.</p>
   <label class="meta">Show <select id="scope"><option value="all">all events</option><option value="streetcar">streetcar</option><option value="steam">steam and other railways</option><option value="system">system-wide (fares, finance, people)</option></select></label>
   <h3>Events dated ${y} (${ids.length})</h3>${ids.map(evHtml).join('')||'<p class="meta">None recorded for this filter.</p>'}`;
   const s=document.getElementById('scope');s.value=scope;s.onchange=()=>{scope=s.value;panel()}}
@@ -150,6 +160,7 @@ applyHash();
 <h3>Made with AI.</h3><p>This atlas was researched, written and built with the help of AI (Anthropic's Claude), working under a person's direction. AI gathered and read the sources, drafted the event summaries and headlines, traced lines from historical maps and wrote the app's code. Both people and AI make mistakes.</p>
 <h3>Accuracy is strived for but not guaranteed.</h3><p>Every line, date and figure is tied to a cited source and says how it was checked, but sources disagree, old maps are imprecise, and some positions, dates and timings are estimated or assumed, as marked (the moving streetcars in the Day view are illustrative). Check the cited sources before relying on anything here.</p>
 <h3>For education and entertainment only.</h3><p>This atlas is not intended for any other purpose, including navigation, surveying, property or legal questions, engineering, or decisions about historic sites.</p>
+<h3>Free to reuse.</h3><p>The atlas data, including its lines, dates, places and event summaries, is dedicated to the public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>). The research notes behind it are licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, and the code is MIT-licensed. The historical maps, photographs and clippings shown here are in the public domain. Quotations from other sources belong to their owners.</p>
 <form method="dialog"><button>Close</button></form></dialog>
 <script>(function(){var d=document.getElementById('about'),b=document.getElementById('about-b');if(!d||!b||!d.showModal)return;
 b.addEventListener('click',function(){d.showModal();});d.addEventListener('close',function(){b.focus();});

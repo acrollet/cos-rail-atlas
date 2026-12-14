@@ -58,7 +58,7 @@ The Mac VM has no Playwright; the cloud workspace has headless Chromium. Build a
    python3 tests/parity.py dist                                   # every view; also runs timeline, corners and reader-text checks
    python3 tests/prototype_smoke.py dist atlas-leaflet.html <leaflet-dist>   # Leaflet fallback, five years
    ```
-   `<leaflet-dist>` is a local `leaflet/dist` folder (`npm i leaflet@1.9` in a scratch folder), because the page loads Leaflet from cdnjs. Chromium needs `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` for WebGL. `app/tests/run_all.sh` (GOAL-4 E2) will run build, parity, timeline, corners and smoke in one command once it lands.
+   `<leaflet-dist>` is a local `leaflet/dist` folder (`npm i leaflet@1.9` in a scratch folder), because the page loads Leaflet from cdnjs. Chromium needs `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` for WebGL. One command runs them all: `cd app && tests/run_all.sh [<leaflet-dist>]` (GOAL-4 E2: npm ci if needed, build, check_types, parity with its timeline, corners, reader-text and GOAL-4 checks, the WebKit run, the axe-core accessibility run and the Leaflet smoke test; one summary line per suite, non-zero exit on any failure).
 5. Bring results back as files under `media/local/work/<lane>/`; never copy `node_modules` back to the Mac.
 
 ## 4. Publish the private artifact
@@ -69,7 +69,7 @@ The app is published as a private claude.ai artifact (slug `86ec57df-5bec-4445-9
 In the artifact viewer, hash deep links do not carry across the claude.ai URL; they work on any static host. `scripts/deploy.sh` is the alternative: it builds the last commit in a clean worktree and deploys to the Cloudflare Worker `cos-rail-atlas` (needs `npx wrangler login`; never from uncommitted work).
 
 ## 5. Link preview card and `SITE_URL`
-Link-preview crawlers need absolute URLs. The build reads an optional `SITE_URL` (environment variable, or `{"SITE_URL": "https://…"}` in `app/site.json`): with it, `og:url` and `og:image` are absolute; without it they are relative, which most crawlers ignore. **Set `SITE_URL` to the public address before a public launch** and rebuild; the public address is not yet decided. The card image (1200 × 630, under 300 KB) is generated from the app itself (GOAL-4 D7).
+Link-preview crawlers need absolute URLs. The build reads an optional `SITE_URL` (environment variable, or `{"SITE_URL": "https://…"}` in `app/site.json`): with it, `og:url` and `og:image` are absolute; without it they are relative, which most crawlers ignore. **Set `SITE_URL` to the public address before a public launch** and rebuild; the public address is not yet decided. The card image (1200 × 630, under 300 KB, `app/public/preview-card.jpg`) is generated from the app itself (GOAL-4 D7): in the cloud, `python3 scripts/build_preview_card.py app/dist`, then build again.
 
 ## 6. What not to commit
 `media/local/`, `.venv/`, `app/node_modules`, `app/dist`, `app/public/` (generated), `atlas/dist/`, agent settings folders (`.agent/`, `.agents/`, `.claude/`, `.codex/`, `.gemini/`), `app/.impeccable/review/` and test screenshots (`app/tests/*.png`) are ignored. Only public-domain media go under `media/public/`; the pre-commit hook (`scripts/check_public_media.py`) enforces it.

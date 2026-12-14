@@ -25,7 +25,11 @@ export interface RouteParams {
   headway_min?: number; headway_periods?: Periods; headway_basis?: string;
   speed_kmh?: number; speed_basis?: string; layover_min?: number; layover_basis?: string;
   first?: string; last?: string; service_basis?: string;
+  /** each end's own printed service (GOAL-4 D3): keyed by a terminal's 'end' (town, outer, ...); cars leave that end
+   *  at its own first and last minutes and headway; by_end_basis gives the source */
+  by_end?: Record<string, EndService>; by_end_basis?: string;
 }
+export interface EndService { first: string; last: string; headway_min?: number; headway_periods?: Periods }
 export interface SnapParams extends Required<Pick<RouteParams, 'headway_min' | 'headway_basis' | 'speed_kmh' | 'speed_basis' | 'layover_min' | 'layover_basis' | 'first' | 'last' | 'service_basis'>> {
   routes?: Record<string, RouteParams>;
 }
@@ -128,6 +132,30 @@ function departures(first: number, last: number, dflt: number, periods?: Periods
   const at = (x: number) => { for (const [a, b, h] of periods ?? []) if (x >= hm(a) && x < hm(b)) return h; return dflt; };
   for (let x = first; x <= last && out.length < 400; x += Math.max(2, at(x))) out.push(x);
   return out;
+}
+
+/** Departures from one end with its printed first and last minutes honoured: stepped from the first by the headway; where
+ *  the steps miss the printed last minute, the last car is drawn at it (in place of a step less than half a headway before). */
+function endDepartures(e: EndService, dflt: number): number[] {
+  const f = hm(e.first), l = hm(e.last), h = e.headway_min ?? dflt;
+  const out = departures(f, l, h, e.headway_periods);
+  const at = (x: number) => { for (const [a, b, hh] of e.headway_periods ?? []) if (x >= hm(a) && x < hm(b)) return hh; return h; };
+  const z = out[out.length - 1];
+  if (z != null && z !== l) { if (l - z < at(z) / 2) out[out.length - 1] = l; else out.push(l); }
+  return out;
+}
+
+/** One-way trips that start at one end at its own printed departures (GOAL-4 D3, routes with by_end): a car runs from
+ *  s0 to s1 along the path (s1 < s0 runs it backwards) at the given speed (metres a minute) and, at a far terminal,
+ *  stands for the layover; a car ending part-way (leaving a circuit's loop) is not shown after it gets there. */
+function oneWay(path: Path, deps: number[], s0: number, s1: number, vMin: number, layMin: number, key: string, from: string,
+  base: Omit<Run, 'id' | 'path' | 'at' | 'resting' | 'label' | 'rev'> & { label: string; idp: string }): Run[] {
+  const runMin = Math.abs(s1 - s0) / vMin;
+  return deps.filter(d => d < DAY_MIN).map(d => ({
+    ...base, rev: s1 < s0, id: `${base.idp}:${key}${String(d).padStart(4, '0')}`, path, label: `${base.label}, car leaving ${from} ${fmtClock(d)}`,
+    at: (m: number) => (m < d || m > d + runMin + layMin ? null : s0 + (s1 - s0) * Math.min(1, (m - d) / runMin)),
+    resting: (m: number) => m > d + runMin,
+  }));
 }
 
 /** Back-and-forth trips over one path: a car leaves each end at each departure, runs at the given running time and
@@ -354,12 +382,15 @@ export function buildScene(view: View, t: number, d: DayTable | null, P: DayPara
       const sk = o.speed_kmh ?? sp.speed_kmh, sb = o.speed_basis ?? sp.speed_basis;
       const lay = o.layover_min ?? sp.layover_min, lb = o.layover_basis ?? sp.layover_basis;
       const first = o.first ?? sp.first, last = o.last ?? sp.last, fb = o.service_basis ?? sp.service_basis;
-      const hwText = o.headway_periods ? o.headway_periods.map(([a, b, h]) => `${h} min ${a}-${b}`).join(', ') : `${hw} min`;
+      const ends = o.by_end && Object.keys(o.by_end).length ? o.by_end : null;
+      const endName = (k: string) => { const x = (o.terminals ?? []).find(q => q.end === k); return (x?.place && view.places[x.place]?.name) || (k === 'outer' ? 'the outer end' : k); };
+      const hwOf = (h: number | undefined, pr?: Periods) => (pr ? pr.map(([a, b, x]) => `${x} min ${a}-${b}`).join(', ') : `${h ?? hw} min`);
+      const hwText = ends ? Object.entries(ends).map(([k, e]) => `from ${endName(k)}: ${hwOf(e.headway_min, e.headway_periods)}`).join('; ') : hwOf(hw, o.headway_periods);
       const params = [
-        { label: 'Headway', value: hwText, basis: hb },
+        { label: 'Headway', value: hwText, basis: ends ? o.by_end_basis ?? hb : hb },
         { label: 'Running speed', value: `${sk} km/h (${Math.round(sk / 1.609)} mph)`, basis: sb },
         { label: 'Layover at each end', value: `${lay} min`, basis: lb },
-        { label: 'First and last car', value: `${first} to ${last}`, basis: fb },
+        { label: 'First and last car', value: ends ? Object.entries(ends).map(([k, e]) => `from ${endName(k)} ${e.first} to ${e.last}`).join('; ') : `${first} to ${last}`, basis: ends ? o.by_end_basis ?? fb : fb },
       ];
       routes.push({ id: rid, name: r.name, color: r.color, runKm: (circ ? legM : path?.len ?? 0) / 1000, routeKm: routeM / 1000, pieces, headway: hwText, params, circuit: circ });
       if (!path || path.len < 100) continue;
@@ -371,6 +402,31 @@ export function buildScene(view: View, t: number, d: DayTable | null, P: DayPara
       if (pieces > 1) assumed.push(`Cars run only on the longest part of the route that joins in the track model (${((circ ? legM : path.len) / 1000).toFixed(1)} of ${(routeM / 1000).toFixed(1)} km)`);
       evid.push(...tNotes); assumed.push(...tAssumed);
       const base = { kind: 'streetcar' as const, label: r.name, idp: 'sc:' + rid, group: rid, color: r.color, info: { evidenced: evid, assumed }, source: r.source, route: rid };
+      if (ends) {
+        // each end at its own printed times (GOAL-4 D3). A circuit's path starts at the far end, runs in, round the loop and
+        // back out: cars from the far end run to where they leave the loop; cars from the loop end run from there out to
+        // the far end and stand. A shuttle's cars run end to end from whichever end they leave.
+        const vMin = sk * 1000 / 60;
+        const loopEnd = (o.terminals ?? []).find(q => q.terminal === 'loop')?.end;
+        const startEnd = (() => {
+          if (circ) return Object.keys(ends).find(k => k !== loopEnd) ?? 'outer';
+          // the end whose terminal segment lies nearer the path's first point
+          let best = '', bd = Infinity;
+          for (const q of o.terminals ?? []) {
+            const g = view.segs[q.at]?.geometry; if (!g) continue;
+            const d0 = Math.min(...linesOf(g).flat().map(c => distM(c as LonLat, path.pts[0])));
+            if (d0 < bd) { bd = d0; best = q.end; }
+          }
+          return best;
+        })();
+        const sExit = circ ? Math.max(0, path.len - Math.min(legM, path.len)) : 0;
+        for (const [k, e] of Object.entries(ends)) {
+          const deps = endDepartures(e, hw), from = endName(k), key = k.slice(0, 1);
+          if (circ) runs.push(...(k === startEnd ? oneWay(path, deps, 0, sExit, vMin, 0, key, from, base) : oneWay(path, deps, sExit, path.len, vMin, lay, key, from, base)));
+          else runs.push(...(k === startEnd ? oneWay(path, deps, 0, path.len, vMin, lay, key, from, base) : oneWay(path, deps, path.len, 0, vMin, lay, key, from, base)));
+        }
+        continue;
+      }
       // a circuit (out, round the loop and back) is one trip; a car leaves the start at each departure
       runs.push(...(circ ? circuit(path, departures(hm(first), hm(last), hw, o.headway_periods), runMin, lay, base)
         : shuttle(path, departures(hm(first), hm(last), hw, o.headway_periods), runMin, lay, base)));

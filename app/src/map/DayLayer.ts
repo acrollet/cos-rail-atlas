@@ -34,6 +34,8 @@ export class DayLayer {
       this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
     }
   };
+  /** the drawing scale of the last frame (1 = a 17 px streetcar) */
+  scale = 1;
   setScene(sc: DayScene | null) { this.scene = sc; }
   destroy() {
     this.map.off('resize', this.resize);
@@ -59,7 +61,8 @@ export class DayLayer {
     const dark = darkness(sc, ((clock % 1440) + 1440) % 1440);
     this.setDark(dark);
     const night = dark > 0.12;
-    const z = m.getZoom(), k = Math.max(0.95, Math.min(1.7, 0.95 + (z - 12.5) * 0.3));
+    // size floor (GOAL-4 D3): at the opening zoom a streetcar is about 20 px long, so it reads against the lines
+    const z = m.getZoom(), k = Math.max(1.2, Math.min(1.7, 0.95 + (z - 12.5) * 0.3)); this.scale = k;
     const mpp = 40075016.686 * Math.cos(m.getCenter().lat * Math.PI / 180) / (512 * 2 ** z);
     const vs = vehiclesAt(sc, clock);
     this.vehicles = vs; this.hits = [];
@@ -95,6 +98,9 @@ export class DayLayer {
     const L = (kind === 'incline' ? 9 : kind === 'motor' ? 20 : 17) * k, Wd = (kind === 'incline' ? 8 : 7) * k;
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
     if (night && !resting) this.lamp(L / 2, 0, 26 * k);
+    // a light edge round the body, so a car reads against the ink lines it runs on (GOAL-4 D3)
+    ctx.strokeStyle = 'rgba(255,246,240,.95)'; ctx.lineWidth = 4;
+    this.rrect(-L / 2, -Wd / 2, L, Wd, kind === 'motor' ? Wd / 2 : 2 * k); ctx.stroke();
     // body
     ctx.fillStyle = kind === 'motor' ? '#7a5146' : color;
     ctx.strokeStyle = INK; ctx.lineWidth = 1.4;

@@ -2,11 +2,11 @@ import type { View } from '../data/load';
 import { yearOf, nearestSnapshot, timetableT, rawDate, lifeText, readerClean, tidyCite, type EventView, type ChartView, type ChartGroup, type PlaceView, type Scope } from '../data/derive';
 import type { Schematic, Service } from '../data/types';
 import { RidePanel, FieldPanel, type Here } from './RideField';
-import { DayPanel } from './DayPanel';
 import { FEATURES } from '../features';
 import { EventItem, ResearchNotes } from './EventItem';
 import type { DayTable } from '../data/day';
 import type { DayScene } from '../data/dayscene';
+import type { DayKit } from '../data/dayKit';
 
 export type Tab = 'events' | 'data' | 'routes' | 'ride' | 'field' | 'day';
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -245,7 +245,7 @@ interface Props {
   ride?: { route: string | null; step: number; onRoute: (id: string) => void; onStep: (i: number) => void };
   field?: { here: Here | null; picking: boolean; onPicking: (on: boolean) => void; onHere: (h: Here) => void };
   day?: { d: DayTable | null; clock: number; playing: boolean; said: string; onClock: (m: number) => void; onPlay: () => void;
-    scene: DayScene | null; speed: number; onSpeed: (s: number) => void; follow: string | null; onFollow: (id: string | null) => void };
+    kit: DayKit | null; scene: DayScene | null; speed: number; onSpeed: (s: number) => void; follow: string | null; onFollow: (id: string | null) => void };
 }
 
 const TABS: [Tab, string][] = [['events', 'Events'], ['data', 'Data'], ['routes', 'Routes'], ['ride', 'Ride'], ['field', 'Here'], ['day', 'Day']];
@@ -360,7 +360,11 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
   }
   if (tab === 'ride' && ride) return <RidePanel view={view} route={ride.route} step={ride.step} onRoute={ride.onRoute} onStep={ride.onStep} onLink={onLink} tabs={tabs} />;
   if (tab === 'field' && field) return <FieldPanel view={view} t={t} here={field.here} picking={field.picking} onPicking={field.onPicking} onHere={field.onHere} onLink={onLink} tabs={tabs} />;
-  if (tab === 'day' && day) return <DayPanel view={view} t={t} {...day} onLink={onLink} tabs={tabs} />;
+  if (tab === 'day' && day) {
+    if (!day.kit) return <aside id="side" aria-label="Details"><h2>{yearOf(t)}</h2>{tabs}<div role="tabpanel" id="tabpanel" aria-labelledby="tab-day"><p className="meta" id="day-loading">Loading the day view…</p></div></aside>;
+    const { kit, ...rest } = day;
+    return <kit.DayPanel view={view} t={t} {...rest} onLink={onLink} tabs={tabs} />;
+  }
   if (tab === 'routes') {
     const sn = nearestSnapshot(view, t);
     if (!sn) return (

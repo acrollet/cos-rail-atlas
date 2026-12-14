@@ -272,7 +272,7 @@ function ItemRow({ it, view, mark, hl, eager }: { it: TItem; view: View; mark: (
         </div>
       </div>
       {it.img && (
-        <a className="tl-pic" href={it.img} target="_blank" rel="noopener" aria-label={`Open the picture: ${it.headline}`}>
+        <a className="tl-pic" href={it.full ?? it.img} target="_blank" rel="noopener" aria-label={`Open the picture: ${it.headline}`}>
           <img src={it.img} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" width={168} height={126} />
         </a>
       )}

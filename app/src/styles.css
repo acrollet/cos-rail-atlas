@@ -105,7 +105,7 @@ button.lnk:hover{text-decoration-thickness:2px}
 
 /* charts and tables */
 .chart{margin:8px 0 16px}.chart svg{width:100%;height:84px;display:block}.chart .t{font:700 14px var(--news)}
-details summary{cursor:pointer;color:var(--ink-2);font-size:13px}
+details summary{cursor:pointer;color:var(--ink-2);font-size:13px;min-height:24px;line-height:24px} /* WCAG 2.2 target size (GOAL-4 D6) */
 table{font-size:13px;border-collapse:collapse}td,th{padding:2px 6px;border-bottom:var(--hair);text-align:right}th{font:400 15px var(--gothic);letter-spacing:.05em;text-transform:uppercase}
 table.prov td{text-align:left;vertical-align:top}
 
@@ -256,6 +256,7 @@ table.prov{width:100%;table-layout:fixed}table.prov td{overflow-wrap:anywhere}ta
 .day-params{font-size:13px;margin:6px 0;width:100%;table-layout:fixed;overflow-wrap:anywhere}.day-params th:nth-child(1){width:34%}.day-params th:nth-child(2){width:22%}.day-params td,.day-params th{text-align:left;vertical-align:top;padding:3px 4px}
 .ev-b,.as-b{display:inline-block;font:400 13px/1.2 var(--gothic);letter-spacing:.04em;padding:1px 4px;border:1px solid var(--ink);margin-right:3px}.ev-b{background:var(--ink);color:var(--stock)}.as-b{border-style:dashed}
 .veh-popup .maplibregl-popup-content{background:var(--stock);border:2px solid var(--ink);border-radius:0;padding:8px 10px;max-height:300px;overflow:auto;font-size:13px;line-height:1.35;color:var(--ink)}
+.veh-scale{display:flex;align-items:center;gap:8px;margin:4px 0 2px}.veh-cells{display:inline-flex;gap:2px}.veh-cells i{display:inline-block;width:10px;height:10px;border:1.5px solid var(--ink)}.veh-cells i.ev{background:var(--ink)}.veh-cells i.as{background:transparent;border-style:dashed}.veh-scale-t{font:400 15px/1 var(--gothic);letter-spacing:.04em}
 .veh-pop h4{font:400 15px/1.2 var(--gothic);letter-spacing:.04em;margin:6px 0 2px}.veh-pop ul{margin:0;padding-left:16px}.veh-pop .veh-assumed li{list-style:circle}.veh-pop button.b{margin-top:6px;font-size:16px}
 @media(max-width:860px){
  .day-legend{left:6px;bottom:22px;max-width:calc(100% - 60px);font-size:12px;padding:3px 6px}.leg-kinds{gap:0 8px}.day-legend .leg-long{display:none}.day-legend .leg-short{display:inline}.veh-ico{width:26px;height:10px}

@@ -151,6 +151,22 @@ def copy(src, rel):
     if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
         shutil.copyfile(src, dst)
 
+def topo_entry(m, copy=copy):
+    """layers.json entry for one gis/topo/<id>.json: one image ('file') or, when warp_topo.py cut it 2 x 2, its tiles,
+    each with its own bounds (app: overlayParts in src/map/MapView.tsx; test: app/tests/fixtures/topo-tiles)."""
+    e = {'id': m['id'], 'year': m['year'], 'scale': m['scale'], 'bounds': m['bounds']}
+    if m.get('tiles'):
+        if not all(os.path.exists(t['file']) for t in m['tiles']): return None
+        e['tiles'] = []
+        for t in m['tiles']:
+            rel = 'overlays/' + os.path.basename(t['file']); copy(t['file'], rel)
+            e['tiles'].append({'url': rel, 'bounds': t['bounds']})
+        return e
+    if not m.get('file') or not os.path.exists(m['file']): return None
+    rel = 'overlays/' + os.path.basename(m['file']); copy(m['file'], rel)
+    e['url'] = rel
+    return e
+
 layers = {'sanborn': [], 'topo': []}
 for g in sorted(glob.glob('gis/georef/sanborn-*.json')):
     m = json.load(open(g))
@@ -160,9 +176,8 @@ for g in sorted(glob.glob('gis/georef/sanborn-*.json')):
         layers['sanborn'].append({'id': m['sheet'], 'bounds': o['bounds'], 'url': rel})
 for g in sorted(glob.glob('gis/topo/usgs-topo-*.json')):
     m = json.load(open(g))
-    if os.path.exists(m['file']):
-        rel = 'overlays/' + os.path.basename(m['file']); copy(m['file'], rel)
-        layers['topo'].append({'id': m['id'], 'year': m['year'], 'scale': m['scale'], 'bounds': m['bounds'], 'url': rel})
+    e = topo_entry(m)
+    if e: layers['topo'].append(e)
 # owner request 2026-12-13: the topo editions cover one box (gis/topo/warp_topo.py); the map may not show beyond it
 _tb = [json.load(open(g)) for g in sorted(glob.glob('gis/topo/usgs-topo-*.json'))]
 if _tb:
@@ -193,6 +208,28 @@ def _day_params():
     return P
 if os.path.exists('gis/day-params.json'):
     json.dump(_day_params(), open(f'{OUT}/data/day-params.json', 'w'), indent=1)
+
+PREVIEW_TITLE = 'Colorado Springs Passenger Rail Atlas, 1871\u20131971'
+PREVIEW_DESC = ('An interactive time map of streetcars, steam railroads, the cog railway and the inclines of Colorado Springs, '
+                'Colorado City and Manitou: every line traced to its sources.')
+def preview_tags(html):
+    """Title, description, Open Graph and Twitter card tags, favicon and theme colour (as app/index.html)."""
+    import html as _h
+    u = os.environ.get('SITE_URL') or ((lambda j: j.get('SITE_URL') or j.get('site_url') or '')(json.load(open('app/site.json'))) if os.path.exists('app/site.json') else '')
+    u = u.strip(); u = (u if u.endswith('/') else u + '/') if u else ''
+    e = lambda x: _h.escape(x, quote=True)
+    alt = ('The atlas map of Colorado Springs, Colorado City and Manitou in 1909, streetcar and railroad lines printed in ink on the '
+           'salmon transfer-slip ground, with the title in condensed capitals.')
+    tags = (f'<title>{e(PREVIEW_TITLE)} (simpler map)</title>\n<meta name="description" content="{e(PREVIEW_DESC)}">\n'
+            '<meta name="theme-color" content="#f1c3ae">\n<link rel="icon" href="./favicon.svg" type="image/svg+xml">\n'
+            '<meta property="og:type" content="website">\n<meta property="og:site_name" content="Colorado Springs Passenger Rail Atlas">\n'
+            f'<meta property="og:title" content="{e(PREVIEW_TITLE)}">\n<meta property="og:description" content="{e(PREVIEW_DESC)}">\n'
+            f'<meta property="og:url" content="{e(u + "atlas-leaflet.html" if u else "./atlas-leaflet.html")}">\n'
+            f'<meta property="og:image" content="{e(u)}preview-card.jpg">\n<meta property="og:image:width" content="1200">\n'
+            f'<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{e(alt)}">\n'
+            f'<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="{e(PREVIEW_TITLE)}">\n'
+            f'<meta name="twitter:description" content="{e(PREVIEW_DESC)}">\n<meta name="twitter:image" content="{e(u)}preview-card.jpg">')
+    return re.sub(r'<title>.*?</title>', lambda m: tags, html, count=1, flags=re.S)
 
 # the Leaflet prototype, as a fallback for browsers without WebGL (the app links to it and switches to it)
 if os.path.exists('site/atlas.html'):
@@ -225,7 +262,31 @@ if os.path.exists('site/atlas.html'):
     ):
         if _old in html: html = html.replace(_old, _new)
         else: print('leaflet page: template not found, left as is:', _old[:50])
+    # GOAL-4 C5: open line ends as in the app (data/ends.json and, as app/src/data/geo.ts edgeEnds, every non-streetcar
+    # line end within 300 m of the map box), drawn by the page as rings in the app's style
+    _E = [dict(e) for e in _ends if e['seg'] in D['seg']]
+    if layers.get('box'):
+        import math as _m
+        (_w, _s), (_e, _n) = layers['box']; _my = 300 / 111320; _mx = 300 / (111320 * _m.cos(_m.radians((_s + _n) / 2)))
+        _edge = lambda x, y: x - _w < _mx or _e - x < _mx or y - _s < _my or _n - y < _my
+        _have = lambda x, y: any(abs(q['lon'] - x) < _mx / 10 and abs(q['lat'] - y) < _my / 10 for q in _E)
+        _new = []
+        for _k, _x in D['seg'].items():
+            if _x.get('m') == 'streetcar': continue
+            _g = _x['geo']; _lines = [_g['coordinates']] if _g['type'] == 'LineString' else _g['coordinates'] if _g['type'] == 'MultiLineString' else []
+            for _ln in _lines:
+                for _p in (_ln[0], _ln[-1]):
+                    if _edge(*_p) and not _have(*_p) and not any(q['seg'] == _k and q['lon'] == _p[0] and q['lat'] == _p[1] for q in _new):
+                        _new.append({'seg': _k, 'lon': _p[0], 'lat': _p[1], 'reason': 'The line runs on beyond the edge of the map; it is not drawn further.'})
+        _E += _new
+    D['ends'] = [{'s': e['seg'], 'lon': e['lon'], 'lat': e['lat'], 'r': e['reason']} for e in _E]
+    # the credit says, as the app's does, that corner curves are drawn to a nominal radius (this page draws the rounded track)
+    _cr = "Overlays: USGS, Library of Congress (Sanborn).'"
+    if _cr in html: html = html.replace(_cr, "Overlays: USGS, Library of Congress (Sanborn). Curve shapes at street corners are drawn to a nominal radius, not surveyed.'", 1)
+    else: print('leaflet page: credit not found, curve disclosure not added')
     html = html[:i0] + json.dumps(D, separators=(',', ':'), ensure_ascii=False) + html[i1:]
+    # GOAL-4 D7: the same link-preview tags as the app's index.html (app/vite.config.ts), SITE_URL from the environment or app/site.json
+    html = preview_tags(html)
     open(f'{OUT}/atlas-leaflet.html', 'w').write(html)   # its clippings and photos are the media copied below
 
 n = 0
@@ -233,6 +294,58 @@ for m in A['media'].values():
     p = m.get('path') or ''
     if p.startswith('media/public/') and (m.get('event') or m.get('camera')) and os.path.exists(p):
         copy(p, 'media/' + p[len('media/'):]); n += 1
+# GOAL-4 D2: timeline photos. Every dated public-domain picture the app shows in the timeline gets a thumbnail (<= 40 KB,
+# webp, lazy-loaded) and a full image opened on demand. Shown: the photos with a camera position (as before) and the
+# photos whose place is known from their title (assets/manifest.jsonl 'place_named', 'place_basis'). Each source must be
+# commit-eligible as scripts/check_public_media.py requires (a pd_basis in COMMIT_BASES with pd_evidence). The pages of the
+# 1910 D&RG employee timetable stay out until the owner rules (USER-TODO). The added files stay under 6 MB in all.
+THUMB_MAX, ADDED_MAX, FULL_MAX, FULL_EDGE = 40_000, 6_000_000, 300_000, 1600
+NO_PHOTO = {f'intercity-timetables-deep-a{i:04d}' for i in range(4, 11)}     # the 1910 employee timetable (owner ruling pending)
+def _photos():
+    from PIL import Image
+    sys_path = os.path.join(os.getcwd(), 'scripts')
+    import sys as _s
+    if sys_path not in _s.path: _s.path.insert(0, sys_path)
+    from fetch_assets import COMMIT_BASES
+    man = {}
+    for line in open('assets/manifest.jsonl', encoding='utf-8'):
+        if line.strip():
+            r = json.loads(line); man[r['asset_id']] = r
+    out, added, bad = {}, 0, []
+    os.makedirs(f'{OUT}/media/thumbs', exist_ok=True); os.makedirs(f'{OUT}/media/photos', exist_ok=True)
+    for mid, m in A['media'].items():
+        aid = mid.split(':', 1)[1]; r = man.get(aid, {})
+        p = m.get('path') or ''
+        if aid in NO_PHOTO or not m.get('publishable') or m.get('event') or m.get('area') == 'clippings': continue
+        if not re.search(r'\.(jpe?g|png|webp)$', p, re.I) or not p.startswith('media/public/') or not os.path.exists(p): continue
+        if not (m.get('camera') or r.get('place_named')): continue
+        if r.get('pd_basis') not in COMMIT_BASES or not r.get('pd_evidence'):
+            bad.append(f'{aid}: pd_basis {r.get("pd_basis")!r} not commit-eligible'); continue
+        im = Image.open(p); im.load(); im = im.convert('RGB')
+        th = im.copy(); th.thumbnail((336, 252), Image.LANCZOS)
+        tdst = f'{OUT}/media/thumbs/{aid}.webp'
+        for q in (78, 70, 60, 50, 40):
+            th.save(tdst, 'WEBP', quality=q, method=6)
+            if os.path.getsize(tdst) <= THUMB_MAX: break
+        if os.path.getsize(tdst) > THUMB_MAX: bad.append(f'{aid}: thumbnail over {THUMB_MAX} bytes')
+        # the full image: the public file as is, or, when it is large, a 1600 px copy (the original stays linked in the credit)
+        # (a positioned photo the app already carried keeps its file as the full image)
+        if m.get('camera') or (os.path.getsize(p) <= FULL_MAX and max(im.size) <= 2400):
+            full = 'media/' + p[len('media/'):]; copy(p, full); fb = os.path.getsize(p)
+        else:
+            fi = im.copy(); fi.thumbnail((FULL_EDGE, FULL_EDGE), Image.LANCZOS); full = f'media/photos/{aid}.jpg'
+            fi.save(f'{OUT}/{full}', 'JPEG', quality=82, optimize=True, progressive=True); fb = os.path.getsize(f'{OUT}/{full}')
+        tb = os.path.getsize(tdst)
+        # added to the app in GOAL-4: every thumbnail, and the full files of the pictures new to the app
+        added += tb + (0 if m.get('camera') else fb)
+        out[mid] = {'thumb': f'media/thumbs/{aid}.webp', 'full': full, 'w': th.size[0], 'h': th.size[1], 'thumb_bytes': tb, 'full_bytes': fb,
+                    'place': r.get('place_named') or None, 'place_basis': r.get('place_basis') or None, 'new': not m.get('camera')}
+    if added > ADDED_MAX: bad.append(f'added photo payload {added} bytes over {ADDED_MAX}')
+    if bad: raise SystemExit('timeline photos: ' + '; '.join(bad))
+    json.dump(out, open(f'{OUT}/data/photos.json', 'w'), indent=0)
+    print(f'timeline photos: {len(out)} ({sum(1 for x in out.values() if x["new"])} new, with a place named in the title), added {added / 1e6:.2f} MB')
+_photos()
+
 def glb_to_gltf_json(src, dst):
     """GLB -> glTF JSON with the binary buffer embedded as a data URI (served as .json; three.js parses it)."""
     b = open(src, 'rb').read()

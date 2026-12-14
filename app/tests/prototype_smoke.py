@@ -7,7 +7,11 @@ Usage: python3 app/tests/prototype_smoke.py <root> [page] [leaflet_dist_dir]
            sandbox without that host can serve a local copy instead
 
 For each year 1890, 1903, 1917, 1928 and 1932 the page must load with no page errors,
-show the year, and draw at least one segment; the street base must grow with the date (plat years). Exit status 1 on any failure.
+show the year, and draw at least one segment; the street base must grow with the date (plat years).
+GOAL-4 C5 (parity with the main map): the credit carries the nominal-curve disclosure (when the page draws the rounded
+track, i.e. app/dist/atlas-leaflet.html), the cog railway and inclines are drawn in the cog ink with rack teeth, open line
+ends carry rings, and the About dialog has the same sections as the main app's (read from index.html#about when served).
+Exit status 1 on any failure.
 """
 import functools, http.server, os, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
@@ -48,9 +52,43 @@ with sync_playwright() as p:
         bad += not ok
         print('PASS' if ok else 'FAIL', y, lab, n, 'segments', errs[:2])
     b.close()
+# ---- GOAL-4 C5: parity with the main map ----
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    pg = b.new_page(viewport={'width': 1400, 'height': 860})
+    if leaflet:
+        pg.route('**/leaflet.min.js', lambda r: r.fulfill(path=f'{leaflet}/leaflet.js', content_type='application/javascript'))
+        pg.route('**/leaflet.min.css', lambda r: r.fulfill(path=f'{leaflet}/leaflet.css', content_type='text/css'))
+    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(f'{base}#y=1925&m=7'); pg.reload(); pg.wait_for_timeout(1500)
+    credit = pg.inner_text('.leaflet-control-attribution')
+    rounded = 'atlas-leaflet' in page
+    st = pg.evaluate("""() => { const out = {cog: 0, cogOk: 0, rack: 0, ends: 0, endsOk: 0};
+        for (const [id, l] of Object.entries(segL)) { const s = D.seg[id]; if (!map.hasLayer(l) || !(s.m === 'cog' || s.m === 'incline')) continue; out.cog++;
+          l.eachLayer(x => { if (x.options.color === '#2f6b3f' && x.options.weight === 2.5) out.cogOk++; });
+          if (rackL[id] && map.hasLayer(rackL[id])) rackL[id].eachLayer(x => { if (x.options.dashArray && x.options.weight === 8 && x.options.color === '#2f6b3f') out.rack++; }); }
+        for (const [sid, m] of endL) if (map.hasLayer(m)) { out.ends++; if (m.options.color === '#24467a' && m.options.fillColor === '#f5d6c6' && m.getTooltip()) out.endsOk++; }
+        out.nEnds = (D.ends || []).length; return out; }""")
+    ok_credit = ('nominal radius' in credit) == rounded
+    ok_cog = st['cog'] >= 2 and st['cogOk'] >= st['cog'] and st['rack'] >= st['cog']
+    ok_ends = st['ends'] >= 3 and st['endsOk'] == st['ends'] if rounded else True
+    pg.click('#about-b'); pg.wait_for_timeout(300)
+    lh = pg.evaluate("() => [...document.querySelectorAll('#about h3')].map(h => h.textContent.trim())")
+    ah = None
+    if os.path.exists(os.path.join(root, 'index.html')) and rounded:
+        a = b.new_page(); a.goto(base.rsplit('/', 1)[0] + '/index.html#about'); a.wait_for_selector('.about h3', timeout=30000)
+        ah = a.evaluate("() => [...document.querySelectorAll('.about h3')].map(h => h.textContent.trim())"); a.close()
+    ok_about = len(lh) >= 4 and (ah is None or lh == ah)
+    b.close()
+    for name, ok, det in (('credit carries the nominal-curve disclosure (rounded track only)', ok_credit, credit[-90:]),
+                          ('cog railway and inclines in the cog ink with rack teeth, as on the main map', ok_cog, st),
+                          ('open line ends carry rings with their reason, as on the main map', ok_ends, st),
+                          ('About dialog has the main app\'s sections', ok_about, f'{lh} vs {ah}'),
+                          ('no page errors (C5 checks)', not errs, errs[:2])):
+        bad += not ok; print('PASS' if ok else 'FAIL', 'C5:', name, det)
 if streets.get(1890, 0) >= streets.get(1932, 0):
     bad += 1; print('FAIL streets do not grow with the date', streets)
 else:
     print('PASS streets follow their plat year:', streets)
-print(f'{5 - bad} of 5 years passed')
+print(f'{10 - bad} of 10 checks passed (5 years, 5 C5 parity checks)')
 sys.exit(1 if bad else 0)

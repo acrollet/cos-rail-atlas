@@ -11,11 +11,9 @@ import { readHash, writeHash, setHash, pushHash, cancelHash, type ViewName } fro
 import { rideSteps, distM } from './data/geo';
 import type { Here } from './panel/RideField';
 import { ViewpointCard, ViewpointList } from './map/Viewpoint';
-import { DAY_MIN, dayTable, depotsAt, fmtClock, nextPrinted, printedMinutes } from './data/day';
-import { trainLabel } from './panel/DayPanel';
+import { DAY_MIN, dayTable, depotsAt, fmtClock, nextPrinted, printedMinutes, trainLabel } from './data/day';
 import type { DayMark } from './map/MapView';
-import { buildScene, kindWord } from './data/dayscene';
-import { DayLegend } from './panel/DayPanel';
+import type { DayKit } from './data/dayKit';
 // ---- full timeline (view=timeline) ----
 import type { TlLink } from './hash';
 import './timeline/nav.css';
@@ -172,17 +170,25 @@ export function App() {
     return () => { live = false; cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', vis); };
   }, [dayPlaying, day, daySpeed]);
   // the moving scene: streetcars of the nearest route snapshot (illustrative) and the trains of the nearest timetable
-  const dayScene = useMemo(() => (view && day && tab === 'day' && !sel ? buildScene(view, t, day, view.dayParams) : null), [view, t, day, tab, sel]);
+  // the Day code is a separate chunk, fetched the first time the Day view opens (GOAL-4 D4)
+  const [kit, setKit] = useState<DayKit | null>(null);
+  useEffect(() => {
+    if (tab !== 'day' || kit) return;
+    // a failed chunk load (a dropped connection, or a reload while it loads; seen in WebKit) is tried once more
+    const get = () => import('./data/dayKit');
+    get().then(setKit).catch(() => window.setTimeout(() => { get().then(setKit).catch(() => { /* the panel keeps saying it is loading */ }); }, 1000));
+  }, [tab, kit]);
+  const dayScene = useMemo(() => (kit && view && day && tab === 'day' && !sel ? kit.buildScene(view, t, day, view.dayParams) : null), [kit, view, t, day, tab, sel]);
   const [follow, setFollow] = useState<string | null>(null);
   const onFollow = useCallback((id: string | null, why?: string) => {
     setFollow(prev => {
       if (id && dayScene) {
         const r = dayScene.runs.find(x => x.id === id);
-        if (r) setDaySaid(`Following ${kindWord[r.kind].toLowerCase()} ${r.label}. Press Escape or Stop following to leave.`);
+        if (r && kit) setDaySaid(`Following ${kit.kindWord[r.kind].toLowerCase()} ${r.label}. Press Escape or Stop following to leave.`);
       } else if (prev) setDaySaid(why === 'gone' ? 'The followed vehicle has left the map; following stopped.' : 'Stopped following.');
       return id;
     });
-  }, [dayScene]);
+  }, [dayScene, kit]);
   useEffect(() => { if (!dayScene) setFollow(null); }, [dayScene]);
   useEffect(() => {
     if (!follow) return;
@@ -327,9 +333,9 @@ export function App() {
         onPick={(lat, lon) => { setHere({ lat, lon, source: 'map' }); setPicking(false); }}
         onFail={() => { if (new URLSearchParams(location.search).get('nofallback') === null) setTimeout(() => location.replace('atlas-leaflet.html' + legacyHash()), 1200); }}
         viewpoint={vp ? view.photos.find(p => p.id === vp) ?? null : null} onViewpoint={openVp} dayMarks={dayMarks}
-        day={dayScene ? { scene: dayScene, clock: clockF, animate: dayPlaying && !reducedMotion(), minute: ck, follow, onFollow } : null}>
+        day={dayScene && kit ? { kit, scene: dayScene, clock: clockF, animate: dayPlaying && !reducedMotion(), minute: ck, follow, onFollow } : null}>
         <ViewpointList photos={view.photos} onPick={openVp} />
-        {dayScene && <DayLegend scene={dayScene} follow={follow ? dayScene.runs.find(r => r.id === follow)?.label ?? null : null} onStop={() => onFollow(null)} />}
+        {dayScene && kit && <kit.DayLegend scene={dayScene} follow={follow ? dayScene.runs.find(r => r.id === follow)?.label ?? null : null} onStop={() => onFollow(null)} />}
         {vp && view.photos.find(p => p.id === vp) && <ViewpointCard photo={view.photos.find(p => p.id === vp)!} onClose={closeVp} />}
       </MapView>
       <div id="sheet" className={sheetOpen ? 'open' : ''}>
@@ -341,7 +347,7 @@ export function App() {
         ride={{ route: rideRoute, step: rideStep, onRoute: chooseRide, onStep: setRideStep }}
         field={{ here, picking, onPicking: setPicking, onHere: setHere }}
         day={{ d: day, clock: ck, playing: dayPlaying, said: daySaid, onClock: c => { clockF.current = c; setClock(c); },
-          scene: dayScene, speed: daySpeed, onSpeed: setDaySpeed, follow, onFollow,
+          kit, scene: dayScene, speed: daySpeed, onSpeed: setDaySpeed, follow, onFollow,
           onPlay: () => {
             setPlaying(false);
             // at the end of the day (or, stepping, past the last printed time) play starts again from midnight

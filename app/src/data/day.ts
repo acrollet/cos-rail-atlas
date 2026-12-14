@@ -5,6 +5,8 @@ import type { Service } from './types';
 import { timetableT } from './derive';
 
 export const DAY_MIN = 24 * 60;
+/** 'No. 5 Scenic Limited' (moved here from panel/DayPanel.tsx so the main chunk does not load the Day code; GOAL-4 D4) */
+export const trainLabel = (tr: DayTrain) => `No. ${tr.sv.train}${tr.sv.name ? ' ' + tr.sv.name : ''}`;
 
 /** Minutes after midnight of a printed clock time ("10:40 AM", "9:05 PM", "12:00 N"); null if a.m./p.m. is not printed
  *  or the time cannot be read (no time is guessed). 12 AM is midnight, 12 PM and 12 N are noon. */

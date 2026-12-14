@@ -26,7 +26,7 @@ export interface TItem {
   /** the time map at the item's date with its (first) line selected */
   map: string;
   /** a photo's file, credit and rights */
-  img?: string; credit?: string | null; rights?: string | null; stated?: string;
+  img?: string; full?: string; credit?: string | null; rights?: string | null; stated?: string;
   /** an event's linked segment ids (for the map link) */
   segs?: string[];
 }
@@ -216,11 +216,13 @@ export function buildTimeline(view: View, A: Atlas, labels: StreetLabel[]): Time
       go: '', goLabel: '', map: `#date=${at != null ? isoMonth(at) : '1907-07-01'}&view=map${first ? `&sel=${first}` : ''}` });
   }
 
-  // dated public photos (page clippings are shown with their event). Only pictures the app carries are listed:
-  // scripts/build_app_data.py copies media with a camera position (or an event); the other public pictures (49 on
-  // 2026-12-13, about 26 MB) stay out of the app until the owner decides to ship them.
+  // dated public photos (page clippings are shown with their event): those with a camera position and (GOAL-4 D2) those
+  // whose place is named in their title, each as a thumbnail with the full image on demand (data/photos.json, written by
+  // scripts/build_app_data.py). Without photos.json (an older build) only the positioned photos are listed, at full size.
+  const TH = view.thumbs ?? {};
   for (const m of Object.values(A.media)) {
-    if (!m.publishable || !m.path || !/\.(jpe?g|png|webp)$/i.test(m.path) || m.area === 'clippings' || m.event || !m.camera) continue;
+    if (!m.publishable || !m.path || !/\.(jpe?g|png|webp)$/i.test(m.path) || m.area === 'clippings' || m.event || !(m.camera || TH[m.id])) continue;
+    const th = TH[m.id];
     const t = mon(m.date); if (t == null) continue;
     const mode: Mode | null = /streetcar/.test(m.area) ? 'streetcar' : /cog|mountain|intercity|steam/.test(m.area) ? 'steam' : null;
     const title = srcTitle(m.source);
@@ -228,8 +230,8 @@ export function buildTimeline(view: View, A: Atlas, labels: StreetLabel[]): Time
     const rights = PD_LABEL[m.pd_basis ?? ''] ?? (m.pd_basis ? m.pd_basis.replace(/-/g, ' ') : rightsShort(m.source ? A.sources[m.source]?.rights ?? null : null));
     const cam = m.camera;
     items.push({ id: m.id, kind: 'photo', t, year: yearOf(t), dateText: dt, precision: PRECISION[m.date.precision] ?? m.date.precision,
-      headline: m.title, tag: 'photo', where: '', body: '', source: title, modes: mode ? [mode] : [], lines: [], companies: [], checked: null,
-      hay: fold([m.title, m.credit ?? '', title, stated].join(' | ')), img: m.path, credit: m.credit, rights,
+      headline: m.title, tag: 'photo', where: th?.place ?? '', body: '', source: title, modes: mode ? [mode] : [], lines: [], companies: [], checked: null,
+      hay: fold([m.title, m.credit ?? '', title, stated, th?.place ?? ''].join(' | ')), img: th ? th.thumb : m.path, full: th ? th.full : m.path, credit: m.credit, rights,
       stated: stated && stated !== dt && !/^\d{4}(-\d\d){0,2}$/.test(stated) ? stated : undefined,
       go: '', goLabel: '', map: `#date=${isoMonth(t)}&view=map${cam ? `&at=${cam.lat.toFixed(5)},${cam.lon.toFixed(5)},16.00` : ''}` });
   }

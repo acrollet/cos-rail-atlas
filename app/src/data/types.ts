@@ -189,7 +189,8 @@ export interface Atlas {
 }
 
 export interface Layers {
-  topo: { id: string; year: number; scale: number; bounds: [[number, number], [number, number]]; url: string }[];
+  /** one image (url) or, for an edition over warp_topo.py's size limit, 2 x 2 tiles in row order (north-west first), each with its bounds */
+  topo: { id: string; year: number; scale: number; bounds: [[number, number], [number, number]]; url?: string; tiles?: { url: string; bounds: [[number, number], [number, number]] }[] }[];
   sanborn: { id: string; bounds: [[number, number], [number, number]]; url: string }[];
   /** [[west, south], [east, north]]: the area every topo edition covers; the map is limited to it (owner request 2026-12-13) */
   box?: [[number, number], [number, number]];

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import type { View } from '../data/load';
-import { DAY_MIN, depotsAt, fmtClock, nextPrinted, printedMinutes, type Act, type DayTable, type DayTrain } from '../data/day';
+import { DAY_MIN, depotsAt, fmtClock, nextPrinted, printedMinutes, trainLabel, type Act, type DayTable, type DayTrain } from '../data/day';
 import { vehiclesAt, kindWord, type DayScene, type VKind } from '../data/dayscene';
 
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -8,7 +8,6 @@ const ACT_WORD: Record<Act, string> = { arrives: 'arrives', stands: 'standing', 
 const SPEEDS = [1, 5, 15];
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export const trainLabel = (tr: DayTrain) => `No. ${tr.sv.train}${tr.sv.name ? ' ' + tr.sv.name : ''}`;
 const printed = (tr: DayTrain) => [tr.sv.arr ? `arr ${tr.sv.arr}` : '', tr.sv.dep ? `dep ${tr.sv.dep}` : ''].filter(Boolean).join(', ');
 const whither = (tr: DayTrain) => [tr.sv.direction, tr.sv.destination && !tr.sv.direction.includes(tr.sv.destination) ? `to ${tr.sv.destination}` : ''].filter(Boolean).join(' ');
 const isEv = (b: string) => /^(evidenced|derived)/i.test(b);
@@ -110,6 +109,7 @@ export function DayPanel({ view, t, d, clock, playing, said, onClock, onPlay, on
             : <>No streetcars are shown: no streetcar route snapshot is in service within ten years of this date.</>}
         </p>
         <p className="meta" id="day-source">Timetable nearest to {MO[t % 12]} {y}: <b>{d.url ? <a href={d.url} target="_blank" rel="noopener">{d.name}</a> : d.name}</b>{gap ? `, ${gap} year${gap > 1 ? 's' : ''} from the slider date` : ''}. Times as printed, a.m. and p.m. as printed.</p>
+        {gap > 10 && <p className="note" id="day-gap"><b>No timetable within ten years of {y}.</b> The trains run to the nearest dated timetable in the collection, {d.name}, {gap} years away; they are not the trains of {y}. The rule is the same for every date: the nearest timetable, never one made up between two.</p>}
         <div className="day-follow">
           {followed
             ? <><p className="meta">Following <b>{followed.label}</b>. The map keeps it in view; dragging the map or Esc also stops.</p>

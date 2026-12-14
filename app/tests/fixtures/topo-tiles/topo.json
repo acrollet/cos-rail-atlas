@@ -1,0 +1,124 @@
+{
+ "id": "usgs-topo-1999-125000-fixture",
+ "year": 1999,
+ "scale": 125000,
+ "bounds": [
+  [
+   38.825,
+   -104.84
+  ],
+  [
+   38.85,
+   -104.8
+  ]
+ ],
+ "size": [
+  64,
+  48
+ ],
+ "tiles": [
+  {
+   "file": "app/tests/fixtures/topo-tiles/usgs-topo-1999-125000-fixture-t00.webp",
+   "bounds": [
+    [
+     38.837501,
+     -104.84
+    ],
+    [
+     38.85,
+     -104.82
+    ]
+   ],
+   "size": [
+    32,
+    24
+   ],
+   "bytes": 76,
+   "webp_quality": 62
+  },
+  {
+   "file": "app/tests/fixtures/topo-tiles/usgs-topo-1999-125000-fixture-t01.webp",
+   "bounds": [
+    [
+     38.837501,
+     -104.82
+    ],
+    [
+     38.85,
+     -104.8
+    ]
+   ],
+   "size": [
+    32,
+    24
+   ],
+   "bytes": 78,
+   "webp_quality": 62
+  },
+  {
+   "file": "app/tests/fixtures/topo-tiles/usgs-topo-1999-125000-fixture-t10.webp",
+   "bounds": [
+    [
+     38.825,
+     -104.84
+    ],
+    [
+     38.837501,
+     -104.82
+    ]
+   ],
+   "size": [
+    32,
+    24
+   ],
+   "bytes": 78,
+   "webp_quality": 62
+  },
+  {
+   "file": "app/tests/fixtures/topo-tiles/usgs-topo-1999-125000-fixture-t11.webp",
+   "bounds": [
+    [
+     38.825,
+     -104.82
+    ],
+    [
+     38.837501,
+     -104.8
+    ]
+   ],
+   "size": [
+    32,
+    24
+   ],
+   "bytes": 78,
+   "webp_quality": 62
+  }
+ ],
+ "colours": [
+  [
+   [
+    200,
+    30,
+    30
+   ],
+   [
+    30,
+    160,
+    40
+   ]
+  ],
+  [
+   [
+    30,
+    60,
+    200
+   ],
+   [
+    220,
+    200,
+    20
+   ]
+  ]
+ ],
+ "note": "test fixture, not a map"
+}

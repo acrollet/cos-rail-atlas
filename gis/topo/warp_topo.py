@@ -99,6 +99,22 @@ def save_webp(arr, dst):
         if os.path.getsize(dst) <= MAX_BYTES: return q
     return q
 
+def cut_tiles(img, dst_tr, aid, outdir='site/overlays'):
+    """Cut an overlay (rows x cols x bands, Web Mercator transform dst_tr) into 2 x 2 tiles on pixel rows/columns, in row
+    order from the north-west; each tile's bounds [[south, west], [north, east]] from the transform. The app draws each tile
+    at its bounds (tested with the fixture app/tests/fixtures/topo-tiles, made by app/tests/make_topo_fixture.py)."""
+    h, w = img.shape[:2]
+    tiles = []; inv = Transformer.from_crs('EPSG:3857', 'EPSG:4326', always_xy=True).transform
+    for ty, (r0, r1) in enumerate(((0, h // 2), (h // 2, h))):
+        for tx, (c0, c1) in enumerate(((0, w // 2), (w // 2, w))):
+            tdst = f'{outdir}/{aid}-t{ty}{tx}.webp'; q = save_webp(np.ascontiguousarray(img[r0:r1, c0:c1]), tdst)
+            assert os.path.getsize(tdst) <= MAX_BYTES, f'{tdst} over {MAX_BYTES}'
+            x0, y0 = dst_tr * (c0, r1); x1, y1 = dst_tr * (c1, r0)
+            (W_, S_), (E_, N_) = inv(x0, y0), inv(x1, y1)
+            tiles.append({'file': tdst, 'bounds': [[round(S_, 6), round(W_, 6)], [round(N_, 6), round(E_, 6)]], 'size': [c1 - c0, r1 - r0],
+                          'bytes': os.path.getsize(tdst), 'webp_quality': q})
+    return tiles
+
 def main(aid):
     assert all(BBOX[i] <= BOX_MIN[i] for i in (0, 1)) and all(BBOX[i] >= BOX_MIN[i] for i in (2, 3)), 'BBOX smaller than BOX_MIN'
     l, b, r, t = transform_bounds('EPSG:4326', 'EPSG:3857', *BBOX)
@@ -134,15 +150,7 @@ def main(aid):
         meta.update({'file': dst, 'bytes': os.path.getsize(dst), 'webp_quality': 62})
     else:   # 2 x 2 tiles, cut on pixel rows/columns; each tile's bounds from the Web Mercator transform
         os.remove(dst) if os.path.exists(dst) else None
-        tiles = []; inv = Transformer.from_crs('EPSG:3857', 'EPSG:4326', always_xy=True).transform
-        for ty, (r0, r1) in enumerate(((0, h // 2), (h // 2, h))):
-            for tx, (c0, c1) in enumerate(((0, w // 2), (w // 2, w))):
-                tdst = f'site/overlays/{aid}-t{ty}{tx}.webp'; q = save_webp(np.ascontiguousarray(img[r0:r1, c0:c1]), tdst)
-                assert os.path.getsize(tdst) <= MAX_BYTES, f'{tdst} over {MAX_BYTES}'
-                x0, y0 = dst_tr * (c0, r1); x1, y1 = dst_tr * (c1, r0)
-                (W_, S_), (E_, N_) = inv(x0, y0), inv(x1, y1)
-                tiles.append({'file': tdst, 'bounds': [[round(S_, 6), round(W_, 6)], [round(N_, 6), round(E_, 6)]], 'size': [c1 - c0, r1 - r0],
-                              'bytes': os.path.getsize(tdst), 'webp_quality': q})
+        tiles = cut_tiles(img, dst_tr, aid)
         meta.update({'tiles': tiles, 'bytes': sum(t['bytes'] for t in tiles)})
     for f in [meta['file']] if 'file' in meta else [t['file'] for t in meta['tiles']]:
         with open(f, 'rb') as a, open('app/public/overlays/' + os.path.basename(f), 'wb') as o: o.write(a.read())

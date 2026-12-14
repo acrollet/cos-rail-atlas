@@ -107,7 +107,10 @@ export interface View {
   dayParams?: import('./dayscene').DayParams | null;
   /** operator id -> name (segments carry operator names) */
   operatorNames?: Record<string, string>;
+  /** GOAL-4 D2: timeline pictures (data/photos.json): thumbnail, full image, and the place named in the title when there is no camera position */
+  thumbs?: Record<string, PhotoThumb>;
 }
+export interface PhotoThumb { thumb: string; full: string; w: number; h: number; place: string | null; place_basis: string | null; new: boolean }
 
 const CHARTS: [string, string, string][] = [
   ['ser:streetcar_passengers_total', 'Colorado Springs & Interurban', 'Streetcar passengers carried'],

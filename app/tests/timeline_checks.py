@@ -1,7 +1,7 @@
 """Parity checks for the full timeline (view=timeline), run from tests/parity.py: run(b, base, port, atlas, check, errors).
 Search (Broadmoor, Canon/Cañon, typed years), filters and the histogram, the brush by keyboard, thin stretches, deep links,
 Show on the map, the phone layout, the hash writes while typing, and no outside requests."""
-import re, unicodedata
+import re, unicodedata, json
 
 HC = "window.__hc = []; for (const k of ['replaceState', 'pushState']) { const f = history[k].bind(history); history[k] = (...a) => { window.__hc.push(performance.now()); return f(...a); }; }"
 fold = lambda s: unicodedata.normalize('NFD', s or '').encode('ascii', 'ignore').decode().lower().replace("'", '')
@@ -39,7 +39,11 @@ def run(b, base, port, atlas, check, errors):
     kinds = x.evaluate("() => { const c = {}; for (const e of document.querySelectorAll('#tl .tl-item')) c[e.dataset.kind] = (c[e.dataset.kind] || 0) + 1; return c; }")
     tts = {s['timetable'] for s in atlas['services']}; snaps = {r['snapshot'] for r in atlas['routes'].values()}
     total = x.evaluate("() => +document.getElementById('tl-count').textContent.match(/^(\\d+)/)[1]")
-    pubs = [m for m in atlas['media'].values() if m['publishable'] and m['path'] and m['area'] != 'clippings' and not m['event'] and m.get('camera') and re.search(r'\.(jpe?g|png|webp)$', m['path'], re.I) and (m['date'].get('from') or m['date'].get('to'))]
+    # dated photos: positioned ones and (GOAL-4 D2) those listed in data/photos.json (place named in the title)
+    try:
+        import urllib.request; _thumbs = json.loads(urllib.request.urlopen(base.rsplit('/', 1)[0] + '/data/photos.json').read())
+    except Exception: _thumbs = {}
+    pubs = [m for m in atlas['media'].values() if m['publishable'] and m['path'] and m['area'] != 'clippings' and not m['event'] and (m.get('camera') or m['id'] in _thumbs) and re.search(r'\.(jpe?g|png|webp)$', m['path'], re.I) and (m['date'].get('from') or m['date'].get('to'))]
     want = len(ev) + len(pubs) + len(tts) + len(snaps)
     check('TIMELINE: all items listed (events, dated photos, one per timetable, one per route snapshot); the count matches the data',
           total == want and hist(x) + sum(1 for e in ev.values() if not (e['date'].get('from') or e['date'].get('to'))) == want, f'{total} shown of {want}; kinds rendered {kinds}')
@@ -213,7 +217,7 @@ def run_about(b, base, port, check, errors, models_on=True):
     x.goto(f'http://127.0.0.1:{port}/atlas-leaflet.html?nofallback#y=1907&m=7'); x.wait_for_timeout(800)
     lf = x.evaluate("() => { const b = document.getElementById('about-b'), d = document.getElementById('about'); if (!b || !d) return null; b.click(); return [d.open, [...d.querySelectorAll('h2, h3')].map(e => e.textContent)]; }")
     x.close()
-    check('ABOUT: the Leaflet fallback page has the About and disclaimer control and the same text', bool(lf and lf[0] and lf[1] == ABOUT_H), f'{lf}')
+    check('ABOUT: the Leaflet fallback page has the About and disclaimer control and the same text', bool(lf and lf[0] and lf[1] == ABOUT_H + ['Free to reuse.']), f'{lf}')
 
 def run_models_off(b, base, port, check, errors):
     """3D models switched off (src/features.ts): no entry point, view=model falls back to the map, the viewer is never loaded."""

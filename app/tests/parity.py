@@ -54,7 +54,9 @@ import re as _re_f
 MODELS_ON = bool(_re_f.search(r'models:\s*true', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'features.ts')).read()))
 if not MODELS_ON: models = []
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    # GOAL-4 D5: ATLAS_BROWSER=webkit runs the same checks in Playwright WebKit (Safari's engine; tests/webkit_checks.py)
+    BROWSER = os.environ.get('ATLAS_BROWSER', 'chromium')
+    b = p.webkit.launch() if BROWSER == 'webkit' else p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     page = b.new_page(viewport={'width': 1400, 'height': 900})
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -469,6 +471,8 @@ with sync_playwright() as p:
     dp.click('#field-pick')
     box = dp.eval_on_selector('#map', 'e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + 120]; }')
     dp.mouse.click(box[0], box[1]); dp.wait_for_selector('#field-res', timeout=10000)
+    try: dp.wait_for_function("() => location.hash.includes('pt=')", timeout=3000)   # the link is written after a short coalescing delay
+    except Exception: pass
     h = dp.evaluate('() => location.hash')
     check('Field: a refused permission says so and the "pick a point on the map" fallback works; the picked point is in the link',
           'pick a point on the map' in dp.inner_text('#side').lower() and 'pt=' in h and dp.eval_on_selector('#field-pick', 'e => e.getAttribute("aria-pressed")') == 'false', h[-40:])
@@ -614,7 +618,8 @@ with sync_playwright() as p:
     # smooth play moves vehicles between frames; reduced motion moves them only at the printed-time steps
     x = dpage('#date=1903-10-01&view=day&t=1200')
     x.click('#day-play'); pos = []
-    for _ in range(6): pos.append(json.dumps(x.evaluate(VEH)[:3])); x.wait_for_timeout(120)
+    # the moving vehicles (a car standing at a terminal for its layover does not move; GOAL-4: the 1903 printed layovers)
+    for _ in range(6): pos.append(json.dumps([v for v in x.evaluate(VEH) if not v['resting']][:3])); x.wait_for_timeout(120)
     x.click('#day-play'); x.close()
     rmx = dpage('#date=1903-10-01&view=day&t=1150', rmo='reduce')
     f0 = rmx.evaluate("() => window.__dayLayer.frames"); rmx.click('#day-play'); rpos = []
@@ -970,8 +975,15 @@ with sync_playwright() as p:
     timeline_checks.run_credit(b, base, port, check, errors)
     timeline_checks.run_selection(b, base, port, check, errors)
     # ---- end full timeline ----
+    import goal4_checks; goal4_checks._DIST[0] = DIST   # GOAL-4 C4, D2, D3, D4, D7
+    for _n in goal4_checks.ALL: getattr(goal4_checks, 'run_' + _n)(b, base, check, errors)
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'last-run.png'))
-    check('no page errors or external requests', not errors, '; '.join(errors[:5]))
+    # GOAL-4 D5: WebKit reports the app's own data requests cut off by a test's page.reload() ("... due to access control
+    # checks.") as page errors; they are aborted loads of this host's files, not app faults, and are counted apart
+    import re as _re_w
+    aborted = [e for e in errors if BROWSER == 'webkit' and _re_w.search(r'/127\.0\.0\.1:\d+/\S+ due to access control checks\.$', e)]
+    errors = [e for e in errors if e not in aborted]
+    check('no page errors or external requests', not errors, '; '.join(errors[:5]) + (f' ({len(aborted)} WebKit aborted loads on reload not counted)' if aborted else ''))
     b.close()
 srv.shutdown()
 bad = [r for r in results if not r[1]]
