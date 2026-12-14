@@ -35,7 +35,7 @@ The script runs these steps in order and stops at the first failure (`set -e`):
 | 14 | `scripts/build_app_data.py` | `app/public/` (git-ignored): atlas.json with the drawn track (corners rounded by `gis/fillet.py` from `gis/draw-params.json`, 2% length check), `draw.json`, `day-params.json`, roads, `layers.json` (topo box and gaps), overlays, media, models, `atlas-leaflet.html` | a corner rounding that changes a length by more than 2%; a Day-view figure without a basis |
 | 15 | `app/tests/check_types.py` | | the bundle not matching `app/src/data/types.ts` |
 | 16 | `npm run build` in `app/` (skipped with `--no-app` or `SKIP_APP=1`, or without npm) | `app/dist/` | TypeScript or Vite errors |
-| 17 | `scripts/audit.py` | `catalog/audit-report.md` | audit errors (warnings do not fail) |
+| 17 | `scripts/audit.py` | `catalog/audit-report.md` | audit errors (warnings do not fail). In a clean checkout without `media/local` (CI, the deploy worktree) the downloaded files kept only there are counted in a note instead of failing |
 
 Inputs no step regenerates: the topo JSONs and overlays (`gis/topo/warp_topo.py`, run by hand after re-warping an edition), `gis/draw-params.json`, `gis/day-params.json`, `gis/schematic-params.json`, `gis/street-years.json` (`gis/date_streets.py`).
 
@@ -58,7 +58,7 @@ The Mac VM has no Playwright; the cloud workspace has headless Chromium. Build a
    python3 tests/parity.py dist                                   # every view; also runs timeline, corners and reader-text checks
    python3 tests/prototype_smoke.py dist atlas-leaflet.html <leaflet-dist>   # Leaflet fallback, five years
    ```
-   `<leaflet-dist>` is a local `leaflet/dist` folder (`npm i leaflet@1.9` in a scratch folder), because the page loads Leaflet from cdnjs. Chromium needs `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` for WebGL. One command runs them all: `cd app && tests/run_all.sh [<leaflet-dist>]` (GOAL-4 E2: npm ci if needed, build, check_types, parity with its timeline, corners, reader-text and GOAL-4 checks, the WebKit run, the axe-core accessibility run and the Leaflet smoke test; one summary line per suite, non-zero exit on any failure).
+   `<leaflet-dist>` is a local `leaflet/dist` folder (`npm i leaflet@1.9` in a scratch folder), because the page loads Leaflet from cdnjs. Chromium needs `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` for WebGL. One command runs them all: `cd app && tests/run_all.sh [<leaflet-dist>]` (GOAL-4 E2: npm ci if needed, build, check_types, parity with its timeline, corners, reader-text and GOAL-4 checks, the GOAL-5 launch checks `tests/launch_checks.py` (open data, "Cite this", 404 page, robots.txt, sitemap.xml, canonical link, a title per view, landmarks, image alt text), the WebKit run, the axe-core accessibility run and the Leaflet smoke test; one summary line per suite, non-zero exit on any failure).
 5. Bring results back as files under `media/local/work/<lane>/`; never copy `node_modules` back to the Mac.
 
 ## 4. Publish the private artifact
@@ -73,3 +73,22 @@ Link-preview crawlers need absolute URLs. The build reads an optional `SITE_URL`
 
 ## 6. What not to commit
 `media/local/`, `.venv/`, `app/node_modules`, `app/dist`, `app/public/` (generated), `atlas/dist/`, agent settings folders (`.agent/`, `.agents/`, `.claude/`, `.codex/`, `.gemini/`), `app/.impeccable/review/` and test screenshots (`app/tests/*.png`) are ignored. Only public-domain media go under `media/public/`; the pre-commit hook (`scripts/check_public_media.py`) enforces it.
+
+## 7. Continuous integration (`.github/workflows/ci.yml`)
+On every push and pull request, once the repository is on GitHub. Two jobs, no deploy step and no secrets:
+- **build-and-test** (Ubuntu 24.04): Python 3.12 venv from `requirements.txt`; `sh scripts/rebuild.sh --no-app` (a checkout has no `media/local`: every step reads committed files, and the audit counts the media/local-only files in a note); `python3 scripts/check_public_media.py --all` (every tracked file, not only staged ones); `playwright install --with-deps chromium webkit`; `bash app/tests/run_all.sh` (Chromium with SwiftShader WebGL, then WebKit). The per-suite logs are kept as the `test-logs` artifact.
+- **withheld-guard**: `python3 scripts/check_withheld.py --history` fails if a file withheld at the 2026-12-14 history rewrite (the seven 1910 D&RG employee-timetable images) or a removed search snippet reappears, in the tree or in any commit. `scripts/withheld-guard.json` pins them by id and hash only, never by content.
+
+To try the steps before pushing: clone the repository into an empty folder (no `media/local`), then run the same commands.
+
+## 8. Open data (`data/open/`)
+`scripts/build_app_data.py` writes `app/public/data/open/`: `lines.geojson` (the research geometry, not the rounded drawing), `places.geojson`, `events.csv`, `routes.csv`, `sources.csv` and `README.txt` (fields, date forms, check values, licences: CC0, quotations excluded). The build stops if they pass 5 MB. The About dialog and the timeline's footer link them; `app/tests/launch_checks.py` validates them (parsing, headers, ids resolve, research geometry, size).
+
+## 9. Check the deployed site (`sh scripts/check_live.sh <url> [--dist <dir>]`)
+After a deploy, from any machine with `curl` and `python3`:
+```sh
+sh scripts/check_live.sh https://cos-rail-atlas.rollett.org/                    # is everything served?
+sh scripts/check_live.sh https://cos-rail-atlas.rollett.org/ --dist app/dist    # and is it this build, byte for byte?
+```
+It fetches the home page, every hashed asset it names (and the chunks those load), `preview-card.jpg`, the data files (with `--dist`: every file under `dist/data`, open data included; without: the files the app loads and the open-data files), ten media files (with `--dist`: spread over `dist/media`; without: five photos and their thumbnails from the served `photos.json`), `robots.txt`, `sitemap.xml`, a missing path (which must answer 404, with `dist/404.html` when `--dist` is given) and the canonical link. One line per file: `ok`, `MISS` (not served, or a wrong status) or `DIFF` (served, but not the same bytes as `--dist`). The exit status is non-zero on any `MISS` or `DIFF`. Use `--dist` only with a build of the deployed commit: `scripts/deploy.sh` runs this check itself against its own build right after deploying; by hand, build that commit in a clean clone (`sh scripts/rebuild.sh`) and pass its `app/dist`. Cloudflare's managed robots.txt may put its content-signal comments in front of the site's own file, so `robots.txt` passes when it contains every line of the built one.
+

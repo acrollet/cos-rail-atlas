@@ -15,6 +15,7 @@ Third visual review (B34): app/dist/atlas-leaflet.html loads nothing from anothe
 dist/vendor/leaflet); every request the page makes over the five years is recorded and checked.
 Exit status 1 on any failure.
 """
+from nav import open_at   # GOAL-5 A3: a full load without reload() (tests/nav.py)
 import functools, http.server, os, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 
@@ -44,8 +45,7 @@ with sync_playwright() as p:
     pg.on('request', lambda r: outside.append(r.url) if not r.url.startswith(('http://127.0.0.1:', 'data:', 'blob:', 'about:')) else None)
     for y in [1890, 1903, 1917, 1928, 1932]:
         errs.clear()
-        pg.goto(f'{base}#y={y}&m=7')
-        pg.reload()                      # the prototype reads the hash on load only
+        open_at(pg, f'{base}#y={y}&m=7')   # the prototype reads the hash on load only: a full load each time
         pg.wait_for_timeout(1500)
         n = pg.evaluate("Object.keys(segL).filter(id => map.hasLayer(segL[id])).length")
         lab = pg.inner_text('#yr')
@@ -63,7 +63,7 @@ with sync_playwright() as p:
         pg.route('**/leaflet.min.js', lambda r: r.fulfill(path=f'{leaflet}/leaflet.js', content_type='application/javascript'))
         pg.route('**/leaflet.min.css', lambda r: r.fulfill(path=f'{leaflet}/leaflet.css', content_type='text/css'))
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(f'{base}#y=1925&m=7'); pg.reload(); pg.wait_for_timeout(1500)
+    open_at(pg, f'{base}#y=1925&m=7'); pg.wait_for_timeout(1500)
     credit = pg.inner_text('.leaflet-control-attribution')
     rounded = 'atlas-leaflet' in page
     st = pg.evaluate("""() => { const out = {cog: 0, cogOk: 0, rack: 0, ends: 0, endsOk: 0};

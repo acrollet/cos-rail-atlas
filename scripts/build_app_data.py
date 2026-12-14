@@ -227,7 +227,11 @@ for g in sorted(glob.glob('gis/georef/sanborn-*.json')):
     o = m.get('overlay')
     if o and os.path.exists(o['file']):
         rel = 'overlays/' + os.path.basename(o['file']); copy(o['file'], rel)
-        layers['sanborn'].append({'id': m['sheet'], 'bounds': o['bounds'], 'url': rel})
+        # GOAL-5 C2: the sheet's coverage outline ([lon, lat], drawn on the map) and its fit (gis/georef/sanborn-fit.csv)
+        fit = m.get('c2_fit') or {}
+        layers['sanborn'].append({'id': m['sheet'], 'bounds': o['bounds'], 'url': rel,
+                                  'outline': [[q[1], q[0]] for q in o['outline']] if o.get('outline') else None,
+                                  'rms_m': fit.get('rms_m', m.get('rms_m')), 'max_m': fit.get('max_m', m.get('max_m'))})
 for g in sorted(glob.glob('gis/topo/usgs-topo-*.json')):
     m = json.load(open(g))
     e = topo_entry(m)
@@ -536,3 +540,141 @@ for f in sorted(glob.glob('models/dist/*.glb')):
                    'height_basis': '; '.join(f"{q['name']} {q['value']} ({q.get('source', '')[:60]})" for q in hp)})
 json.dump({'models': models}, open(f'{OUT}/data/models.json', 'w'), indent=1)
 print(f'app/public: atlas.json, roads ({len(roads)} lines), {len(layers["topo"])} topo, {len(layers["sanborn"])} sanborn, {n} media files, {len(models)} models')
+
+# GOAL-5 A4: open-data downloads (app/public/data/open/, served as data/open/ and linked from About and the Timeline's
+# footer). Built from atlas/dist/atlas.json as stored: the research geometry (not the rounded drawing above), dates as
+# stored (raw, with "by", "c." and ranges, plus the earliest and latest day they allow), confidence, check status and the
+# citations. The data are CC0; quotations from other sources inside the text fields are not (README.txt). Checked by
+# app/tests/launch_checks.py (parses, headers, ids resolve, under 5 MB in all).
+import csv as _csv, io as _io
+OPEN = f'{OUT}/data/open'
+os.makedirs(OPEN, exist_ok=True)
+_ev_by = {}
+for _e in A['events'].values():
+    for _x in _e.get('segments', []) + _e.get('places', []):
+        _ev_by.setdefault(_x['id'] if isinstance(_x, dict) else _x, []).append(_e)
+def _od_link(xs, k='id'): return ';'.join(str((x.get(k) or '') if isinstance(x, dict) else (x if k == 'id' else '')) for x in xs or [])
+def _od_date(prefix, d):
+    d = d or {}
+    return {prefix: d.get('raw') or '', prefix + '_earliest': d.get('from') or '', prefix + '_latest': d.get('to') or '',
+            prefix + '_precision': d.get('precision') or ''}
+def _od_checked(k):
+    c = {}
+    for _e in _ev_by.get(k, []): c[_e.get('checked') or 'none'] = c.get(_e.get('checked') or 'none', 0) + 1
+    return '; '.join(f'{v} {w}' for w, v in sorted(c.items())) or 'no linked events'
+def _od_ids(xs): return ';'.join(xs or [])
+_lines = []
+for _k, _s in sorted(A['segments'].items()):
+    _p = {'id': _k, 'name': _s.get('line_name', ''), 'where': _s.get('where', ''), 'mode': _s.get('mode', ''),
+          'status': _s.get('status', ''), 'operators': _od_ids(_s.get('operators')), 'tracks': _s.get('tracks'),
+          **_od_date('tracks_from', _s.get('tracks_from')), 'scope': _s.get('scope', ''),
+          **_od_date('valid_from', _s.get('valid_from')), **_od_date('valid_to', _s.get('valid_to')),
+          'confidence': _s.get('confidence', ''), 'check_status': _s.get('basis') or '',
+          'linked_events_checked': _od_checked(_k), 'linked_events': _od_ids(sorted(_e['id'] for _e in _ev_by.get(_k, []))),
+          'summary': _s.get('summary', ''), 'sources': _s.get('sources_text', ''), 'sources_short': _s.get('basis_short', ''),
+          'geometry_source': _s.get('geometry_source', ''), 'notes': _s.get('notes', '')}
+    _lines.append({'type': 'Feature', 'id': _k, 'geometry': _s.get('geometry'), 'properties': _p})
+_places = []
+for _k, _s in sorted(A['places'].items()):
+    _p = {'id': _k, 'name': _s.get('name', ''), 'type': _s.get('type', ''), 'location_text': _s.get('location_text', ''),
+          'position_confidence': _s.get('position_confidence', ''),
+          **_od_date('valid_from', _s.get('valid_from')), **_od_date('valid_to', _s.get('valid_to')),
+          'dates_estimated': _od_ids(_s.get('date_estimated')), 'date_basis': _s.get('date_basis', ''),
+          'linked_events_checked': _od_checked(_k), 'linked_events': _od_ids(sorted(_e['id'] for _e in _ev_by.get(_k, []))),
+          'summary': _s.get('summary', ''), 'sources': _s.get('source_note', ''), 'sources_short': _s.get('basis_short', ''),
+          'footprint': (_s.get('footprint') or {}).get('coordinates') and {'type': 'Polygon', 'coordinates': [_s['footprint']['coordinates']]},
+          'footprint_source': (_s.get('footprint') or {}).get('source', '')}
+    _g = {'type': 'Point', 'coordinates': [_s['lon'], _s['lat']]} if _s.get('lat') is not None and _s.get('lon') is not None else None
+    _places.append({'type': 'Feature', 'id': _k, 'geometry': _g, 'properties': _p})
+for _f, _fs in (('lines.geojson', _lines), ('places.geojson', _places)):
+    json.dump({'type': 'FeatureCollection', 'name': _f[:-8], 'licence': 'CC0-1.0 (quotations from other sources excluded; README.txt)',
+               'features': _fs}, open(f'{OPEN}/{_f}', 'w'), ensure_ascii=False, separators=(',', ':'))
+def _od_csv(name, cols, rows):
+    with open(f'{OPEN}/{name}', 'w', newline='', encoding='utf-8') as fh:
+        w = _csv.DictWriter(fh, fieldnames=cols, lineterminator='\n'); w.writeheader()
+        for r in rows: w.writerow({c: ('' if r.get(c) is None else r.get(c)) for c in cols})
+_src = A['sources']
+EV_COLS = ['id', 'date', 'date_earliest', 'date_latest', 'date_precision', 'headline', 'verb', 'line_name', 'where', 'text',
+           'segments', 'segment_roles', 'places', 'place_roles', 'confidence', 'checked', 'checked_how', 'checked_on', 'source', 'source_title', 'cite', 'source_url']
+_od_csv('events.csv', EV_COLS, [{**{'id': _k}, **_od_date('date', _e.get('date')), 'headline': _e.get('headline', ''),
+          'verb': _e.get('verb', ''), 'line_name': _e.get('line_name', ''), 'where': _e.get('where', ''), 'text': _e.get('text', ''),
+          'segments': _od_link(_e.get('segments')), 'segment_roles': _od_link(_e.get('segments'), 'role'),
+          'places': _od_link(_e.get('places')), 'place_roles': _od_link(_e.get('places'), 'role'), 'confidence': _e.get('confidence', ''),
+          'checked': _e.get('checked', ''), 'checked_how': _e.get('checkedHow', ''), 'checked_on': _e.get('checkedOn', ''),
+          'source': _e.get('source', ''), 'source_title': (_src.get(_e.get('source') or '') or {}).get('title', ''),
+          'cite': _e.get('cite', ''), 'source_url': _e.get('source_url', '')} for _k, _e in sorted(A['events'].items())])
+RT_COLS = ['id', 'name', 'mode', 'operator', 'snapshot', 'snapshot_label', 'headway', 'segments', 'summary',
+           'source', 'page', 'source_url', 'notes']
+_od_csv('routes.csv', RT_COLS, [{'id': _k, 'name': _r.get('name', ''), 'mode': _r.get('mode', ''), 'operator': _r.get('operator', ''),
+          'snapshot': _r.get('snapshot', ''), 'snapshot_label': _r.get('snapshot_label', ''), 'headway': _r.get('headway', ''),
+          'segments': _od_ids([x['id'] for x in _r.get('segments', [])]),
+          'summary': _r.get('summary', ''), 'source': _r.get('source', ''), 'page': _r.get('page', ''),
+          'source_url': _r.get('source_url', ''), 'notes': _r.get('notes', '')} for _k, _r in sorted(A['routes'].items())])
+SRC_COLS = ['id', 'title', 'url', 'holder', 'type', 'rights', 'date_earliest', 'date_latest']
+_od_csv('sources.csv', SRC_COLS, [{'id': _k, 'title': _s.get('title', ''), 'url': _s.get('url', ''), 'holder': _s.get('holder', ''),
+          'type': _s.get('type', ''), 'rights': _s.get('rights', ''), 'date_earliest': (_s.get('date') or {}).get('from') or '',
+          'date_latest': (_s.get('date') or {}).get('to') or ''} for _k, _s in sorted(_src.items())])
+_site = ''
+try: _site = (os.environ.get('SITE_URL') or json.load(open('app/site.json')).get('SITE_URL') or '').strip()
+except Exception: pass
+open(f'{OPEN}/README.txt', 'w', encoding='utf-8').write(f"""Colorado Springs Passenger Rail Atlas, 1871-1971: open data
+{_site or '(the atlas site)'}
+
+These files are the atlas's own record, as the site uses it: {len(_lines)} track segments, {len(_places)} places,
+{len(A['events'])} dated events, {len(A['routes'])} routes as operated and the {len(_src)} catalogued sources they cite.
+They are generated by the build (scripts/build_app_data.py) from atlas/dist/atlas.json; the repository holds the inputs.
+
+LICENCE
+The data in these files are dedicated to the public domain under CC0 1.0
+(https://creativecommons.org/publicdomain/zero/1.0/). Quotations from other sources that appear inside text fields
+(marked with quotation marks, for example in "sources", "notes", "text" and "checked_how") are NOT covered by that
+dedication and belong to their owners. No images are included; each source's rights are in sources.csv. Credit is
+welcome but not required: "Colorado Springs Passenger Rail Atlas" and the link above.
+
+FILES
+lines.geojson   One LineString per track segment (WGS 84 longitude, latitude). This is the research geometry, traced
+                from the cited maps and street centrelines; the site draws a copy with corners rounded to a nominal
+                radius, which is not this file.
+places.geojson  One Point per place (depot, car barn, power house, loop and so on); geometry is null where no source
+                places it on the ground. "footprint" is a building outline (GeoJSON Polygon) where one was traced.
+events.csv      One row per dated event (openings, closings, changes), with its citation and check status.
+routes.csv      Routes as operated at a dated snapshot, each an ordered list of segment ids.
+sources.csv     The catalogued sources (title, address, holder, type, rights, date).
+
+IDS
+seg:...  segments (lines.geojson "id")      place:...  places        evt:...  events
+rt:...   routes                             src:...    sources       op:...   operators (named in the atlas only)
+Every id used in one file and listed in another resolves (lines and places name their linked events; events name
+their segments, places and source; routes name their segments).
+
+DATES (as stored, never smoothed)
+<field>            the date as the sources give it: "1903-10-01", "1890" (a year), "1890-06-22/1890-10" (a range),
+                   "by 1910-07-24" (no later than), "c.1935" (about); empty when not known
+<field>_earliest   the first day that date allows (ISO 8601), empty when not known
+<field>_latest     the last day it allows
+<field>_precision  day, month, year, range, by, circa or unknown
+Segments: valid_from, valid_to (in service), tracks_from (when the track count given in "tracks" began).
+Places: valid_from, valid_to. Events: date. Sources: date_earliest, date_latest only.
+
+CONFIDENCE AND CHECKS
+confidence             high, medium or low: how well the sources support the item (segments: the line's position and
+                       dates; events: the event and its date).
+checked (events)       page = read on the page image; ocr = quote found in the scanned text, not yet read on the page;
+                       secondary = rests on a secondary source only; unreachable = the source could not be reached;
+                       empty = not yet checked. checked_how and checked_on say how and when.
+check_status (lines)   the segment's own check note, where one is recorded.
+linked_events_checked  for lines and places: how many of the linked events have each check status ("3 page; 1 secondary").
+
+CITATIONS
+lines, places: "sources" (the full citation text), "sources_short" (the main sources in a few words),
+"geometry_source" (lines: what the geometry was traced from).
+events: "segments" and "places" (ids, ";"-separated) with "segment_roles" and "place_roles" in the same order (what
+the event does to each: opens, closes, mentions and so on); "source" (a src: id in sources.csv), "source_title", "cite" (page, date or passage) and "source_url".
+routes: "source", "page" and "source_url".
+
+Corrections are welcome as issues on the project's repository (the "Report a correction" link on any item in the atlas).
+""")
+_od_total = sum(os.path.getsize(f) for f in glob.glob(f'{OPEN}/*'))
+print(f'open data: {len(_lines)} lines, {len(_places)} places, {len(A["events"])} events, {len(A["routes"])} routes, '
+      f'{len(_src)} sources; {_od_total / 1e6:.2f} MB in {OPEN}')
+if _od_total > 5e6: raise SystemExit(f'open data: {_od_total / 1e6:.2f} MB, over the 5 MB limit (docs/GOAL-5.md A4)')

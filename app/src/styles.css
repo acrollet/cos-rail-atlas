@@ -315,3 +315,12 @@ a.corr:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .ev-corr,.sel-corr,.vp-corr{margin:2px 0}
 .about-lic{margin-top:14px!important;font-size:14px}
 @media(max-width:860px){a.corr{min-height:44px;line-height:44px}}
+/* "Cite this" (src/cite.tsx, GOAL-5 A4): a link-styled button beside "Report a correction"; the citation opens below it */
+.cite-b,.cite-copy{display:inline-block;min-height:24px;line-height:24px;padding:0 2px}
+.cite-box{display:block;margin:4px 0 6px;padding:6px 8px;border:1px solid rgba(35,31,28,.28);background:var(--stock-hi);color:var(--ink)}
+.cite-t{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+.cite-said{margin-left:6px;color:var(--ink-2)}
+@media(max-width:860px){.cite-b,.cite-copy{min-height:44px;line-height:44px}}
+/* open data (About and the timeline's footer, GOAL-5 A4) */
+.open-data ul{margin:4px 0 0;padding-left:18px}
+.open-data li{margin:2px 0}

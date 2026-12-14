@@ -147,3 +147,10 @@
 .tl-ov.has-lines .tl-hist,.tl-ov.has-lines .tl-axis{margin-left:var(--tl-label)}
 .tl-lines ul{position:relative}
 .tl-lines-brush{position:absolute;top:0;bottom:0;background:rgba(158,28,36,.09);border-left:2px solid var(--red);border-right:2px solid var(--red);pointer-events:none}
+
+/* the footer at the end of the list (GOAL-5 A4): open-data downloads and the About link */
+.tl-foot{margin-top:40px;padding-top:12px;border-top:3px solid var(--ink)}
+.tl-foot h2{font:400 26px/1 var(--gothic);letter-spacing:.03em;text-transform:uppercase;margin:0 0 6px}
+.tl-foot li a{display:inline-block;min-height:24px;line-height:24px}
+.tl-foot button.lnk{display:inline-block;min-height:24px;line-height:24px}
+@media(max-width:860px){.tl-foot li a,.tl-foot button.lnk{min-height:44px;line-height:44px}}

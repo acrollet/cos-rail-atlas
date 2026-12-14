@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CORRECTIONS_URL, CorrectionLink, siteBase } from '../correction';
+import { OpenDataLine } from '../opendata';
 
 /* "About and disclaimer" (owner request 2026-12-13 20:52): a control in the header of every view opens this dialog;
  * the link #about opens it too. The text is the owner's, verbatim (the "Free to reuse" licence paragraph was added at the owner's request, 2026-12-13, and worded after the served-media rights audit, 2026-12-14); each paragraph's first sentence is set as its heading.
@@ -75,6 +76,7 @@ export function AboutHost() {
         <h3>Free to reuse.</h3>
         <p>The atlas data, including its lines, dates, places and event summaries, is dedicated to the public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>), as are the 3D model definitions; quotations from other sources in the data are not part of that dedication. The research notes behind it and the images made for this project are licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. The project's own code is MIT-licensed; third-party code and fonts keep their own licences, listed below. The historical maps, photographs and clippings shown here are in the public domain in the United States. Quotations from copyrighted sources belong to their owners.</p>
         <p className="about-lic" id="about-lic">Licences: <a href={REPO + '#licences'} target="_blank" rel="noopener">this project's licences</a> · <a href="licenses/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">third-party notices</a> (all texts in one file): fonts League Gothic (<a href="licenses/OFL-League-Gothic.txt" target="_blank" rel="noopener">SIL OFL 1.1</a>) and News Cycle (<a href="licenses/OFL-News-Cycle.txt" target="_blank" rel="noopener">SIL OFL 1.1</a>); <a href="licenses/React-LICENSE.txt" target="_blank" rel="noopener">React</a> and <a href="licenses/three.js-LICENSE.txt" target="_blank" rel="noopener">three.js</a> (MIT); <a href="licenses/MapLibre-GL-LICENSE.txt" target="_blank" rel="noopener">MapLibre GL</a> (BSD-3-Clause); <a href="licenses/Leaflet-LICENSE.txt" target="_blank" rel="noopener">Leaflet</a> (BSD-2-Clause).</p>
+        <OpenDataLine />
         <p className="about-corr">Found a mistake? Corrections are welcome as GitHub issues; please point to a source, ideally with its date and page. <CorrectionLink item={{ id: 'about', name: 'Colorado Springs Passenger Rail Atlas', link: siteBase() + '#about' }} /></p>
         <button type="button" className="b about-close" onClick={close}>Close</button>
       </div>

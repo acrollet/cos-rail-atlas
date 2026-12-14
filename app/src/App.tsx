@@ -6,7 +6,11 @@ import { MapView, legacyHash, nearestTopo, topoEdition, type Base, type MapPos }
 /** Decade cells of the punch strip (the timeline), 1871 to 1971. */
 const DECADES = [1870, 1880, 1890, 1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970];
 import { Panel, type Tab } from './panel/Panel';
-const ModelViewer = lazy(() => import('./models/ModelViewer').then(m => ({ default: m.ModelViewer })));
+/** A code-split chunk, tried again after a failed load (a dropped connection, or a reload while it loads, seen in WebKit:
+ *  "Importing a module script failed"); without this a failed chunk stops the whole view (GOAL-5 A3). */
+const retryImport = <T,>(get: () => Promise<T>, tries = 2, wait = 800): Promise<T> =>
+  get().catch(e => (tries > 0 ? new Promise<T>((ok, no) => window.setTimeout(() => retryImport(get, tries - 1, wait * 2).then(ok, no), wait)) : Promise.reject(e)));
+const ModelViewer = lazy(() => retryImport(() => import('./models/ModelViewer')).then(m => ({ default: m.ModelViewer })));
 import { readHash, writeHash, setHash, pushHash, cancelHash, type ViewName } from './hash';
 import { rideSteps, distM } from './data/geo';
 import type { Here } from './panel/RideField';
@@ -17,7 +21,7 @@ import type { DayKit } from './data/dayKit';
 // ---- full timeline (view=timeline) ----
 import type { TlLink } from './hash';
 import './timeline/nav.css';
-const Timeline = lazy(() => import('./timeline/Timeline').then(m => ({ default: m.Timeline })));
+const Timeline = lazy(() => retryImport(() => import('./timeline/Timeline')).then(m => ({ default: m.Timeline })));
 const TL0: TlLink = { q: '', from: null, to: null, f: '', id: null };
 // ---- end full timeline ----
 import { AboutButton, AboutHost, linkAsksAbout } from './about/About';
@@ -202,9 +206,8 @@ export function App() {
   const [kit, setKit] = useState<DayKit | null>(null);
   useEffect(() => {
     if (tab !== 'day' || kit) return;
-    // a failed chunk load (a dropped connection, or a reload while it loads; seen in WebKit) is tried once more
-    const get = () => import('./data/dayKit');
-    get().then(setKit).catch(() => window.setTimeout(() => { get().then(setKit).catch(() => { /* the panel keeps saying it is loading */ }); }, 1000));
+    // a failed chunk load (a dropped connection, or a reload while it loads; seen in WebKit) is tried again (retryImport)
+    retryImport(() => import('./data/dayKit')).then(setKit).catch(() => { /* the panel keeps saying it is loading */ });
   }, [tab, kit]);
   const dayScene = useMemo(() => (kit && view && day && tab === 'day' && !sel ? kit.buildScene(view, t, day, view.dayParams) : null), [kit, view, t, day, tab, sel]);
   const [follow, setFollow] = useState<string | null>(null);
@@ -332,6 +335,21 @@ export function App() {
     const n = rideSteps(view, rideRoute).length;
     if (n && rideStep > n - 1) setRideStep(n - 1);
   }, [view, rideRoute, rideStep]);
+  // GOAL-5 A5: a document title per view (the browser tab, history and screen readers name the view and the date)
+  useEffect(() => {
+    if (!view) return;
+    const when = `${MO[t % 12]} ${yearOf(t)}`;
+    const named = sel ? (view.segs[sel]?.name ?? view.places[sel]?.name ?? view.routes[sel]?.name ?? null) : null;
+    const part = tlOpen ? 'Timeline, 1871–1971'
+      : named ? `${named}, ${when}`
+      : tab === 'data' ? `Data and charts, ${yearOf(t)}`
+      : tab === 'routes' ? `Routes as operated, ${when}`
+      : tab === 'ride' ? 'Ride the line' + (rideRoute && view.routes[rideRoute] ? `: ${view.routes[rideRoute].name}` : '')
+      : tab === 'field' ? 'What ran here'
+      : tab === 'day' ? `A day at the depot, ${when}`
+      : `Map, ${when}`;
+    document.title = `${part} · Colorado Springs Passenger Rail Atlas`;
+  }, [view, t, sel, tab, tlOpen, rideRoute]);
   if (err) return <p className="meta" style={{ padding: 20 }}>Could not load the atlas data: {err}</p>;
   if (!view) return <p className="meta" style={{ padding: 20 }}>Loading the atlas…</p>;
 

@@ -1,6 +1,7 @@
 """Parity checks for the full timeline (view=timeline), run from tests/parity.py: run(b, base, port, atlas, check, errors).
 Search (Broadmoor, Canon/Cañon, typed years), filters and the histogram, the brush by keyboard, thin stretches, deep links,
 Show on the map, the phone layout, the hash writes while typing, and no outside requests."""
+from nav import open_at   # GOAL-5 A3: a full load without reload() (tests/nav.py)
 import re, unicodedata, json
 
 HC = "window.__hc = []; for (const k of ['replaceState', 'pushState']) { const f = history[k].bind(history); history[k] = (...a) => { window.__hc.push(performance.now()); return f(...a); }; }"
@@ -185,7 +186,7 @@ def run_about(b, base, port, check, errors, models_on=True):
         if h is None:
             x.goto(base + '#date=1907-07-01&view=map'); x.wait_for_selector('#side h2')
             mid = x.evaluate("() => fetch('data/models.json').then(r => r.json()).then(j => (j.models || [])[0]?.id)")
-            x.goto(base + f'#date=1907-07-01&view=model&model={mid}'); x.reload(); x.wait_for_selector('.modal .about-b', timeout=30000)
+            open_at(x, base + f'#date=1907-07-01&view=model&model={mid}'); x.wait_for_selector('.modal .about-b', timeout=30000)
         else:
             x.goto(base + h); x.wait_for_selector('#side h2, #tl .tl-year, #tl .tl-thin', timeout=30000)
         x.wait_for_timeout(600)
@@ -208,7 +209,7 @@ def run_about(b, base, port, check, errors, models_on=True):
     ok1 = x.evaluate("() => document.activeElement.closest('[role=dialog]') !== null")
     x.keyboard.press('Escape'); x.wait_for_timeout(300)
     ok2 = x.evaluate("() => !document.querySelector('[aria-labelledby=about-h]') && document.activeElement.classList.contains('about-b')")
-    x.goto(base + '#date=1903-10-01&view=timeline&q=Manitou&about'); x.reload(); x.wait_for_selector('[role=dialog][aria-labelledby=about-h]', timeout=30000)
+    open_at(x, base + '#date=1903-10-01&view=timeline&q=Manitou&about'); x.wait_for_selector('[role=dialog][aria-labelledby=about-h]', timeout=30000)
     x.wait_for_selector('#tl-q', timeout=30000)
     ok3 = x.evaluate("() => !!document.getElementById('tl') && document.getElementById('tl-q').value === 'Manitou'"); x.close()
     check('ABOUT: the link #about opens the dialog (alone, or with a view: #…&view=timeline&about); Escape returns focus to the About control', ok1 and ok2 and ok3, f'{ok1} {ok2} {ok3}')
@@ -227,7 +228,7 @@ def run_models_off(b, base, port, check, errors):
     x.goto(base + '#date=1910-07-01&view=model&model=csi-power-house-1902&sel=place:csi-power-house-1902'); x.wait_for_selector('#side h2', timeout=30000); x.wait_for_timeout(2500)
     st = x.evaluate("""() => [location.hash, !!document.querySelector('.modal'), document.getElementById('yr').textContent, document.querySelector('#side').innerText.includes('View 3D reconstruction'),
         [...document.querySelectorAll('button')].filter(b => /3D models|^3D$/.test(b.textContent.trim())).length, window.__hc.length]""")
-    x.goto(base + '#date=1910-07-01&view=data'); x.reload(); x.wait_for_selector('.roster', timeout=30000); x.wait_for_timeout(300)
+    open_at(x, base + '#date=1910-07-01&view=data'); x.wait_for_selector('.roster', timeout=30000); x.wait_for_timeout(300)
     roster3d = x.evaluate("() => document.querySelectorAll('.roster button').length")
     chunk = [u for u in reqs if 'ModelViewer' in u or '/three' in u.lower()]
     x.close()
@@ -283,7 +284,7 @@ def run_selection(b, base, port, check, errors):
                       and not s2['selH'] and s2['tabs'] and 'sel=' not in s2['hash'] and ('view=map' in s2['hash'] or 'view=' not in s2['hash']) and (how == 'history' or s2['focus'] == 'tab-events'))
                 if not ok: out.append(f'{lbl} {how}: {s1} -> {s2}')
         # from the Routes tab: the back button names Routes and returns there
-        x.goto(base + '#date=1925-06-01&view=routes'); x.reload(); x.wait_for_selector('#side [role=tablist]', timeout=30000); x.wait_for_timeout(1200)
+        open_at(x, base + '#date=1925-06-01&view=routes'); x.wait_for_selector('#side [role=tablist]', timeout=30000); x.wait_for_timeout(1200)
         if dev == 'phone': x.click('#sheet-handle'); x.wait_for_timeout(400)
         picked = x.evaluate("() => { const b = document.querySelector('#tabpanel [data-route] button.lnk, #tabpanel button.lnk'); if (b) b.click(); return b ? b.textContent : null; }")
         x.wait_for_timeout(900); s1 = x.evaluate(STATE); x.click('#back'); x.wait_for_timeout(900); s2 = x.evaluate(STATE)

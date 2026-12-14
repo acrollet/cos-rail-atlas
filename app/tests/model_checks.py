@@ -7,6 +7,7 @@ no console error, no policy violation and no request to another host; the proven
 table behind a closed disclosure; the scale figure and bar are described; "Show what is assumed" changes the picture;
 the arrow keys turn the view, Home resets it, the camera never goes below the ground and zoom stays within its limits;
 with reduced motion the view renders only on demand (no frames while idle). Saves one screenshot per model."""
+from nav import open_at   # GOAL-5 A3: a full load without reload() (tests/nav.py)
 import sys, os, json, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
 
@@ -47,7 +48,7 @@ with sync_playwright() as p:
         pg.on('console', lambda msg: errs.append(msg.text) if msg.type == 'error' else None)
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('request', lambda r: foreign.append(r.url) if not r.url.startswith(f'http://127.0.0.1:{port}') and not r.url.startswith('blob:') and not r.url.startswith('data:') else None)
-        pg.goto(base + f'#date=1907-07-01&view=model&model={mid}'); pg.reload()
+        open_at(pg, base + f'#date=1907-07-01&view=model&model={mid}')
         pg.wait_for_selector('.model-canvas[data-ready="1"]', timeout=60000); pg.wait_for_selector('.model-prose', timeout=20000); pg.wait_for_timeout(1200)
         px = centre_px(pg)
         bg = (243, 220, 205)
@@ -87,7 +88,7 @@ with sync_playwright() as p:
         ctx.close()
     # reduced motion: the view renders on demand, so no frames are drawn while idle
     ctx = b.new_context(viewport={'width': 1280, 'height': 800}, reduced_motion='reduce'); pg = ctx.new_page()
-    pg.goto(base + f'#date=1907-07-01&view=model&model={models[0]["id"]}'); pg.reload()
+    open_at(pg, base + f'#date=1907-07-01&view=model&model={models[0]["id"]}')
     pg.wait_for_selector('.model-canvas[data-ready="1"]', timeout=60000); pg.wait_for_timeout(800)
     f0 = pg.evaluate("() => +document.querySelector('.model-canvas').dataset.frames"); pg.wait_for_timeout(1500)
     f1 = pg.evaluate("() => +document.querySelector('.model-canvas').dataset.frames")

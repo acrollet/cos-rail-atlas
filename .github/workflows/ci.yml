@@ -1,0 +1,90 @@
+# Continuous integration (docs/GOAL-5.md A2): on every push and pull request.
+# Job "build-and-test": the Python pipeline (scripts/rebuild.sh --no-app) in a project venv from requirements.txt, the
+# public-media guard over every tracked file, then the app's cloud test suite (app/tests/run_all.sh: build, types,
+# parity on Chromium with SwiftShader WebGL, WebKit, axe, Leaflet smoke).
+# Job "withheld-guard": fails if a file withheld at the 2026-12-14 history rewrite, or a removed search snippet, reappears
+# anywhere in the tree or in history (scripts/check_withheld.py).
+# A checkout has no media/local (git-ignored, never published): rebuild.sh's steps read only committed files, and
+# scripts/audit.py counts the media/local files it cannot see in a note instead of failing (said in its report).
+# No deploy step and no secrets: deploying stays with the owner (scripts/deploy.sh).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Python venv from requirements.txt
+        run: |
+          # run_all.sh writes its per-suite logs under $TMPDIR; kept as an artifact below
+          mkdir -p "$RUNNER_TEMP/ci-tmp" && echo "TMPDIR=$RUNNER_TEMP/ci-tmp" >> "$GITHUB_ENV"
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Rebuild the data (no media/local in a checkout)
+        run: |
+          if [ -e media/local ]; then echo "unexpected: media/local exists in a CI checkout"; exit 1; fi
+          echo "media/local is absent here, as in any clean checkout; the audit counts those files in a note"
+          sh scripts/rebuild.sh --no-app
+
+      - name: Public-domain media guard (every tracked file)
+        run: python3 scripts/check_public_media.py --all
+
+      - name: Browsers for the app tests (Chromium, WebKit)
+        run: playwright install --with-deps chromium webkit
+
+      - name: App tests (app/tests/run_all.sh)
+        working-directory: app
+        run: bash tests/run_all.sh
+
+      - name: Keep the test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs
+          path: ${{ runner.temp }}/ci-tmp/**/*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  withheld-guard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: No withheld file or removed snippet in the tree or history
+        run: python3 scripts/check_withheld.py --history

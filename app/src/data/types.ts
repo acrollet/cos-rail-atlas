@@ -197,7 +197,9 @@ export interface Layers {
     sheets?: number[];
     /** [west, south, east, north] of the part of the box no sheet of this edition covers (blank on the map), or null */
     uncovered?: [number, number, number, number] | null }[];
-  sanborn: { id: string; bounds: [[number, number], [number, number]]; url: string }[];
+  sanborn: { id: string; bounds: [[number, number], [number, number]]; url: string;
+    /** GOAL-5 C2: the sheet's coverage outline, [lon, lat] points (drawn when the Sanborn base is on), and its fit in metres */
+    outline?: [number, number][] | null; rms_m?: number | null; max_m?: number | null }[];
   /** [[west, south], [east, north]]: the area every topo edition covers; the map is limited to it (owner request 2026-12-13) */
   box?: [[number, number], [number, number]];
   /** per topo edition, the sides of the box its quads do not reach (empty when covered) */

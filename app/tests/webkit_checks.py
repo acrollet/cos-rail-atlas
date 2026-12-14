@@ -22,6 +22,9 @@ fails = [l[5:] for l in out.splitlines() if l.startswith('FAIL ')]
 passes = sum(1 for l in out.splitlines() if l.startswith('PASS '))
 listed = [f for f in fails if any(f.startswith(k) for k in KNOWN)]
 new = [f for f in fails if f not in listed]
+# retries taken by the tests' own fallbacks, and the page-error line, so a run that passed by retrying shows it (GOAL-5 A3)
+for l in out.splitlines():
+    if l.startswith('NOTE ') or 'no page errors' in l: print(l[:300])
 for f in listed: print('KNOWN', f[:160], '--', next(v for k, v in KNOWN.items() if f.startswith(k)))
 for f in new: print('FAIL', f[:300])
 print(f'WebKit: {passes} passed, {len(listed)} known failures listed, {len(new)} other failures')

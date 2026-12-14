@@ -28,5 +28,17 @@ OGU="$(grep -o '<meta property="og:url" content="[^"]*"' "$D/index.html" | sed '
 case "$OGI" in https://*/preview-card.jpg) ;; *) echo "og:image is not an absolute URL to preview-card.jpg: '$OGI' (set SITE_URL in app/site.json)"; exit 1;; esac
 case "$OGU" in https://*) ;; *) echo "og:url is not absolute: '$OGU' (set SITE_URL in app/site.json)"; exit 1;; esac
 echo "preview tags ok: $OGI"
+# site basics (GOAL-5 A5) and the open-data downloads (A4) must be in the build
+for f in 404.html robots.txt sitemap.xml data/open/README.txt data/open/lines.geojson data/open/places.geojson \
+         data/open/events.csv data/open/routes.csv data/open/sources.csv; do
+  [ -s "$D/$f" ] || { echo "$f missing from the build"; exit 1; }
+done
+grep -q "<loc>$OGU</loc>" "$D/sitemap.xml" || { echo "sitemap.xml does not list $OGU"; exit 1; }
+grep -q "<link rel=\"canonical\" href=\"$OGU\">" "$D/index.html" || { echo "index.html has no canonical link to $OGU"; exit 1; }
+if grep -l 'claude:search' "$D"/*.html >/dev/null 2>&1; then echo "a page still carries the claude:search meta"; exit 1; fi
+echo "site basics ok: 404.html, robots.txt, sitemap.xml, canonical link, open data"
 [ "$1" = "--dry-run" ] && { echo "dry run: not deploying"; exit 0; }
-cd "$WT/app" && npx -y wrangler@4 deploy --message "$REV"
+( cd "$WT/app" && npx -y wrangler@4 deploy --message "$REV" )
+# then check the live site against this build, byte for byte (docs/HOW-TO-RUN.md section 9; GOAL-5 A6)
+sleep 10
+sh "$ROOT/scripts/check_live.sh" "$OGU" --dist "$D" || { echo "deployed $REV, but the live check found problems (above)"; exit 1; }

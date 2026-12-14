@@ -8,6 +8,10 @@ ROOT = Path(__file__).resolve().parent.parent; os.chdir(ROOT)
 sys.path.insert(0, str(ROOT / 'scripts'))
 from fetch_assets import COMMIT_BASES
 HASH = '--hash' in sys.argv
+# A clean checkout (CI, scripts/deploy.sh's worktree) has no media/local: it is git-ignored and never published. There a
+# missing media/local file is expected; it is counted in a note instead of failing the audit. Any other error still fails.
+NO_LOCAL = not os.path.isdir('media/local')
+local_missing = []
 M = [json.loads(l) for l in open('assets/manifest.jsonl')]
 err, warn, info = [], [], []
 ids = collections.Counter(r['asset_id'] for r in M)
@@ -29,7 +33,10 @@ for r in M:
         status['failed' if r.get('error') else 'pending'] += 1
         (warn if r.get('error') else info).append(f'not downloaded: {a} ({(r.get("error") or "pending")[:60]})'); continue
     status['downloaded'] += 1
-    if not lp or not os.path.exists(lp): err.append(f'missing file for {a}: {lp}'); continue
+    if not lp or not os.path.exists(lp):
+        if NO_LOCAL and lp and lp.startswith('media/local/'): local_missing.append(a)
+        else: err.append(f'missing file for {a}: {lp}')
+        continue
     seen_paths.add(lp)
     if mp:
         seen_paths.add(mp)
@@ -70,6 +77,9 @@ if nosrc:
     pg = [r for r in nosrc if (r.get('source_page_or_table') or '').strip()]
     info.append(f'the {len(nosrc)} data values without source_url: {len(pg)} cite a printed page instead (no URL exists for a book page, '
                 f'e.g. Cafky & Haney 1983 read on the owner\'s photographs); {len(nosrc) - len(pg)} cite nothing')
+if local_missing:
+    info.append(f'media/local is absent (a clean checkout): {len(local_missing)} downloaded assets kept only under media/local '
+                f'were not checked; run the audit in the working copy that has media/local to check them')
 public_bytes = sum(os.path.getsize(p) for p in glob.glob('media/public/**/*', recursive=True) if os.path.isfile(p))
 rep = ['# Collection audit', '', f'- assets in manifest: {len(M)} ({dict(status)})',
        f'- public media: {public_bytes/1e6:.0f} MB', f'- catalog records: {sum(cat_ids.values())}', f'- data values: {len(rows)}',

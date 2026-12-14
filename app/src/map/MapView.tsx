@@ -95,6 +95,17 @@ export function nearestTopo(view: View, t: number) {
   const y = yearOf(t);
   return view.layers.topo.reduce((a, b) => (Math.abs(b.year - y) < Math.abs(a.year - y) ? b : a), view.layers.topo[0]);
 }
+/** GOAL-5 C2: the Sanborn sheets on screen and how closely they are placed, for the credit:
+ *  "Sanborn 1907 sheets 61, 63, 99 (outlined), placed to within about 5 m (RMS 3.7–4.7 m)." */
+export function sanbornCredit(view: View): { short: string; long: string } | null {
+  const S = view.layers.sanborn;
+  if (!S.length) return null;
+  const nums = S.map(o => String(Number((/(\d+)$/.exec(o.id) ?? ['', o.id])[1]) || o.id)).join(', ');
+  const r = S.map(o => o.rms_m).filter((x): x is number => typeof x === 'number');
+  const fit = r.length === S.length ? `, placed to within about ${Math.ceil(Math.max(...r))} m (RMS ${Math.min(...r).toFixed(1)}–${Math.max(...r).toFixed(1)} m)` : '';
+  const short = `Sanborn 1907 sheets ${nums}`;
+  return { short, long: `${short} (outlined)${fit}.` };
+}
 const MO3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** The topo edition's name for readers: "1909", or "1893–94" where a later sheet fills part of it (third visual review, A3). */
 export function topoEdition(o: { year: number; sheets?: number[] }): string {
@@ -190,6 +201,9 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           places: { type: 'geojson', data: { type: 'FeatureCollection', features: placeFeatures } },
           photos: { type: 'geojson', data: { type: 'FeatureCollection', features: photoFeatures } },
           footprints: { type: 'geojson', data: { type: 'FeatureCollection', features: footprints } },
+          // GOAL-5 C2: what each georeferenced Sanborn sheet covers, outlined when the Sanborn base is on
+          'sanborn-outline': { type: 'geojson', data: { type: 'FeatureCollection', features: view.layers.sanborn.filter(o => o.outline && o.outline.length > 2)
+            .map(o => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [[...o.outline!, o.outline![0]]] }, properties: { id: o.id } })) } },
           routes: { type: 'geojson', data: { type: 'FeatureCollection', features: routeFeatures } },
           ends: { type: 'geojson', data: { type: 'FeatureCollection', features: endFeatures } },
           here: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
@@ -202,6 +216,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           // (section-line roads, highways, unplatted land) are drawn in every year, fainter and dashed
           { id: 'roads-undated', type: 'line', source: 'roads', filter: ['!', ['has', 'y']], paint: { 'line-color': '#e0ac98', 'line-width': 1, 'line-dasharray': [3, 2] } },
           { id: 'roads', type: 'line', source: 'roads', filter: ['has', 'y'], paint: { 'line-color': '#cf9883', 'line-width': 1 } },
+          { id: 'sanborn-outline', type: 'line', source: 'sanborn-outline', layout: { visibility: 'none' }, paint: { 'line-color': '#231f1c', 'line-width': 1, 'line-opacity': 0.8 } },
           { id: 'footprints', type: 'fill', source: 'footprints', paint: { 'fill-color': ['case', ['to-boolean', ['get', 'place']], '#8a7c64', '#b5543c'], 'fill-opacity': 0.55, 'fill-outline-color': '#22201c' } },
           // modelled buildings stand up when the map is tilted (right-drag or the compass button): brown where the
           // height comes from a cited source, grey where it is assumed
@@ -393,9 +408,10 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       const topo = view.layers.topo.length ? nearestTopo(view, t) : null;
       for (const o of view.layers.topo) showOverlay(m, o, base === 'topo' && topo?.id === o.id);
       for (const o of view.layers.sanborn) showOverlay(m, o, base === 'sanborn');
+      m.setLayoutProperty('sanborn-outline', 'visibility', base === 'sanborn' ? 'visible' : 'none');
       // the credit names the topo edition on screen and the date the lines are drawn for (third visual review, A3)
       const ac = attrib.current as unknown as { options: { customAttribution?: string }; _updateAttributions?: () => void } | null;
-      const tc = base === 'topo' ? topoCredit(view, t) : null;
+      const tc = base === 'topo' ? topoCredit(view, t) : base === 'sanborn' ? sanbornCredit(view) : null;
       if (ac) { const want = tc ? `${tc.long} ${CREDIT}` : CREDIT; if (ac.options.customAttribution !== want) { ac.options.customAttribution = want; ac._updateAttributions?.(); } }
       m.setPaintProperty('roads', 'line-opacity', base === 'topo' ? 0.3 : 1);   // modern streets fade over the old topo
       m.setPaintProperty('roads-undated', 'line-opacity', base === 'topo' ? 0.3 : 1);
@@ -765,7 +781,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
   }, [base, view]);
 
   return (
-    <div ref={div} id="map" role="region" aria-label="Map of rail lines for the chosen date. When the map has focus, arrow keys pan and plus and minus zoom; lines and places are also listed in the panel.">
+    <div ref={div} id="map" role="main" aria-label="Map of rail lines for the chosen date. When the map has focus, arrow keys pan and plus and minus zoom; lines and places are also listed in the panel.">
       {children}
       <MapStack view={view} t={t} base={base} westGap={westGap} notes={notes} legend={legend} />
       {failed && (

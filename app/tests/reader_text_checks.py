@@ -1,6 +1,7 @@
 """GOAL-4 A1-A3: reader text carries no research bookkeeping; every segment, place and route has a short summary shown
 first, with the research notes behind "How this was drawn"; every event has a headline. Called from tests/parity.py.
 The deny-list matches RESEARCH_RE in src/data/derive.ts, plus a few phrases found in worker notes."""
+from nav import open_at   # GOAL-5 A3: a full load without reload() (tests/nav.py)
 import re, random
 READER_DENY = re.compile(r"verification 20\d\d|page-checked|checked 20\d\d|\bpass ?\d\b|\bOCR\b|IMG_\d+|\b[\w.-]+\.(?:csv|py|jpe?g|png|json|geojson|md)\b"
                          r"|scripts/|traced 20\d\d|202[5-9]-\d\d-\d\d|theme[- ]mining|duplicate row|in this batch|phase-?[12]\b|worker note|\bloops pass\b|catalogue record|this pass\b|leaf n\d"
@@ -29,7 +30,7 @@ def run(b, base, atlas, check, errors):
 
     x = b.new_page(viewport={'width': 1440, 'height': 900}); x.on('pageerror', lambda e: errors.append('reader text: ' + str(e)))
     # A1: every rendered event item, on the full timeline (all stretches unfolded)
-    x.goto(base + '#view=timeline'); x.reload(); x.wait_for_selector('.tl-item')
+    open_at(x, base + '#view=timeline'); x.wait_for_selector('.tl-item')
     for _ in range(40):
         bt = x.locator('.tl-thin button.tl-btn', has_text='Show the')
         if not bt.count(): break
@@ -45,7 +46,7 @@ def run(b, base, atlas, check, errors):
     yrs = sorted({int((e['date'].get('from') or e['date'].get('to'))[:4]) for e in E.values() if (e['date'].get('from') or e['date'].get('to'))})
     seen, bad_ev = 0, []
     for y in yrs:
-        x.goto(base + f'#date={y}-07-01&view=events'); x.reload(); x.wait_for_selector('#tabpanel h3')
+        open_at(x, base + f'#date={y}-07-01&view=events'); x.wait_for_selector('#tabpanel h3')
         for i, t in x.evaluate(JS_TEXT, '#tabpanel .ev'):
             seen += 1
             if hits(t): bad_ev.append((i, hits(t)))
@@ -56,7 +57,7 @@ def run(b, base, atlas, check, errors):
     segs = rnd.sample(sorted(S), min(40, len(S))); pls = rnd.sample(sorted(P), min(20, len(P)))
     bad_p, no_sum, not_first, no_rn = [], [], [], []
     for k in segs + pls + sorted(Rt):
-        x.goto(base + f'#view=map&sel={k}'); x.reload()
+        open_at(x, base + f'#view=map&sel={k}')
         try: x.wait_for_selector('#sel-h', timeout=15000)
         except Exception: no_sum.append(k); continue
         t = x.evaluate("""() => { const c = document.querySelector('#tabpanel').cloneNode(true);
@@ -85,7 +86,7 @@ def run_more(b, base, atlas, check, errors):
             try: x.wait_for_selector(sel, state='attached', timeout=45000); return x
             except Exception:
                 if k: x.close(); return None
-                x.reload()
+                print(f'NOTE retry: {h} did not show {sel} in 45 s; loading it once more'); open_at(x, base + h)
     for vp in ({'width': 1440, 'height': 900}, {'width': 390, 'height': 844}):
         for h in ('#date=1909-12-01&view=day&t=0800', '#date=1939-11-01&view=day&t=1430', '#date=1903-07-01&view=day&t=1200'):
             x = fresh(h, vp, '#day-known-h')
@@ -106,7 +107,7 @@ def run_more(b, base, atlas, check, errors):
           not bad and nb == 4, f'bad {bad[:4]}')
     # the simpler map: every year's events, and a sample of segment and place panels
     lf = []
-    x.goto(base.replace('index.html', '') + 'atlas-leaflet.html#y=1907&m=7'); x.reload(); x.wait_for_timeout(1500)
+    open_at(x, base.replace('index.html', '') + 'atlas-leaflet.html#y=1907&m=7'); x.wait_for_timeout(1500)
     for y in range(1871, 1972):
         t = x.evaluate(f"() => {{ t = {y} * 12 + 6; sel = null; draw(); const c = document.querySelector('#side').cloneNode(true); c.querySelectorAll('details.rn').forEach(d => d.remove()); return c.textContent; }}")
         if hits(t): lf.append((y, hits(t)))

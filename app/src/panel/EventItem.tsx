@@ -5,6 +5,7 @@ const plain: Mark = s => s;
 import type { View } from '../data/load';
 import { rightsShort, type EventView } from '../data/derive';
 import { CorrectionLink, deepLink, monthParam } from '../correction';
+import { CiteThis } from '../cite';
 
 /* One event item for every list of events (Events tab, evidence panel, Ride): owner feedback 2026-12-13.
  * Date set apart and read as words; a plain headline with the subject first; a small type tag in words; "Where:" on one
@@ -114,7 +115,7 @@ export function EventItem({ e, view, sel, onLink, cut, as = 'div', mark = plain,
         Source: {e.url ? <a href={e.url} target="_blank" rel="noopener">{e.cite || e.url}</a> : e.cite || 'not recorded'}
         {' · '}<span className="ev-check" data-checked={e.checked || 'none'}>{checkWords(e)}</span>{' · '}confidence {e.confidence}
       </div>
-      <div className="meta ev-corr"><CorrectionLink item={eventCorrection(e)} /></div>
+      <div className="meta ev-corr"><CorrectionLink item={eventCorrection(e)} />{' · '}<CiteThis item={{ ...eventCorrection(e), kind: 'event' }} /></div>
       {(e.checkedHow || e.checkedOn || e.researchNote) && (
         <ResearchNotes label="How this was checked" className="ev-rn">
           {checkDetail(e) && <p className="meta">Check: {checkDetail(e)}</p>}

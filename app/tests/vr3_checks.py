@@ -4,6 +4,7 @@ Findings: media/local/work/vr3/A/findings.md (A1-A18) and media/local/work/vr3/B
 items decided by the overnight run are listed in docs/VISUAL-REVIEW.md, "Third review (2026-12-14)".
 Run from tests/parity.py (run(b, base, atlas, check, errors)) or alone: python3 tests/vr3_checks.py dist
 """
+from nav import open_at   # GOAL-5 A3: a full load without reload() (tests/nav.py)
 import json, os, re, sys
 
 D = {'width': 1440, 'height': 900}
@@ -26,7 +27,7 @@ def run(b, base, atlas, check, errors):
                 break
             except Exception:
                 if k: raise
-                x.reload()
+                print(f'NOTE retry: {h} did not show {wait} in 45 s; loading it once more'); open_at(x, base + h)
         return x
 
     # ---- data (B2): a span of years written "1890-1898" is a range in the bundle ----
@@ -202,7 +203,7 @@ def run(b, base, atlas, check, errors):
     x.close()
     x = page('#date=1900-07-01&view=map&sel=seg:west-1', wait='#sel-h')
     w1 = [x.inner_text('#tabpanel .meta >> nth=1'), x.inner_text('#sel-where') if x.locator('#sel-where').count() else '']
-    x.goto(base + '#date=1900-07-01&view=map&sel=seg:west-1b'); x.reload(); x.wait_for_selector('#sel-where'); w2 = x.inner_text('#sel-where')
+    open_at(x, base + '#date=1900-07-01&view=map&sel=seg:west-1b'); x.wait_for_selector('#sel-where'); w2 = x.inner_text('#sel-where')
     x.close()
     check('VR3-D1 B16: an estimated place date reads "between ... and ..." (no "about between") and no "No source dates"', 'about between' not in b16[0] and 'No source dates' not in b16[1] and bool(b16[1]), f'{b16}')
     check('VR3-D1 B17/B36: segment dates in words, and the streets tell apart the two parts of a split line', not ISO.search(w1[0]) and w1[1] and w2 and w1[1] != w2, f'{w1} / {w2}')

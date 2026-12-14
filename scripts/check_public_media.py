@@ -7,6 +7,7 @@ Checks every staged file under media/:
     pd_basis and pd_evidence
   - no staged file may exceed 95 MB (GitHub's hard limit is 100 MB)
 Install:  git config core.hooksPath .githooks
+Usage: python3 scripts/check_public_media.py [--all]   (--all: every tracked file, as CI runs it)
 """
 import json
 import subprocess
@@ -17,8 +18,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from fetch_assets import COMMIT_BASES  # noqa: E402
 
-staged = subprocess.run(["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
-                        capture_output=True, text=True, cwd=ROOT, check=True).stdout.split()
+# --all (CI, GOAL-5 A2): check every tracked file instead of the staged ones
+ALL = "--all" in sys.argv[1:]
+cmd = ["git", "ls-files"] if ALL else ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"]
+staged = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, check=True).stdout.splitlines()
 manifest = {}
 mpath = ROOT / "assets/manifest.jsonl"
 if mpath.exists():
@@ -45,3 +48,6 @@ for f in staged:
 if problems:
     print("Refusing to commit media that is not confirmed public domain:\n  " + "\n  ".join(problems))
     sys.exit(1)
+if ALL:
+    print(f"public media check: {len(staged)} tracked files, "
+          f"{sum(f.startswith('media/public/') for f in staged)} under media/public, 0 problems")

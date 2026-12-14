@@ -6,6 +6,7 @@ rules). Keyboard-only flows: Escape closes About and returns focus; Back from a 
 the Day play button works with Space and, with reduced motion, says play steps between printed times; the timeline search
 is reached and used by keyboard.
 Usage: python3 tests/a11y_axe.py [dist]   (ATLAS_BROWSER=webkit runs it in WebKit)"""
+from nav import open_at   # GOAL-5 A3: a full load without reload() (tests/nav.py)
 import sys, os, json, functools, threading, http.server, socketserver
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,14 +47,14 @@ with sync_playwright() as p:
     pg.goto(base + '#date=1907-07-01&view=map&about'); pg.wait_for_selector('.about'); pg.wait_for_timeout(400)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     ab = pg.evaluate("() => [!!document.querySelector('.about'), document.activeElement && document.activeElement.className]")
-    pg.goto(base + '#date=1925-06-01&view=map&sel=seg:cheyenne-1'); pg.reload(); pg.wait_for_selector('#back'); pg.wait_for_timeout(500)
+    open_at(pg, base + '#date=1925-06-01&view=map&sel=seg:cheyenne-1'); pg.wait_for_selector('#back'); pg.wait_for_timeout(500)
     pg.focus('#back'); pg.keyboard.press('Enter'); pg.wait_for_timeout(400)
     bk = pg.evaluate("() => [document.querySelector('#back') ? 'still selected' : 'cleared', document.activeElement && document.activeElement.getAttribute('role'), location.hash.includes('sel=')]")
-    pg.goto(base + '#date=1909-12-01&view=day&t=1150'); pg.reload(); pg.wait_for_selector('#day-play'); pg.wait_for_timeout(500)
+    open_at(pg, base + '#date=1909-12-01&view=day&t=1150'); pg.wait_for_selector('#day-play'); pg.wait_for_timeout(500)
     pg.focus('#day-play'); pg.keyboard.press('Space'); pg.wait_for_timeout(500)
     dy = pg.evaluate("() => [document.getElementById('day-play').getAttribute('aria-pressed'), !!document.getElementById('day-rm')]")
     pg.keyboard.press('Space')
-    pg.goto(base + '#date=1903-07-01&view=timeline'); pg.reload(); pg.wait_for_selector('article', timeout=30000); pg.wait_for_timeout(500)
+    open_at(pg, base + '#date=1903-07-01&view=timeline'); pg.wait_for_selector('article', timeout=30000); pg.wait_for_timeout(500)
     found = None
     for _ in range(25):
         pg.keyboard.press('Tab')

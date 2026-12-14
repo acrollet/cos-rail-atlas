@@ -10,7 +10,8 @@ import {
 import { Overview } from './Overview';
 import { MultiMenu } from './MultiMenu';
 import './timeline.css';
-import { AboutButton, linkAsksAbout } from '../about/About';
+import { AboutButton, linkAsksAbout, openAbout } from '../about/About';
+import { OpenData } from '../opendata';
 import { CorrectionLink, deepLink, monthParam } from '../correction';
 
 /* The full timeline (owner's pick "A · Reading list with overview strip", design canvas Main and Phone artboards):
@@ -218,6 +219,11 @@ export function Timeline({ view, state, onState, onMap }: {
             </Fragment>
           );
         })}
+        {/* the timeline's footer (GOAL-5 A4): the open-data downloads; inside the list, so it scrolls with it on a phone */}
+        <footer className="tl-foot">
+          <OpenData headingId="tl-data" as="h2" />
+          <p className="meta"><button type="button" className="lnk" onClick={openAbout}>About this atlas</button>: sources, licences and how it was made.</p>
+        </footer>
       </main>
       <div className="sr-only" role="status" aria-live="polite" id="tl-live">{said}</div>
       {narrow && sheet && (

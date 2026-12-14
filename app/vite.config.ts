@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readFileSync, existsSync, mkdirSync, copyFileSync, readdirSync, writeFileSync } from 'node:fs';
 
@@ -20,6 +20,77 @@ function correctionsUrl(): string {
 }
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+// GOAL-5 A5: site basics written into dist/ at build time. 404.html (Cloudflare serves it for any missing path:
+// wrangler.jsonc not_found_handling "404-page") in the transfer-slip look, linking home; robots.txt allowing all; and,
+// when SITE_URL is set, sitemap.xml with the home, timeline and about addresses (the app's own deep links). Its links
+// are absolute (SITE_URL, else the site root), because the page is served at whatever path was asked for.
+function siteBasics(): Plugin {
+  return {
+    name: 'site-basics',
+    apply: 'build',
+    closeBundle() {
+      const u = siteUrl(), home = u || '/';
+      const font = (stem: string) => { const f = readdirSync('dist/assets').find(x => x.startsWith(stem + '-') && x.endsWith('.woff2')); return f ? `${home}assets/${f}` : ''; };
+      const lg = font('league-gothic-400-latin'), nc = font('news-cycle-400-latin'), nb = font('news-cycle-700-latin');
+      const face = (fam: string, w: number, src: string) => src ? `@font-face{font-family:"${fam}";font-weight:${w};font-display:swap;src:url("${src}") format("woff2")}` : '';
+      writeFileSync('dist/404.html', `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found · ${esc(TITLE)}</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f1c3ae">
+<link rel="icon" href="${home}favicon.svg" type="image/svg+xml">
+<style>
+${face('League Gothic', 400, lg)}${face('News Cycle', 400, nc)}${face('News Cycle', 700, nb)}
+:root{--stock:#f1c3ae;--stock-hi:#f7dccd;--ink:#231f1c;--ink-2:#5b3a30;--red:#9e1c24;--hole:#3a2e29;--gothic:"League Gothic","Arial Narrow",sans-serif;--news:"News Cycle","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--stock);color:var(--ink);font:16px/1.45 var(--news)}
+a{color:var(--ink);text-underline-offset:2px}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:10px 20px 8px;min-height:84px;border-bottom:3px solid var(--ink)}
+.name{font:400 30px/1 var(--gothic);letter-spacing:.02em;text-transform:uppercase;margin:0}
+.name small{display:block;font:700 12px/1.3 var(--news);letter-spacing:.08em;color:var(--ink-2);margin-top:3px;text-transform:none}
+.serial{margin-left:auto;font:400 54px/.9 var(--gothic);color:var(--red)}
+.serial span{font-size:.62em;vertical-align:.32em}
+main{max-width:640px;padding:28px 20px 40px}
+h1{font:400 34px/1 var(--gothic);letter-spacing:.02em;text-transform:uppercase;margin:0 0 12px}
+ul{list-style:none;padding:0;margin:20px 0 0;border-top:2px solid var(--ink)}
+li{border-bottom:1px solid rgba(35,31,28,.28);padding:10px 0;font:400 22px/1.1 var(--gothic);letter-spacing:.04em;text-transform:uppercase}
+li a{display:inline-block;min-height:28px}
+.holes{display:flex;gap:28px;padding:0 20px;margin-top:8px}
+.holes i{width:22px;height:22px;border:2px solid var(--ink);border-radius:50%;background:var(--hole)}
+</style>
+</head>
+<body>
+<header role="banner"><p class="name">Colorado Springs passenger rail atlas<small>Streetcars, steam, cog and incline · 1871–1971</small></p><div class="serial" aria-hidden="true"><span>Nº </span>404</div></header>
+<main>
+<h1>Page not found</h1>
+<p>No page of the atlas is at this address. It may have been mistyped, or the link may be from an older version of the site.</p>
+<ul>
+<li><a href="${home}">Back to the atlas map</a></li>
+<li><a href="${home}#view=timeline">The timeline of every event</a></li>
+<li><a href="${home}#about">About the atlas</a></li>
+</ul>
+</main>
+<div class="holes" aria-hidden="true"><i></i><i></i><i></i></div>
+</body>
+</html>
+`);
+      writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\n${u ? `\nSitemap: ${u}sitemap.xml\n` : ''}`);
+      if (u) {
+        // no lastmod: the file stays the same for the same commit (scripts/check_live.sh compares hashes)
+        const loc = (x: string) => `  <url><loc>${esc(x)}</loc></url>`;
+        writeFileSync('dist/sitemap.xml', ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+          loc(u), loc(u + '#view=timeline'), loc(u + '#about'), '</urlset>', ''].join('\n'));
+      } else {
+        this.warn('SITE_URL is not set: no sitemap.xml and no canonical link (docs/HOW-TO-RUN.md, section 5)');
+      }
+    },
+  };
+}
+
 // base './' so the built site works from any folder or artifact URL; everything is bundled (no CDN).
 export default defineConfig({
   base: './',
@@ -28,6 +99,9 @@ export default defineConfig({
     name: 'preview-tags',
     transformIndexHtml(html: string) {
       const u = siteUrl();
+      // GOAL-5 A5: the canonical link needs the public address; without SITE_URL it is left out (a relative canonical
+      // would point every copy of the site at itself)
+      html = html.replace(/<!--canonical-->\n?/, u ? `<link rel="canonical" href="${esc(u)}">\n` : '');
       return html.replace(/%ATLAS_TITLE%/g, esc(TITLE)).replace(/%ATLAS_DESC%/g, esc(DESC))
         .replace('content="%SITE_URL%"', `content="${esc(u || './')}"`).replace(/%SITE_URL%/g, esc(u));
     },
@@ -62,6 +136,6 @@ export default defineConfig({
       writeFileSync('dist/licenses/THIRD-PARTY-NOTICES.txt', parts.join('\n'));
       for (const f of readdirSync(src + '/images')) copyFileSync(`${src}/images/${f}`, `${dst}/images/${f}`);
     },
-  }],
+  }, siteBasics()],
   build: { outDir: 'dist', chunkSizeWarningLimit: 1500, assetsInlineLimit: 0 },
 });

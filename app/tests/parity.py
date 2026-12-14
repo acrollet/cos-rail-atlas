@@ -3,6 +3,7 @@
 Usage: python3 tests/parity.py [dist-dir]   (default: dist). Needs: pip install playwright; playwright install chromium.
 Serves the folder on a local port, drives it with Chromium and exits non-zero if any check fails.
 Each check names the prototype feature it covers."""
+from nav import open_at   # GOAL-5 A3: a full load without reload() (tests/nav.py)
 import sys, os, json, threading, functools, http.server, socketserver, time
 from playwright.sync_api import sync_playwright
 
@@ -150,7 +151,7 @@ with sync_playwright() as p:
     check('F3: low-confidence track is dashed', bool(dash) and len(low) > 0 and set(low) <= lows, f'{len(low)} dashed lines in 1895')
 
     # F3b. Deep links restore the view
-    page.goto(base + '#date=1925-06-01&view=map&at=38.80000,-104.84000,14.00&sel=seg:cheyenne-1&layer=topo'); page.reload(); settle(page)
+    open_at(page, base + '#date=1925-06-01&view=map&at=38.80000,-104.84000,14.00&sel=seg:cheyenne-1&layer=topo'); settle(page)
     page.wait_for_function("() => (document.querySelector('#side h2')||{}).textContent?.includes('Cañon')", timeout=10000)
     st = page.evaluate("() => { const m = window.__atlasMap, c = m.getCenter(); return {lat: c.lat, lon: c.lng, z: m.getZoom(), sl: +document.getElementById('sl').value, base: document.getElementById('base').value}; }")
     check('F3: deep link restores date, position, selection and layer',
@@ -162,7 +163,7 @@ with sync_playwright() as p:
     # G4. Model viewer (only when models exist): orbit view, provenance, assumed parts, links from panels and map
     if models:
         m = models[0]['id']
-        page.goto(base + f'#date=1907-07-01&view=model&model={m}'); page.reload(); page.wait_for_selector('.model-side h2', timeout=20000)
+        open_at(page, base + f'#date=1907-07-01&view=model&model={m}'); page.wait_for_selector('.model-side h2', timeout=20000)
         page.wait_for_timeout(2500)
         px = page.evaluate("""() => { const c = document.querySelector('.model-canvas canvas'); const g = c.getContext('webgl2') || c.getContext('webgl');
             const d = new Uint8Array(4); g.readPixels(c.width/2|0, c.height/2|0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, d); return [...d]; }""")
@@ -182,20 +183,20 @@ with sync_playwright() as p:
                 on_map = mm['id'] in rendered(page, 'footprints') if mm.get('footprint') else True
                 check(f"G4: place panel links to the model and its footprint is on the map ({mm['id']})", ok and on_map)
             elif subj.startswith('veh:'):
-                page.goto(base + '#date=1920-07-01&view=data'); page.reload(); page.wait_for_selector('.roster')
+                open_at(page, base + '#date=1920-07-01&view=data'); page.wait_for_selector('.roster')
                 page.click(f'tr[data-vehicle="{subj}"] button'); page.wait_for_selector('.model-side h2', timeout=20000)
                 check(f"G4: roster links to the vehicle model ({mm['id']})", mm['title'][:20] in page.inner_text('.model-side h2'))
                 page.click('.model-top button:has-text("Close")')
 
     # GOAL-3 B5. Street labels show the name in use at the slider date
-    page.goto(base + '#date=1905-07-01&view=map&at=38.8405,-104.852,15.2'); page.reload(); settle(page); page.wait_for_selector('.slabel')
+    open_at(page, base + '#date=1905-07-01&view=map&at=38.8405,-104.852,15.2'); settle(page); page.wait_for_selector('.slabel')
     h05 = page.eval_on_selector_all('.slabel.hist', 'els => els.map(e => e.textContent)')
-    page.goto(base + '#date=1925-07-01&view=map&at=38.8405,-104.852,15.2'); page.reload(); settle(page); page.wait_for_selector('.slabel')
+    open_at(page, base + '#date=1925-07-01&view=map&at=38.8405,-104.852,15.2'); settle(page); page.wait_for_selector('.slabel')
     h25 = page.eval_on_selector_all('.slabel.hist', 'els => els.map(e => e.textContent)')
     check('B5: street labels use the name of the time (Huerfano St in 1905, Colorado Ave in 1925)', 'Huerfano St' in h05 and not h25, f'1905: {sorted(set(h05))[:6]}')
 
     # GOAL-3 A5 and D4. Place footprints from the Sanborn sheets; modelled buildings extruded when the map is tilted
-    page.goto(base + '#date=1910-07-01&view=map&at=38.82590,-104.82470,17.5'); page.reload(); settle(page)
+    open_at(page, base + '#date=1910-07-01&view=map&at=38.82590,-104.82470,17.5'); settle(page)
     fps = page.evaluate("() => window.__atlasMap.queryRenderedFeatures({layers:['footprints']}).map(f => f.properties.id)")
     page.evaluate("() => window.__atlasMap.jumpTo({pitch: 55})"); page.wait_for_timeout(400); settle(page)
     ext = page.evaluate("() => window.__atlasMap.queryRenderedFeatures({layers:['footprints-3d']}).map(f => [f.properties.id, f.properties.h, f.properties.hs])")
@@ -205,7 +206,7 @@ with sync_playwright() as p:
 
     # GOAL-3 C1. Routes as operated: nearest snapshot, coloured by route, each route listed with its source
     routes = atlas.get('routes', {})
-    page.goto(base + '#date=1924-07-01&view=routes&at=38.83,-104.83,12.5'); page.reload(); settle(page)
+    open_at(page, base + '#date=1924-07-01&view=routes&at=38.83,-104.83,12.5'); settle(page)
     page.wait_for_selector('#snap-label')
     lab = page.inner_text('#snap-label')
     r1925 = sorted(k for k, r in routes.items() if r['snapshot'] == '1925-06-06')
@@ -218,11 +219,11 @@ with sync_playwright() as p:
     page.click('[data-route="rt:1925-4"] button'); page.wait_for_selector('#side h2:has-text("Route 4")'); settle(page)
     hi = page.evaluate("() => JSON.stringify(window.__atlasMap.getFilter('seg-sel'))")
     check('C1: a route opens its panel and highlights its track', all(x['id'] in hi for x in routes['rt:1925-4']['segments']))
-    page.goto(base + '#date=1902-07-01&view=routes'); page.reload(); page.wait_for_selector('#snap-label')
+    open_at(page, base + '#date=1902-07-01&view=routes'); page.wait_for_selector('#snap-label')
     check('C1: the snapshot follows the slider', 'October 1903' in page.inner_text('#snap-label'))
 
     # GOAL-3 C2. Generated schematic: octilinear lines; clicking a line opens the evidence panel
-    page.goto(base + '#date=1924-07-01&view=schematic'); page.reload(); page.wait_for_selector('.schem polyline')
+    open_at(page, base + '#date=1924-07-01&view=schematic'); page.wait_for_selector('.schem polyline')
     pts = page.eval_on_selector_all('.schem polyline[data-route^="rt:"]', 'els => els.map(e => e.getAttribute("points"))')
     def octi(ps):
         c = [tuple(map(float, q.split(','))) for q in ps.split()]
@@ -237,11 +238,11 @@ with sync_playwright() as p:
           and any(seg_title == s['line_name'] for s in atlas['segments'].values()), f'{len(pts)} route lines; clicked to "{seg_title}"')
 
     # GOAL-3 C3. Depot departure board: nearest dated timetable; none for a depot without one
-    page.goto(base + '#date=1939-07-01&view=map&sel=place:drg-depot'); page.reload(); page.wait_for_selector('.board')
+    open_at(page, base + '#date=1939-07-01&view=map&sel=place:drg-depot'); page.wait_for_selector('.board')
     b39 = page.inner_text('.board'); n39 = page.locator('.board tbody tr').count()
-    page.goto(base + '#date=1909-07-01&view=map&sel=place:drg-depot'); page.reload(); page.wait_for_selector('.board')
+    open_at(page, base + '#date=1909-07-01&view=map&sel=place:drg-depot'); page.wait_for_selector('.board')
     b09 = page.inner_text('.board')
-    page.goto(base + '#date=1900-07-01&view=map&sel=place:gulf-depot'); page.reload(); page.wait_for_selector('#side h2')
+    open_at(page, base + '#date=1900-07-01&view=map&sel=place:gulf-depot'); page.wait_for_selector('#side h2')
     none = 'No timetable in the collection' in page.inner_text('#side')
     check('C3: departure board shows the nearest timetable, and says when there is none',
           'November 1939' in b39 and n39 >= 6 and 'December 1909' in b09 and none, f'{n39} trains in 1939')
@@ -249,7 +250,7 @@ with sync_playwright() as p:
     # GOAL-3 C4. Phone layout at 390 x 844
     ph = b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
     ph.on('pageerror', lambda e: errors.append('phone: ' + str(e)))
-    ph.goto(base + '#date=1907-07-01&view=map'); ph.reload(); ph.wait_for_selector('#sheet-handle')
+    open_at(ph, base + '#date=1907-07-01&view=map'); ph.wait_for_selector('#sheet-handle')
     ph.wait_for_function(JS_READY, timeout=30000)
     box = lambda sel: ph.eval_on_selector(sel, 'e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }')
     sl, hd, mp = box('#sl'), box('#sheet-handle'), box('#map')
@@ -351,7 +352,7 @@ with sync_playwright() as p:
     live = a.evaluate("() => { const e = document.getElementById('date-live'); return [e.getAttribute('aria-live'), e.textContent, document.getElementById('sl').getAttribute('aria-valuetext')]; }")
     check('A11Y: a polite live region announces the date', live[0] == 'polite' and 'Aug 1907' in live[1] and live[2] == 'Aug 1907', f'{live}')
     if MODELS_ON:
-        a.goto(base + '#date=1910-07-01&view=map&sel=place:csi-power-house-1902'); a.reload(); settle(a)
+        open_at(a, base + '#date=1910-07-01&view=map&sel=place:csi-power-house-1902'); settle(a)
         a.focus('#side button:has-text("View 3D reconstruction")'); a.keyboard.press('Enter'); a.wait_for_selector('.model-side h2', timeout=20000); a.wait_for_timeout(800)
         inside = a.evaluate("() => !!document.activeElement.closest('[role=dialog]')")
         a.focus('.model-canvas'); az0 = a.evaluate("() => document.querySelector('.model-canvas').dataset.az"); a.keyboard.press('ArrowLeft'); a.wait_for_timeout(100)
@@ -359,7 +360,7 @@ with sync_playwright() as p:
         a.keyboard.press('Escape'); a.wait_for_timeout(300)
         back = a.evaluate("() => [!document.querySelector('[role=dialog]'), document.activeElement.textContent]")
         check('A11Y: model viewer takes focus, turns with the arrow keys, closes with Escape and returns focus', inside and az1 is not None and az1 != az0 and back[0] and '3D' in back[1], f'focus inside {inside}, azimuth {az0}->{az1}, after Escape {back}')
-    a.goto(base + '#date=1925-06-01&view=routes'); a.reload(); settle(a)
+    open_at(a, base + '#date=1925-06-01&view=routes'); settle(a)
     def lum(h):
         c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
         return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
@@ -377,7 +378,7 @@ with sync_playwright() as p:
     rm.goto(base + '#date=1900-01-01&view=map'); settle(rm)
     t0 = rm.evaluate("() => +document.getElementById('sl').value"); rm.click('#play'); rm.wait_for_timeout(1700); rm.click('#play')
     t1 = rm.evaluate("() => +document.getElementById('sl').value")
-    rm.goto(base + '#date=1925-06-01&view=ride&sel=rt:1925-4&step=1'); rm.reload(); settle(rm); rm.click('#ride-next'); rm.wait_for_timeout(60)
+    open_at(rm, base + '#date=1925-06-01&view=ride&sel=rt:1925-4&step=1'); settle(rm); rm.click('#ride-next'); rm.wait_for_timeout(60)
     moving = rm.evaluate("() => window.__atlasMap.isMoving() || window.__atlasMap.isEasing()")
     check('A11Y: reduced motion: play steps a year at a time, ride moves the map without animation', (t1 - t0) % 12 == 0 and 12 <= t1 - t0 <= 24 and not moving, f'{t0}->{t1}, moving {moving}')
     rm.context.close()
@@ -402,14 +403,14 @@ with sync_playwright() as p:
     check('Ride: each step shows its evidence, events and photographs; Home goes back to the start',
           rd.eval_on_selector('.ride-card', 'e => e.dataset.step') == '1' and rd.locator('.ride-card .sum').count() == 1 and rd.locator('.ride-card > details.rn').count() == 1
           and 'how this was drawn' in sec and 'linked events' in sec and 'photographs within' in sec)   # GOAL-4 A2: summary first, basis under research notes
-    rd.goto(base + '#date=1903-10-01&view=ride&sel=rt:1903-canon&step=2'); rd.reload(); settle(rd); rd.wait_for_selector('.ride-card')
+    open_at(rd, base + '#date=1903-10-01&view=ride&sel=rt:1903-canon&step=2'); settle(rd); rd.wait_for_selector('.ride-card')
     ok = rd.eval_on_selector('.ride-card', 'e => e.dataset.step') == '2' and rd.input_value('#ride-route') == 'rt:1903-canon'
     rd.select_option('#ride-route', 'rt:1903-manitou'); rd.wait_for_timeout(300)
     check('Ride: deep link restores route and step; choosing a route starts at step 1',
           ok and 'sel=rt:1903-manitou' in rd.evaluate('() => location.hash') and rd.eval_on_selector('.ride-card', 'e => e.dataset.step') == '1')
     rd.close()
     ph = b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
-    ph.goto(base + '#date=1925-06-01&view=ride&sel=rt:1925-1&step=1'); ph.reload(); ph.wait_for_selector('.ride-card'); ph.wait_for_function(JS_READY, timeout=30000)
+    open_at(ph, base + '#date=1925-06-01&view=ride&sel=rt:1925-1&step=1'); ph.wait_for_selector('.ride-card'); ph.wait_for_function(JS_READY, timeout=30000)
     small = ph.eval_on_selector_all('#side button.b, #ride-route', 'els => els.filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).length')
     wide = ph.evaluate('() => Math.max(document.documentElement.scrollWidth, document.getElementById("side").scrollWidth)')
     check('Ride: phone layout (390x844): 44 px controls, no sideways scroll', small == 0 and wide <= 392, f'small {small}, width {wide}')
@@ -499,7 +500,7 @@ with sync_playwright() as p:
     check('Day: 1909 D&RG No. 5 arrives at the Rio Grande depot at its printed 11:57 AM, and not a minute before',
           t57.get('svc:1909-12-00') == 'arrives' and m57 == ['place:drg-depot'] and 'svc:1909-12-00' not in t56 and dclock(dy) == 716, f'{t57} / {t56}')
     dset(dy, 640); a40 = trains(dy)   # still on the 1909 timetable: no 1939 train may appear
-    dy.goto(base + '#date=1939-11-01&view=day&t=1042'); dy.reload(); settle(dy); dy.wait_for_selector('#day-now'); s42 = trains(dy)
+    open_at(dy, base + '#date=1939-11-01&view=day&t=1042'); settle(dy); dy.wait_for_selector('#day-now'); s42 = trains(dy)
     dset(dy, 645); s45 = trains(dy); dset(dy, 625); s25 = trains(dy); m25 = rendered(dy, 'day-act'); txt25 = dy.inner_text('#day-now')
     ri_place = next((sv.get('place') for sv in atlas['services'] if sv['id'] == 'svc:1939-11-13'), None)
     check('Day: 1939 No. 1 Scenic Limited stands at the Rio Grande depot between its printed 10:40 and 10:45 AM and departs at 10:45; '
@@ -524,7 +525,7 @@ with sync_playwright() as p:
     check('Day: reduced motion steps from one printed time to the next', r1 == 645, f'10:40 AM -> {r1}')
     rm.context.close()
     ph = b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
-    ph.goto(base + '#date=1939-11-01&view=day&t=1040'); ph.reload(); ph.wait_for_selector('#day-now'); ph.wait_for_function(JS_READY, timeout=30000)
+    open_at(ph, base + '#date=1939-11-01&view=day&t=1040'); ph.wait_for_selector('#day-now'); ph.wait_for_function(JS_READY, timeout=30000)
     small = ph.eval_on_selector_all('#side button.b, #day-clock, #day-now button.lnk, #sheet-handle', 'els => els.filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).map(e => e.id || e.textContent)')
     wide = ph.evaluate('() => Math.max(document.documentElement.scrollWidth, document.getElementById("side").scrollWidth)')
     ph.click('#sheet-handle'); ph.wait_for_timeout(400)
@@ -743,7 +744,7 @@ with sync_playwright() as p:
     x.close()
     # B6: the Nov 1939 board at Jul 1939 is not "1 year from the slider date"
     x = pg('#date=1939-07-01&view=map&sel=place:drg-depot'); bt = x.inner_text('.board')
-    x.goto(base + '#date=1939-07-01&view=day'); x.reload(); x.wait_for_selector('#day-source'); dt = x.inner_text('#day-source')
+    open_at(x, base + '#date=1939-07-01&view=day'); x.wait_for_selector('#day-source'); dt = x.inner_text('#day-source')
     check('VR3 B6: a timetable four months away is not called a year away (board and Day view)', 'from the slider date' not in bt and 'from the slider date' not in dt, bt[:90])
     x.close()
     # B8: the Data tab does not widen the page; on a phone the roster fits its sheet
@@ -761,7 +762,7 @@ with sync_playwright() as p:
     check('VR3 B10: an event tied only to a railroad depot is filed under steam, not streetcar', st_ == 0 and stm == 1, f'streetcar {st_}, steam {stm}')
     # B12: pipeline labels stay out of reader text
     x = pg('#date=1891-07-01&view=map'); e91 = x.inner_text('#side')
-    x.goto(base + '#date=1939-11-01&view=day&t=1025'); x.reload(); x.wait_for_selector('#day-now'); d39 = x.inner_text('#side'); x.close()
+    open_at(x, base + '#date=1939-11-01&view=day&t=1025'); x.wait_for_selector('#day-now'); d39 = x.inner_text('#side'); x.close()
     bad = [k for k in ('pass 2', '1890s pass', '| quote in OCR', 'shown_on_map', 'IMG_', 'see sign #', 'place row') if k in e91 + d39]
     check('VR3 B12: no research-pass tags, photo file numbers, raw types or OCR flags in reader text', not bad, f'{bad}')
     # B13: badge contrast; B25: board times on one line
@@ -772,7 +773,7 @@ with sync_playwright() as p:
         v = [int(q) / 255 for q in c[c.index('(') + 1:c.index(')')].split(',')[:3]]
         v = [q / 12.92 if q <= 0.03928 else ((q + 0.055) / 1.055) ** 2.4 for q in v]; return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
     cr_ = (max(lum(pbg), lum(bg)) + 0.05) / (min(lum(pbg), lum(bg)) + 0.05) if bg else 0
-    x.goto(base + '#date=1909-07-01&view=map&sel=place:drg-depot'); x.reload(); x.wait_for_selector('.board')
+    open_at(x, base + '#date=1909-07-01&view=map&sel=place:drg-depot'); x.wait_for_selector('.board')
     ws = x.evaluate("() => [...document.querySelectorAll('.board-t tbody td:first-child')].every(td => getComputedStyle(td).whiteSpace === 'nowrap' && td.scrollWidth <= td.clientWidth + 1)"); x.close()
     check('VR3 B13/B25: check-status text at least 4.5:1; board times do not wrap', cr_ >= 4.5 and ws, f'{bg} {cr_:.2f}:1, one line {ws}')
     # A9/B14 and B22: phone targets of 44 px; the Base select is hidden while the sheet is open
@@ -804,20 +805,20 @@ with sync_playwright() as p:
     # B18 and B20: one "nearest" rule for every chart; different fares are not joined by a line
     x = pg('#date=1971-07-01&view=data')
     pop = x.inner_text('.chart[data-chart="ser:population_census"] .chart-near'); intro = x.inner_text('#tabpanel > p.meta')
-    x.goto(base + '#date=1901-07-01&view=data'); x.reload(); x.wait_for_selector('.chart')
+    open_at(x, base + '#date=1901-07-01&view=data'); x.wait_for_selector('.chart')
     fare = x.evaluate("() => { const c = document.querySelector('.chart[data-chart=\"ser:fare_streetcar_cents\"]'); return [c.querySelectorAll('path').length, !!c.querySelector('.chart-mixed')]; }")
     x.close()
     check('VR3 B18/B20: a value one year away is shown as nearest; no "red line" claim; fares of two places are points, not a line', '1970' in pop and 'The red line marks' not in intro and fare == [0, True], f'{pop}; {fare}')
     # B23 and A17: 1939 ride note mentions printed depot times; step distances read as a range
     x = pg('#date=1939-07-01&view=ride&sel=rt:1939-mpp&step=1'); x.wait_for_selector('#ride-note'); rn = x.inner_text('#ride-note')
-    x.goto(base + '#date=1925-06-06&view=ride&sel=rt:1925-2&step=12'); x.reload(); x.wait_for_selector('#ride-dist'); rdist = x.inner_text('#ride-dist'); x.close()
+    open_at(x, base + '#date=1925-06-06&view=ride&sel=rt:1925-2&step=12'); x.wait_for_selector('#ride-dist'); rdist = x.inner_text('#ride-dist'); x.close()
     import re as _re
     check('VR3 B23/A17: ride note admits printed depot times; distances are not "11 km to 11 km"', 'depot times' in rn and not _re.search(r'(\d+) km to \1 km', rdist), rdist[:50])
     # B26 and B28: one entry per line in "Here"; no "to ?" for a line with no end date; ranges in words
     x = pg('#date=1910-07-01&view=field&pt=38.83390,-104.82140'); x.wait_for_selector('#field-res')
     names = x.evaluate("() => [...document.querySelectorAll('#field-res ul.field-list:not(.field-all) li > button')].map(e => e.textContent)")
-    x.goto(base + '#date=1911-07-01&view=map&sel=seg:mpp-1'); x.reload(); x.wait_for_function(JS_READY, timeout=30000); x.wait_for_timeout(300); mp = x.inner_text('#side')
-    x.goto(base + '#date=1912-07-01&view=map&sel=seg:fontanero-2'); x.reload(); x.wait_for_function(JS_READY, timeout=30000); x.wait_for_timeout(300); fo = x.inner_text('#side'); x.close()
+    open_at(x, base + '#date=1911-07-01&view=map&sel=seg:mpp-1'); x.wait_for_function(JS_READY, timeout=30000); x.wait_for_timeout(300); mp = x.inner_text('#side')
+    open_at(x, base + '#date=1912-07-01&view=map&sel=seg:fontanero-2'); x.wait_for_function(JS_READY, timeout=30000); x.wait_for_timeout(300); fo = x.inner_text('#side'); x.close()
     check('VR3 B26/B28: each line listed once in "Here"; "no end date recorded", not "to ?"; date ranges in words', len(names) == len(set(names)) and 'to ?' not in mp and 'no end date recorded' in mp and '/1910' not in fo,
           f'{names}')
     # A10: street labels sit clear of the drawn rail lines
@@ -833,15 +834,15 @@ with sync_playwright() as p:
     # A12 and A16: 1939 schematic names its depots and where the trains go; the legend follows the route colours
     x = pg('#date=1939-11-01&view=schematic'); x.wait_for_selector('.schem svg')
     tx = x.evaluate("() => [...document.querySelectorAll('.schem svg text')].map(e => e.textContent)"); lr = x.locator('#leg-routes').count()
-    x.goto(base + '#date=1939-11-01&view=map'); x.reload(); x.wait_for_function(JS_READY, timeout=30000); lm = x.locator('#leg-routes').count(); x.close()
+    open_at(x, base + '#date=1939-11-01&view=map'); x.wait_for_function(JS_READY, timeout=30000); lm = x.locator('#leg-routes').count(); x.close()
     check('VR3 A12/A16: 1939 schematic labels depots and destinations; route-colour legend in Routes only', 'to Denver' in tx and 'Santa Fe depot' in tx and lr == 1 and lm == 0, f'{tx}')
     # owner rulings 2026-12-13 (visual review 2, A5, B4, B19)
     ests = {k: p for k, p in atlas['places'].items() if p.get('date_estimated')}
     x = pg('#date=1910-07-01&view=map&sel=place:drg-manitou-depot'); x.wait_for_selector('#place-dates')
     pd_, pe_ = x.inner_text('#place-dates'), (x.inner_text('#place-est') if x.locator('#place-est').count() else '')
     ntag = x.locator('#place-dates .est-tag').count()
-    x.goto(base + '#date=1939-07-01&view=map&sel=place:drg-depot'); x.reload(); x.wait_for_selector('#place-dates'); plain = [x.locator('#place-est').count(), x.locator('.est-tag').count()]
-    x.goto(base + '#date=1910-07-01&view=events'); x.reload(); x.wait_for_selector('#tabpanel > p.meta'); intro = x.inner_text('#tabpanel > p.meta'); x.close()
+    open_at(x, base + '#date=1939-07-01&view=map&sel=place:drg-depot'); x.wait_for_selector('#place-dates'); plain = [x.locator('#place-est').count(), x.locator('.est-tag').count()]
+    open_at(x, base + '#date=1910-07-01&view=events'); x.wait_for_selector('#tabpanel > p.meta'); intro = x.inner_text('#tabpanel > p.meta'); x.close()
     check('RUL A5: every place has both dates; estimated ends are flagged with a basis, shown as "about ... estimated" with the basis; legend says so',
           len(ests) >= 8 and all(p['valid_from']['precision'] != 'unknown' and p['valid_to']['precision'] != 'unknown' for p in atlas['places'].values())
           and pd_.startswith('In use: about 1880') and 'about 1931' in pd_ and ntag == 2 and 'Manitou branch' in pe_ and plain == [0, 0] and 'estimated date' in intro,
@@ -928,7 +929,7 @@ with sync_playwright() as p:
     seen_, badtxt, dup, notag = 0, [], [], 0
     for yr in yrs:
         if seen_ >= 40: break
-        x.goto(base + f'#date={yr}-07-01&view=map'); x.reload(); x.wait_for_selector('#side h2')
+        open_at(x, base + f'#date={yr}-07-01&view=map'); x.wait_for_selector('#side h2')
         items = x.evaluate("""() => [...document.querySelectorAll('#tabpanel .ev')].map(ev => ({ id: ev.dataset.event,
             h: (ev.querySelector('.ev-hl') || {}).textContent || '', tag: (ev.querySelector('.ev-tag') || {}).textContent || '',
             body: (ev.querySelector('.ev-body') || {}).textContent || '', links: [...ev.querySelectorAll('.ev-links button:not(.more)')].map(b => b.textContent) }))""")
@@ -937,7 +938,7 @@ with sync_playwright() as p:
             if 'page-checked' in txt.lower() or any(c in it['h'] for c in codes) or 'Stated as' in it['body']: badtxt.append(it['id'])
             if len(it['links']) != len(set(it['links'])): dup.append(it['id'])
             if not it['tag'] or any(c == it['tag'] for c in codes): notag += 1
-    x.goto(base + '#date=1891-07-01&view=map'); x.reload(); x.wait_for_selector('.ev[data-event="evt:17570286"]')
+    open_at(x, base + '#date=1891-07-01&view=map'); x.wait_for_selector('.ev[data-event="evt:17570286"]')
     x.evaluate("""() => { const m = document.querySelector('.ev[data-event="evt:17570286"] .ev-links button.more'); if (m) m.click(); }"""); x.wait_for_timeout(200)
     e91 = x.evaluate("""() => { const ev = document.querySelector('.ev[data-event="evt:17570286"]'); return { date: ev.querySelector('.ev-date').textContent, h: ev.querySelector('.ev-hl').textContent, src: ev.querySelector('.ev-src').textContent,
         links: [...ev.querySelectorAll('.ev-links button:not(.more)')].map(b => b.textContent) }; }"""); x.close()
@@ -953,7 +954,7 @@ with sync_playwright() as p:
     x = b.new_page(viewport={'width': 1440, 'height': 900}); x.on('pageerror', lambda e: errors.append('check status: ' + str(e)))
     seen_cs, empty_cs, wrong_cs, kinds_cs = 0, [], [], set()
     for yr in (1871, 1880, 1890, 1895, 1901, 1907, 1912, 1925, 1932, 1939, 1971):
-        x.goto(base + f'#date={yr}-07-01&view=map'); x.reload(); x.wait_for_selector('#side h2'); x.wait_for_timeout(200)
+        open_at(x, base + f'#date={yr}-07-01&view=map'); x.wait_for_selector('#side h2'); x.wait_for_timeout(200)
         for it in x.evaluate("() => [...document.querySelectorAll('#tabpanel .ev .ev-check')].map(e => [e.closest('.ev').dataset.event, e.dataset.checked, e.textContent.trim()])"):
             seen_cs += 1; kinds_cs.add(it[1])
             if not it[2]: empty_cs.append(it[0])

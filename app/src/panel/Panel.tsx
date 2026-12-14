@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import type { View } from '../data/load';
 import { CorrectionLink, deepLink, monthParam } from '../correction';
+import { CiteThis } from '../cite';
 import { yearOf, nearestSnapshot, timetableT, gapWords, rawWords, lifeText, readerClean, tidyCite, type EventView, type ChartView, type ChartGroup, type PlaceView, type Scope } from '../data/derive';
 import type { Schematic, Service } from '../data/types';
 import { RidePanel, FieldPanel, type Here } from './RideField';
@@ -360,7 +361,8 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
             {s.summary && <p className="sum" id="sel-sum">{s.summary}</p>}
             {s.basisShort && <p className="meta" id="sel-basis">Mainly from: {s.basisShort}</p>}
             <p className="meta sel-corr"><CorrectionLink item={{ id: s.id, name: s.name, link: deepLink([['date', monthParam(t)], ['view', 'map'], ['sel', s.id]]),
-              date: lifeText(s.fromRaw, s.toRaw), source: s.basisShort || s.sources }} /></p>
+              date: lifeText(s.fromRaw, s.toRaw), source: s.basisShort || s.sources }} />{' · '}<CiteThis item={{ id: s.id, kind: 'segment',
+              name: s.where ? `${s.name} (${s.where})` : s.name, link: deepLink([['date', monthParam(t)], ['view', 'map'], ['sel', s.id]]), date: lifeText(s.fromRaw, s.toRaw) }} /></p>
             <ResearchNotes label="How this was drawn" id="how-drawn">
               <p className="meta">Basis: {s.sources}</p>
               {s.notes && <p className="meta">{s.notes}</p>}
@@ -380,7 +382,8 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
               : <p className="meta">Position: {readerClean(p.positionConfidence) || 'not located'}</p>}
             {p.basisShort && <p className="meta" id="sel-basis">Mainly from: {p.basisShort}</p>}
             <p className="meta sel-corr"><CorrectionLink item={{ id: p.id, name: p.name, link: deepLink([['date', monthParam(t)], ['view', 'map'], ['sel', p.id]]),
-              date: lifeText(p.fromRaw, p.toRaw), source: p.basisShort || p.source }} /></p>
+              date: lifeText(p.fromRaw, p.toRaw), source: p.basisShort || p.source }} />{' · '}<CiteThis item={{ id: p.id, kind: 'place', name: p.name,
+              link: deepLink([['date', monthParam(t)], ['view', 'map'], ['sel', p.id]]), date: lifeText(p.fromRaw, p.toRaw) }} /></p>
             <ResearchNotes label="How this was drawn" id="how-drawn">
               {p.footprint && <p className="meta">Footprint: "{p.footprint.label}", traced on {p.footprint.source}. {p.footprint.note}</p>}
               <p className="meta">Basis: {p.source}</p>

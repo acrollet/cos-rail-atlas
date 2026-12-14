@@ -1,5 +1,6 @@
 """Report-a-correction links and licence notices (owner request 2026-12-14; served-media rights audit 2026-12-14).
 Called from tests/parity.py: run(b, base, port, atlas, dist, check, errors)."""
+from nav import open_at   # GOAL-5 A3: a full load without reload() (tests/nav.py)
 import os, json, re
 from urllib.parse import urlsplit, parse_qs
 
@@ -54,20 +55,20 @@ def run(b, base, port, atlas, dist, check, errors):
     pg.goto(base + '#date=1907-07-01&view=map'); pg.wait_for_selector('#side .ev a.corr', timeout=30000)
     res['event item'] = _one(pg, '#side .ev a.corr', site)
     # a segment's evidence panel
-    pg.goto(base + f'#date=1907-07-01&view=map&sel={seg}'); pg.reload(); pg.wait_for_selector('#side .sel-corr a.corr', timeout=30000)
+    open_at(pg, base + f'#date=1907-07-01&view=map&sel={seg}'); pg.wait_for_selector('#side .sel-corr a.corr', timeout=30000)
     res['segment panel'] = _one(pg, '#side .sel-corr a.corr', site)
     href = pg.evaluate("() => document.querySelector('#side .sel-corr a.corr').href")
     res['segment link names the segment'] = (parse_qs(urlsplit(href).query).get('item_id') == [seg] and f'sel={seg}' in parse_qs(urlsplit(href).query)['link'][0], href[:160])
     # a place's evidence panel
-    pg.goto(base + f'#date=1907-07-01&view=map&sel={pl}'); pg.reload(); pg.wait_for_selector('#side .sel-corr a.corr', timeout=30000)
+    open_at(pg, base + f'#date=1907-07-01&view=map&sel={pl}'); pg.wait_for_selector('#side .sel-corr a.corr', timeout=30000)
     res['place panel'] = _one(pg, '#side .sel-corr a.corr', site)
     # the About dialog
-    pg.goto(base + '#about'); pg.reload(); pg.wait_for_selector('.about a.corr', timeout=30000)
+    open_at(pg, base + '#about'); pg.wait_for_selector('.about a.corr', timeout=30000)
     res['About dialog'] = _one(pg, '.about a.corr', site)
     lic = pg.evaluate("() => [...document.querySelectorAll('#about-lic a')].map(a => a.getAttribute('href'))")
     res['About links the licences'] = (any('THIRD-PARTY-NOTICES' in (h or '') for h in lic) and any('OFL-' in (h or '') for h in lic), str(lic))
     # a timeline item (an event in the full timeline)
-    pg.goto(base + '#date=1903-10-01&view=timeline&from=1903&to=1903'); pg.reload(); pg.wait_for_selector('#tl .tl-item a.corr', timeout=30000)
+    open_at(pg, base + '#date=1903-10-01&view=timeline&from=1903&to=1903'); pg.wait_for_selector('#tl .tl-item a.corr', timeout=30000)
     res['timeline item'] = _one(pg, '#tl .tl-item a.corr', site)
     # phone: 44 px target
     ph = b.new_page(viewport={'width': 390, 'height': 844}); ph.on('pageerror', lambda e: errors.append('corrections phone: ' + str(e)))
@@ -75,7 +76,7 @@ def run(b, base, port, atlas, dist, check, errors):
     h = ph.evaluate("() => { const a = document.querySelector('#side .sel-corr a.corr'); a.scrollIntoView(); return a.getBoundingClientRect().height; }")
     res['phone target 44 px'] = (h >= 44, f'{h:.0f} px'); ph.close()
     # keyboard: the link takes focus and shows a focus ring
-    pg.goto(base + f'#date=1907-07-01&view=map&sel={seg}'); pg.reload(); pg.wait_for_selector('#side .sel-corr a.corr', timeout=30000)
+    open_at(pg, base + f'#date=1907-07-01&view=map&sel={seg}'); pg.wait_for_selector('#side .sel-corr a.corr', timeout=30000)
     pg.focus('#side .sel-corr a.corr'); pg.keyboard.press('Shift+Tab'); pg.keyboard.press('Tab')
     fr = pg.evaluate("() => { const a = document.activeElement; return a && a.classList.contains('corr') ? getComputedStyle(a).outlineStyle + ' ' + getComputedStyle(a).outlineWidth : null; }")
     res['keyboard focus ring'] = (bool(fr) and fr.startswith('solid') and not fr.endswith(' 0px'), str(fr))
