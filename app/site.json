@@ -1,4 +1,4 @@
 {
- "SITE_URL": "",
+ "SITE_URL": "https://cos-rail-atlas.rollett.org/",
  "note": "Public address of the atlas (e.g. https://example.org/atlas/). Empty: the preview tags use relative URLs. The SITE_URL environment variable overrides it. Set it before a public launch so link previews get an absolute image URL (docs/HOW-TO-RUN.md)."
 }
