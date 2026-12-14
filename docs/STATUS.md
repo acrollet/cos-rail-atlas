@@ -27,6 +27,32 @@ Published version 1797223827-7d36 (21:50; full timeline, About and disclaimer, 3
 - Published 1797245181-70e9 (03:46 local): reader text, research merges, app checks C4-D7, third visual review fixes, Leaflet bundled. Cloud: parity 185/185, axe 11/11, Leaflet smoke 11/11. WebKit run is flaky in headless: two runs each failed one different timing check (Ride card wait; Field location list) and the fixer's run passed 185/185; treated as test flakiness, not an app fault, and noted here.
 - Published 1797247793-3e55 (04:29 local): geometry kink fixes and the rebuilt 3D models (flag off). Cloud: parity 185/185, Leaflet smoke 11/11. GOAL-4 complete: 28 met, 3 blocked (B3 Red Mountain closing date, B8 Midland stations, C3 Short Line west of -105.0), 0 open.
 
+<!-- goal5-table -->
+## Current state: GOAL-5 checks
+
+Brief: [GOAL-5.md](GOAL-5.md). 0 met, 1 blocked, 16 open.
+
+| Check | State | Evidence or reason | Unblock with |
+|---|---|---|---|
+| A1 push to acrollet/cos-rail-atlas | blocked | The repo does not exist yet (owner, 2026-12-14 13:17: cannot create it yet). The rewritten history is ready locally (main, transfer-slip-redesign). | Owner creates the empty public repo acrollet/cos-rail-atlas and attaches it to the session. |
+| A2 CI on GitHub Actions | open |  |  |
+| A3 WebKit suite stable | open |  |  |
+| A4 open data downloads and cite this | open |  |  |
+| A5 site basics (404, robots, sitemap, canonical) | open |  |  |
+| A6 live-site check script | open |  |  |
+| B1 story engine | open |  |  |
+| B2 four stories | open |  |  |
+| B3 story tests and review | open |  |  |
+| C1 Sanborn index | open |  |  |
+| C2 georeference 1907 track sheets | open |  |  |
+| C3 trace track from shipped sheets | open |  |  |
+| C4 loops and yards from sheets | open |  |  |
+| C5 earlier editions | open |  |  |
+| C6 Sanborn checks | open |  |  |
+| D1 timeline map pane | open |  |  |
+| D2 3D consistency | open |  |  |
+<!-- /goal5-table -->
+
 <!-- goal4-table -->
 ## Current state: GOAL-4 checks
 
@@ -99,7 +125,7 @@ Brief: [GOAL-3.md](GOAL-3.md). 21 met, 1 blocked, 0 open.
 
 ### Headline numbers
 
-- media: 972 (284 publishable)
+- media: 975 (284 publishable)
 - segments: 108 (90 streetcar, 18 steam/cog/incline)
 - segments with a page-checked event or a basis note: 108 of 108
 - places: 40 (5 without coordinates; 25 with estimated dates)

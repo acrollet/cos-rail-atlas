@@ -1,0 +1,18 @@
+check,state,evidence,unblock
+A1 push to acrollet/cos-rail-atlas,blocked,"The repo does not exist yet (owner, 2026-12-14 13:17: cannot create it yet). The rewritten history is ready locally (main, transfer-slip-redesign).",Owner creates the empty public repo acrollet/cos-rail-atlas and attaches it to the session.
+A2 CI on GitHub Actions,open,,
+A3 WebKit suite stable,open,,
+A4 open data downloads and cite this,open,,
+"A5 site basics (404, robots, sitemap, canonical)",open,,
+A6 live-site check script,open,,
+B1 story engine,open,,
+B2 four stories,open,,
+B3 story tests and review,open,,
+C1 Sanborn index,open,,
+C2 georeference 1907 track sheets,open,,
+C3 trace track from shipped sheets,open,,
+C4 loops and yards from sheets,open,,
+C5 earlier editions,open,,
+C6 Sanborn checks,open,,
+D1 timeline map pane,open,,
+D2 3D consistency,open,,
