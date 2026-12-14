@@ -120,6 +120,8 @@ table.prov td{text-align:left;vertical-align:top}
 .model-side{overflow:auto;padding:14px 18px;border-left:3px solid var(--ink);min-width:0}
 .model-top{display:flex;gap:8px;justify-content:space-between}
 .model-top select{min-width:0;flex:1 1 auto;width:100%;max-width:calc(100% - 80px)}
+.model-prose{font-size:15px;line-height:1.5;margin:6px 0 10px}.model-more{margin-top:14px}.model-more>summary{font-size:15px;color:var(--ink)}
+.model-side button[aria-pressed="true"]{background:var(--ink);color:var(--stock)}
 table.prov{width:100%;table-layout:fixed}table.prov td{overflow-wrap:anywhere}table.prov td:nth-child(1){width:30%}table.prov td:nth-child(2){width:28%}
 
 #sheet{display:contents}#sheet-handle{display:none}

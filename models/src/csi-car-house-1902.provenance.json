@@ -4,9 +4,16 @@
   "place:csrt-car-house-1890"
  ],
  "title": "Colorado Springs & Interurban new car house (Car Shed No. 1), 1902-03, S. Tejon St",
+ "summary": "The 1902 car house on S. Tejon St, 190 ft deep and 76 ft 5 in wide, with six tracks and open repair pits under the three south tracks. Plan, lengthwise section and text from the 1903 Street Railway Journal give the walls, the open front between corner piers and the centre row of steel columns, the roof rising toward the middle, the four gabled skylights with their vents, and the stepped front parapet with its flag coping; Sanborn's 1907 sheet gives wall thickness, pilasters and the skylights' length. The 1903 photograph of the Tejon St fronts shows the rolling doors, lintel band and corbelled cornice; which front is the new house is not stated, so the door layout is grey. The track leads into Tejon St are described in words only and are drawn in grey.",
  "units": "metres (parameters keep the unit of their source)",
- "origin": "Origin at the south-east corner of the building at the S. Tejon St front, at floor level.",
- "orientation": "Model x runs west from the Tejon St front, y runs north, z up (glTF: x, -z, y).",
+ "origin": "Origin at the north-east corner of the building at the S. Tejon St front, at rail (floor) level.",
+ "orientation": "Model x runs west from the Tejon St front, y runs south from the north wall, z up (glTF: x, -z, y). The SRJ section and plan are drawn with the front at the right.",
+ "view": {
+  "azimuth_deg": 205,
+  "elevation_deg": 15,
+  "distance": 1.2,
+  "note": "from S. Tejon St, the north-east, as the 1903 photograph"
+ },
  "parameters": [
   {
    "name": "length",
@@ -40,22 +47,6 @@
    "confidence": "high"
   },
   {
-   "name": "clear_height_ends",
-   "value": 17.0,
-   "unit": "ft",
-   "source": "Street Railway Journal 22 (1903) section of car house",
-   "page": "p.650 (17'-0\" at both ends)",
-   "confidence": "high"
-  },
-  {
-   "name": "clear_height_middle",
-   "value": 19.0,
-   "unit": "ft",
-   "source": "Street Railway Journal 22 (1903) section of car house",
-   "page": "p.650 (19'-0\" at the middle column)",
-   "confidence": "high"
-  },
-  {
    "name": "truss_depth",
    "value": 4.0,
    "unit": "ft",
@@ -73,31 +64,11 @@
   },
   {
    "name": "column_row_from_south",
-   "value": 35.33,
+   "value": 38.0,
    "unit": "ft",
-   "source": "Street Railway Journal 22 (1903) floor plan; p.803 text: a centre row of latticed steel columns",
-   "page": "p.650 (35'-4\"); p.803",
-   "confidence": "medium"
-  },
-  {
-   "name": "monitors",
-   "value": 4,
-   "source": "Street Railway Journal 22 (1903) section of car house (four gabled skylights on the roof)",
+   "source": "Street Railway Journal 22 (1903) floor plan of car house: 2'-3\" corner pier and 35'-9\" to the centre row of built-up L columns (36'-2\" on the north side)",
    "page": "p.650",
    "confidence": "high"
-  },
-  {
-   "name": "monitor_positions",
-   "value": [
-    0.2,
-    0.37,
-    0.54,
-    0.71
-   ],
-   "unit": "fraction of length from the front",
-   "source": "Street Railway Journal 22 (1903) section, measured on the drawing",
-   "page": "p.650",
-   "confidence": "medium"
   },
   {
    "name": "tracks",
@@ -120,32 +91,239 @@
    "source": "taken as the clear height at the front (section p.650); the photo shows doors running nearly to the girder",
    "page": "p.650",
    "confidence": "low"
+  },
+  {
+   "name": "corner_pier",
+   "value": 2.25,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) floor plan: 2'-3\" x 2'-3\" piers at the front corners; the front between them is open",
+   "page": "p.650",
+   "confidence": "high"
+  },
+  {
+   "name": "wall_thickness",
+   "value": 16.0,
+   "unit": "in",
+   "source": "Sanborn 1907 sheet 63, Car Shed No. 1: wall thickness marks 16\" (12\" in the upper storey)",
+   "page": "sheet 63",
+   "confidence": "medium"
+  },
+  {
+   "name": "pilaster_size",
+   "value": [
+    24.0,
+    4.0
+   ],
+   "unit": "in (wide, deep)",
+   "source": "Sanborn 1907 sheet 63: 'Pilastered wall 24\" x 4\"' on both long walls of Car Shed No. 1; the SRJ plan draws a pier on the north wall at each 15'-10\" column line",
+   "page": "sheet 63; SRJ p.650",
+   "confidence": "medium"
+  },
+  {
+   "name": "track_centres",
+   "value": [
+    9.08,
+    20.14,
+    30.99,
+    46.26,
+    57.19,
+    68.17
+   ],
+   "unit": "ft from the north outer face",
+   "source": "Street Railway Journal 22 (1903) floor plan: six tracks (rails drawn as dash-dot lines), measured on the drawing against the 76'-5\" width; dimension strings 11'-0\" between tracks and 4'-8 1/2\" gauge agree",
+   "page": "p.650; p.651 text (six tracks)",
+   "confidence": "medium"
+  },
+  {
+   "name": "gauge",
+   "value": 56.5,
+   "unit": "in",
+   "source": "Street Railway Journal 22 (1903) floor plan: 4'-8 1/2\" between rails",
+   "page": "p.650",
+   "confidence": "high"
+  },
+  {
+   "name": "pits",
+   "value": [
+    50.4,
+    166.5,
+    4.5
+   ],
+   "unit": "ft (from the front, to the front; depth)",
+   "source": "Street Railway Journal 22 (1903) floor plan: open pits under the three south tracks from 23'-5 1/2\" in front of the rear wall to about the sixth bay from the front, measured; 'Open pit 4'-6\" deep'; p.651 text: three of the six tracks have open pits",
+   "page": "p.650; p.651",
+   "confidence": "medium"
+  },
+  {
+   "name": "clear_heights",
+   "value": [
+    17.0,
+    17.37,
+    17.67,
+    18.0,
+    18.33,
+    18.67,
+    19.0,
+    18.63,
+    18.22,
+    17.82,
+    17.38,
+    17.0,
+    17.0
+   ],
+   "unit": "ft, rail to underside of the truss at each column line from the rear wall to the front",
+   "source": "Street Railway Journal 22 (1903) section of car house: dimension strings 17'-0\", 17'-4\", 17'-8\", 18'-0\", 18'-4\", 18'-8\", 19'-0\", 18'-7 1/2\", 18'-2 5/8\", 17'-9 7/8\", 17'-4 5/8\", 17'-0\" (read on the drawing; the last two lines both 17'-0\" at the front)",
+   "page": "p.650",
+   "confidence": "medium"
+  },
+  {
+   "name": "roof_over_truss",
+   "value": 1.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) section: pitch and gravel roof on 3-in. plank and steel purlins over the lattice trusses, measured on the drawing",
+   "page": "p.650",
+   "confidence": "low"
+  },
+  {
+   "name": "side_parapet",
+   "value": 1.5,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) section: coping line of the side walls above the roof, measured on the drawing; the front 7 ft of the side walls step up to the front parapet",
+   "page": "p.650",
+   "confidence": "low"
+  },
+  {
+   "name": "front_step",
+   "value": 6.9,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) section: the parapet steps up to the front height about 6 ft 11 in behind the front, measured on the drawing",
+   "page": "p.650",
+   "confidence": "low"
+  },
+  {
+   "name": "coping",
+   "value": 3.0,
+   "unit": "in",
+   "source": "Street Railway Journal 22 (1903) section: '3\" flag coping, pitch faced'",
+   "page": "p.650",
+   "confidence": "high"
+  },
+  {
+   "name": "skylight_positions",
+   "value": [
+    55.1,
+    87.2,
+    119.2,
+    151.0
+   ],
+   "unit": "ft from the front to each skylight's centre",
+   "source": "Street Railway Journal 22 (1903) section: four galvanized-iron skylights, measured on the drawing (Sanborn 1907 sheet 63 draws four skylights at about 35, 85, 120 and 152 ft)",
+   "page": "p.650; sheet 63",
+   "confidence": "medium"
+  },
+  {
+   "name": "skylight_section",
+   "value": [
+    12.2,
+    4.4,
+    1.0
+   ],
+   "unit": "ft (width along the house, ridge above roof, curb)",
+   "source": "Street Railway Journal 22 (1903) section: 'Galv. iron skylights glazed 1/4\" ribbed glass, 2-12\" vents to each, iron curb frame', gabled; measured on the drawing",
+   "page": "p.650",
+   "confidence": "medium"
+  },
+  {
+   "name": "skylight_length",
+   "value": 62.0,
+   "unit": "ft across the house",
+   "source": "Sanborn 1907 sheet 63: the four skylight outlines on Car Shed No. 1 run across the house, about 62 ft long, centred about 37 ft from the north wall; measured on the image",
+   "page": "sheet 63",
+   "confidence": "low"
+  },
+  {
+   "name": "skylight_vents",
+   "value": [
+    2,
+    12.0
+   ],
+   "unit": "(per skylight, diameter in)",
+   "source": "Street Railway Journal 22 (1903) section note: 2-12\" vents to each skylight",
+   "page": "p.650",
+   "confidence": "high"
+  },
+  {
+   "name": "column_size",
+   "value": 12.0,
+   "unit": "in",
+   "source": "Street Railway Journal 22 (1903) floor plan: built-up L columns drawn about 1 ft square, measured; p.803 text: a centre row of latticed steel columns",
+   "page": "p.650; p.803",
+   "confidence": "low"
+  },
+  {
+   "name": "front_details",
+   "value": [
+    1.6,
+    0.8,
+    2.2
+   ],
+   "unit": "ft (lintel band depth over the doors, corbel table depth, corbel table below the coping)",
+   "source": "Street Railway Journal 22 (1903) photo 'New car houses': each house front has steel rolling doors under a plain lintel band, brick above, a corbelled (dentil) band below the coping; measured roughly on the photo against the 28 ft front height. Which of the four fronts is the new house is not stated; the treatment is common to all four",
+   "page": "p.650 photo",
+   "confidence": "low"
+  },
+  {
+   "name": "rolling_doors",
+   "value": "Kinnear steel rolling doors",
+   "source": "Street Railway Journal 22 (1903) text: the car houses have twenty-six sets of steel rolling doors made by the Kinnear Manufacturing Company; the photo shows them part-lowered",
+   "page": "p.651; p.650 photo",
+   "confidence": "high"
+  },
+  {
+   "name": "ladder_track",
+   "value": 14.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) text: the car-house tracks are connected by nineteen curves to an independent track laid 14 ft, centre to centre, from the west track of the main line on Tejon St",
+   "page": "p.651",
+   "confidence": "high"
+  },
+  {
+   "name": "street_width",
+   "value": 100.0,
+   "unit": "ft",
+   "source": "Sanborn 1907 sheet 63: S. Tejon St 100 ft",
+   "page": "sheet 63",
+   "confidence": "medium"
+  },
+  {
+   "name": "clear_height_front",
+   "value": 17.0,
+   "unit": "ft",
+   "source": "Street Railway Journal 22 (1903) section of car house: 17'-0\" rail to the underside of the truss at the front wall",
+   "page": "p.650",
+   "confidence": "high"
   }
  ],
  "assumed": [
   {
-   "feature": "wall thickness",
-   "why": "Not legible on the plan; drawn 13 in (a two-brick wall)."
+   "feature": "door layout",
+   "why": "The front is open between the corner piers and the centre column (plan); one rolling door per track, with posts midway between tracks, is assumed, and the doors are drawn part-lowered as in the 1903 photo, in grey."
   },
   {
-   "feature": "monitor size",
-   "why": "The section shows four gabled monitors but gives no dimensions; drawn one bay long, 10 ft wide and 4 ft high, in grey."
-  },
-  {
-   "feature": "door width",
-   "why": "One opening per track, each 10 ft wide, spaced evenly; the exact door layout is not drawn."
-  },
-  {
-   "feature": "column size",
-   "why": "Latticed steel columns drawn as 1 ft square posts, in grey."
+   "feature": "rear-wall openings",
+   "why": "The plan marks three openings in the south half of the rear wall, in line with the pit tracks; their form and height are not shown, drawn as 8 ft x 10 ft openings, in grey."
   },
   {
    "feature": "roof slope across the width",
-   "why": "The section is lengthwise; the roof is drawn flat across the width."
+   "why": "The section is lengthwise; the roof is drawn level across the width."
   },
   {
-   "feature": "cornice and pilasters",
-   "why": "Left out (the photos show a corbelled brick cornice and pilasters, not measured)."
+   "feature": "track leads",
+   "why": "The text gives the ladder track 14 ft from the west main track but not the curves or where the main line lies in Tejon St; the curves (30 ft radius, all to the south), ladder and main tracks are drawn in grey."
+  },
+  {
+   "feature": "interior trusses",
+   "why": "Only the lengthwise lattice girder over the centre column row is drawn (section); purlins and bracing are left out."
   }
  ],
  "sources": [
@@ -176,7 +354,8 @@
   {
    "id": "cafky-haney-1983-p74",
    "title": "Cafky & Haney, Pikes Peak Trolleys (1983) p.74: car barn, 500 block S. Tejon, seen from the north-east",
-   "rights": "reference only (facts read; nothing copied or traced)"
+   "rights": "reference only (facts read; nothing copied or traced)",
+   "reference_only": true
   }
  ],
  "checks": [
@@ -196,19 +375,374 @@
    "name": "front wall height (z)",
    "axis": 2,
    "target_m": 8.534,
-   "source": "section 17'-0\" + 4'-0\" + 7'-0\""
+   "source": "section 17'-0\" + 4'-0\" + 7'-0\"",
+   "match": "front wall"
+  }
+ ],
+ "parts": [
+  {
+   "id": "p000",
+   "name": "concrete and plank floor",
+   "material": "floor",
+   "params": [
+    "length",
+    "width",
+    "pits"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p001",
+   "name": "open pits, 4 ft 6 in deep, under the three south tracks",
+   "material": "concrete",
+   "params": [
+    "pits",
+    "track_centres"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p002",
+   "name": "six tracks (rails), with stringers over the pits",
+   "material": "rail",
+   "params": [
+    "track_centres",
+    "gauge",
+    "pits"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p003",
+   "name": "pit posts, 10 x 10 in",
+   "material": "tie",
+   "params": [
+    "pits"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": true
+  },
+  {
+   "id": "p004",
+   "name": "north wall, brick, top following the roof, stepped up at the front",
+   "material": "brick",
+   "params": [
+    "length",
+    "wall_thickness",
+    "clear_heights",
+    "truss_depth",
+    "side_parapet",
+    "front_step",
+    "front_parapet"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p005",
+   "name": "south wall, brick, top following the roof, stepped up at the front",
+   "material": "brick",
+   "params": [
+    "length",
+    "wall_thickness",
+    "clear_heights",
+    "truss_depth",
+    "side_parapet",
+    "front_step",
+    "front_parapet"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p006",
+   "name": "north-wall pilasters at each column line",
+   "material": "brick",
+   "params": [
+    "pilaster_size",
+    "bay"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p007",
+   "name": "flag coping on the side walls",
+   "material": "stone",
+   "params": [
+    "coping",
+    "side_parapet",
+    "front_step"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p008",
+   "name": "rear wall, brick",
+   "material": "brick",
+   "params": [
+    "width",
+    "wall_thickness",
+    "clear_heights",
+    "side_parapet"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p009",
+   "name": "assumed: rear-wall openings (three, in line with the pit tracks)",
+   "material": "door",
+   "params": [
+    "track_centres"
+   ],
+   "assumed": "rear-wall openings",
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p010",
+   "name": "rear coping",
+   "material": "stone",
+   "params": [
+    "coping"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p011",
+   "name": "front wall above the doors and corner piers (2 ft 3 in)",
+   "material": "brick",
+   "params": [
+    "corner_pier",
+    "front_parapet",
+    "truss_depth",
+    "clear_height_front",
+    "width"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p012",
+   "name": "front lintel band over the door openings",
+   "material": "steel",
+   "params": [
+    "front_details",
+    "door_height"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p013",
+   "name": "front corbel table: band",
+   "material": "brick_trim",
+   "params": [
+    "front_details"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p014",
+   "name": "front corbel table: dentils",
+   "material": "brick_trim",
+   "params": [
+    "front_details"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": true
+  },
+  {
+   "id": "p015",
+   "name": "front flag coping",
+   "material": "stone",
+   "params": [
+    "coping",
+    "front_parapet"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p016",
+   "name": "assumed: door posts midway between tracks",
+   "material": "steel",
+   "params": [
+    "track_centres"
+   ],
+   "assumed": "door layout",
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p017",
+   "name": "assumed: rolling doors, part-lowered as in the 1903 photo",
+   "material": "door",
+   "params": [
+    "rolling_doors",
+    "door_height"
+   ],
+   "assumed": "door layout",
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p018",
+   "name": "centre row of steel columns",
+   "material": "steel",
+   "params": [
+    "column_row_from_south",
+    "column_size",
+    "bay",
+    "clear_heights"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p019",
+   "name": "lengthwise lattice girder over the columns (outline)",
+   "material": "steel",
+   "params": [
+    "truss_depth",
+    "clear_heights"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": true
+  },
+  {
+   "id": "p020",
+   "name": "roof: pitch and gravel, rising to the middle",
+   "material": "roof",
+   "params": [
+    "clear_heights",
+    "truss_depth",
+    "roof_over_truss"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p021",
+   "name": "skylight curbs (iron)",
+   "material": "iron_sheet",
+   "params": [
+    "skylight_positions",
+    "skylight_section",
+    "skylight_length"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p022",
+   "name": "skylights: ribbed glass in galvanized-iron frames",
+   "material": "glass",
+   "params": [
+    "skylight_positions",
+    "skylight_section",
+    "skylight_length"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p023",
+   "name": "skylight gable ends",
+   "material": "iron_sheet",
+   "params": [
+    "skylight_section"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p024",
+   "name": "skylight vents, two 12 in to each",
+   "material": "iron_sheet",
+   "params": [
+    "skylight_vents",
+    "skylight_section"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": true
+  },
+  {
+   "id": "p025",
+   "name": "ground and S. Tejon St (100 ft)",
+   "material": "street",
+   "params": [
+    "street_width"
+   ],
+   "assumed": null,
+   "context": true,
+   "detail": false
+  },
+  {
+   "id": "p026",
+   "name": "assumed: track leads, ladder track and Tejon St main line",
+   "material": "rail",
+   "params": [
+    "ladder_track",
+    "track_centres"
+   ],
+   "assumed": "track leads",
+   "context": true,
+   "detail": false
   }
  ],
  "bounds_m": [
   [
-   0.0,
-   0.0,
-   -0.15
+   -0.18,
+   -0.102,
+   -1.522
   ],
   [
-   57.912,
-   23.293,
-   8.534
+   57.962,
+   23.343,
+   10.011
   ]
- ]
+ ],
+ "bounds_with_context_m": [
+  [
+   -30.48,
+   -7.62,
+   -1.522
+  ],
+  [
+   65.532,
+   30.913,
+   10.011
+  ]
+ ],
+ "triangles": 5728
 }

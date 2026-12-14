@@ -5,9 +5,16 @@
   "veh:csi-111-134"
  ],
  "title": "Standard double-end Birney safety car (CS&I Nos. 100-134, 1917-19)",
+ "summary": "A standard double-end Birney safety car of the kind the CS&I bought in 1917-19 (Nos. 100-134). The length over bumpers, body length, width, height and wheel size come from the National Register nomination for Fort Collins car 22 (which later carried CS&IR 135 paint); the platform length, extreme width, eight side windows, three end windows, door arrangement, single 8-ft truck with a 12-ft spring base, headlight, fender and roof ventilators from the J. G. Brill Company's 1920 catalogue. Heights of the belt rail, window heads and eaves are measured roughly on Brill's photograph. The trolley poles, the underframe and the paint are not in the public-domain sources and are grey or neutral.",
  "units": "metres (parameters keep the unit of their source)",
  "origin": "Origin at the car's centre on the rail head, between the rails.",
  "orientation": "Model x runs along the car, y across it, z up (glTF: x, -z, y). The door shown is on the side facing +y at the +x end; the other end has its door on the opposite side.",
+ "view": {
+  "azimuth_deg": 35,
+  "elevation_deg": 12,
+  "distance": 1.1,
+  "note": "three-quarter view of the door end"
+ },
  "parameters": [
   {
    "name": "length_over_bumpers",
@@ -91,7 +98,7 @@
   {
    "name": "roof_ventilators",
    "value": 3,
-   "source": "J. G. Brill Co. 1920 export catalog, fig. 2 (three ventilators on the roof)",
+   "source": "J. G. Brill Co. 1920 export catalog, fig. 2: three domed ventilators along the roof over the body",
    "page": "p.275",
    "confidence": "medium"
   },
@@ -101,36 +108,104 @@
    "source": "NRHP nomination: six seats each side of the aisle, 24 passengers (Fort Collins car); the CS&I roster gives 28 seats",
    "page": "s.7 p.3; Cafky & Haney p.75",
    "confidence": "medium"
+  },
+  {
+   "name": "side_heights",
+   "value": [
+    1.55,
+    4.4,
+    6.5,
+    7.95,
+    8.95
+   ],
+   "unit": "ft above rail (bottom of side sheathing, belt rail, upper-sash rail, window head, eaves)",
+   "source": "J. G. Brill Co. 1920 export catalog, fig. 2 side view, measured at the near corner post against the 9 ft 9 5/8 in rail-to-roof height (perspective; rough)",
+   "page": "p.275 fig. 2",
+   "confidence": "low"
+  },
+  {
+   "name": "seat_rows",
+   "value": 8,
+   "source": "J. G. Brill Co. 1920 export catalog, fig. 4 plan: eight cross seats on each side of the aisle",
+   "page": "p.275 fig. 4",
+   "confidence": "high"
+  },
+  {
+   "name": "end_plan",
+   "value": [
+    4.2,
+    0.85,
+    1.7
+   ],
+   "unit": "ft (flat end width, chamfer along the car, chamfer across)",
+   "source": "J. G. Brill Co. 1920 export catalog, fig. 4 plan: platform ends with a flat centre and angled corners; measured on the plan against the 7 ft 8 in width (the bowed bumper is set by the NRHP length over bumpers)",
+   "page": "p.275 fig. 4",
+   "confidence": "medium"
+  },
+  {
+   "name": "end_windows",
+   "value": 3,
+   "source": "J. G. Brill Co. 1920 export catalog, fig. 2: three windows in each platform end (centre and two angled)",
+   "page": "p.275 fig. 2",
+   "confidence": "high"
+  },
+  {
+   "name": "platform_doors",
+   "value": "two-leaf folding doors, one side of each platform, diagonally opposite",
+   "source": "J. G. Brill Co. 1920 export catalog, fig. 4 plan (doors at opposite corners) and fig. 2 (two-leaf door, three lights per leaf); text: pneumatically operated doors and step",
+   "page": "p.275 figs. 2 and 4",
+   "confidence": "high"
+  },
+  {
+   "name": "spring_base",
+   "value": 12.0,
+   "unit": "ft",
+   "source": "J. G. Brill Co. 1920 export catalog text: the truck has a wheel base of 8 ft and a spring base of 12 ft; coil and quarter-elliptic springs at the four corners",
+   "page": "p.275",
+   "confidence": "high"
+  },
+  {
+   "name": "headlight",
+   "value": "on the dash, centre, below the end windows",
+   "source": "J. G. Brill Co. 1920 export catalog, fig. 2",
+   "page": "p.275 fig. 2",
+   "confidence": "medium"
+  },
+  {
+   "name": "fender",
+   "value": "slatted lifeguard tray under one end; wheel guard under the other",
+   "source": "J. G. Brill Co. 1920 export catalog, fig. 2 (both visible in the photo)",
+   "page": "p.275 fig. 2",
+   "confidence": "medium"
+  },
+  {
+   "name": "roof_form",
+   "value": "arched roof, crest 9 ft 9 5/8 in above rail, eaves at the extreme width, hooded ends over the platforms",
+   "source": "J. G. Brill Co. 1920 export catalog, fig. 2; height NRHP s.7 p.3",
+   "page": "p.275 fig. 2",
+   "confidence": "medium"
   }
  ],
  "assumed": [
   {
-   "feature": "floor height above rail",
-   "why": "Not given; drawn at 2 ft 9 in, which suits 24 in wheels."
+   "feature": "trolley poles",
+   "why": "Neither public-domain source shows the poles; one pole per end, 12 ft long, on a base near each end, laid back along the roof, in grey."
   },
   {
-   "feature": "window size",
-   "why": "Window openings drawn as an even band between the belt rail and the letter board; sizes not given."
+   "feature": "window sash detail",
+   "why": "Sash bars and the window guards seen in Brill fig. 2 are drawn as plain frames; the CS&I cars' sash is not documented."
   },
   {
-   "feature": "platform end shape",
-   "why": "The plan (fig. 4) shows rounded ends; drawn as a narrowed block, in grey."
-  },
-  {
-   "feature": "roof profile",
-   "why": "The roof is drawn as a flat-topped block with a raised centre; the real arched profile is not dimensioned."
-  },
-  {
-   "feature": "truck frame",
-   "why": "Drawn as a plain frame between the wheels, in grey."
-  },
-  {
-   "feature": "trolley pole",
-   "why": "Left out."
+   "feature": "underframe",
+   "why": "Air tanks, compressor, motor and brake rigging under the body are not shown; a plain truck frame between the springs is drawn in grey."
   },
   {
    "feature": "paint scheme",
-   "why": "Not modelled; the CS&I colours are not documented in the sources read."
+   "why": "The CS&I colours are not documented in the sources read; the body is drawn in a neutral dark colour and carries no lettering (no public-domain photo shows CS&I lettering)."
+  },
+  {
+   "feature": "seat form",
+   "why": "Seats are drawn as plain blocks at the eight positions of fig. 4."
   }
  ],
  "sources": [
@@ -149,7 +224,8 @@
   {
    "id": "cafky-haney-1983-p75",
    "title": "Cafky & Haney, Pikes Peak Trolleys (1983) p.75 roster: Nos. 100-110 American Car Co. 1917, 111-134 Cincinnati Car Co. 1919, 27 ft 9 in, 28 seats",
-   "rights": "reference only (facts read)"
+   "rights": "reference only (facts read)",
+   "reference_only": true
   }
  ],
  "checks": [
@@ -166,22 +242,356 @@
    "source": "Brill 8 ft 0 in"
   },
   {
-   "name": "height rail to roof (z)",
+   "name": "height rail to roof boards (z), evidenced parts",
    "axis": 2,
    "target_m": 2.988,
-   "source": "NRHP 9'-9 5/8\""
+   "source": "NRHP 9'-9 5/8\"",
+   "evidenced_only": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "p000",
+   "name": "body sides with eight windows and the door openings",
+   "material": "body",
+   "params": [
+    "width_over_side_sheets",
+    "side_heights",
+    "length_over_corner_posts",
+    "platform_length",
+    "side_windows",
+    "platform_doors"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p001",
+   "name": "side windows: glass",
+   "material": "glass",
+   "params": [
+    "side_windows",
+    "side_heights"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p002",
+   "name": "side windows: sash frames",
+   "material": "sash",
+   "params": [
+    "side_windows",
+    "side_heights"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p003",
+   "name": "assumed: window guards (plain bars)",
+   "material": "body_trim",
+   "params": [
+    "side_windows"
+   ],
+   "assumed": "window sash detail",
+   "context": false,
+   "detail": true
+  },
+  {
+   "id": "p004",
+   "name": "assumed: window in the platform side opposite the door",
+   "material": "glass",
+   "params": [
+    "platform_length"
+   ],
+   "assumed": "window sash detail",
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p005",
+   "name": "folding doors, two leaves, three lights each",
+   "material": "body_trim",
+   "params": [
+    "platform_doors",
+    "side_heights"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p006",
+   "name": "door lights",
+   "material": "glass",
+   "params": [
+    "platform_doors"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p007",
+   "name": "platform ends: angled corners and flat centre",
+   "material": "body",
+   "params": [
+    "end_plan",
+    "end_windows",
+    "side_heights",
+    "platform_length"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p008",
+   "name": "end windows: glass",
+   "material": "glass",
+   "params": [
+    "end_windows",
+    "side_heights"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p009",
+   "name": "end windows: frames",
+   "material": "sash",
+   "params": [
+    "end_windows"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p010",
+   "name": "belt rail and bottom rail",
+   "material": "body_trim",
+   "params": [
+    "side_heights"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p011",
+   "name": "arched roof (crest 9 ft 9 5/8 in above rail)",
+   "material": "canvas",
+   "params": [
+    "height_rail_to_roof",
+    "extreme_width",
+    "roof_form",
+    "side_heights"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p012",
+   "name": "roof hoods over the platforms",
+   "material": "canvas",
+   "params": [
+    "roof_form",
+    "end_plan"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p013",
+   "name": "roof ventilators (three)",
+   "material": "canvas",
+   "params": [
+    "roof_ventilators"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": true
+  },
+  {
+   "id": "p014",
+   "name": "bowed bumpers (to the length over bumpers)",
+   "material": "gear",
+   "params": [
+    "length_over_bumpers",
+    "end_plan"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p015",
+   "name": "headlights on the dash",
+   "material": "lamp",
+   "params": [
+    "headlight"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p016",
+   "name": "slatted fender under the -x end (Brill fig. 2)",
+   "material": "gear",
+   "params": [
+    "fender"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p017",
+   "name": "wheel guard under the +x end (Brill fig. 2)",
+   "material": "gear",
+   "params": [
+    "fender"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p018",
+   "name": "assumed: underframe, air tanks and motor (plain block)",
+   "material": "gear",
+   "params": [
+    "length_over_corner_posts"
+   ],
+   "assumed": "underframe",
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p019",
+   "name": "assumed: floor (height not given)",
+   "material": "floor",
+   "params": [
+    "seat_rows"
+   ],
+   "assumed": "seat form",
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p020",
+   "name": "assumed: seats (eight rows each side, fig. 4; form assumed)",
+   "material": "seat",
+   "params": [
+    "seat_rows"
+   ],
+   "assumed": "seat form",
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p021",
+   "name": "wheels, 24 in, on an 8 ft wheelbase, standard gauge",
+   "material": "gear",
+   "params": [
+    "wheel_diameter",
+    "wheelbase",
+    "gauge"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p022",
+   "name": "axles",
+   "material": "gear",
+   "params": [
+    "wheelbase",
+    "gauge"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p023",
+   "name": "truck side frames to the 12 ft spring base, journal boxes",
+   "material": "gear",
+   "params": [
+    "spring_base",
+    "wheelbase"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p024",
+   "name": "corner springs",
+   "material": "gear",
+   "params": [
+    "spring_base"
+   ],
+   "assumed": null,
+   "context": false,
+   "detail": true
+  },
+  {
+   "id": "p025",
+   "name": "assumed: trolley poles and bases",
+   "material": "gear",
+   "params": [
+    "height_rail_to_roof"
+   ],
+   "assumed": "trolley poles",
+   "context": false,
+   "detail": false
+  },
+  {
+   "id": "p026",
+   "name": "track (standard gauge) under the car",
+   "material": "rail",
+   "params": [
+    "gauge"
+   ],
+   "assumed": null,
+   "context": true,
+   "detail": false
   }
  ],
  "bounds_m": [
   [
-   -4.235,
+   -4.298,
    -1.219,
-   0.0
+   -0.025
   ],
   [
-   4.235,
+   4.298,
    1.219,
-   2.988
+   3.52
   ]
- ]
+ ],
+ "bounds_with_context_m": [
+  [
+   -5.735,
+   -1.25,
+   -0.3
+  ],
+  [
+   5.735,
+   1.25,
+   3.52
+  ]
+ ],
+ "triangles": 5384
 }

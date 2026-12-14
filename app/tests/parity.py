@@ -727,7 +727,7 @@ with sync_playwright() as p:
     PHONE = {'width': 390, 'height': 844}
     # B1 and B3: the model's provenance column is not under the canvas; list parameters read as lists
     if MODELS_ON:
-        x = pg('#date=1907-07-01&view=model&model=csi-power-house-1902'); x.wait_for_selector('.model-side table.prov')
+        x = pg('#date=1907-07-01&view=model&model=csi-power-house-1902'); x.wait_for_selector('.model-side summary'); x.click('.model-side summary'); x.wait_for_selector('.model-side table.prov')  # GOAL-4 F2: the table sits behind a disclosure
         r = x.evaluate("""() => { const s = document.querySelector('.model-side').getBoundingClientRect(), c = document.querySelector('.model-canvas').getBoundingClientRect();
             const kids = [...document.querySelectorAll('.model-side > *')].map(e => e.getBoundingClientRect().left);
             return [Math.min(...kids) - s.left, c.right - s.left, document.querySelector('.model-side table.prov').getBoundingClientRect().right - s.right]; }""")
