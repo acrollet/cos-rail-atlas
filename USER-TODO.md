@@ -180,5 +180,5 @@ Questions the owner asked Claude to research (not owner tasks; listed here so th
 - [ ] Cog railway opening (1891): no primary source found; Gazette late June / early July 1891 OCR is illegible on archive.org. A clean read of the page images, or PPLD microfilm.
 - [ ] Red Mountain Incline: Gazette 1912-01-28 contract item not found; the operating company's name is not yet read on a page.
 - [ ] Santa Fe south of town and the Short Line west of -105.0 are not drawn: no same-edition topo covers them.
-- [ ] Confirm whether the 1894 Pikes Peak 1:125,000 sheet may stand in for the 1893 edition west of -105.0 (1909, 1942, 1951 are transparent there).
+- [x] The 1894 Pikes Peak 1:125,000 sheet stands in for the 1893 edition west of -105.0 (owner, 2026-12-13).
 - [ ] gis/overrides/incline-1 and cs-1 are now unused: delete when convenient.
