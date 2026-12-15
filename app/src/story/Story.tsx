@@ -144,7 +144,11 @@ export function StoriesHost() {
   const close = (back = true) => {
     setOpen(false);
     const o = opener.current; opener.current = null;
-    if (back) setTimeout(() => { if (o && document.contains(o) && o.offsetParent) o.focus(); }, 0);
+    if (back) {
+      const target = o && document.contains(o) && o.offsetParent ? o
+        : [...document.querySelectorAll<HTMLElement>('.stories-b')].find(b => b.offsetParent && getComputedStyle(b).visibility !== 'hidden');
+      target?.focus();
+    }
   };
   useEffect(() => {
     if (!open) return;
@@ -164,7 +168,7 @@ export function StoriesHost() {
   }, [open]);
   if (!open) return null;
   return (
-    <div className="about-back" onMouseDown={e => { if (e.target === e.currentTarget) close(); }}>
+    <div className="about-back" onMouseDown={e => { if (e.target === e.currentTarget) { e.preventDefault(); close(); } }}>
       <div className="about stories-dlg" role="dialog" aria-modal="true" aria-labelledby="stories-h" ref={box}>
         <h2 id="stories-h" tabIndex={-1}>Guided stories</h2>
         <p>Short walks through the atlas. Each step sets the date and the map, and shows the records its text rests on.</p>

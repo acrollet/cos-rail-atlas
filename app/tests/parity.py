@@ -256,7 +256,12 @@ with sync_playwright() as p:
     sl, hd, mp = box('#sl'), box('#sheet-handle'), box('#map')
     small = ph.eval_on_selector_all('button.b, select, #sheet-handle', 'els => els.filter(e => e.offsetParent && (e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44)).map(e => e.textContent || e.id)')
     wide = ph.evaluate('() => document.documentElement.scrollWidth')
-    ph.click('#sheet-handle'); ph.wait_for_timeout(400); sheet_open = box('#sheet')
+    ph.click('#sheet-handle')
+    try:
+        ph.wait_for_function("() => { const s = document.getElementById('sheet'); return !!s && s.classList.contains('open') && s.getBoundingClientRect().height > 600; }", timeout=5000)
+    except Exception:
+        pass
+    sheet_open = box('#sheet')
     ph.click('[role=tab]:has-text("Data")'); ph.wait_for_selector('.roster')
     wide_data = ph.evaluate('() => Math.max(document.documentElement.scrollWidth, document.getElementById("side").scrollWidth)')
     mb = [0, 0, 0, 0]
@@ -267,7 +272,7 @@ with sync_playwright() as p:
     ok = (sl[3] >= 44 and sl[2] > 300 and mp[3] > 300 and hd[1] < 844 and not small and wide <= 390 and wide_data <= 392
           and sheet_open[3] > 600 and mb[0] >= 0 and mb[2] <= 390 and mb[3] <= 844)
     check('C4: phone layout (390x844): slider, map, bottom sheet, 44 px targets, Data tab and model viewer fit', ok,
-          f'slider {sl[3]:.0f}px high, small targets {small[:3]}, page width {wide}, data width {wide_data}, model {mb}')
+          f'slider {sl[2]:.0f}x{sl[3]:.0f}px, map {mp[3]:.0f}px, sheet {sheet_open[3]:.0f}px, small targets {small[:3]}, page width {wide}, data width {wide_data}, model {mb}')
     ph.close()
 
     # visual review 2026-12-13: regressions for the bugs found and fixed

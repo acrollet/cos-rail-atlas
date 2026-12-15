@@ -195,7 +195,11 @@ with sync_playwright() as p:
     dl = pg.eval_on_selector_all('.stories-dlg li[data-story]', 'ls => ls.map(l => l.dataset.story)')
     foc = pg.evaluate("() => document.activeElement && document.activeElement.id")
     pg.keyboard.press('Escape'); pg.wait_for_selector('.stories-dlg', state='detached', timeout=5000)
-    back_focus = pg.evaluate("() => document.activeElement && document.activeElement.classList.contains('stories-b')")
+    try:
+        pg.wait_for_function("() => document.activeElement && document.activeElement.classList.contains('stories-b')", timeout=2000)
+        back_focus = True
+    except Exception:
+        back_focus = False
     pg.click('header .stories-b'); pg.wait_for_selector('.stories-dlg', timeout=5000)
     pg.click(f'.stories-dlg li[data-story="{STORIES[1]["id"]}"] a')
     try: card_at(pg, STORIES[1]['id'], 0, 20000); entered = not pg.locator('.stories-dlg').count()
