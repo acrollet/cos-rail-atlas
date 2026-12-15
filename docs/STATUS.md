@@ -32,6 +32,8 @@ Published version 1797223827-7d36 (21:50; full timeline, About and disclaimer, 3
 
 Brief: [GOAL-5.md](GOAL-5.md). 17 met, 0 blocked, 0 open.
 
+**GOAL-5 closed 2026-12-14. Ready to deploy: commit 91479dc** (`sh scripts/deploy.sh`; it runs check_live.sh against the new build afterwards). Owner items left: the repo About box (description, homepage, topics), and the five open decisions (PPLD scans, the 1910 timetable images, the old Cañon segments' end date, the Stratton Home line, Sanborn sheet 77).
+
 | Check | State | Evidence or reason | Unblock with |
 |---|---|---|---|
 | A1 push to acrollet/cos-rail-atlas | met | Pushed 2026-12-14 to https://github.com/acrollet/cos-rail-atlas: main at c76a56c (202 first-parent commits, pushed in five stages to stay under the push size limit) and transfer-slip-redesign. Pushed from the rewritten history; no commit reaches the 7 withheld timetable images (git log --all on their paths: 0) and the CI withheld-guard job passed over full history. .github/ISSUE_TEMPLATE/correction.yml and config.yml are present on GitHub, so the corrections link opens the form. Description, homepage and topics could not be set from this session (the proxy refuses repository-settings writes: HTTP 403); left to the owner. | owner: set the description, homepage https://cos-rail-atlas.rollett.org/ and topics in the repo's About box |
