@@ -31,6 +31,8 @@ export interface SegView {
   geometrySource: string; basis: string | null; geometry: GeoJSON.Geometry; where: string;
   /** the research geometry (corners not rounded): what lengths are measured on */
   researchGeometry: GeoJSON.Geometry;
+  /** GOAL-5 C3: geometries for part of the segment's life (months a..b), drawn and used instead of geometry then */
+  eras: { a: number; b: number; geometry: GeoJSON.Geometry; tracks: number | null; source: string; trace: string }[];
   /** GOAL-4 A2: the plain-language summary shown first; sources, notes, basis and geometry sit behind "How this was drawn" */
   summary: string; basisShort: string;
 }
@@ -207,6 +209,7 @@ export function derive(A: Atlas, layers: Layers, roads: GeoJSON.FeatureCollectio
       fromRaw: s.valid_from.raw, toRaw: s.valid_to.raw, confidence: s.confidence, sources: s.sources_text,
       notes: s.notes, geometrySource: s.geometry_source, basis: s.basis, geometry: s.geometry, where: s.where ?? '',
       researchGeometry: s.geometry_research ?? s.geometry,
+      eras: (s.era_geometries ?? []).map(e => ({ a: eraMonth(e.from, false), b: eraMonth(e.to, true), geometry: e.geometry, tracks: e.tracks ?? null, source: e.source, trace: e.trace })),
       summary: s.summary ?? '', basisShort: s.basis_short ?? '',
     };
   }
@@ -457,3 +460,22 @@ export function readerBody(text: string): { body: string; dateNote: string; chec
 }
 /** One short phrase for a source's rights. */
 export const rightsShort = (r: string | null) => (!r ? '' : /public.domain|pd\b|no known restrictions|federal/i.test(r) && !/unknown|not established/i.test(r) ? 'public domain' : 'rights not established');
+
+/** An era bound ("1907" or "1907-05") as a month index: its first month for a start, its last for an end. */
+export function eraMonth(d: string, end: boolean): number {
+  const m = /^(\d{4})(?:-(\d{2}))?/.exec(String(d));
+  if (!m) return end ? -Infinity : Infinity;
+  return Number(m[1]) * 12 + (m[2] ? Number(m[2]) - 1 : end ? 11 : 0);
+}
+/** The era geometry of a segment in force at month t, if any. */
+export const eraAt = (s: SegView, t: number) => s.eras.find(e => e.a <= t && t <= e.b) ?? null;
+/** Which era geometries are in force at month t (a key for memoising viewAt). */
+export const eraKey = (view: View, t: number) => Object.values(view.segs).filter(s => s.eras.length && eraAt(s, t)).map(s => `${s.id}@${s.eras.indexOf(eraAt(s, t)!)}`).join(',');
+/** The view with each segment's geometry as at month t (GOAL-5 C3: the Day scene and Ride use it). Lengths stay those of
+ *  the research geometry. Returns the same view when no era geometry is in force. */
+export function viewAt(view: View, t: number): View {
+  if (!eraKey(view, t)) return view;
+  const segs: Record<string, SegView> = {};
+  for (const [k, s] of Object.entries(view.segs)) { const e = eraAt(s, t); segs[k] = e ? { ...s, geometry: e.geometry } : s; }
+  return { ...view, segs };
+}

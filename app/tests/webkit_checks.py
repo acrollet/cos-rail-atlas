@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """GOAL-4 D5: the parity suite in Playwright WebKit (Safari's engine), including the history-write counts (Safari throws
-past 100 history writes in 10 s). Runs tests/parity.py with ATLAS_BROWSER=webkit and tests/a11y_axe.py likewise.
+past 100 history writes in 10 s). Runs tests/parity.py with ATLAS_BROWSER=webkit and tests/a11y_axe.py and tests/story_checks.py (GOAL-5 B3) likewise.
 A failure listed in KNOWN (with its reason) is reported but does not fail the run; any other failure does.
 Usage: python3 tests/webkit_checks.py [dist]"""
 import os, sys, subprocess, re
@@ -11,7 +11,7 @@ KNOWN = {
 }
 env = dict(os.environ, ATLAS_BROWSER='webkit')
 out = ''
-for t in ('parity.py', 'a11y_axe.py'):
+for t in ('parity.py', 'a11y_axe.py', 'story_checks.py'):
     r = subprocess.run([sys.executable, os.path.join(HERE, t), DIST], env=env, capture_output=True, text=True, timeout=3600)
     out += r.stdout
     tail = [l for l in r.stdout.splitlines() if 'checks passed' in l]

@@ -25,7 +25,7 @@ The atlas has to earn its atmosphere from evidence. Each drawn line, moving trai
 
 ## Operating Context
 - People browse on desktop and phone. The phone layout (bottom-sheet panel, 44 px targets, tested at 390 × 844) and the GPS field mode ("what ran where you stand") support use out in town.
-- One time slider (month steps, play) controls every view. Views: time map, evidence panel, event feed and charts, routes as operated, generated schematic, depot departure board, a day at the depot, ride the line, photo viewpoints, field mode, 3D models, and a Leaflet fallback for browsers without WebGL.
+- One time slider (month steps, play) controls every view. Views: time map, evidence panel, event feed and charts, routes as operated, generated schematic, depot departure board, a day at the depot, ride the line, photo viewpoints, field mode, guided stories, the full timeline (with a map pane on wide screens), 3D models (switched off for now), and a Leaflet fallback for browsers without WebGL.
 - Every view state has a deep link (`#date=…&view=…&sel=…`), so links can be shared.
 - Base layers by period: modern streets shown from their plat year, USGS topo editions (1893, 1909, 1942, 1951), Sanborn 1907 sheets, and street names of the time.
 
@@ -35,7 +35,8 @@ The atlas has to earn its atmosphere from evidence. Each drawn line, moving trai
 - **Evidence first:** no fact without a source; each carries confidence (high / medium / low). Unknowns stay blank and are stated, never guessed or interpolated.
 - **Rights:** only assets with a public-domain basis are shown. Reference-only material (Cafky & Haney, Lewis, Ormes, Official Guide field photos; PPLD-held items) is cited, never reproduced.
 - Terms the app uses: segment, place, event, service, snapshot, confidence, check status (page-checked), `pd_basis`, "nearest dated timetable."
-- Not yet built: ghost lines (proposals never built) and guided stories. The data model already carries both.
+- Guided stories (GOAL-5 B1): four short walks through the atlas (`view=story&story=<id>&step=<n>`), each step setting the date and view and citing the records its text rests on; entered from the header's "Stories", the opening panel and the timeline.
+- Not yet built: ghost lines (proposals never built). The data model already carries them.
 
 ## Brand Commitments
 - Name in use: "Colorado Springs passenger rail atlas, 1871–1971."

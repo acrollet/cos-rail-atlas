@@ -22,7 +22,11 @@ VIEWS = [('map 1907', '#date=1907-07-01&view=map', None, None),
          ('full timeline', '#date=1903-07-01&view=timeline', None, '.tl-pic, .tl-year, article'),
          ('About dialog', '#date=1907-07-01&view=map&about', None, '.about'),
          ('Day view controls', '#date=1909-12-01&view=day&t=1157', None, '#day-play'),
-         ('phone map and sheet (390 x 844)', '#date=1907-07-01&view=map', {'width': 390, 'height': 844}, None)]
+         ('phone map and sheet (390 x 844)', '#date=1907-07-01&view=map', {'width': 390, 'height': 844}, None),
+         # GOAL-5 B1: a guided story's card (a step's cited event opened), its timeline step, and its list dialog
+         ('story card (map step)', '#view=story&story=stratton-1901-02&step=4', None, '.story #story-h'),
+         ('story card over the timeline', '#view=story&story=last-cars-1932&step=1', None, '#story-float #story-h'),
+         ('phone story card (390 x 844)', '#view=story&story=day-1903&step=2', {'width': 390, 'height': 844}, '.story #story-h')]
 results = []
 def check(n, ok, d=''): results.append(ok); print(('PASS ' if ok else 'FAIL ') + n + (f' ({d})' if d else ''))
 with sync_playwright() as p:

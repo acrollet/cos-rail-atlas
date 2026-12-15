@@ -44,6 +44,10 @@ MAT = {
     'tie':       ((112, 92, 72), 1.0, 0.0),
     'body':      ((92, 60, 44), 0.55, 0.1),
     'body_trim': ((70, 46, 34), 0.55, 0.1),
+    # GOAL-5 D2: a car body whose paint is not documented is drawn in neutral greys (no hue), darker than the light grey
+    # of assumed parts, so the drawing claims no colour; its "paint scheme" assumed entry says so
+    'paint_unknown':      ((112, 112, 112), 0.55, 0.1),
+    'paint_unknown_trim': ((88, 88, 88), 0.55, 0.1),
     'canvas':    ((126, 118, 108), 0.9, 0.0),
     'gear':      ((40, 40, 40), 0.5, 0.5),
     'seat':      ((176, 146, 98), 0.8, 0.0),

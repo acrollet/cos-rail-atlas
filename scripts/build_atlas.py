@@ -62,6 +62,15 @@ for f in feats:
     segments[sid] = {'id': sid, 'line_name': p['line'], 'mode': p.get('mode') or 'streetcar', 'operators': (p.get('operators') or '').split(';') if p.get('operators') else [], 'status': 'built', 'tracks': int(p['tracks']) if p.get('tracks') else None, 'tracks_from': parse_date(p.get('tracks_from')), 'scope': p.get('scope') or 'street',
                      'valid_from': parse_date(p.get('valid_from')), 'valid_to': parse_date(p.get('valid_to')), 'confidence': conf(p.get('confidence')),
                      'sources_text': p.get('sources'), 'geometry_source': p.get('geometry_source'), 'notes': p.get('notes'), 'basis': p.get('basis'), 'geometry': f['geometry']}
+    # GOAL-5 C3: a geometry for part of the segment's life (a track traced on a Sanborn sheet of that date), kept as stored
+    # in gis/*-segments.geojson; the app draws it, and moves Day trains and Ride along it, while the date is in its era
+    if p.get('era_geometries'):
+        segments[sid]['era_geometries'] = [{'from': e['from'], 'to': e['to'], 'geometry': e['geometry'], 'tracks': e.get('tracks'),
+                                            'source': e.get('source') or '', 'trace': e.get('trace') or ''} for e in p['era_geometries']]
+        for e in segments[sid]['era_geometries']:
+            if not re.match(r'^\d{4}(-\d{2})?$', str(e['from'])) or not re.match(r'^\d{4}(-\d{2})?$', str(e['to'])) or str(e['from']) > str(e['to']) or not e['source']:
+                errors.append(f"{sid}: era geometry needs from/to as YYYY or YYYY-MM (from <= to) and a source: {e['from']}..{e['to']}")
+            if (e['geometry'] or {}).get('type') not in ('LineString', 'MultiLineString'): errors.append(f'{sid}: era geometry is not a line')
     # owner feedback 2026-12-13 (event items): what tells same-named segments apart, from the segment's own streets
     _st = lambda v: (v or '').split('|')[0].strip()
     segments[sid]['where'] = (f"{_st(p.get('street'))} from {_st(p.get('from_street'))} to {_st(p.get('to_street'))}" if p.get('street') and p.get('from_street') and p.get('to_street')

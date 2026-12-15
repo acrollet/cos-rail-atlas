@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import type { View } from '../data/load';
 import { CorrectionLink, deepLink, monthParam } from '../correction';
+import { StoryLinks } from '../story/Story';
 import { CiteThis } from '../cite';
 import { yearOf, nearestSnapshot, timetableT, gapWords, rawWords, lifeText, readerClean, tidyCite, type EventView, type ChartView, type ChartGroup, type PlaceView, type Scope } from '../data/derive';
 import type { Schematic, Service } from '../data/types';
@@ -280,6 +281,8 @@ interface Props {
   view: View; t: number; sel: string | null; tab: Tab; scope: 'all' | Scope;
   onTab: (t: Tab) => void; onScope: (s: 'all' | Scope) => void; onLink: (id: string) => void; onBack: () => void;
   onModel: (id: string) => void;
+  /** where the selection's back button returns, when not to the open tab (a guided story: "the story") */
+  backTo?: string;
   routeMode?: 'map' | 'schematic'; onRouteMode?: (m: 'map' | 'schematic') => void;
   ride?: { route: string | null; step: number; onRoute: (id: string) => void; onStep: (i: number) => void };
   field?: { here: Here | null; picking: boolean; onPicking: (on: boolean) => void; onHere: (h: Here) => void };
@@ -289,7 +292,7 @@ interface Props {
 
 const TABS: [Tab, string][] = [['events', 'Events'], ['data', 'Data'], ['routes', 'Routes'], ['ride', 'Ride'], ['field', 'Here'], ['day', 'Day']];
 
-export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack, onModel, routeMode = 'map', onRouteMode, ride, field, day }: Props) {
+export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack, onModel, backTo, routeMode = 'map', onRouteMode, ride, field, day }: Props) {
   const y = yearOf(t);
   // tabs (WAI-ARIA pattern): one tab stop; arrow keys, Home and End move between tabs and select them
   const shown = TABS.filter(([k]) => k !== 'routes' || view.snapshots.length > 0).filter(([k]) => k !== 'ride' || (view.snapshots.length > 0 && ride)).filter(([k]) => k !== 'day' || day);
@@ -319,7 +322,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
   const back = () => { onBack(); requestAnimationFrame(() => document.getElementById('tab-' + (shown.some(([k]) => k === tab) ? tab : 'events'))?.focus()); };
   const selBar = (
     <div className="sel-bar">
-      <button className="b" id="back" onClick={back}>← Back to {tabLabel}</button>
+      <button className="b" id="back" onClick={back}>← Back to {backTo ?? tabLabel}</button>
       <button className="b sel-x" aria-label="Close selection" onClick={back}>×</button>
     </div>
   );
@@ -469,6 +472,7 @@ export function Panel({ view, t, sel, tab, scope, onTab, onScope, onLink, onBack
   return (
     <aside id="side" aria-label="Details">
       <h2>{y}</h2>{tabs}<div role="tabpanel" id="tabpanel" aria-labelledby="tab-events">
+      <StoryLinks />
       <p className="meta">Click a line or a place to see the evidence behind it. Black lines are streetcars, blue are steam railways, green with rack teeth the cog railway and inclines; dashed lines are low confidence. The selected line is printed in red. Track follows modern street centrelines or old grades and is approximate. Places without a dated source for their opening or closing are shown from an estimated date; their panel says “about … estimated” and gives the basis.</p>
       <label className="meta">Show <select id="scope" value={scope} onChange={e => onScope(e.target.value as 'all' | Scope)}>
         <option value="all">all events</option><option value="streetcar">streetcar</option>

@@ -18,7 +18,7 @@ export function EventText({ text, cut = CUT, mark = plain }: { text: string; cut
   if (text.length <= cut || all) return <p className="ev-body">{mark(text)}</p>;
   const sp = text.lastIndexOf(' ', cut);
   const head = text.slice(0, sp > cut * 0.7 ? sp : cut).replace(/[\s,;:.(|-]+$/, '');
-  return <p className="ev-body">{mark(head)}… <button className="lnk more ev-more" aria-label="Show the whole text" aria-expanded={false} onClick={() => setAll(true)}>more</button></p>;
+  return <p className="ev-body">{mark(head)}… <button className="lnk more ev-more" aria-label="more: show the whole text" aria-expanded={false} onClick={() => setAll(true)}>more</button></p>;
 }
 
 /** The check status in words. How and when the check was made is research bookkeeping (GOAL-4 A1): it sits in the

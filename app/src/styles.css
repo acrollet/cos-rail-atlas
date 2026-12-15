@@ -324,3 +324,56 @@ a.corr:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 /* open data (About and the timeline's footer, GOAL-5 A4) */
 .open-data ul{margin:4px 0 0;padding-left:18px}
 .open-data li{margin:2px 0}
+/* GOAL-5 B1: guided stories. The card takes the panel's place (the phone sheet on a phone); over the full timeline it
+   floats at the lower right (the bottom of the screen on a phone). */
+.story .story-kick{font:400 15px/1 var(--gothic);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:2px 0 6px}
+.story .story-title{font:400 34px/1 var(--gothic);letter-spacing:.02em;margin:0 0 10px}
+.story .story-title:focus,.story .story-title:focus-visible{outline:none}  /* a heading that takes focus for screen readers (tabindex -1), like the About dialog's */
+.story-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;padding:8px 0;border-top:var(--rule);border-bottom:var(--rule);background:var(--stock);position:sticky;top:-16px;z-index:2}
+.story-nav button.b{min-height:40px;padding:0 10px;font-size:18px}
+.story-nav button.b[aria-disabled=true]{opacity:.4;cursor:default;border-style:dashed}
+/* the step dots: 24 px targets (WCAG 2.2 target size) around a 14 px dot, on a row of their own above the buttons */
+.story-dots{display:flex;order:-1;flex:1 1 100%;justify-content:center;gap:2px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.story-dots button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:26px;height:26px;cursor:pointer}
+.story-dots button::before{content:'';display:block;width:14px;height:14px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ink);background:var(--stock-hi)}
+.story-dots button.done::before{background:var(--ink-2)}.story-dots button.on::before{background:var(--red);border-color:var(--red);width:18px;height:18px}
+.story-dots button:focus-visible{outline:3px solid var(--red);outline-offset:-1px}
+.story #story-h{font:400 26px/1.05 var(--gothic);letter-spacing:.02em;text-transform:none;border:0;margin:14px 0 2px;padding:0}
+.story-when{font:400 15px/1 var(--gothic);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:4px 0 8px}
+.story-text{font-size:16.5px;line-height:1.5;max-width:62ch;margin:0 0 10px}
+@media(prefers-reduced-motion:no-preference){.story-step{animation:storyin .35s cubic-bezier(.16,1,.3,1)}@keyframes storyin{from{opacity:.15;transform:translateY(4px)}to{opacity:1;transform:none}}}
+.story-cites{border-top:var(--hair);margin-top:8px;padding-top:4px}
+.story-cites h4{font:400 17px/1 var(--gothic);letter-spacing:.06em;text-transform:uppercase;margin:8px 0 6px}
+.story-cites ul{list-style:none;margin:0;padding:0}
+.story-cites li{margin:0 0 6px;font-size:14.5px;line-height:1.4}
+.story-ck{display:inline-block;font:400 13px/1 var(--gothic);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);border:1.5px solid var(--ink-2);padding:2px 4px 1px;min-width:52px;text-align:center}
+.story-cites button.lnk{text-align:left}
+.story-ev{margin:6px 0 10px 10px;padding:6px 0 4px 10px;border-left:3px solid var(--ink)}
+.story-src p{margin:2px 0}
+.story-keys{font-size:12.5px;margin:10px 0 6px}
+.story-leave{min-height:44px;margin:4px 0 8px}
+.story-links{border:var(--rule);background:var(--stock-hi);padding:7px 10px;margin:4px 0 10px;font-size:14.5px;line-height:1.5}
+.story-links a{color:var(--ink);font-weight:700}
+.stories-list{list-style:none;padding:0;margin:12px 0 0}
+.stories-list li{border-top:var(--hair);padding:10px 0}
+.stories-list a{font:400 24px/1.1 var(--gothic);letter-spacing:.02em;color:var(--ink)}
+.stories-list p{margin:4px 0 0}.story-n{white-space:nowrap;color:var(--ink-2)}
+#story-float{position:fixed;right:24px;bottom:24px;z-index:45;width:420px;max-height:min(72vh,720px);overflow-y:auto;background:var(--stock);color:var(--ink);
+ border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:14px 18px 10px;font:16px/1.45 var(--news)}
+#story-float .story-nav{top:-14px}
+.tl-story{background:var(--stock-hi);box-shadow:-12px 0 0 var(--stock-hi),12px 0 0 var(--stock-hi);border-bottom:var(--rule)}
+.tl-story .tl-acts a{font-weight:700}
+.tl-thin-story a{font-weight:700;color:var(--ink)}
+@media(max-width:860px){
+ .story .story-title{font-size:24px;margin-bottom:6px}.story .story-kick{margin-bottom:3px}
+ .story-nav{top:-6px;padding:4px 0}.story-nav button.b{min-height:44px;font-size:17px}
+ .story #story-h{font-size:22px;margin-top:8px}.story-text{font-size:15.5px}
+ .story-cites button.lnk,.story-leave{min-height:44px}
+ .story-cites li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+ #story-float{left:0;right:0;bottom:0;width:auto;max-height:46dvh;box-shadow:0 -8px 22px rgba(20,12,8,.22);border-width:3px 0 0;padding:8px 14px 8px}
+ .story-links a{display:inline-block;min-height:44px;line-height:44px}
+}
+.story-bar{display:none;flex:1;height:10px;border:2px solid var(--ink);background:var(--stock-hi)}.story-bar i{display:block;height:100%;background:var(--red)}
+@media(max-width:860px){.story-dots{display:none}.story-bar{display:block}}
+@media(min-width:861px){body:has(#story-float) .tl-list,body:has(#story-float) .tl-top{padding-right:476px}}
+.leg i.st{border-top:2px dashed var(--ink);width:20px}

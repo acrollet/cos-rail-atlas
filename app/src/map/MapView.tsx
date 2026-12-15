@@ -3,7 +3,7 @@ import { FEATURES } from '../features';
 import maplibregl, { type Map as MLMap, type ExpressionSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { View } from '../data/load';
-import { yearOf, labelName } from '../data/derive';
+import { yearOf, labelName, eraAt } from '../data/derive';
 import { boundsOf, circle, along, homeBounds, type LonLat } from '../data/geo';
 import type { PhotoView } from '../data/derive';
 import type { DayLayer } from './DayLayer';
@@ -22,6 +22,8 @@ const CREDIT = 'Roads: US Census TIGER 2024, shown from their subdivision plat y
 
 export type Base = 'roads' | 'topo' | 'sanborn';
 export interface MapPos { lat: number; lon: number; zoom: number }
+/** A move asked for by the app: ms is the easing time (a guided story's step); 0 or unset jumps. Reduced motion always jumps. */
+export type MapJump = MapPos & { ms?: number };
 
 interface Props {
   view: View;
@@ -30,7 +32,7 @@ interface Props {
   sel: string | null;
   fitKey: number; // bump to fit the map to the selection
   initialPos: MapPos | null;
-  jump: MapPos | null; // move the map here when it changes
+  jump: MapJump | null; // move the map here when it changes
   onSelect: (id: string) => void;
   onMove: (p: MapPos) => void;
   onModel: (id: string) => void;
@@ -63,7 +65,10 @@ export const SIGHT_M = 2500;
 export const HERE_R = 150;
 
 /** Streetcars print in the slip's ink, steam in its second ink; the red overprint marks the selection. */
-const INK = '#231f1c', BLUE = '#24467a', RED = '#9e1c24', MAPGROUND = '#f5d6c6';
+export const INK = '#231f1c', BLUE = '#24467a', RED = '#9e1c24', MAPGROUND = '#f5d6c6';
+/** GOAL-5 D2: assumed (not sourced) 3D parts and heights, one colour everywhere: the models' plain grey (184, 184, 184;
+ *  models/src/common.py), the key's swatch (.as-sw) and the tilted map's assumed building heights. */
+export const ASSUMED_GREY = '#b8b8b8';
 /** Cog railway and inclines (owner 2026-12-13): their own ink, a thin line with rack teeth across it. */
 export const COG = '#2f6b3f';
 const corners = (b: [[number, number], [number, number]]): [[number, number], [number, number], [number, number], [number, number]] => {
@@ -89,7 +94,26 @@ function showOverlay(m: MLMap, o: Overlay, on: boolean) {
     m.setLayoutProperty(p.id, 'visibility', on ? 'visible' : 'none');
   }
 }
-const inTime = (t: number): ExpressionSpecification => ['all', ['<=', ['get', 'a'], t], ['>=', ['get', 'b'], t]];
+/** The track as map features: one per segment, or (GOAL-5 C3) for a segment with era geometries (a track traced on a
+ *  Sanborn sheet of that date) one per stretch of its life: its own geometry outside the eras, each era's geometry inside
+ *  it; the time filter (properties a, b) picks one. Era features carry the trace id as property era. */
+export function segFeaturesOf(view: View): GeoJSON.Feature[] {
+  return Object.values(view.segs).flatMap(s => {
+    const f = (g: GeoJSON.Geometry, a: number, b: number, era?: string): GeoJSON.Feature => ({ type: 'Feature', geometry: g,
+      properties: { id: s.id, name: s.name, steam: s.mode !== 'streetcar', cog: s.mode === 'cog' || s.mode === 'incline', low: s.confidence === 'low', a, b, ...(era ? { era } : {}) } });
+    if (!s.eras.length) return [f(s.geometry, s.a, s.b)];
+    const out: GeoJSON.Feature[] = []; let from = s.a;
+    for (const e of [...s.eras].sort((x, y) => x.a - y.a)) {
+      const ea = Math.max(e.a, s.a), eb = Math.min(e.b, s.b);
+      if (ea > eb) continue;
+      if (from <= ea - 1) out.push(f(s.geometry, from, ea - 1));
+      out.push(f(e.geometry, ea, eb, e.trace || 'era')); from = eb + 1;
+    }
+    if (from <= s.b) out.push(f(s.geometry, from, s.b));
+    return out;
+  });
+}
+export const inTime = (t: number): ExpressionSpecification => ['all', ['<=', ['get', 'a'], t], ['>=', ['get', 'b'], t]];
 
 export function nearestTopo(view: View, t: number) {
   const y = yearOf(t);
@@ -104,7 +128,13 @@ export function sanbornCredit(view: View): { short: string; long: string } | nul
   const r = S.map(o => o.rms_m).filter((x): x is number => typeof x === 'number');
   const fit = r.length === S.length ? `, placed to within about ${Math.ceil(Math.max(...r))} m (RMS ${Math.min(...r).toFixed(1)}–${Math.max(...r).toFixed(1)} m)` : '';
   const short = `Sanborn 1907 sheets ${nums}`;
-  return { short, long: `${short} (outlined)${fit}.` };
+  const tr = [...new Set((view.layers.sanborn_track?.features ?? []).map(f => String(f.properties?.edition ?? '').replace(/^\D+/, '')))].filter(Boolean).sort();
+  return { short, long: `${short} (outlined)${fit}.${tr.length ? ` Dashed: track traced on Sanborn sheets (${tr.join(', ')} editions; dated by the sheet only).` : ''}` };
+}
+/** A traced Sanborn track's hover text: what the sheet draws, and which sheet. */
+export function sanbornTrackText(p: Record<string, unknown> | null | undefined): string {
+  const sh = String(p?.sheet ?? ''), n = Number((/(\d+)$/.exec(sh) ?? ['', ''])[1]);
+  return `Sanborn track, ${p?.edition ?? ''} sheet ${n || sh}: ${p?.label ?? p?.kind ?? ''}`;
 }
 const MO3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** The topo edition's name for readers: "1909", or "1893–94" where a later sheet fills part of it (third visual review, A3). */
@@ -149,10 +179,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
   const dayRef = useRef(day); dayRef.current = day;
 
   useEffect(() => {
-    const segFeatures: GeoJSON.Feature[] = Object.values(view.segs).map(s => ({
-      type: 'Feature', geometry: s.geometry,
-      properties: { id: s.id, name: s.name, steam: s.mode !== 'streetcar', cog: s.mode === 'cog' || s.mode === 'incline', low: s.confidence === 'low', a: s.a, b: s.b },
-    }));
+    const segFeatures = segFeaturesOf(view);
     const placeFeatures: GeoJSON.Feature[] = Object.values(view.places).filter(p => p.lat != null && p.lon != null).map(p => ({
       type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon as number, p.lat as number] },
       properties: { id: p.id, name: p.loopUnknown ? `${p.name} (turning loop here; shape not known)` : p.name, a: p.a, b: p.b, loop: p.loopUnknown },
@@ -172,7 +199,8 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       const on: Record<string, string[]> = {};
       for (const rid of sn.routes) for (const sid of view.routes[rid].segs) (on[sid] ??= []).push(rid);
       for (const [sid, rids] of Object.entries(on)) {
-        const g = view.segs[sid]?.geometry;
+        const sg = view.segs[sid];
+        const g = sg ? (eraAt(sg, Number(sn.snapshot.slice(0, 4)) * 12 + Number(sn.snapshot.slice(5, 7) || 1) - 1)?.geometry ?? sg.geometry) : null;
         if (!g) continue;
         rids.forEach((rid, i) => routeFeatures.push({ type: 'Feature', geometry: g,
           properties: { id: rid, seg: sid, name: view.routes[rid].name, color: view.routes[rid].color, snap: sn.snapshot, off: (i - (rids.length - 1) / 2) * 4.5 } }));
@@ -205,6 +233,8 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           'sanborn-outline': { type: 'geojson', data: { type: 'FeatureCollection', features: view.layers.sanborn.filter(o => o.outline && o.outline.length > 2)
             .map(o => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [[...o.outline!, o.outline![0]]] }, properties: { id: o.id } })) } },
           routes: { type: 'geojson', data: { type: 'FeatureCollection', features: routeFeatures } },
+          // GOAL-5 C3-C5: track traced on Sanborn sheets, shown on the Sanborn base only (dated by its sheet's edition only)
+          'sanborn-track': { type: 'geojson', data: view.layers.sanborn_track ?? { type: 'FeatureCollection', features: [] } },
           ends: { type: 'geojson', data: { type: 'FeatureCollection', features: endFeatures } },
           here: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           day: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
@@ -217,12 +247,14 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
           { id: 'roads-undated', type: 'line', source: 'roads', filter: ['!', ['has', 'y']], paint: { 'line-color': '#e0ac98', 'line-width': 1, 'line-dasharray': [3, 2] } },
           { id: 'roads', type: 'line', source: 'roads', filter: ['has', 'y'], paint: { 'line-color': '#cf9883', 'line-width': 1 } },
           { id: 'sanborn-outline', type: 'line', source: 'sanborn-outline', layout: { visibility: 'none' }, paint: { 'line-color': '#231f1c', 'line-width': 1, 'line-opacity': 0.8 } },
+          { id: 'sanborn-track', type: 'line', source: 'sanborn-track', layout: { visibility: 'none', 'line-cap': 'butt' },
+            paint: { 'line-color': INK, 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 1.2, 18, 2.4], 'line-dasharray': [2.5, 1.5] } },
           { id: 'footprints', type: 'fill', source: 'footprints', paint: { 'fill-color': ['case', ['to-boolean', ['get', 'place']], '#8a7c64', '#b5543c'], 'fill-opacity': 0.55, 'fill-outline-color': '#22201c' } },
           // modelled buildings stand up when the map is tilted (right-drag or the compass button): brown where the
           // height comes from a cited source, grey where it is assumed
           { id: 'footprints-3d', type: 'fill-extrusion', source: 'footprints', filter: ['>', ['coalesce', ['get', 'h'], 0], 0],
             layout: { visibility: 'none' },
-            paint: { 'fill-extrusion-color': ['case', ['to-boolean', ['get', 'hs']], '#b5543c', '#b8b8b8'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.9 } },
+            paint: { 'fill-extrusion-color': ['case', ['to-boolean', ['get', 'hs']], '#b5543c', ASSUMED_GREY], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.9 } },
           // a light edge under the lines on the darker topo and Sanborn bases (shown only there), for contrast
           { id: 'seg-case', type: 'line', source: 'segs', layout: { visibility: 'none', 'line-cap': 'round' }, paint: { 'line-color': CASING, 'line-width': 7, 'line-opacity': 0.85 } },
           { id: 'seg-sel', type: 'line', source: 'segs', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': RED, 'line-width': 11 }, layout: { 'line-cap': 'round' } },
@@ -285,13 +317,13 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
     // on a phone the credit starts folded behind its button, so it does not cover the strip of map above the punch strip
     if (window.matchMedia('(max-width: 860px)').matches) m.once('load', () => m.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
     const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
-    const hoverable = ['seg-solid', 'seg-low', 'routes', 'places', 'photos', 'footprints', 'ends', 'day-act'];
+    const hoverable = ['seg-solid', 'seg-low', 'routes', 'places', 'photos', 'footprints', 'ends', 'day-act', 'sanborn-track'];
     for (const l of hoverable) {
       m.on('mousemove', l, e => {
         if (vehicleAt.current(e.point)) { tip.remove(); return; }   // a vehicle on top wins (day view)
         m.getCanvas().style.cursor = 'pointer';
         const f = e.features?.[0];
-        if (f) tip.setLngLat(e.lngLat).setText((l === 'photos' ? 'Photo: ' : '') + f.properties.name).addTo(m);
+        if (f) tip.setLngLat(e.lngLat).setText(l === 'sanborn-track' ? sanbornTrackText(f.properties) : (l === 'photos' ? 'Photo: ' : '') + f.properties.name).addTo(m);
       });
       m.on('mouseleave', l, () => { m.getCanvas().style.cursor = ''; tip.remove(); });
     }
@@ -409,6 +441,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
       for (const o of view.layers.topo) showOverlay(m, o, base === 'topo' && topo?.id === o.id);
       for (const o of view.layers.sanborn) showOverlay(m, o, base === 'sanborn');
       m.setLayoutProperty('sanborn-outline', 'visibility', base === 'sanborn' ? 'visible' : 'none');
+      m.setLayoutProperty('sanborn-track', 'visibility', base === 'sanborn' ? 'visible' : 'none');
       // the credit names the topo edition on screen and the date the lines are drawn for (third visual review, A3)
       const ac = attrib.current as unknown as { options: { customAttribution?: string }; _updateAttributions?: () => void } | null;
       const tc = base === 'topo' ? topoCredit(view, t) : base === 'sanborn' ? sanbornCredit(view) : null;
@@ -739,7 +772,7 @@ export function MapView({ view, t, base, sel, fitKey, initialPos, jump, onSelect
 
   useEffect(() => {
     const m = map.current;
-    if (jump && m) m.easeTo({ center: [jump.lon, jump.lat], zoom: jump.zoom, bearing: 0, pitch: 0, offset: [0, -sheetCover(m) / 2], duration: 0 });
+    if (jump && m) m.easeTo({ center: [jump.lon, jump.lat], zoom: jump.zoom, bearing: 0, pitch: 0, offset: [0, -sheetCover(m) / 2], duration: jump.ms && !reduced() ? jump.ms : 0 });
   }, [jump]);
 
   // fit to the selection when asked (only when fitKey changes, not on every selection)

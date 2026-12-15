@@ -46,10 +46,10 @@ for s in (1, -1):
     walls.append(wall(origin, [1, 0, 0], [0, -s, 0], 0, outline, opens, th))
     gl, fr, gd = sash([0, y0 - s * 0.03, 0], [1, 0, 0], [0, -s, 0], side_open)
     glass += gl; frames += fr; guards += gd
-M.add('body sides with eight windows and the door openings', walls, 'body', SIDE + ['side_windows', 'platform_doors'])
+M.add('body sides with eight windows and the door openings', walls, 'paint_unknown', SIDE + ['side_windows', 'platform_doors'])
 M.add('side windows: glass', glass, 'glass', ['side_windows', 'side_heights'])
 M.add('side windows: sash frames', frames, 'sash', ['side_windows', 'side_heights'])
-M.add('assumed: window guards (plain bars)', guards, 'body_trim', ['side_windows'], assumed='window sash detail', detail=True)
+M.add('assumed: window guards (plain bars)', guards, 'paint_unknown_trim', ['side_windows'], assumed='window sash detail', detail=True)
 # platform side opposite each door: a plain panel with one window, drawn grey
 op = []
 for s, sx_ in ((1, -1), (-1, 1)):
@@ -68,7 +68,7 @@ for s, sx_ in ((1, 1), (-1, -1)):
         for hh in holes: lf = lf.difference(hh)
         leaves.append(panel([0, s * (Ws / 2 - 0.08), 0], [1, 0, 0], [0, -s, 0], lf, 0.03))
         lights += [panel([0, s * (Ws / 2 - 0.09), 0], [1, 0, 0], [0, -s, 0], hh, 0.01) for hh in holes]
-M.add('folding doors, two leaves, three lights each', leaves, 'body_trim', ['platform_doors', 'side_heights'])
+M.add('folding doors, two leaves, three lights each', leaves, 'paint_unknown_trim', ['platform_doors', 'side_heights'])
 M.add('door lights', lights, 'glass', ['platform_doors'])
 
 # ---- platform ends: two angled faces and a flat centre, a window in each (three end windows)
@@ -86,7 +86,7 @@ for e in (1, -1):
         endw.append(wall([ax, ay, 0], d, n_in, ln, [(0, z_bot), (ln, z_bot), (ln, z_eave), (0, z_eave)], [o], th))
         gl, fr, _ = sash([ax + n_in[0] * 0.02, ay + n_in[1] * 0.02, 0], d, n_in, [o], guards=False)
         endg += gl; endf += fr
-M.add('platform ends: angled corners and flat centre', endw, 'body', ['end_plan', 'end_windows', 'side_heights', 'platform_length'])
+M.add('platform ends: angled corners and flat centre', endw, 'paint_unknown', ['end_plan', 'end_windows', 'side_heights', 'platform_length'])
 M.add('end windows: glass', endg, 'glass', ['end_windows', 'side_heights'])
 M.add('end windows: frames', endf, 'sash', ['end_windows'])
 
@@ -95,7 +95,7 @@ trims = []
 for s in (1, -1):
     trims.append(box2(-xe + chx, xe - chx, s * Ws / 2 - 0.02, s * Ws / 2 + s * 0.025, z_belt - 0.06, z_belt))
     trims.append(box2(-xe + chx, xe - chx, s * Ws / 2 - 0.02, s * Ws / 2 + s * 0.025, z_bot, z_bot + 0.07))
-M.add('belt rail and bottom rail', trims, 'body_trim', ['side_heights'])
+M.add('belt rail and bottom rail', trims, 'paint_unknown_trim', ['side_heights'])
 
 # ---- roof: arched across, eaves at the extreme width, hooded over the platforms
 prof = [(We / 2 * np.cos(a), z_eave + (H - z_eave) * np.sin(a)) for a in np.linspace(0, np.pi, 15)]

@@ -8,17 +8,30 @@ import {
   readFilters, writeFilters, Y0, Y1, type Filters, type Kind, type Mode, type TItem, type TimelineData,
 } from '../data/timeline';
 import { Overview } from './Overview';
+import { TimelineMap } from './TimelineMap';
 import { MultiMenu } from './MultiMenu';
 import './timeline.css';
 import { AboutButton, linkAsksAbout, openAbout } from '../about/About';
 import { OpenData } from '../opendata';
 import { CorrectionLink, deepLink, monthParam } from '../correction';
+import { allStories, stepMonth, storyHref, StoriesButton, TimelineStoryCard } from '../story/Story';
 
 /* The full timeline (owner's pick "A · Reading list with overview strip", design canvas Main and Phone artboards):
  * search, filter chips, an overview strip (items per year with a year-range brush, each line's life), and the list by
  * year. Its state lives in the link (#view=timeline&q=&from=&to=&f=&id=), written through the debounced hash helper. */
 
 const NARROW = '(max-width: 860px)';
+const WIDE = '(min-width: 1200px)';
+const useWide = () => {
+  const [w, setW] = useState(() => typeof matchMedia === 'function' && matchMedia(WIDE).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const q = matchMedia(WIDE), on = () => setW(q.matches);
+    q.addEventListener('change', on); return () => q.removeEventListener('change', on);
+  }, []);
+  return w;
+};
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const useNarrow = () => {
   const [n, setN] = useState(() => typeof matchMedia === 'function' && matchMedia(NARROW).matches);
   useEffect(() => {
@@ -38,8 +51,12 @@ const domId = (id: string) => 'tl-' + id.replace(/[^A-Za-z0-9_-]+/g, '-');
 
 type Row = { y: number | null; items: TItem[] } | { stretch: [number, number]; years: { y: number; items: TItem[] }[]; n: number };
 
-export function Timeline({ view, state, onState, onMap }: {
+export function Timeline({ view, state, onState, onMap, keepFocus = false, mapPane = true }: {
   view: View; state: TlLink; onState: (s: Partial<TlLink>, continuous?: boolean) => void; onMap: () => void;
+  /** a guided story keeps the focus on its card (the page heading does not take it) */
+  keepFocus?: boolean;
+  /** GOAL-5 D1: the map pane beside the list (desktop only; off while a story card floats over the timeline) */
+  mapPane?: boolean;
 }) {
   const data = useMemo<TimelineData | null>(() => (rawAtlas ? buildTimeline(view, rawAtlas, view.labels) : null), [view]);
   const narrow = useNarrow();
@@ -134,11 +151,40 @@ export function Timeline({ view, state, onState, onMap }: {
     return out;
   }, [query]);
 
+  // GOAL-5 D1: the map pane follows the item at the top of the list (desktop, 1200 px and wider). While scrolling it is
+  // redrawn once a frame; with reduced motion only when the scrolling stops.
+  const wide = useWide();
+  const pane = wide && mapPane;
+  const [top, setTop] = useState<TItem | null>(null);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!pane || !data || !el) return;
+    const byId = new Map(data.items.map(i => [i.id, i]));
+    const find = () => {
+      const its = el.querySelectorAll<HTMLElement>('.tl-list .tl-item[data-item]');
+      if (!its.length) { setTop(null); return; }
+      // the line under the sticky year heading; the first item whose bottom is below it (items are in date order)
+      const yh = el.querySelector<HTMLElement>('.tl-year')?.getBoundingClientRect().height ?? 50;
+      const line = el.getBoundingClientRect().top + yh + 8;
+      let lo = 0, hi = its.length - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (its[mid].getBoundingClientRect().bottom > line) hi = mid; else lo = mid + 1; }
+      setTop(byId.get(its[lo].dataset.item as string) ?? null);
+    };
+    let raf = 0, tm = 0;
+    const on = () => {
+      if (reducedMotion()) { clearTimeout(tm); tm = window.setTimeout(find, 180); return; }
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; find(); });
+    };
+    find();
+    el.addEventListener('scroll', on, { passive: true });
+    return () => { el.removeEventListener('scroll', on); cancelAnimationFrame(raf); clearTimeout(tm); };
+  }, [pane, data, rows, open]);
+
   const [sheet, setSheet] = useState(false);
   const sheetBtn = useRef<HTMLButtonElement>(null);
   const h1 = useRef<HTMLHeadingElement>(null);
   // the page heading takes focus, unless the link opens the About dialog over the timeline (third visual review, B12)
-  useEffect(() => { if ((!state.id || /^year:/.test(state.id)) && !linkAsksAbout(location.hash) && !document.querySelector('[role=dialog], .about-back')) h1.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { if (!keepFocus && (!state.id || /^year:/.test(state.id)) && !linkAsksAbout(location.hash) && !document.querySelector('[role=dialog], .about-back')) h1.current?.focus({ preventScroll: true }); }, []);
 
   if (!data) return <div id="tl" className="tl"><p className="meta" style={{ padding: 20 }}>Loading the timeline…</p></div>;
 
@@ -159,12 +205,22 @@ export function Timeline({ view, state, onState, onMap }: {
   );
 
   let yearIdx = 0;
-  const yearBlock = (y: number | null, items: TItem[]) => (
-    <section key={y ?? 'undated'} className="tl-yblock" aria-labelledby={`tl-y-${y ?? 'undated'}`}>
-      <h2 className="tl-year" id={`tl-y-${y ?? 'undated'}`} data-year={y ?? 9999} tabIndex={-1}>{y ?? 'Undated'}<span className="tl-n">{items.length} item{items.length === 1 ? '' : 's'}</span></h2>
-      {items.map(it => <ItemRow key={it.id} it={it} view={view} mark={mark} hl={hl === it.id} eager={yearIdx++ < 2} />)}
-    </section>
-  );
+  // GOAL-5 B1: a guided story's card at its first step's date (when no search or filter narrows the list)
+  const storiesIn = (y: number | null) => (narrowed || y == null ? [] : allStories().filter(s => Number(s.steps[0].date.slice(0, 4)) === y));
+  const yearBlock = (y: number | null, items: TItem[]) => {
+    // each story's card goes before the first item dated after its first step (or at the end of its year)
+    const ss = storiesIn(y).map(s => ({ s, t: stepMonth(s.steps[0].date) })), placed = new Set<string>();
+    const cardsBefore = (it: TItem) => ss.filter(x => !placed.has(x.s.id) && x.t < (it.t ?? Infinity)).map(x => { placed.add(x.s.id); return <TimelineStoryCard key={x.s.id} s={x.s} />; });
+    const rowsOut = items.map(it => <Fragment key={it.id}>{cardsBefore(it)}<ItemRow it={it} view={view} mark={mark} hl={hl === it.id} eager={yearIdx++ < 2} /></Fragment>);
+    return (
+      <section key={y ?? 'undated'} className="tl-yblock" aria-labelledby={`tl-y-${y ?? 'undated'}`}>
+        <h2 className="tl-year" id={`tl-y-${y ?? 'undated'}`} data-year={y ?? 9999} tabIndex={-1}>{y ?? 'Undated'}<span className="tl-n">{items.length} item{items.length === 1 ? '' : 's'}</span></h2>
+        {rowsOut}
+        {ss.filter(x => !placed.has(x.s.id)).map(x => <TimelineStoryCard key={x.s.id} s={x.s} />)}
+      </section>
+    );
+  };
+
 
   return (
     <div id="tl" className={'tl' + (narrow ? ' tl-narrow' : '')} ref={scroller}>
@@ -177,6 +233,7 @@ export function Timeline({ view, state, onState, onMap }: {
           <a href="#view=map" onClick={e => { e.preventDefault(); onMap(); }}>Map</a>
           <a href="#view=timeline" aria-current="page" onClick={e => e.preventDefault()}>Timeline</a>
         </nav>
+        <StoriesButton />
         <AboutButton />
         </div>
       </header>
@@ -194,6 +251,7 @@ export function Timeline({ view, state, onState, onMap }: {
           onRange={setRange} onJump={jump} selLines={filters.line}
           onLine={l => { const s = new Set(filters.line); s.has(l) ? s.delete(l) : s.add(l); setFilters({ ...filters, line: s }); }} />
       </div>
+      <div className={'tl-body' + (pane ? ' tl-body-pane' : '')}>
       <main className="tl-list" aria-label="Items by year">
         {!rows.length && <p className="tl-none">No items match. Try fewer words, another spelling, or clear the filters.</p>}
         {rows.map(r => {
@@ -203,7 +261,8 @@ export function Timeline({ view, state, onState, onMap }: {
           const why = r.stretch[0] >= GAP[0] && r.stretch[1] <= GAP[1] ? 'Few local sources survive for these years.' : 'Few items are recorded for these years.';
           if (!isOpen) return (
             <div key={key} className="tl-thin" data-stretch={key}>
-              <div><span className="tl-thin-y">{span}</span> <span>{r.n} item{r.n === 1 ? '' : 's'}. {why}</span></div>
+              <div><span className="tl-thin-y">{span}</span> <span>{r.n} item{r.n === 1 ? '' : 's'}. {why}</span>
+                {r.years.flatMap(x => storiesIn(x.y)).map(s => <span key={s.id} className="tl-thin-story"> Guided story: <a href={storyHref(s.id)} data-story={s.id}>{s.title}</a>.</span>)}</div>
               <button className="tl-btn" aria-label={`Show the ${r.n} items, ${span}`} onClick={() => { setOpen(o => new Set(o).add(key)); want.current = `year:${r.years[0].y}`;
                 // the clicked button is replaced: focus goes to the stretch's "Fold these years" (third visual review, B11)
                 requestAnimationFrame(() => document.querySelector<HTMLElement>(`#tl [data-stretch="${key}"] button`)?.focus({ preventScroll: true })); }}>Show the {r.n} items</button>
@@ -225,9 +284,15 @@ export function Timeline({ view, state, onState, onMap }: {
           <p className="meta"><button type="button" className="lnk" onClick={openAbout}>About this atlas</button>: sources, licences and how it was made.</p>
         </footer>
       </main>
+      {pane && <TimelineMap view={view} item={top} />}
+      </div>
       <div className="sr-only" role="status" aria-live="polite" id="tl-live">{said}</div>
       {narrow && sheet && (
-        <Sheet onClose={() => { setSheet(false); sheetBtn.current?.focus(); }} n={shown.length}>{chips}</Sheet>
+        <Sheet onClose={() => {
+          setSheet(false); sheetBtn.current?.focus();
+          // WebKit now and then leaves the focus on the page when the sheet's focused button is removed: put it back
+          requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) sheetBtn.current?.focus(); });
+        }} n={shown.length}>{chips}</Sheet>
       )}
     </div>
   );

@@ -75,6 +75,10 @@ Both files are hand-edited JSON; every figure has a `*_basis` that is either `as
 ## Topo overlays (`gis/topo/usgs-topo-*.json`)
 Written by `gis/topo/warp_topo.py` (rasterio; masters in `media/local`), read as inputs by `build_app_data.py`: `id`, `year`, `scale`, `bounds` (`[[S,W],[N,E]]`), `source_crs`, `res_m`, `size`, `quads`, `short_sides` (edges where the edition does not reach the common box), `empty_fraction`, `uncovered` (`[W,S,E,N]` of the part of the box the sheet does not cover, drawn transparent; e.g. west of -105.0 for 1909), `source`, `webp_quality`, and either `file` and `bytes` (one image) or, for an overlay over the size limit, `tiles` (2 x 2, each with its own `file`, `bounds`, `size` and `bytes`). `layers.json` in the app gets the box every edition covers (`box`) and each edition's `topo_gaps`.
 
+## Sanborn traces (GOAL-5 C3)
+- **`era_geometries`** on a segment in `gis/*-segments.geojson` holds a list of `{from, to, geometry, tracks, source, trace}` for a part of the segment's life drawn from a dated source, such as a track traced on a georeferenced Sanborn sheet. `from` and `to` are `YYYY` or `YYYY-MM` with `from <= to`. `source` is required, and `geometry` must be a LineString or MultiLineString. `build_atlas.py` keeps the list on the segment in `atlas.json`. While the date is inside an era, the app draws that geometry instead of `geometry`, and Day trains and Ride follow it. Example: `seg:drg-main-s` follows the sheet-61 trace in 1907.
+- **`sanborn_track`** in `layers.json` is a FeatureCollection of every track traced in `gis/rails/sanborn-<edition>-<sheet>-track.geojson`. Each feature carries `id`, `sheet`, `edition`, `kind`, `label`, `segment` and `source`, and the build refuses a trace without a source. The records give only the edition a track was drawn on, not when it was laid or taken up. So these tracks are drawn only on the Sanborn base, as the "Sanborn track" layer, and never as dated features on the time map.
+
 ## Stories (GOAL-5 B2)
 A guided story is a short, ordered walk through the atlas. Each file `atlas/stories/<slug>.json` holds one story:
 

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { loadView, type View } from './data/load';
-import { T0, T1, yearOf, hasMonthlyEvents, nearestSnapshot, type Scope } from './data/derive';
-import { MapView, legacyHash, nearestTopo, topoEdition, type Base, type MapPos } from './map/MapView';
+import { loadView, rawAtlas, type View } from './data/load';
+import { T0, T1, yearOf, hasMonthlyEvents, nearestSnapshot, eraKey, viewAt, type Scope } from './data/derive';
+import { MapView, legacyHash, nearestTopo, topoEdition, type Base, type MapPos, type MapJump } from './map/MapView';
 
 /** Decade cells of the punch strip (the timeline), 1871 to 1971. */
 const DECADES = [1870, 1880, 1890, 1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970];
@@ -11,11 +11,13 @@ import { Panel, type Tab } from './panel/Panel';
 const retryImport = <T,>(get: () => Promise<T>, tries = 2, wait = 800): Promise<T> =>
   get().catch(e => (tries > 0 ? new Promise<T>((ok, no) => window.setTimeout(() => retryImport(get, tries - 1, wait * 2).then(ok, no), wait)) : Promise.reject(e)));
 const ModelViewer = lazy(() => retryImport(() => import('./models/ModelViewer')).then(m => ({ default: m.ModelViewer })));
-import { readHash, writeHash, setHash, pushHash, cancelHash, type ViewName } from './hash';
+import { readHash, writeHash, setHash, pushHash, cancelHash, type ViewName, type StoryLink } from './hash';
+import { StoryCard, StoriesButton, StoriesHost, stepMonth } from './story/Story';
+import type { Story } from './data/types';
 import { rideSteps, distM } from './data/geo';
 import type { Here } from './panel/RideField';
 import { ViewpointCard, ViewpointList } from './map/Viewpoint';
-import { DAY_MIN, dayTable, depotsAt, fmtClock, nextPrinted, printedMinutes, trainLabel } from './data/day';
+import { DAY_MIN, dayTable, depotsAt, fmtClock, nextPrinted, printedMinutes, readHHMM, trainLabel } from './data/day';
 import type { DayMark } from './map/MapView';
 import type { DayKit } from './data/dayKit';
 // ---- full timeline (view=timeline) ----
@@ -75,7 +77,7 @@ export function App() {
   const [model, setModel] = useState<string | null>(FEATURES.models && init.view === 'model' ? init.model ?? null : null);
   const [playing, setPlaying] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [jump, setJump] = useState<MapPos | null>(null);
+  const [jump, setJump] = useState<MapJump | null>(null);
   const [vp, setVp] = useState<string | null>(null);   // photo viewpoint: the photo whose camera position the map stands at
   const vpOpener = useRef<HTMLElement | null>(null);
   const [vpAsk, setVpAsk] = useState<string | null>(vpInit);   // a photo named in a link, opened once the data is loaded
@@ -93,6 +95,9 @@ export function App() {
   const lastHash = useRef<{ t: number; pos: unknown; clock: unknown; rest: string } | null>(null);
   const [daySaid, setDaySaid] = useState('');
   const day = useMemo(() => (view ? dayTable(view.allServices, t) : null), [view, t]);
+  // GOAL-5 C3: segment geometry as at the slider date (an era geometry traced on a Sanborn sheet), for Day and Ride
+  const ek = view ? eraKey(view, t) : '';
+  const vt = useMemo(() => (view ? viewAt(view, t) : null), [view, ek]);
   const ck = clock ?? (day ? printedMinutes(day)[0] ?? 0 : 0);
   const ckRef = useRef(ck); ckRef.current = ck;
   // selection history (owner feedback 2026-12-13 21:11): the current selection, and whether the next link write pushes
@@ -108,6 +113,15 @@ export function App() {
   const [tlOpen, setTlOpen] = useState(init.view === 'timeline');
   const [tl, setTl] = useState<TlLink>(init.tl ?? TL0);
   const onTl = useCallback((s: Partial<TlLink>) => setTl(x => ({ ...x, ...s })), []);
+  // a guided story (GOAL-5 B1): the story and step the link names. peek: a cited line, place or route opened from the
+  // story shows its own panel (with "Back to the story"); storyMark: the step's place or line marked on the map in the
+  // Day view (whose moving scene needs no selection); storyFocus: bumped when a story is entered (its card takes focus)
+  const [story, setStory] = useState<StoryLink | null>(init.story ?? null);
+  const [peek, setPeek] = useState(false);
+  const [storyMark, setStoryMark] = useState<string | null>(null);
+  const [storyFocus, setStoryFocus] = useState(init.story ? 1 : 0);
+  const [storyApplied, setStoryApplied] = useState('');   // the step last applied (for the tests' state reads)
+  const storyRef = useRef(story); storyRef.current = story;
 
   useEffect(() => { loadView().then(setView).catch(e => setErr(String(e))); }, []);
 
@@ -125,6 +139,13 @@ export function App() {
       if (linkAsksAbout(location.hash) && !/(^#|&)(date|view|y)=/.test(location.hash)) return;   // #about alone: the dialog opens over the current view
       cancelHash();
       const h = readHash(location.hash);
+      if (h.story) {
+        const was = storyRef.current;
+        if (!was || was.id !== h.story.id) setStoryFocus(k => k + 1);
+        setStory(h.story);
+        return;
+      }
+      setStory(null); setPeek(false); setStoryMark(null);
       if (h.t != null) setT(h.t);
       if (h.base) setBase(h.base);
       const rr = h.view === 'ride' && h.sel?.startsWith('rt:') ? h.sel : null;
@@ -153,8 +174,9 @@ export function App() {
     // its centre would otherwise go out as at=, so no at= is written while the map centre is within 2 km of any fix
     // taken in this page (pt= is never written for a GPS point either).
     const nearFix = !!pos && gpsFixes.current.some(g => distM([g[1], g[0]], [pos.lon, pos.lat]) < 2000);
+    const sk = story && view && rawAtlas?.stories?.[story.id] ? story : null;
     const h = writeHash({ t, view: v, at: nearFix || tlOpen ? null : pos, sel: v === 'ride' ? rideRoute : sel, base, model, step: rideRoute ? rideStep + 1 : null,
-      pt: here && here.source !== 'gps' ? [here.lat, here.lon] : null, clock: v === 'day' ? (clock ?? (day ? ck : null)) : null, tl: tlOpen ? tl : null });
+      pt: here && here.source !== 'gps' ? [here.lat, here.lon] : null, clock: v === 'day' ? (clock ?? (day ? ck : null)) : null, tl: tlOpen ? tl : null, story: sk });
     // owner bug report 2026-12-13 (Safari SecurityError): while the year or the day plays, the date and the clock are not
     // written on every tick; they are written once play stops. Slider, clock and map moves are written once they settle.
     if (playing || dayPlaying) { played.current = true; return; }
@@ -166,7 +188,7 @@ export function App() {
     if (pushSel.current && sel) { pushSel.current = false; pushHash(h); }
     else if (pushNav.current) { pushNav.current = false; pushHash(h); }
     else setHash(h, continuous);
-  }, [t, tab, pos, sel, base, model, routeMode, rideRoute, rideStep, here, clock, day, ck, playing, dayPlaying, tlOpen, tl]);
+  }, [t, tab, pos, sel, base, model, routeMode, rideRoute, rideStep, here, clock, day, ck, playing, dayPlaying, tlOpen, tl, story, view]);
 
   // a day at the depot plays continuously at the chosen speed (clock minutes a second), drawn every frame from a
   // fractional clock; the whole minute goes into state (and the link once play stops). With reduced motion it steps from
@@ -209,7 +231,8 @@ export function App() {
     // a failed chunk load (a dropped connection, or a reload while it loads; seen in WebKit) is tried again (retryImport)
     retryImport(() => import('./data/dayKit')).then(setKit).catch(() => { /* the panel keeps saying it is loading */ });
   }, [tab, kit]);
-  const dayScene = useMemo(() => (kit && view && day && tab === 'day' && !sel ? kit.buildScene(view, t, day, view.dayParams) : null), [kit, view, t, day, tab, sel]);
+  const dayScene = useMemo(() => (kit && vt && day && tab === 'day' && !sel ? kit.buildScene(vt, t, day, vt.dayParams) : null), [kit, vt, t, day, tab, sel]);
+  useEffect(() => { (window as unknown as { __atlasDayScene: unknown }).__atlasDayScene = dayScene; }, [dayScene]);
   const [follow, setFollow] = useState<string | null>(null);
   const onFollow = useCallback((id: string | null, why?: string) => {
     setFollow(prev => {
@@ -286,6 +309,7 @@ export function App() {
 
   const select = useCallback((id: string, fit = false) => {
     if (!view) return;
+    if (storyRef.current) { setPeek(true); setTlOpen(false); }   // in a story: the record's own panel, with a way back
     if (!selRef.current) pushSel.current = true;
     if (view.routes[id]) { setSel(id); if (fit) setFitKey(k => k + 1); return; }
     const o = view.segs[id] ?? view.places[id];
@@ -301,10 +325,10 @@ export function App() {
     setT(view.routes[id].snap);           // ride on the date of the route's source, so the route and its track are drawn
   }, [view]);
   const rideSeg = useMemo(() => {
-    if (!view || tab !== 'ride' || sel || !rideRoute) return null;
-    const st = rideSteps(view, rideRoute);
+    if (!vt || tab !== 'ride' || sel || !rideRoute) return null;
+    const st = rideSteps(vt, rideRoute);
     return st[Math.max(0, Math.min(rideStep, st.length - 1))]?.seg ?? null;
-  }, [view, tab, sel, rideRoute, rideStep]);
+  }, [vt, tab, sel, rideRoute, rideStep]);
   // a ride deep link draws the route on its source date unless the link names another date
   useEffect(() => { if (view && rideInit && init.t == null && view.routes[rideInit]) setT(view.routes[rideInit].snap); }, [view, rideInit, init.t]);
 
@@ -335,9 +359,78 @@ export function App() {
     const n = rideSteps(view, rideRoute).length;
     if (n && rideStep > n - 1) setRideStep(n - 1);
   }, [view, rideRoute, rideStep]);
+  // ---- guided stories (GOAL-5 B1) ----
+  const S: Story | null = view && story ? rawAtlas?.stories?.[story.id] ?? null : null;
+  const stepI = S && story ? Math.max(0, Math.min(story.step, S.steps.length - 1)) : 0;
+  /** Set the views to a step: date, view, selection, framing, Day clock, ridden route. */
+  const applyStep = useCallback((s: Story, i: number) => {
+    const st = s.steps[i];
+    setStoryApplied(`${s.id}#${i}`);
+    setPlaying(false); setDayPlaying(false); setVp(null); vpBack.current = null; setPeek(false); setModel(null); setFollow(null);
+    setT(Math.max(T0, Math.min(T1, stepMonth(st.date))));
+    setTlOpen(st.view === 'timeline');
+    if (st.view === 'timeline') setTl({ ...TL0, id: `year:${st.date.slice(0, 4)}` });
+    setTab(st.view === 'day' ? 'day' : st.view === 'ride' ? 'ride' : st.view === 'routes' ? 'routes' : 'events');
+    if (st.view === 'routes') setRouteMode('map');
+    if (st.view === 'ride' && st.route) { setRideRoute(st.route); setRideStep(0); }
+    const own = st.view === 'day' || st.view === 'ride' || st.view === 'timeline' ? null : st.sel;
+    setSel(own);
+    setStoryMark(st.view === 'day' ? st.sel : null);
+    if (st.view === 'day') setClock(readHHMM(st.t) ?? null);
+    // the map eases to the step's framing; with reduced motion it jumps (MapView)
+    if (st.at) { const p = { lon: st.at[0], lat: st.at[1], zoom: st.at[2] }; setPos(p); setJump({ ...p, ms: 900 }); }
+    else if (own) setFitKey(k => k + 1);
+  }, []);
+  useEffect(() => {
+    if (!view || !story) return;
+    const s = rawAtlas?.stories?.[story.id];
+    if (!s || !s.steps.length) { setStory(null); return; }   // an unknown story: the map at the link's date
+    const i = Math.max(0, Math.min(story.step, s.steps.length - 1));
+    if (i !== story.step) { setStory({ id: story.id, step: i }); return; }
+    applyStep(s, i);
+  }, [view, story?.id, story?.step, applyStep]);
+  const goStep = useCallback((i: number) => { const s = storyRef.current; if (s) setStory({ id: s.id, step: i }); }, []);
+  /** Back from a cited record's panel to the step as the story set it. */
+  const storyBack = useCallback(() => {
+    const s = storyRef.current, x = s ? rawAtlas?.stories?.[s.id] : null;
+    if (!s || !x) return;
+    applyStep(x, Math.max(0, Math.min(s.step, x.steps.length - 1)));
+    requestAnimationFrame(() => (document.querySelector('.story .story-title') as HTMLElement | null)?.focus());
+  }, [applyStep]);
+  /** "Leave the story": the map at the same date, in a history entry of its own. */
+  const leaveStory = useCallback(() => {
+    pushNav.current = true;
+    setStory(null); setPeek(false); setStoryMark(null); setTlOpen(false); setTab('events'); setSel(null);
+    requestAnimationFrame(() => (document.querySelector('#side h2') as HTMLElement | null)?.focus());
+  }, []);
+  // next and previous by keyboard: the arrow keys, unless a control that uses them has the focus (the map, the
+  // slider, text fields, tabs, menus) or a dialog is open
+  useEffect(() => {
+    if (!S) return;
+    const k = (e: KeyboardEvent) => {
+      if ((e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (document.querySelector('[role=dialog], .about-back')) return;
+      const el = e.target instanceof HTMLElement ? e.target : null;
+      if (el && el.closest('input, textarea, select, [contenteditable=true], [role=slider], [role=tab], [role=tablist], [role=menu], [role=listbox], .maplibregl-canvas-container, .tl-hist')) return;
+      const i = stepI + (e.key === 'ArrowRight' ? 1 : -1);
+      if (i < 0 || i >= S.steps.length) return;
+      e.preventDefault(); goStep(i);
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [S, stepI, goStep]);
+  // a story link opens at its step's framing (the map is built at that position, not fitted to the network first)
+  const storyInitPos = useMemo<MapPos | null>(() => {
+    if (!view || !init.story) return null;
+    const s = rawAtlas?.stories?.[init.story.id], st = s?.steps[Math.min(init.story.step, s.steps.length - 1)];
+    return st?.at ? { lon: st.at[0], lat: st.at[1], zoom: st.at[2] } : null;
+  }, [view]);
+  const storyFloat = !!S && S.steps[stepI].view === 'timeline' && tlOpen;
+
   // GOAL-5 A5: a document title per view (the browser tab, history and screen readers name the view and the date)
   useEffect(() => {
     if (!view) return;
+    if (S && !peek) { document.title = `${S.title}, step ${stepI + 1} of ${S.steps.length}: ${S.steps[stepI].heading} · Colorado Springs Passenger Rail Atlas`; return; }
     const when = `${MO[t % 12]} ${yearOf(t)}`;
     const named = sel ? (view.segs[sel]?.name ?? view.places[sel]?.name ?? view.routes[sel]?.name ?? null) : null;
     const part = tlOpen ? 'Timeline, 1871–1971'
@@ -349,7 +442,12 @@ export function App() {
       : tab === 'day' ? `A day at the depot, ${when}`
       : `Map, ${when}`;
     document.title = `${part} · Colorado Springs Passenger Rail Atlas`;
-  }, [view, t, sel, tab, tlOpen, rideRoute]);
+  }, [view, t, sel, tab, tlOpen, rideRoute, S, stepI, peek]);
+  // the app's view state, read by the browser tests (tests/story_checks.py checks each story step against it)
+  useEffect(() => {
+    (window as unknown as { __atlasState: unknown }).__atlasState = { t, tab, sel, mark: storyMark, tlOpen, base, clock: tab === 'day' ? ck : null,
+      rideRoute: tab === 'ride' ? rideRoute : null, story: S ? { id: S.id, step: stepI } : null, applied: storyApplied, peek, dayScene: !!dayScene };
+  });
   if (err) return <p className="meta" style={{ padding: 20 }}>Could not load the atlas data: {err}</p>;
   if (!view) return <p className="meta" style={{ padding: 20 }}>Loading the atlas…</p>;
 
@@ -361,12 +459,14 @@ export function App() {
   const goodOn = sel ? (view.segs[sel]?.name ?? view.places[sel]?.name ?? view.routes[sel]?.name ?? null) : null;
   return (<>
     {tlOpen && <Suspense fallback={<div id="tl" className="tl"><p className="meta" style={{ padding: 20 }} role="status">Loading the timeline…</p></div>}>
-      <Timeline view={view} state={tl} onState={onTl} onMap={() => {
+      <Timeline view={view} state={tl} onState={onTl} keepFocus={!!S} mapPane={!storyFloat} onMap={() => {
         // back to the map in a history entry of its own; focus goes to the header's Map link, not the page (B11, B31)
         pushNav.current = true; setTlOpen(false);
         requestAnimationFrame(() => (document.querySelector('#app nav.views a[aria-current]') as HTMLElement | null)?.focus());
       }} /></Suspense>}
+    {storyFloat && S && <StoryCard view={view} story={S} step={stepI} onStep={goStep} onLeave={leaveStory} onOpen={id => select(id, true)} onLink={id => select(id, true)} float focusKey={storyFocus} />}
     <AboutHost />
+    <StoriesHost />
     <div id="app" className={[sheetOpen ? 'sheet-open' : '', vp ? 'vp-open' : ''].join(' ').trim() || undefined}
       style={tlOpen ? { visibility: 'hidden' } : undefined} aria-hidden={tlOpen || undefined}>
       <header>
@@ -376,7 +476,10 @@ export function App() {
             <div className="band-links">
               <nav className="views" aria-label="Views"><a href="#view=map" aria-current="page" onClick={e => e.preventDefault()}>Map</a><a href="#view=timeline" onClick={e => {
                 // the timeline opens at the map's year, in its own history entry (third visual review, B31)
-                e.preventDefault(); pushNav.current = true; setTl(x => ({ ...x, id: `year:${y}` })); setTlOpen(true); }}>Timeline</a></nav>
+                // (from a story, the timeline is a view of its own: the story is left)
+                e.preventDefault(); pushNav.current = true; if (storyRef.current) { setStory(null); setPeek(false); setStoryMark(null); }
+                setTl(x => ({ ...x, id: `year:${y}` })); setTlOpen(true); }}>Timeline</a></nav>
+              <StoriesButton />
               <AboutButton />
             </div>
           </div>
@@ -387,7 +490,7 @@ export function App() {
             {routeColours
               ? <span className="leg" id="leg-routes"><i className="rt" />lines in route colours (key in the panel); other track faded</span>
               : <><span className="leg"><i />streetcar</span><span className="leg"><i className="s" />steam</span><span className="leg"><i className="cog" />cog, incline</span></>}
-            <span className="leg"><i className="d" />low confidence</span><span className="leg" title="Modern streets appear from the year their subdivision plat was recorded (City of Colorado Springs records). A plat is a street on paper, not always built yet. Dashed streets have no plat date and show in every year."><i className="r" />street (from plat year)</span><span className="leg" title="The line continues, but its route here is not known or not drawn; hover the marker for the reason"><i className="o" />line not drawn beyond</span><span className="leg"><i className="pl" />place</span><span className="leg"><i className="ph" />photo</span>
+            <span className="leg"><i className="d" />low confidence</span>{base === 'sanborn' && view.layers.sanborn_track?.features.length ? <span className="leg" id="leg-sanborn-track" title="Track as drawn on the Sanborn sheets (railroad yards, spurs, the car-house lead): dated only by the sheet's edition, so shown on the Sanborn base and not on the time map; hover a track for its sheet"><i className="st" />Sanborn track</span> : null}<span className="leg" title="Modern streets appear from the year their subdivision plat was recorded (City of Colorado Springs records). A plat is a street on paper, not always built yet. Dashed streets have no plat date and show in every year."><i className="r" />street (from plat year)</span><span className="leg" title="The line continues, but its route here is not known or not drawn; hover the marker for the reason"><i className="o" />line not drawn beyond</span><span className="leg"><i className="pl" />place</span><span className="leg"><i className="ph" />photo</span>
           </div>
           <div className="serial">
             <div id="yr" aria-hidden="true">{label}</div>
@@ -396,7 +499,7 @@ export function App() {
         </div>
         <div id="date-live" className="sr-only" role="status" aria-live="polite">{said}</div>
       </header>
-      <MapView view={view} t={t} base={base} sel={sel} fitKey={fitKey} initialPos={init.at ?? null} jump={jump}
+      <MapView view={view} t={t} base={base} sel={sel ?? storyMark} fitKey={fitKey} initialPos={init.at ?? storyInitPos} jump={jump}
         onSelect={id => select(id)} onMove={setPos} onEmpty={sel ? clearSel : undefined}
         onModel={id => { if (FEATURES.models) setModel(id); else { const p = view.models.find(m => m.id === id)?.subjects.find(s => view.places[s]); if (p) select(p); } }}
         routesSnap={tab === 'routes' ? (sel && view.routes[sel] ? view.routes[sel].snapshot : nearestSnapshotOf(t)) : tab === 'ride' && rideRoute && !sel ? view.routes[rideRoute]?.snapshot ?? null : null}
@@ -413,9 +516,10 @@ export function App() {
       </MapView>
       <div id="sheet" className={sheetOpen ? 'open' : ''}>
       <button id="sheet-handle" aria-expanded={sheetOpen} aria-controls="side" onClick={() => setSheetOpen(o => !o)}>{sheetOpen ? 'Show more map' : 'Show more of the panel'}</button>
-      <Panel view={view} t={t} sel={sel} tab={tab} scope={scope}
+      {S && !peek && !storyFloat ? <StoryCard view={view} story={S} step={stepI} onStep={goStep} onLeave={leaveStory} onOpen={id => select(id, true)} onLink={id => select(id, true)} focusKey={storyFocus} /> :
+      <Panel view={vt ?? view} t={t} sel={sel} tab={tab} scope={scope}
         onTab={x => { setTab(x); setSel(null); }} onScope={setScope}
-        onLink={id => select(id, true)} onBack={() => setSel(null)} onModel={setModel}
+        onLink={id => select(id, true)} onBack={S && peek ? storyBack : () => setSel(null)} backTo={S && peek ? 'the story' : undefined} onModel={setModel}
         routeMode={routeMode} onRouteMode={setRouteMode}
         ride={{ route: rideRoute, step: rideStep, onRoute: chooseRide, onStep: setRideStep }}
         field={{ here, picking, onPicking: setPicking, onHere: setHere }}
@@ -426,7 +530,7 @@ export function App() {
             // at the end of the day (or, stepping, past the last printed time) play starts again from midnight
             if (!dayPlaying && day && (ck >= DAY_MIN - 1 || (reducedMotion() && ck >= Math.max(...printedMinutes(day))))) setClock(0);
             setDayPlaying(p => !p);
-          } }} />
+          } }} />}
       </div>
       <div className="punch">
         <button className="b" id="play" aria-pressed={playing} title="Play through time" onClick={() => setPlaying(p => !p)}>{playing ? 'Pause' : 'Play'}</button>

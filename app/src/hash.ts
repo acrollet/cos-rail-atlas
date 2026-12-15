@@ -3,6 +3,7 @@
 // Ride the line: view=ride&sel=<route id>&step=<1-based step>. Field mode: view=field&pt=<lat>,<lon> (a picked point; a GPS
 // position is never written into the link).
 // The full timeline: view=timeline&q=<search>&from=<year>&to=<year>&f=<filters>&id=<item id or year:YYYY>.
+// A guided story (GOAL-5 B1): view=story&story=<id, with or without "story:">&step=<1-based step>; the step names the view.
 // The prototype's form (#y=1907&m=7&sel=...&layer=...) is still read.
 import { T0, T1 } from './data/derive';
 import { hhmm, readHHMM } from './data/day';
@@ -11,7 +12,11 @@ import type { Base, MapPos } from './map/MapView';
 export type ViewName = 'map' | 'data' | 'model' | 'routes' | 'schematic' | 'ride' | 'field' | 'day' | 'timeline';
 /** The full timeline's state in the link (search text, year range, filters, the item to scroll to). */
 export interface TlLink { q: string; from: number | null; to: number | null; f: string; id: string | null }
-export interface UrlState { t: number; view: ViewName; at: MapPos | null; sel: string | null; base: Base; model: string | null; step?: number | null; pt?: [number, number] | null; clock?: number | null; tl?: TlLink | null }
+/** A guided story and its step (0-based here; the link writes it 1-based). */
+export interface StoryLink { id: string; step: number }
+export interface UrlState { t: number; view: ViewName; at: MapPos | null; sel: string | null; base: Base; model: string | null; step?: number | null; pt?: [number, number] | null; clock?: number | null; tl?: TlLink | null; story?: StoryLink | null }
+/** The story's id as written in the link (without the "story:" prefix). */
+export const storySlug = (id: string) => id.replace(/^story:/, '');
 
 const clamp = (t: number) => Math.max(T0, Math.min(T1, t));
 
@@ -30,6 +35,11 @@ export function readHash(h: string): Partial<UrlState> {
   if (v === 'timeline') {
     const yr = (k: string) => { const n = Number(q.get(k)); return q.get(k) && Number.isInteger(n) && n >= 1871 && n <= 1971 ? n : null; };
     out.tl = { q: q.get('q') ?? '', from: yr('from'), to: yr('to'), f: q.get('f') ?? '', id: q.get('id') };
+  }
+  if (v === 'story' && q.get('story')) {
+    const n = Number(q.get('step'));
+    out.story = { id: 'story:' + storySlug(q.get('story') as string), step: Number.isInteger(n) && n >= 1 ? n - 1 : 0 };
+    return out;
   }
   const ck = readHHMM(q.get('t'));
   if (ck != null) out.clock = ck;
@@ -51,6 +61,7 @@ export function readHash(h: string): Partial<UrlState> {
 
 export function writeHash(s: UrlState): string {
   const y = Math.floor(s.t / 12), m = (s.t % 12) + 1;
+  if (s.story) return `#date=${y}-${String(m).padStart(2, '0')}-01&view=story&story=${storySlug(s.story.id)}&step=${s.story.step + 1}`;
   const parts = [`date=${y}-${String(m).padStart(2, '0')}-01`, `view=${s.view}`];
   if (s.at) parts.push(`at=${s.at.lat.toFixed(5)},${s.at.lon.toFixed(5)},${s.at.zoom.toFixed(2)}`);
   if (s.sel) parts.push(`sel=${s.sel}`);

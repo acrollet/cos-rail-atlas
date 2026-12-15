@@ -201,7 +201,7 @@
   },
   {
    "feature": "paint scheme",
-   "why": "The CS&I colours are not documented in the sources read; the body is drawn in a neutral dark colour and carries no lettering (no public-domain photo shows CS&I lettering)."
+   "why": "The CS&I colours are not documented in the sources read; the body is drawn in neutral greys (no colour is claimed) and carries no lettering (no public-domain photo shows CS&I lettering)."
   },
   {
    "feature": "seat form",
@@ -253,7 +253,7 @@
   {
    "id": "p000",
    "name": "body sides with eight windows and the door openings",
-   "material": "body",
+   "material": "paint_unknown",
    "params": [
     "width_over_side_sheets",
     "side_heights",
@@ -293,7 +293,7 @@
   {
    "id": "p003",
    "name": "assumed: window guards (plain bars)",
-   "material": "body_trim",
+   "material": "paint_unknown_trim",
    "params": [
     "side_windows"
    ],
@@ -315,7 +315,7 @@
   {
    "id": "p005",
    "name": "folding doors, two leaves, three lights each",
-   "material": "body_trim",
+   "material": "paint_unknown_trim",
    "params": [
     "platform_doors",
     "side_heights"
@@ -338,7 +338,7 @@
   {
    "id": "p007",
    "name": "platform ends: angled corners and flat centre",
-   "material": "body",
+   "material": "paint_unknown",
    "params": [
     "end_plan",
     "end_windows",
@@ -375,7 +375,7 @@
   {
    "id": "p010",
    "name": "belt rail and bottom rail",
-   "material": "body_trim",
+   "material": "paint_unknown_trim",
    "params": [
     "side_heights"
    ],

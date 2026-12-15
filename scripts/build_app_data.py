@@ -242,6 +242,21 @@ if _tb:
     _s = max(m['bounds'][0][0] for m in _tb); _w = max(m['bounds'][0][1] for m in _tb); _n = min(m['bounds'][1][0] for m in _tb); _e = min(m['bounds'][1][1] for m in _tb)
     layers['box'] = [[_w, _s], [_e, _n]]          # [[west, south], [east, north]]: the area every topo edition covers
     layers['topo_gaps'] = {m['id']: m.get('short_sides', []) for m in _tb}
+# GOAL-5 C3/C4/C5: track traced on Sanborn sheets (gis/rails/sanborn-<edition>-<sheet>-track.geojson), drawn as a
+# "Sanborn track" layer on the Sanborn base only: the records give the edition a track was drawn on, not when it was laid
+# or taken up, so it is not drawn on the time map. Each feature keeps its sheet, edition, kind, label and source.
+_st = []
+for g in sorted(glob.glob('gis/rails/sanborn-*-track.geojson')):
+    _fc = json.load(open(g)); _cp = _fc.get('properties') or {}
+    for _f in _fc['features']:
+        _p = _f['properties']
+        if not _p.get('sources') and not _cp.get('sources'): raise SystemExit(f'{g}: a traced track without a source')
+        _gm = _f['geometry']
+        _r = lambda c: [round(c[0], 6), round(c[1], 6)]
+        _gm = {'type': _gm['type'], 'coordinates': [_r(c) for c in _gm['coordinates']] if _gm['type'] == 'LineString' else [[_r(c) for c in l] for l in _gm['coordinates']]}
+        _st.append({'type': 'Feature', 'geometry': _gm, 'properties': {'id': _p['id'], 'sheet': _p.get('sheet') or _cp.get('sheet'), 'edition': _cp.get('edition') or '',
+                    'kind': _p.get('kind') or '', 'label': _p.get('label') or '', 'segment': _p.get('segment'), 'source': _p.get('sources') or _cp.get('sources')}})
+layers['sanborn_track'] = {'type': 'FeatureCollection', 'features': _st}
 json.dump(layers, open(f'{OUT}/data/layers.json', 'w'), indent=1)
 
 # the Day view's parameters (owner decision 2026-12-13): every figure that moves a vehicle, each with its basis

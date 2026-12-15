@@ -64,6 +64,19 @@ export interface Segment {
   geometry_research?: GeoJSON.LineString | GeoJSON.MultiLineString;
   /** the street and its ends ("W Colorado Ave from S Cascade Ave to Manitou Ave"), to tell same-named segments apart */
   where: string;
+  /** the segment's geometry for part of its life, a track traced on a Sanborn sheet of that date (GOAL-5 C3) */
+  era_geometries?: EraGeometry[];
+}
+
+/** A dated geometry of a segment: drawn (and used by Day and Ride) while the date is from..to (YYYY or YYYY-MM). */
+export interface EraGeometry {
+  from: string; to: string;
+  geometry: GeoJSON.LineString | GeoJSON.MultiLineString;
+  /** tracks drawn on the source (1 or 2), when it shows them */
+  tracks: number | null;
+  source: string;
+  /** the traced feature it comes from (gis/rails/sanborn-*-track.geojson) */
+  trace: string;
 }
 
 export interface Operator {
@@ -231,6 +244,9 @@ export interface Layers {
   box?: [[number, number], [number, number]];
   /** per topo edition, the sides of the box its quads do not reach (empty when covered) */
   topo_gaps?: Record<string, string[]>;
+  /** GOAL-5 C3-C5: track traced on Sanborn sheets (any edition), drawn on the Sanborn base only: the sheets give the
+   *  edition a track was drawn on, not when it was laid or taken up. Properties: id, sheet, edition, kind, label, segment, source. */
+  sanborn_track?: GeoJSON.FeatureCollection;
 }
 
 /** A generated schematic diagram (scripts/build_schematic.py -> data/schematic.json). */

@@ -3,6 +3,7 @@
 // the provenance reads as prose, with the parameter table behind a disclosure. Assumed parts are drawn in a neutral grey.
 // Nothing is fetched from another host and nothing is fetched as a data: URI (the model's buffer is decoded here).
 import { AboutButton } from '../about/About';
+import { ASSUMED_GREY } from '../map/MapView';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -32,7 +33,9 @@ export function barLength(r: number): number {
 }
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ASSUMED_HI = new THREE.Color('#e0762c');
+/** Assumed parts: one colour everywhere (GOAL-5 D2): the models' plain grey (models/src/common.py GREY, 184,184,184), the
+ *  key's swatch (.as-sw) and the map's assumed heights; "Show what is assumed" keeps them in it and fades the rest. */
+const ASSUMED_HI = new THREE.Color(ASSUMED_GREY);
 
 /** The scale figure: a plain standing person 1.75 m tall (feet at y = 0), in slate so it is never read as part of the model. */
 function scaleFigure(): THREE.Group {
@@ -220,10 +223,11 @@ export function ModelViewer({ models, id, onPick, onClose }: { models: { id: str
       for (const s of swap) {
         if (!on) { s.mesh.material = s.orig; continue; }
         const base = (Array.isArray(s.orig) ? s.orig[0] : s.orig) as THREE.MeshStandardMaterial;
-        if (s.assumed) s.mesh.material = new THREE.MeshStandardMaterial({ color: ASSUMED_HI, roughness: 0.7, emissive: ASSUMED_HI, emissiveIntensity: 0.3, side: THREE.DoubleSide, flatShading: true });
+        if (s.assumed) s.mesh.material = new THREE.MeshStandardMaterial({ color: ASSUMED_HI, roughness: 0.9, side: THREE.DoubleSide, flatShading: true });
         else { const m = base.clone(); m.transparent = true; m.opacity = 0.28; m.depthWrite = false; s.mesh.material = m; }
       }
       el.dataset.assumed = on ? '1' : '0';
+      el.dataset.assumedColour = ASSUMED_GREY;
       dirty = true;
     };
     reset.current = () => home();
@@ -297,7 +301,7 @@ export function ModelViewer({ models, id, onPick, onClose }: { models: { id: str
               </p>
               {scaleNote && <p className="meta">{scaleNote}</p>}
               <p><button className="b" aria-pressed={showAssumed} onClick={() => setShowAssumed(s => !s)}>{showAssumed ? 'Hide what is assumed' : 'Show what is assumed'}</button></p>
-              {showAssumed && <p className="meta" role="status">Assumed parts are shown in orange; everything else is faded.</p>}
+              {showAssumed && <p className="meta" role="status">Assumed parts stay in plain grey, as in the key; everything else is faded.</p>}
               <h3>What is assumed</h3>
               <ul className="meta">{prov.assumed.map(a => <li key={a.feature}><b>{a.feature}</b>: {a.why}</li>)}</ul>
               {showAssumed && assumedParts.length > 0 && <p className="meta">Assumed parts drawn: {assumedParts.map(p => p.name.replace(/^assumed: /, '')).join('; ')}.</p>}
