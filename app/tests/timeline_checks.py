@@ -99,15 +99,23 @@ def run(b, base, port, atlas, check, errors):
     nomark = x.evaluate("() => [...document.querySelectorAll('#tl .tl-item')].filter(e => !e.querySelector('mark')).length")
     check('TIMELINE search: "Broadmoor" lists every event whose headline or where names it, and marks the match with <mark>',
           exp and exp <= ids and marks and all(m == 'broadmoor' for m in marks) and not x.query_selector('#tl .tl-thin'), f'{len(ids)} items, {len(exp)} expected all in: {exp <= ids}; {len(marks)} marks; {nomark} items match in source text only')
-    x.fill('#tl-q', 'Canon'); x.wait_for_timeout(600)
+    x.fill('#tl-q', 'Canon')
+    try: x.wait_for_function("() => [...document.querySelectorAll('#tl mark')].some(m => m.textContent.toLowerCase() === 'cañon')", timeout=5000)
+    except Exception: pass
     cm = x.evaluate("() => [...document.querySelectorAll('#tl mark')].map(m => m.textContent)")
     check('TIMELINE search: "Canon" finds "Cañon" (accents folded; Canyon too)', any(m.lower() == 'cañon' for m in cm), f'{len(shown(x))} items; marks {sorted(set(cm))[:6]}')
-    x.fill('#tl-q', 'pikes peak'); x.wait_for_timeout(600)
+    x.fill('#tl-q', 'pikes peak')
+    try: x.wait_for_function("() => [...document.querySelectorAll('#tl mark')].some(m => /pike['’]s/i.test(m.textContent))", timeout=5000)
+    except Exception: pass
     pm = x.evaluate("() => [...document.querySelectorAll('#tl mark')].map(m => m.textContent)")
     check("TIMELINE search: \"pikes peak\" finds \"Pike's Peak\" (period spelling)", any("Pike's" in m or 'Pike’s' in m for m in pm), f'{sorted(set(pm))[:6]}')
-    x.fill('#tl-q', '1906'); x.wait_for_timeout(600)
+    x.fill('#tl-q', '1906')
+    try: x.wait_for_function("() => { const hs = [...document.querySelectorAll('#tl h2')].map(h => h.dataset.year); return hs.length === 1 && hs[0] === '1906'; }", timeout=5000)
+    except Exception: pass
     r1, y1 = brush(x), years(x)
-    x.fill('#tl-q', '1900–1910'); x.wait_for_timeout(600)
+    x.fill('#tl-q', '1900–1910')
+    try: x.wait_for_function("() => { const hs = [...document.querySelectorAll('#tl h2')].map(h => Number(h.dataset.year)); return hs.length > 3 && Math.min(...hs) >= 1900 && Math.max(...hs) <= 1910; }", timeout=5000)
+    except Exception: pass
     r2, y2 = brush(x), years(x)
     check('TIMELINE search: "1906" sets the year range to 1906 and "1900–1910" to 1900–1910 (no text match)',
           r1 == [1906, 1906] and y1 == [1906] and r2 == [1900, 1910] and y2 and min(y2) >= 1900 and max(y2) <= 1910 and len(y2) > 3, f'{r1} {y1}; {r2} {y2[:3]}..')
